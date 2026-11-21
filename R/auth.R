@@ -109,6 +109,7 @@ git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE) {
     cli::cli_alert_info("Open this yourself: {.url {url}}")
   }
 
+  ensure_credential_helper()
   tryCatch(
     store_credential(host),
     error = function(e) {
@@ -167,7 +168,7 @@ git.auth_status <- function(host = NULL, check = TRUE) {
     )
   })
   out <- do.call(rbind, rows)
-  structure(out, class = c("easygit_auth", class(out)))
+  structure(out, class = c("easygit_auth", class(out)), helper = current_credential_helper())
 }
 
 #' @export
@@ -183,6 +184,14 @@ print.easygit_auth <- function(x, ...) {
     } else {
       cli::cat_line(cli::format_inline("{cli::col_yellow(cli::symbol$warning)} {.strong {host}}: credential found ({x$source[i]}), not verified."))
     }
+  }
+  helper <- attr(x, "helper")
+  if (length(helper) == 0) {
+    cli::cat_line(cli::format_inline(
+      "{cli::col_yellow(cli::symbol$warning)} No credential storage is configured on this computer, so a token cannot be saved. {.code git.auth()} will set one up."
+    ))
+  } else {
+    cli::cat_line(cli::format_inline("{cli::symbol$info} Credential storage: {.field {helper[1]}}"))
   }
   if (any(x$ssh_key)) {
     cli::cat_line(cli::format_inline("{cli::symbol$info} An SSH key exists on this computer (used for {.field git@} addresses)."))
@@ -326,6 +335,68 @@ auth_token <- function(host) {
     return(list(token = cred$password, source = "Git credential manager"))
   }
   NULL
+}
+
+# Where does Git keep credentials? Windows (Git Credential Manager) and macOS
+# (Keychain) ship a helper. Linux, including most Posit Workbench servers, often
+# has none, and without one there is nowhere to put a token.
+current_credential_helper <- function() {
+  res <- tryCatch(
+    git_cli(c("config", "--get-all", "credential.helper"), getwd(), ok_fail = TRUE),
+    error = function(e) NULL
+  )
+  if (is.null(res)) {
+    return(character())
+  }
+  helpers <- trimws(strsplit(res$stdout, "\n", fixed = TRUE)[[1]])
+  helpers[nzchar(helpers)]
+}
+
+set_credential_helper <- function(value) {
+  gert::git_config_global_set("credential.helper", value)
+  invisible(value)
+}
+
+# Make sure there is somewhere to store a token, asking the person to choose
+# when there is not.
+ensure_credential_helper <- function(windows = .Platform$OS.type == "windows",
+                                     call = rlang::caller_env()) {
+  helper <- current_credential_helper()
+  if (length(helper)) {
+    return(invisible(helper))
+  }
+  cli::cli_alert_warning("This computer has no place set up to keep sign-in tokens.")
+  if (windows) {
+    cli::cli_abort(c(
+      "Git for Windows normally includes the Git Credential Manager, but it is not configured here.",
+      "i" = "Reinstall Git from {.url https://git-scm.com/downloads} (keep the Credential Manager option ticked), restart R, and run {.code git.auth()} again."
+    ), call = call)
+  }
+  cli::cli_text("This is normal on Linux servers, including Posit Workbench. Choose where easygit should keep your token:")
+  options <- c(
+    "Remember it in memory for 8 hours (safest; you sign in again afterwards)",
+    "Save it in a file in my home folder (survives restarts, but the file is not encrypted)",
+    "Neither: I will use an environment variable or SSH instead"
+  )
+  n <- choose_option("Where should the token be kept?", options, call = call)
+  if (n == 1) {
+    set_credential_helper("cache --timeout=28800")
+    cli::cli_alert_success("Tokens will be remembered in memory for 8 hours.")
+  } else if (n == 2) {
+    confirm_action(
+      what = "save your token in plain text in a file in your home folder (~/.git-credentials). Anyone who can read your files, or a backup of them, could use it",
+      call = call
+    )
+    set_credential_helper("store")
+    cli::cli_alert_success("Tokens will be saved in {.file ~/.git-credentials}. Revoke a token on the website if it is ever exposed.")
+  } else {
+    cli::cli_abort(c(
+      "No credential storage was set up, so nothing was saved.",
+      "i" = "For API features (CI, merge requests) set {.envvar GITHUB_PAT} or {.envvar GITLAB_PAT} in {.file ~/.Renviron} ({.code usethis::edit_r_environ()}), then restart R.",
+      "i" = "For pushing and pulling, SSH keys also work: {.code git.auth(method = \"ssh\")}."
+    ), call = call)
+  }
+  invisible(current_credential_helper())
 }
 
 # gitcreds prompts for the token with hidden input and hands it to Git's own

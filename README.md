@@ -18,10 +18,6 @@ git.push()                            # share it
 git.pull()                            # get your collaborators' work
 ```
 
-> **Success means an R user can learn routine version control with a small
-> vocabulary and operate GitHub or GitLab confidently without ever opening a
-> terminal.**
-
 ## Installation
 
 ```r

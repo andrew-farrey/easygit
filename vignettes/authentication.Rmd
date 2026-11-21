@@ -101,6 +101,67 @@ st[c("host", "credential", "source", "valid", "user")]
 
 Pass `check = FALSE` to skip the web request (for example when offline).
 
+## First-time setup
+
+### On your own computer (Windows or macOS)
+
+Git ships with a credential manager (Git Credential Manager on Windows, the
+Keychain on macOS), so setup is just:
+
+```{r first-local}
+git.identity("Your Name", "you@example.com")   # once per computer
+git.auth()                                      # GitHub; or git.auth("git.mycompany.com")
+git.auth_status()                               # confirm it worked
+```
+
+### On Posit Workbench or another Linux server
+
+Linux has no default place to keep a token, and many servers have none
+configured. `git.auth_status()` tells you:
+
+```{r first-server}
+git.auth_status()
+#> ...
+#> ⚠ No credential storage is configured on this computer, so a token cannot
+#>   be saved. git.auth() will set one up.
+```
+
+`git.auth()` then offers a choice before asking for your token:
+
+1. **Remember it in memory for 8 hours.** The safest option. Nothing is written
+   to disk, and you sign in again after the time is up or the session restarts.
+2. **Save it in a file in your home folder** (`~/.git-credentials`). It survives
+   restarts, which suits servers where sessions are ephemeral, but the file is
+   **not encrypted**. easygit asks a second time before choosing this.
+3. **Neither.** Use an environment variable or SSH instead (below).
+
+Things worth checking with your Workbench administrator, because they vary by
+installation:
+
+* whether Workbench's *managed credentials* offer GitHub or GitLab sign-in for
+  your account. easygit does not need to be told: it uses whatever credential
+  helper Git is configured with;
+* whether your home folder persists between sessions. If it does not, a token
+  saved in memory or a file is lost with the session, and an administrator-set
+  helper or SSH key is the better route.
+
+Environment variables work on any server. Put the token in your `~/.Renviron`
+(`usethis::edit_r_environ()`), restart R, and check:
+
+```{r first-env}
+# in ~/.Renviron (keep this file private):
+# GITLAB_PAT=<your token>
+git.auth_status()
+```
+
+An environment variable is enough for everything that talks to the server's API
+(`git.ci.*`, `git.mr*`, `git.project()`). For `git.push()`, `git.pull()` and
+`git.clone()` over HTTPS, Git itself needs the token, so use credential
+storage as above, or SSH.
+
+SSH keys avoid tokens entirely and suit servers well:
+`git.auth(method = "ssh")` shows your public key and where to paste it.
+
 ## Scripts, CI and scheduled jobs
 
 Interactive sign-in needs a person. Unattended, set an environment variable

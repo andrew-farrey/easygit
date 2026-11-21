@@ -24,6 +24,10 @@ First development release.
   asks which to use (`git.remote_use()`); `git.provider()` declares a host
   GitLab or GitHub. `git.project()` and `git.browse()` show or open the
   project on the server.
+* `git.auth()` detects when Git has no credential store (common on Linux
+  servers such as Posit Workbench) and offers to set one up (memory cache, or
+  a home-folder file after an explicit second confirmation).
+  `git.auth_status()` reports the credential-storage state.
 * `git.push()` now defaults to `origin` rather than the alphabetically first
   remote when a new branch has no upstream.
 * Safety rails: confirmation (and double confirmation) for destructive

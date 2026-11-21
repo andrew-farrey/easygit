@@ -145,6 +145,7 @@ test_that("choose_option() validates input and refuses unattended", {
 
 test_that("git.auth() with no host uses the project's server, or offers a menu", {
   withr::local_options(easygit.interactive = TRUE, easygit.providers = NULL)
+  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
   stored <- NULL
   testthat::local_mocked_bindings(
     auth_token = function(host) NULL,

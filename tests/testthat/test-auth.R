@@ -130,6 +130,7 @@ test_that("git.auth() cannot run unattended and points at environment variables"
 
 test_that("git.auth() walks through token creation and verifies the result", {
   withr::local_options(easygit.interactive = TRUE)
+  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
   calls <- new.env()
   calls$stored <- NULL
   calls$opened <- NULL
@@ -158,6 +159,7 @@ test_that("git.auth() walks through token creation and verifies the result", {
 
 test_that("git.auth() leaves a working credential alone unless told otherwise", {
   withr::local_options(easygit.interactive = TRUE)
+  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
   stored <- FALSE
   testthat::local_mocked_bindings(
     auth_token = function(host) list(token = "t", source = "Git credential manager"),
@@ -175,6 +177,7 @@ test_that("git.auth() leaves a working credential alone unless told otherwise", 
 
 test_that("git.auth() offers a fresh token when the old one is rejected", {
   withr::local_options(easygit.interactive = TRUE)
+  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
   stored <- FALSE
   testthat::local_mocked_bindings(
     auth_token = function(host) list(token = "t", source = "Git credential manager"),
@@ -192,6 +195,7 @@ test_that("git.auth() offers a fresh token when the old one is rejected", {
 
 test_that("git.auth() reports storage failures with guidance", {
   withr::local_options(easygit.interactive = TRUE)
+  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
   testthat::local_mocked_bindings(
     auth_token = function(host) NULL,
     store_credential = function(host) stop("no helper"),
@@ -203,6 +207,7 @@ test_that("git.auth() reports storage failures with guidance", {
 
 test_that("git.auth(method = 'ssh') shows only the public key", {
   withr::local_options(easygit.interactive = TRUE)
+  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
   dir <- withr::local_tempdir()
   pub <- file.path(dir, "id_ed25519.pub")
   writeLines("ssh-ed25519 AAAAPUBLICKEY comment", pub)
@@ -243,4 +248,90 @@ test_that("git.auth_remove() removes stored credentials but not environment ones
 
   testthat::local_mocked_bindings(auth_token = function(host) NULL)
   expect_match(all_messages(git.auth_remove("github.com")), "Nothing to remove")
+})
+
+test_that("a missing credential store is detected and set up on request", {
+  set_to <- NULL
+  helper <- character()
+  testthat::local_mocked_bindings(
+    current_credential_helper = function() helper,
+    set_credential_helper = function(value) {
+      set_to <<- value
+      helper <<- value
+      invisible(value)
+    }
+  )
+
+  # Something already configured: nothing to do, nothing asked
+  helper <- "manager"
+  expect_equal(ensure_credential_helper(windows = FALSE), "manager")
+  expect_null(set_to)
+
+  # Nothing configured, unattended: refuse rather than guess
+  helper <- character()
+  withr::local_options(easygit.interactive = FALSE)
+  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "Name one explicitly")
+
+  # Memory cache (option 1)
+  local_answers("1")
+  quiet(ensure_credential_helper(windows = FALSE))
+  expect_equal(set_to, "cache --timeout=28800")
+
+  # Plain-text file (option 2) needs a second, explicit yes
+  helper <- character()
+  set_to <- NULL
+  local_answers("2", "n")
+  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "Cancelled")
+  expect_null(set_to)
+  local_answers("2", "y")
+  msgs <- all_messages(ensure_credential_helper(windows = FALSE))
+  expect_equal(set_to, "store")
+  expect_match(msgs, "git-credentials")
+
+  # Neither (option 3): explain the alternatives and change nothing
+  helper <- character()
+  set_to <- NULL
+  local_answers("3")
+  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "GITLAB_PAT")
+  expect_null(set_to)
+})
+
+test_that("on Windows a missing credential manager points at the Git installer", {
+  testthat::local_mocked_bindings(current_credential_helper = function() character())
+  expect_error(quiet(ensure_credential_helper(windows = TRUE)), "Credential Manager")
+})
+
+test_that("git.auth() sets up credential storage before asking for a token", {
+  withr::local_options(easygit.interactive = TRUE)
+  order <- character()
+  testthat::local_mocked_bindings(
+    auth_token = function(host) NULL,
+    ensure_credential_helper = function(...) order <<- c(order, "helper"),
+    store_credential = function(host) order <<- c(order, "store"),
+    browse_url = function(url) NULL,
+    api_user = function(...) list(ok = NA, user = NA_character_)
+  )
+  local_answers("n")
+  quiet(git.auth("github.com"))
+  expect_equal(order, c("helper", "store"))
+})
+
+test_that("git.auth_status() reports the state of credential storage", {
+  testthat::local_mocked_bindings(
+    auth_token = function(host) NULL,
+    repo_hosts = function() character(),
+    ssh_public_keys = function() character(),
+    current_credential_helper = function() character()
+  )
+  out <- paste(capture.output(print(git.auth_status())), collapse = "\n")
+  expect_match(out, "No credential storage is configured")
+
+  testthat::local_mocked_bindings(current_credential_helper = function() "cache --timeout=28800")
+  out <- paste(capture.output(print(git.auth_status())), collapse = "\n")
+  expect_match(out, "Credential storage: cache")
+})
+
+test_that("current_credential_helper() reads Git's configuration", {
+  helpers <- current_credential_helper()
+  expect_type(helpers, "character")
 })
