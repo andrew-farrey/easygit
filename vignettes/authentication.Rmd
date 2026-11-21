@@ -25,27 +25,65 @@ git.auth_status()   # what is set up right now?
 git.auth()          # sign in to GitHub
 ```
 
-`git.auth()` is interactive and does these steps:
-
-1. Looks for an existing credential and, if one works, tells you and stops.
-2. Opens the correct token page in your browser with the right permissions
-   pre-selected.
-3. Asks you to paste the token (hidden input).
-4. Stores it in your operating system's credential manager.
-5. Asks the provider who you are, to prove it works.
+`git.auth()` starts by checking what is already set up, so if you are signed
+in it says so and stops:
 
 ```
-── Sign in to github.com ─────────────────────────────────────
-easygit signs in with a personal access token: a long, password-like code
-you create on github.com. It is stored in your computer's credential
-manager, not in your project or R history.
-1. Open the token page and create a token.
-2. Tick these permissions: repo, workflow, read:org.
-3. Copy the token, then paste it when R asks. (Typing is hidden.)
-Open the token page in your browser now? [y/N] y
-...
-✔ All set: signed in to github.com as octocat.
+── Checking your setup for github.com ──────────────────────
+✔ Git program                 found
+✔ Your name and email         set
+✔ Credential storage          manager
+✔ A token for github.com      Git credential manager
+✔ github.com accepts it       signed in as octocat
+✔ Token permissions           has repo, workflow
+✔ You are all set. Nothing to do.
 ```
+
+When something is missing it shows what, and why, and fixes only that:
+
+```
+── Checking your setup for gitlab.com ──────────────────────
+✔ Git program                 found
+✔ Your name and email         set
+✔ Credential storage          manager
+✖ A token for gitlab.com      none found
+    → Create one: git.auth("gitlab.com")
+─ gitlab.com accepts it       no token to test
+```
+
+Each item has a reason:
+
+| Check | Why it matters |
+|---|---|
+| Git program | Git's credential system, which stores your token, is part of Git. |
+| Your name and email | Every commit is signed with them; the host uses the email to link commits to you. |
+| Credential storage | A token needs somewhere to live. Windows and macOS have one; many Linux servers do not. |
+| A token | Your sign-in to the server. |
+| The server accepts it | Catches expired or revoked tokens before a push fails. |
+| Token permissions | `repo` on GitHub or `api` on GitLab. Optional ones (`workflow`, `write_repository`) are mentioned when missing. |
+
+To fix a missing token, `git.auth()` reuses what you already have before making
+anything new:
+
+1. a token in Git's credential store (this includes sign-ins made through
+   RStudio, `usethis` or GitHub Desktop), or in an environment variable;
+2. on GitHub, a sign-in the GitHub CLI (`gh`) already has. easygit checks that it
+   works and offers to copy it into Git's credential store;
+3. otherwise a new token. For github.com easygit uses `usethis::create_github_token()`
+   to open the page with sensible permissions; for GitLab and other servers it
+   opens the server's own token page with the permissions pre-selected. You
+   paste the token when R asks (hidden input).
+
+To see the checklist without changing anything, or to use it in a script:
+
+```{r check}
+git.auth_check()                    # the server of this project, or GitHub
+git.auth_check("git.mycompany.com")
+```
+
+It returns a tibble (`check`, `ok`, `required`, `detail`, `fix`), where `ok` is
+`NA` for anything that could not be tested, for example permissions on a
+fine-grained GitHub token, which does not report them.
 
 ## Supported hosts
 
@@ -57,7 +95,7 @@ Open the token page in your browser now? [y/N] y
 | Self-hosted GitLab | `git.auth("gitlab.mycompany.com")` |
 | Any other Git server | `git.auth("git.mycompany.com")` (stores the token; no web check) |
 
-easygit recognises GitHub and GitLab by the host name. For other servers it
+easygit recognizes GitHub and GitLab by the host name. For other servers it
 stores the credential for Git to use but cannot verify it against an API.
 
 ## What gets stored, and where

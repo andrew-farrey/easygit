@@ -162,7 +162,7 @@ choose_option <- function(question, options, call = rlang::caller_env()) {
   repeat {
     ans <- trimws(read_answer("Number (blank to cancel): "))
     if (!nzchar(ans)) {
-      cli::cli_abort("Cancelled. Nothing was changed.", call = call)
+      cli::cli_abort("Canceled. Nothing was changed.", call = call)
     }
     n <- suppressWarnings(as.integer(ans))
     if (!is.na(n) && n >= 1 && n <= length(options)) {
@@ -203,13 +203,13 @@ confirm_action <- function(what, details = NULL, level = 1L, confirm = TRUE,
     cli::cli_alert_danger(pick_quip())
   }
   if (!ask_yes_no("Continue?")) {
-    cli::cli_abort("Cancelled. Nothing was changed.", call = call)
+    cli::cli_abort("Canceled. Nothing was changed.", call = call)
   }
   if (level >= 2L) {
     phrase <- "I understand"
     ans <- trimws(read_answer(paste0("Type '", phrase, "' to proceed: ")))
     if (!identical(ans, phrase)) {
-      cli::cli_abort("Cancelled. Nothing was changed.", call = call)
+      cli::cli_abort("Canceled. Nothing was changed.", call = call)
     }
   }
   invisible(TRUE)

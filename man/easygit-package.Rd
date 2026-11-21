@@ -8,7 +8,7 @@
 \description{
 easygit makes version control feel like a native R feature. A small
 vocabulary of \code{git.} commands covers the routine workflow, prints readable
-output, returns tibbles you can analyse, and adds safety rails so you never
+output, returns tibbles you can analyze, and adds safety rails so you never
 silently lose work.
 }
 \details{

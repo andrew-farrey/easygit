@@ -80,6 +80,7 @@ command_catalog <- function() {
     c("Set up", "git.init() / git.clone(\"url\")", "Start or download a repository"),
     c("Set up", "git.sandbox()", "A throwaway practice repository"),
     c("Sign in", "git.auth()", "Guided sign-in to GitHub / GitLab / enterprise"),
+    c("Sign in", "git.auth_check()", "Checklist of what is set up (changes nothing)"),
     c("Sign in", "git.auth_status()", "Check what is connected"),
     c("Sign in", "git.auth_remove()", "Sign out")
   )

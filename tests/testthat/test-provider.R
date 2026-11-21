@@ -140,39 +140,7 @@ test_that("choose_option() validates input and refuses unattended", {
   local_answers("9", "x", "2")
   expect_equal(quiet(choose_option("Which?", c("a", "b"))), 2L)
   local_answers("")
-  expect_error(quiet(choose_option("Which?", c("a", "b"))), "Cancelled")
-})
-
-test_that("git.auth() with no host uses the project's server, or offers a menu", {
-  withr::local_options(easygit.interactive = TRUE, easygit.providers = NULL)
-  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
-  stored <- NULL
-  testthat::local_mocked_bindings(
-    auth_token = function(host) NULL,
-    store_credential = function(host) {
-      stored <<- host
-      invisible(TRUE)
-    },
-    browse_url = function(url) NULL,
-    api_user = function(...) list(ok = TRUE, user = "me")
-  )
-
-  testthat::local_mocked_bindings(repo_hosts = function() "gitlab.example.com")
-  local_answers("n")  # do not open the browser
-  msgs <- all_messages(git.auth(check = FALSE))
-  expect_equal(stored, "gitlab.example.com")
-  expect_match(msgs, "server of this project")
-
-  # No project: pick from the list (github.com is #1) ...
-  testthat::local_mocked_bindings(repo_hosts = function() character())
-  local_answers("1", "n")
-  quiet(git.auth(check = FALSE))
-  expect_equal(stored, "github.com")
-
-  # ... or type a different server
-  local_answers("3", "git.corp.com", "n")  # "Another server..." is the last option
-  quiet(git.auth(check = FALSE))
-  expect_equal(stored, "git.corp.com")
+  expect_error(quiet(choose_option("Which?", c("a", "b"))), "Canceled")
 })
 
 test_that("git.auth_remove() with no host chooses among signed-in servers", {
@@ -241,7 +209,7 @@ test_that("api_list() pages through results up to n", {
   expect_match(seen$log[[1]]$url, "per_page=20")
 })
 
-test_that("status vocabularies are normalised across providers", {
+test_that("status vocabularies are normalized across providers", {
   expect_equal(
     norm_status("gitlab", c("success", "failed", "running", "created", "canceled", "skipped", "manual", "weird")),
     c("success", "failed", "running", "pending", "canceled", "skipped", "manual", "other")

@@ -70,7 +70,7 @@ test_that("deleting a merged branch needs a single yes", {
   quiet(git.merge("done", repo = repo))
 
   local_answers("n")
-  expect_error(quiet(git.branch_delete("done", repo = repo)), "Cancelled")
+  expect_error(quiet(git.branch_delete("done", repo = repo)), "Canceled")
   local_answers("y")
   quiet(git.branch_delete("done", repo = repo))
   expect_false("done" %in% git.branch(repo = repo)$name)
@@ -154,7 +154,7 @@ test_that("git.rebase() replays local commits and asks first", {
   expect_error(quiet(git.rebase("main", repo = repo)), "needs a human")
 
   local_answers("n")
-  expect_error(quiet(git.rebase("main", repo = repo)), "Cancelled")
+  expect_error(quiet(git.rebase("main", repo = repo)), "Canceled")
 
   local_answers("y")
   n <- quiet(git.rebase("main", repo = repo))

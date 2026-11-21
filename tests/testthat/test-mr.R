@@ -139,7 +139,7 @@ test_that("merging and closing ask first and call the right endpoints", {
   quiet(git.mr_close(12))
   expect_match(seen$log[[2]]$url, "/merge_requests/12$")
   local_answers("n")
-  expect_error(quiet(git.mr_close(12)), "Cancelled")
+  expect_error(quiet(git.mr_close(12)), "Canceled")
 })
 
 test_that("GitHub merges use merge methods and can delete the branch", {

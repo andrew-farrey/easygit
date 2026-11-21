@@ -24,7 +24,7 @@ gitlab_ci_routes <- function(failed_log = NULL) {
   )
 }
 
-test_that("git.ci.history() lists GitLab pipelines as a normalised tibble", {
+test_that("git.ci.history() lists GitLab pipelines as a normalized tibble", {
   repo <- local_provider_repo()
   seen <- mock_api(gitlab_ci_routes())
   h <- git.ci.history(n = 2)
@@ -52,7 +52,7 @@ test_that("git.ci.history() can filter by status and branch", {
   expect_error(git.ci.history(status = "exploded"))
 })
 
-test_that("git.ci.status() summarises the latest pipeline and its failures", {
+test_that("git.ci.status() summarizes the latest pipeline and its failures", {
   repo <- local_provider_repo()
   seen <- mock_api(gitlab_ci_routes())
   st <- git.ci.status()
@@ -171,7 +171,7 @@ test_that("git.ci.artifacts() lists and downloads, never overwriting", {
   expect_error(quiet(git.ci.artifacts(to = dest)), "overwrite")
 })
 
-test_that("starting, retrying and cancelling pipelines asks first", {
+test_that("starting, retrying and canceling pipelines asks first", {
   repo <- local_provider_repo()
   seen <- mock_api(list(
     "POST /pipeline" = json(list(id = 202, web_url = "https://gitlab.example.com/team/sub/project/-/pipelines/202")),
@@ -189,7 +189,7 @@ test_that("starting, retrying and cancelling pipelines asks first", {
 
   # Said no
   local_answers("n")
-  expect_error(quiet(git.ci.run()), "Cancelled")
+  expect_error(quiet(git.ci.run()), "Canceled")
 
   # Confirmed
   id <- quiet(git.ci.run(confirm = FALSE, variables = c(DEPLOY = "false")))

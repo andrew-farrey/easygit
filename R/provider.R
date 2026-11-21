@@ -6,7 +6,7 @@
 
 #' Tell easygit which kind of server a host is
 #'
-#' easygit recognises `github.*` and `gitlab.*` host names automatically. For an
+#' easygit recognizes `github.*` and `gitlab.*` host names automatically. For an
 #' internal server with an unrelated name (for example `git.mycompany.com`) it
 #' probes the server's API the first time it is needed. If that does not work
 #' (a VPN is down, or the server blocks anonymous requests) tell easygit once

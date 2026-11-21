@@ -185,7 +185,7 @@ test_that("git.discard() restores files after confirmation", {
 
   # Said no
   local_answers("n")
-  expect_error(quiet(git.discard("README.md", repo = repo)), "Cancelled")
+  expect_error(quiet(git.discard("README.md", repo = repo)), "Canceled")
   expect_equal(readLines(file.path(repo, "README.md")), "oops")
 
   # Said yes
@@ -201,7 +201,7 @@ test_that("discarding everything asks twice and spares untracked files", {
   write_file(repo, "untracked.R", "keep me")
 
   local_answers("y", "nope")
-  expect_error(quiet(git.discard(repo = repo)), "Cancelled")
+  expect_error(quiet(git.discard(repo = repo)), "Canceled")
   expect_equal(readLines(file.path(repo, "README.md")), "oops")
 
   local_answers("y", "I understand")

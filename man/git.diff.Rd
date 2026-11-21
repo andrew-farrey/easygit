@@ -18,7 +18,7 @@ for the next commit).}
 \value{
 A tibble with one row per changed file and columns \code{file},
 \code{additions} and \code{deletions}. The full patch text is attached as the
-\code{patch} attribute and shown (with colour) when the result is printed.
+\code{patch} attribute and shown (with color) when the result is printed.
 New files that Git is not tracking yet do not appear in diffs; use
 \code{\link[=git.status]{git.status()}} to see them.
 }

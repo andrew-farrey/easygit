@@ -2,11 +2,14 @@
 % Please edit documentation in R/auth.R
 \name{git.auth}
 \alias{git.auth}
+\alias{git.auth_check}
 \alias{git.auth_status}
 \alias{git.auth_remove}
 \title{Sign in to GitHub or GitLab}
 \usage{
 git.auth(host = NULL, method = c("https", "ssh"), check = TRUE)
+
+git.auth_check(host = NULL, check = TRUE)
 
 git.auth_status(host = NULL, check = TRUE)
 
@@ -21,13 +24,15 @@ including GitHub and GitLab, and lets you choose or type another.}
 
 \item{method}{\code{"https"} (token, the default and easiest) or \code{"ssh"}.}
 
-\item{check}{If \code{TRUE}, ask the provider whether the credential works. This
-makes one small web request per host.}
+\item{check}{If \code{TRUE}, ask the provider whether the credential works and
+what it is allowed to do. This makes one or two small web requests per host.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question.}
 }
 \value{
-\code{git.auth_status()} returns a tibble with one row per host:
+\code{git.auth_check()} returns the checklist as a tibble with columns
+\code{id}, \code{check}, \code{ok} (\code{TRUE}, \code{FALSE}, or \code{NA} when it could not be tested),
+\code{required}, \code{detail} and \code{fix}. \code{git.auth_status()} returns a tibble with one row per host:
 \code{host}, \code{provider}, \code{credential} (is a token available?), \code{source} (where
 it was found), \code{valid} (\code{TRUE}/\code{FALSE}/\code{NA} if not checked or offline),
 \code{user} (the account name the provider reports) and \code{ssh_key}. Secrets are
@@ -35,38 +40,66 @@ never included. \code{git.auth()} and \code{git.auth_remove()} return the host
 invisibly.
 }
 \description{
-\code{git.auth()} walks you through connecting R to GitHub, GitLab, or an
-enterprise / self-hosted server, without leaving the console. \code{git.auth_status()}
-checks what is set up, and \code{git.auth_remove()} signs you out.
+\code{git.auth()} checks what is set up for a server, tells you what is missing
+and why, and fixes only that, without leaving the console. It works for
+GitHub, GitLab and enterprise or self-hosted servers. \code{git.auth_check()} shows
+the same checklist without changing anything, \code{git.auth_status()} summarizes
+every server at once, and \code{git.auth_remove()} signs you out.
 }
-\section{How it works}{
+\section{What it checks}{
+
+\itemize{
+\item \strong{Git} is installed.
+\item \strong{Your name and email} are set (every commit is signed with them).
+\item \strong{Credential storage} exists, so a token has somewhere to live.
+\item \strong{A token} is available for the server.
+\item \strong{The server accepts it} (one small web request to ask who you are).
+\item \strong{The token's permissions} cover what easygit does: \code{repo} on GitHub, \code{api}
+on GitLab. Workflows and pushing over HTTPS are mentioned when optional
+permissions are missing.
+}
+
+If everything passes, \code{git.auth()} says so and stops. Otherwise it fixes the
+missing items in order, then checks again.
+}
+
+\section{Getting a token}{
 
 For web (HTTPS) addresses you use a \emph{personal access token}: a long
-password-like string that you create on the website. \code{git.auth()} opens the
-right page with the right options pre-selected, then stores the token in
-your operating system's credential manager (Windows Credential Manager,
-macOS Keychain, or a Linux keyring) through Git's own credential system.
-That means the token is shared with every Git tool on your computer, and
-it is \strong{never} written to your project, printed to the console, or saved in
-your R history. The token prompt is hidden input; you cannot pass a token as
-a function argument on purpose.
-
-easygit also reuses credentials you already have: tokens stored by Git
-Credential Manager, \code{gh}/\code{glab}, \code{usethis::create_github_token()}, or
-environment variables (\code{GITHUB_PAT}, \code{GITHUB_TOKEN}, \code{GH_TOKEN},
+password-like string you create on the website. easygit tries, in order:
+\enumerate{
+\item A token that already exists: in Git's credential store (this includes
+sign-ins made through RStudio, GitHub Desktop or \code{usethis}), or in an
+environment variable (\code{GITHUB_PAT}, \code{GITHUB_TOKEN}, \code{GH_TOKEN},
 \code{GITLAB_PAT}, \code{GITLAB_TOKEN}).
+\item On GitHub, a sign-in the GitHub CLI (\code{gh}) already has. easygit offers to
+copy it into Git's credential store, after checking that it works.
+\item A new token. For github.com, easygit uses
+\code{\link[usethis:create_github_token]{usethis::create_github_token()}} to open the token page with sensible
+permissions. For GitLab and other servers it opens the server's own token
+page with the permissions pre-selected.
+}
+
+Tokens are kept by Git's credential system (Windows Credential Manager, the
+macOS Keychain, or whatever helper Git is configured with on Linux), so they
+are shared with your other Git tools. They are \strong{never} written to your
+project, printed to the console, or saved in your R history. The token prompt
+is hidden input, and there is deliberately no way to pass a token as a
+function argument.
 
 For SSH, \code{git.auth(method = "ssh")} finds your public key and tells you
 where to paste it.
 
 Non-interactive use (CI, scheduled jobs): set one of the environment
-variables above instead of calling \code{git.auth()}.
+variables above instead of calling \code{git.auth()}, and use \code{git.auth_check()}
+to confirm it works.
 }
 
 \examples{
 \dontrun{
 git.auth_status()
-git.auth()                       # GitHub
+git.auth_check()                # what is set up? changes nothing
+git.auth()                       # check, then fix what is missing
 git.auth("gitlab.com")
 git.auth("git.mycompany.com")    # self-hosted
 git.auth_remove("github.com")

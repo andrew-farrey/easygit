@@ -88,7 +88,7 @@ New files are listed separately from changes to files Git already knows.
 git.diff()
 ```
 
-`git.diff()` returns a tibble, so you can summarise it:
+`git.diff()` returns a tibble, so you can summarize it:
 
 ```{r diff-tibble}
 d <- git.diff()
@@ -152,10 +152,10 @@ tibble::tribble(
 )
 ```
 
-## Things easygit does for you
+## A few safeguards
 
-**It protects secrets.** Files such as `.Renviron`, `.env`, `.Rhistory`,
-`.RData` and private keys are never committed automatically.
+easygit never commits files that look like secrets, such as `.Renviron`,
+`.env`, `.Rhistory`, `.RData` and private keys.
 
 ```{r secrets}
 writeLines("API_KEY=do-not-share", ".Renviron")
@@ -163,11 +163,11 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 ```
 
-The script was committed and the secret was left behind with a warning. See
-`vignette("safety")` for the full list of safeguards.
+The script was committed. The secret stayed behind, and easygit said so.
+`vignette("safety")` covers the rest.
 
-**It asks before destroying anything.** Throwing away edits cannot be undone, so
-easygit shows you what is at stake and asks first.
+It also asks before throwing anything away. Discarded edits cannot be
+recovered, so easygit shows you what is at stake first:
 
 ```{r discard, eval = FALSE}
 git.discard("analysis.R")
@@ -176,9 +176,8 @@ git.discard("analysis.R")
 #> Continue? [y/N]
 ```
 
-**It explains problems.** If a push fails because you are not signed in, or
-because the remote has new work, you are told what happened and which command to
-run next.
+When something fails, for example because you are not signed in or the remote
+has new work, the message says what happened and which command to run next.
 
 ## What to read next
 

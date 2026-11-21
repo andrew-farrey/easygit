@@ -64,7 +64,7 @@ test_that("api_user() interprets the provider's answer", {
   expect_true(is.na(api_user("git.corp.com", "other", "tok")$ok))
 })
 
-test_that("git.auth_status() summarises hosts and never reveals tokens", {
+test_that("git.auth_status() summarizes hosts and never reveals tokens", {
   secret <- "ghp_SUPERSECRETTOKENVALUE"
   testthat::local_mocked_bindings(
     auth_token = function(host) {
@@ -126,83 +126,6 @@ test_that("git.auth() cannot run unattended and points at environment variables"
   withr::local_options(easygit.interactive = FALSE)
   expect_error(git.auth(), "GITHUB_PAT")
   expect_error(git.auth("gitlab.com"), "GITLAB_PAT")
-})
-
-test_that("git.auth() walks through token creation and verifies the result", {
-  withr::local_options(easygit.interactive = TRUE)
-  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
-  calls <- new.env()
-  calls$stored <- NULL
-  calls$opened <- NULL
-  tokens <- list(NULL, list(token = "new-secret", source = "Git credential manager"))
-  i <- 0L
-  testthat::local_mocked_bindings(
-    auth_token = function(host) {
-      i <<- min(i + 1L, 2L)
-      tokens[[i]]
-    },
-    store_credential = function(host) {
-      calls$stored <- host
-      invisible(TRUE)
-    },
-    browse_url = function(url) calls$opened <- url,
-    api_user = function(host, provider, token) list(ok = TRUE, user = "octocat")
-  )
-  local_answers("y")  # open the token page
-  msgs <- all_messages(res <- git.auth("github.com"))
-  expect_equal(res, "github.com")
-  expect_equal(calls$stored, "github.com")
-  expect_match(calls$opened, "github.com/settings/tokens/new")
-  expect_match(msgs, "signed in to github.com as octocat")
-  expect_false(grepl("new-secret", msgs, fixed = TRUE))
-})
-
-test_that("git.auth() leaves a working credential alone unless told otherwise", {
-  withr::local_options(easygit.interactive = TRUE)
-  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
-  stored <- FALSE
-  testthat::local_mocked_bindings(
-    auth_token = function(host) list(token = "t", source = "Git credential manager"),
-    api_user = function(...) list(ok = TRUE, user = "octocat"),
-    store_credential = function(host) {
-      stored <<- TRUE
-      invisible(TRUE)
-    }
-  )
-  local_answers("n")  # do not replace
-  msgs <- all_messages(git.auth("github.com"))
-  expect_match(msgs, "It works")
-  expect_false(stored)
-})
-
-test_that("git.auth() offers a fresh token when the old one is rejected", {
-  withr::local_options(easygit.interactive = TRUE)
-  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
-  stored <- FALSE
-  testthat::local_mocked_bindings(
-    auth_token = function(host) list(token = "t", source = "Git credential manager"),
-    api_user = function(...) list(ok = FALSE, user = NA_character_),
-    store_credential = function(host) {
-      stored <<- TRUE
-      invisible(TRUE)
-    }
-  )
-  local_answers("n")  # do not open the browser
-  msgs <- all_messages(git.auth("github.com"))
-  expect_match(msgs, "rejected")
-  expect_true(stored)
-})
-
-test_that("git.auth() reports storage failures with guidance", {
-  withr::local_options(easygit.interactive = TRUE)
-  testthat::local_mocked_bindings(current_credential_helper = function() "manager")
-  testthat::local_mocked_bindings(
-    auth_token = function(host) NULL,
-    store_credential = function(host) stop("no helper"),
-    browse_url = function(url) NULL
-  )
-  local_answers("n")
-  expect_error(quiet(git.auth("github.com")), "credential helper")
 })
 
 test_that("git.auth(method = 'ssh') shows only the public key", {
@@ -281,7 +204,7 @@ test_that("a missing credential store is detected and set up on request", {
   helper <- character()
   set_to <- NULL
   local_answers("2", "n")
-  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "Cancelled")
+  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "Canceled")
   expect_null(set_to)
   local_answers("2", "y")
   msgs <- all_messages(ensure_credential_helper(windows = FALSE))
@@ -299,21 +222,6 @@ test_that("a missing credential store is detected and set up on request", {
 test_that("on Windows a missing credential manager points at the Git installer", {
   testthat::local_mocked_bindings(current_credential_helper = function() character())
   expect_error(quiet(ensure_credential_helper(windows = TRUE)), "Credential Manager")
-})
-
-test_that("git.auth() sets up credential storage before asking for a token", {
-  withr::local_options(easygit.interactive = TRUE)
-  order <- character()
-  testthat::local_mocked_bindings(
-    auth_token = function(host) NULL,
-    ensure_credential_helper = function(...) order <<- c(order, "helper"),
-    store_credential = function(host) order <<- c(order, "store"),
-    browse_url = function(url) NULL,
-    api_user = function(...) list(ok = NA, user = NA_character_)
-  )
-  local_answers("n")
-  quiet(git.auth("github.com"))
-  expect_equal(order, c("helper", "store"))
 })
 
 test_that("git.auth_status() reports the state of credential storage", {
@@ -334,4 +242,325 @@ test_that("git.auth_status() reports the state of credential storage", {
 test_that("current_credential_helper() reads Git's configuration", {
   helpers <- current_credential_helper()
   expect_type(helpers, "character")
+})
+
+# The guided sign-in ----------------------------------------------------------
+
+# A computer where everything works. Override any piece by naming it in `...`.
+# Nothing here can reach a real credential store, the gh CLI, or a browser.
+mock_auth_world <- function(..., env = parent.frame()) {
+  defaults <- list(
+    git_available = function() TRUE,
+    identity_configured = function() TRUE,
+    current_credential_helper = function() "manager",
+    ssh_public_keys = function() character(),
+    repo_hosts = function() character(),
+    gh_cli_token = function(host) NULL,
+    open_token_page = function(host, provider) NULL,
+    auth_token = function(host) list(token = "tok-secret", source = "Git credential manager"),
+    api_user = function(host, provider, token) {
+      list(ok = TRUE, user = "octocat", scopes = c("repo", "workflow"))
+    }
+  )
+  mocks <- utils::modifyList(defaults, list(...))
+  do.call(testthat::local_mocked_bindings, c(mocks, list(.env = env)))
+  withr::local_options(easygit.interactive = TRUE, easygit.providers = NULL, .local_envir = env)
+  invisible(mocks)
+}
+
+# Returns NULL the first time it is asked about a host, then a working token:
+# "nothing stored yet" followed by "stored by the sign-in flow".
+token_after_first_ask <- function(source = "Git credential manager") {
+  asked <- 0L
+  function(host) {
+    asked <<- asked + 1L
+    if (asked == 1L) NULL else list(token = "new-secret", source = source)
+  }
+}
+
+test_that("git.auth_check() is a read-only checklist", {
+  mock_auth_world()
+  chk <- git.auth_check("github.com")
+  expect_s3_class(chk, "tbl_df")
+  expect_equal(chk$id, c("git", "identity", "storage", "token", "valid", "scopes", "ssh"))
+  expect_true(all(chk$ok[chk$required]))
+  out <- paste(capture.output(print(chk)), collapse = "\n")
+  expect_match(out, "signed in as octocat")
+  expect_false(grepl("tok-secret", out, fixed = TRUE))
+  expect_false(any(grepl("tok-secret", unlist(chk), fixed = TRUE)))
+})
+
+test_that("git.auth_check() explains each thing that is missing", {
+  mock_auth_world(
+    git_available = function() FALSE,
+    identity_configured = function() FALSE,
+    current_credential_helper = function() character(),
+    auth_token = function(host) NULL
+  )
+  chk <- git.auth_check("gitlab.com")
+  expect_equal(chk$ok[chk$id %in% c("git", "identity", "storage", "token")], rep(FALSE, 4))
+  expect_true(all(is.na(chk$ok[chk$id %in% c("valid", "scopes")])))
+  out <- paste(capture.output(print(chk)), collapse = "\n")
+  expect_match(out, "git-scm.com")
+  expect_match(out, "git.auth(\"gitlab.com\")", fixed = TRUE)
+})
+
+test_that("a token from an environment variable does not need credential storage", {
+  mock_auth_world(
+    current_credential_helper = function() character(),
+    auth_token = function(host) list(token = "t", source = "environment variable GITLAB_PAT")
+  )
+  chk <- git.auth_check("gitlab.com")
+  expect_false(chk$required[chk$id == "storage"])
+})
+
+test_that("git.auth() stops at once when everything already works", {
+  stored <- FALSE
+  mock_auth_world(store_credential = function(host) stored <<- TRUE)
+  local_answers(NA_character_)  # any question would fail the test
+  out <- capture.output(msgs <- all_messages(res <- git.auth("github.com")))
+  expect_equal(res, "github.com")
+  expect_match(msgs, "all set", ignore.case = TRUE)
+  expect_false(stored)
+  expect_match(paste(out, collapse = ""), "signed in as octocat")
+})
+
+test_that("git.auth() creates a token when there is none, then checks again", {
+  calls <- new.env()
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    open_token_page = function(host, provider) calls$opened <- host,
+    store_credential = function(host) calls$stored <- host
+  )
+  out <- capture.output(msgs <- all_messages(git.auth("github.com")))
+  expect_equal(calls$opened, "github.com")
+  expect_equal(calls$stored, "github.com")
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_match(all_out, "none found")
+  expect_match(all_out, "All set")
+  expect_false(grepl("new-secret", all_out, fixed = TRUE))
+})
+
+test_that("git.auth() offers to reuse the GitHub CLI sign-in instead of a new token", {
+  saved <- NULL
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    gh_cli_token = function(host) "gh-secret",
+    store_token = function(host, user, token) saved <<- list(host = host, user = user, token = token),
+    store_credential = function(host) stop("should not ask for a new token"),
+    open_token_page = function(host, provider) stop("should not open the browser")
+  )
+  local_answers("y")
+  out <- capture.output(msgs <- all_messages(git.auth("github.com")))
+  expect_equal(saved$host, "github.com")
+  expect_equal(saved$user, "octocat")
+  expect_equal(saved$token, "gh-secret")
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_match(all_out, "GitHub CLI")
+  expect_false(grepl("gh-secret", all_out, fixed = TRUE))
+})
+
+test_that("declining the GitHub CLI sign-in falls back to a new token", {
+  opened <- FALSE
+  stored <- FALSE
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    gh_cli_token = function(host) "gh-secret",
+    open_token_page = function(host, provider) opened <<- TRUE,
+    store_credential = function(host) stored <<- TRUE,
+    store_token = function(...) stop("must not copy the gh token after a no")
+  )
+  local_answers("n")
+  quiet(capture.output(git.auth("github.com")))
+  expect_true(opened)
+  expect_true(stored)
+})
+
+test_that("the GitHub CLI sign-in is not offered when it lacks the needed permissions", {
+  stored <- FALSE
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    gh_cli_token = function(host) "gh-weak",
+    api_user = function(host, provider, token) list(ok = TRUE, user = "octocat", scopes = "gist"),
+    store_token = function(...) stop("a token without repo access must not be copied"),
+    store_credential = function(host) stored <<- TRUE
+  )
+  quiet(capture.output(git.auth("github.com")))
+  expect_true(stored)
+})
+
+test_that("git.auth() replaces a token the server rejects", {
+  stored <- FALSE
+  mock_auth_world(
+    api_user = function(host, provider, token) list(ok = FALSE, user = NA_character_, scopes = NA_character_),
+    store_credential = function(host) stored <<- TRUE
+  )
+  out <- capture.output(msgs <- all_messages(git.auth("gitlab.com")))
+  expect_true(stored)
+  expect_match(paste(c(out, msgs), collapse = "\n"), "rejected")
+})
+
+test_that("git.auth() asks for a new token when permissions are missing", {
+  stored <- FALSE
+  mock_auth_world(
+    api_user = function(host, provider, token) {
+      list(ok = TRUE, user = "octocat", scopes = c("gist", "read:org"))
+    },
+    store_credential = function(host) stored <<- TRUE
+  )
+  out <- capture.output(msgs <- all_messages(git.auth("github.com")))
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_match(all_out, "missing: repo")
+  expect_match(all_out, "lacks permissions")
+  expect_true(stored)
+})
+
+test_that("git.auth() collects name and email when Git has none", {
+  set <- NULL
+  configured <- FALSE
+  mock_auth_world(
+    identity_configured = function() configured,
+    git.identity = function(name, email, ...) {
+      set <<- c(name, email)
+      configured <<- TRUE
+    }
+  )
+  local_answers("Ada Lovelace", "ada@example.com")
+  quiet(capture.output(git.auth("github.com")))
+  expect_equal(set, c("Ada Lovelace", "ada@example.com"))
+
+  configured <- FALSE
+  set <- NULL
+  local_answers("Ada", "not-an-email")
+  expect_error(quiet(capture.output(git.auth("github.com"))), "both needed")
+  expect_null(set)
+})
+
+test_that("git.auth() sets up credential storage before it asks for a token", {
+  order <- character()
+  helper <- character()
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    current_credential_helper = function() helper,
+    ensure_credential_helper = function(...) {
+      if (length(helper) == 0) {  # a no-op once storage exists, as in the real function
+        order <<- c(order, "helper")
+        helper <<- "cache"
+      }
+    },
+    store_credential = function(host) order <<- c(order, "store")
+  )
+  quiet(capture.output(git.auth("github.com")))
+  expect_equal(order, c("helper", "store"))
+})
+
+test_that("git.auth() reports a storage failure with guidance", {
+  mock_auth_world(
+    auth_token = function(host) NULL,
+    store_credential = function(host) stop("no helper")
+  )
+  expect_error(quiet(capture.output(git.auth("github.com"))), "credential helper")
+})
+
+test_that("git.auth() cannot fix a missing Git program", {
+  mock_auth_world(git_available = function() FALSE)
+  expect_error(quiet(capture.output(git.auth("github.com"))), "git-scm.com")
+})
+
+test_that("scope_status() judges permissions per provider", {
+  expect_true(scope_status("github", c("repo", "workflow"))$ok)
+  expect_match(scope_status("github", "repo")$detail, "workflow to start workflows")
+  expect_false(scope_status("github", c("gist", "read:org"))$ok)
+  expect_false(scope_status("github", character(0))$ok)         # a token with no scopes at all
+  expect_true(is.na(scope_status("github", NA_character_)$ok))  # fine-grained: cannot tell
+  expect_true(scope_status("gitlab", c("api", "write_repository"))$ok)
+  expect_match(scope_status("gitlab", "api")$detail, "write_repository to push")
+  expect_false(scope_status("gitlab", "read_api")$ok)
+  expect_true(is.na(scope_status("other", "x")$ok))
+})
+
+test_that("api_user() reads token scopes from GitHub's header and GitLab's endpoint", {
+  gh <- httr2::response(
+    status_code = 200,
+    headers = list(`Content-Type` = "application/json", `X-OAuth-Scopes` = "repo, workflow"),
+    body = charToRaw('{"login":"octocat"}')
+  )
+  mock_api(list("GET /user" = gh))
+  expect_equal(api_user("github.com", "github", "t")$scopes, c("repo", "workflow"))
+
+  # Fine-grained tokens send no header: unknown, not "no permissions"
+  mock_api(list("GET /user" = json(list(login = "octocat"))))
+  expect_true(is.na(api_user("github.com", "github", "t")$scopes))
+
+  mock_api(list(
+    "GET /personal_access_tokens/self" = json(list(scopes = list("api", "read_repository"))),
+    "GET /user" = json(list(username = "tanuki"))
+  ))
+  res <- api_user("gitlab.com", "gitlab", "t")
+  expect_equal(res$user, "tanuki")
+  expect_equal(res$scopes, c("api", "read_repository"))
+
+  # An older GitLab without that endpoint
+  mock_api(list(
+    "GET /personal_access_tokens/self" = json(list(message = "404"), status = 404),
+    "GET /user" = json(list(username = "tanuki"))
+  ))
+  expect_true(is.na(api_user("gitlab.com", "gitlab", "t")$scopes))
+})
+
+test_that("open_token_page() uses usethis for github.com and the server's page otherwise", {
+  withr::local_options(easygit.interactive = TRUE, easygit.use_usethis = FALSE)
+  opened <- NULL
+  testthat::local_mocked_bindings(browse_url = function(url) opened <<- url)
+  local_answers("y")
+  quiet(open_token_page("github.com", "github"))
+  expect_match(opened, "github.com/settings/tokens/new")
+
+  local_answers("y")
+  quiet(open_token_page("git.corp.com", "gitlab"))
+  expect_match(opened, "git.corp.com/-/user_settings/personal_access_tokens")
+
+  local_answers("n")
+  msgs <- all_messages(open_token_page("git.corp.com", "gitlab"))
+  expect_match(msgs, "Open this yourself")
+  msgs <- all_messages(open_token_page("git.corp.com", "other"))
+  expect_match(msgs, "account settings")
+
+  skip_if_not_installed("usethis")
+  withr::local_options(easygit.use_usethis = TRUE)
+  used <- NULL
+  testthat::local_mocked_bindings(
+    create_github_token = function(scopes, description, ...) used <<- scopes,
+    .package = "usethis"
+  )
+  local_answers("y")
+  quiet(open_token_page("github.com", "github"))
+  expect_true(all(c("repo", "workflow") %in% used))
+})
+
+test_that("gh_cli_token() returns a token string or NULL, never an error", {
+  tok <- gh_cli_token("no-such-host.invalid")
+  expect_true(is.null(tok) || (is.character(tok) && length(tok) == 1))
+})
+
+test_that("git.auth() with no host uses the project's server, or offers a menu", {
+  stored <- NULL
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    store_credential = function(host) stored <<- host,
+    repo_hosts = function() "gitlab.example.com"
+  )
+  msgs <- all_messages(capture.output(git.auth()))
+  expect_equal(stored, "gitlab.example.com")
+  expect_match(msgs, "server of this project")
+
+  # No project: pick from the list (github.com is #1)
+  stored <- NULL
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    store_credential = function(host) stored <<- host
+  )
+  local_answers("1")
+  quiet(capture.output(git.auth()))
+  expect_equal(stored, "github.com")
 })

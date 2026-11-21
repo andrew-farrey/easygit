@@ -3,7 +3,7 @@
 #' One vocabulary for both providers. easygit works out which one you use from
 #' the repository's remote, so the same commands work on gitlab.com, a
 #' self-hosted GitLab, github.com and GitHub Enterprise. Everything returns
-#' tibbles you can analyse; provider-specific detail is preserved in the `raw`
+#' tibbles you can analyze; provider-specific detail is preserved in the `raw`
 #' list-column.
 #'
 #' * `git.ci.status()` shows the latest pipeline (GitLab) or workflow run
@@ -19,7 +19,7 @@
 #' GitLab, or `repo` and `workflow` on GitHub.
 #'
 #' @section Statuses:
-#' Provider statuses are normalised to `"success"`, `"failed"`, `"running"`,
+#' Provider statuses are normalized to `"success"`, `"failed"`, `"running"`,
 #' `"pending"`, `"canceled"`, `"skipped"`, `"manual"` or `"other"`. The
 #' provider's own value is kept in `raw_status`.
 #'
@@ -27,7 +27,7 @@
 #' @param run A pipeline / run id (see [git.ci.history()]). `NULL` means the
 #'   latest one on `branch`.
 #' @param n How many to list.
-#' @param status Only pipelines with this (normalised) status, for example
+#' @param status Only pipelines with this (normalized) status, for example
 #'   `"failed"`.
 #' @param job A job id or job name. `NULL` picks the first failed job, or the
 #'   last job if none failed.
@@ -268,7 +268,7 @@ print.easygit_ci_jobs <- function(x, ...) {
   invisible(x)
 }
 
-# Strip terminal colours, GitLab section markers and GitHub timestamps.
+# Strip terminal colors, GitLab section markers and GitHub timestamps.
 clean_log <- function(text) {
   text <- gsub("\033\\[[0-9;?]*[ -/]*[@-~]", "", text)
   text <- gsub("section_(start|end):[0-9]+:[A-Za-z0-9_.-]+(\\[[^]]*\\])?\r?", "", text)

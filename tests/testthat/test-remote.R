@@ -59,7 +59,7 @@ test_that("force pushing needs a double confirmation", {
   expect_error(quiet(git.push(force = TRUE, repo = repo)), "needs a human")
 
   local_answers("y", "wrong")
-  expect_error(quiet(git.push(force = TRUE, repo = repo)), "Cancelled")
+  expect_error(quiet(git.push(force = TRUE, repo = repo)), "Canceled")
 
   local_answers("y", "I understand")
   quiet(git.push(force = TRUE, repo = repo))

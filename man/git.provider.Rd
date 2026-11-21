@@ -15,7 +15,7 @@ git.provider(host, provider = c("gitlab", "github"))
 Invisibly, the named vector of registered hosts.
 }
 \description{
-easygit recognises \verb{github.*} and \verb{gitlab.*} host names automatically. For an
+easygit recognizes \verb{github.*} and \verb{gitlab.*} host names automatically. For an
 internal server with an unrelated name (for example \code{git.mycompany.com}) it
 probes the server's API the first time it is needed. If that does not work
 (a VPN is down, or the server blocks anonymous requests) tell easygit once

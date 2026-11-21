@@ -12,7 +12,7 @@
 #'
 #' @return A tibble with one row per changed file and columns `file`,
 #'   `additions` and `deletions`. The full patch text is attached as the
-#'   `patch` attribute and shown (with colour) when the result is printed.
+#'   `patch` attribute and shown (with color) when the result is printed.
 #'   New files that Git is not tracking yet do not appear in diffs; use
 #'   [git.status()] to see them.
 #' @family information

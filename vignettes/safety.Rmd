@@ -15,9 +15,9 @@ repo <- git.sandbox(remote = TRUE)
 knitr::opts_knit$set(root.dir = repo)
 ```
 
-Git is powerful and unforgiving. easygit's defaults lean toward caution: it
-never silently overwrites history, discards changes, or resolves conflicts.
-This page lists every safeguard so you know what to expect.
+Git can lose work in ways that are hard to undo, so easygit is cautious by
+default. It never silently overwrites history, discards changes, or resolves
+conflicts. This page describes each safeguard so you know what to expect.
 
 ## 1. Preview before consequential actions
 

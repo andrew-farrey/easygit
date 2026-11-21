@@ -119,7 +119,7 @@ git.ci.logs()                      # first failed job, last 100 lines
 git.ci.logs(job = "unit-tests", tail = NULL)   # a named job, everything
 ```
 
-Colour codes, GitLab section markers and GitHub timestamps are stripped.
+Color codes, GitLab section markers and GitHub timestamps are stripped.
 
 ### The rest of the vocabulary
 
@@ -133,7 +133,7 @@ git.ci.artifacts(to = "artifacts")     # download it (never overwrites)
 
 Everything is a tibble, so ordinary analysis works:
 
-```{r ci-analyse}
+```{r ci-analyze}
 library(dplyr)
 git.ci.history(n = 50) |>
   count(status)
@@ -146,7 +146,7 @@ git.ci.jobs() |>
 The provider's own fields are kept in the `raw` list-column when you need
 something easygit does not surface.
 
-### Starting, retrying and cancelling
+### Starting, retrying and canceling
 
 These change things on the server, and a pipeline may deploy, so easygit asks
 first. In scripts they refuse unless you pass `confirm = FALSE`.
@@ -222,7 +222,7 @@ git.browse("mrs")
 * **Subgroups.** `team/subgroup/project` works; easygit encodes the path
   correctly.
 * **Custom ports.** HTTPS addresses such as `https://host:8443/team/project` are
-  honoured. SSH ports in `ssh://` remotes are not used for the API.
+  honored. SSH ports in `ssh://` remotes are not used for the API.
 * **Certificates.** Servers with a private certificate authority need the CA
   to be trusted by your system (or set `CURL_CA_BUNDLE`), as for any HTTPS
   tool.

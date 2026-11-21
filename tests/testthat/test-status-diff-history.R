@@ -55,7 +55,7 @@ test_that("git.status() reports unpushed commits and divergence", {
   expect_output(print(st), "1 local commit not pushed")
 })
 
-test_that("git.diff() summarises changes in a tibble and keeps the patch", {
+test_that("git.diff() summarizes changes in a tibble and keeps the patch", {
   repo <- local_repo()
   write_file(repo, "README.md", c("one", "two", "three"))
 

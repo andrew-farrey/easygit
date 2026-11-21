@@ -46,7 +46,7 @@ git.ci.artifacts(
 
 \item{branch}{Branch to look at. \code{NULL} means the branch you are on.}
 
-\item{status}{Only pipelines with this (normalised) status, for example
+\item{status}{Only pipelines with this (normalized) status, for example
 \code{"failed"}.}
 
 \item{repo}{Path to the repository.}
@@ -76,7 +76,7 @@ attribute.
 One vocabulary for both providers. easygit works out which one you use from
 the repository's remote, so the same commands work on gitlab.com, a
 self-hosted GitLab, github.com and GitHub Enterprise. Everything returns
-tibbles you can analyse; provider-specific detail is preserved in the \code{raw}
+tibbles you can analyze; provider-specific detail is preserved in the \code{raw}
 list-column.
 }
 \details{
@@ -96,7 +96,7 @@ GitLab, or \code{repo} and \code{workflow} on GitHub.
 }
 \section{Statuses}{
 
-Provider statuses are normalised to \code{"success"}, \code{"failed"}, \code{"running"},
+Provider statuses are normalized to \code{"success"}, \code{"failed"}, \code{"running"},
 \code{"pending"}, \code{"canceled"}, \code{"skipped"}, \code{"manual"} or \code{"other"}. The
 provider's own value is kept in \code{raw_status}.
 }

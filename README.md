@@ -6,7 +6,7 @@
 **Version control from the R console. No terminal, no Git GUI.**
 
 easygit gives routine Git (and GitHub / GitLab) a small, memorable vocabulary of
-`git.` commands. They print readable output, return tibbles you can analyse,
+`git.` commands. They print readable output, return tibbles you can analyze,
 and refuse to silently lose your work.
 
 ```r
@@ -98,7 +98,7 @@ git.commit_push("Add analysis", repo = repo)
 
 Everything is discoverable from the console: type `git.` and press Tab.
 
-## Safety is a feature
+## Safety
 
 - **Commits stay local until you push**, and every message says which is which.
 - **Secrets are protected.** `.Renviron`, `.env`, `.Rhistory`, private keys and
@@ -145,7 +145,8 @@ See `vignette("gitlab-ci")`.
 ## Authentication
 
 ```r
-git.auth()                      # uses this project's server, or offers a list
+git.auth_check()                # what is set up? changes nothing
+git.auth()                      # checks, then fixes only what is missing
 git.auth("gitlab.com")          # GitLab
 git.auth("git.mycompany.com")   # enterprise / self-hosted
 git.auth_status()               # what is connected, and does it still work?

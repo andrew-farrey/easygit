@@ -17,15 +17,15 @@ test_that("confirm_action refuses to run unattended without confirm = FALSE", {
   expect_error(confirm_action("delete everything"), "needs a human")
 })
 
-test_that("confirm_action honours yes and no", {
+test_that("confirm_action honors yes and no", {
   local_answers("y")
   expect_no_error(quiet(confirm_action("do a thing")))
 
   local_answers("n")
-  expect_error(quiet(confirm_action("do a thing")), "Cancelled")
+  expect_error(quiet(confirm_action("do a thing")), "Canceled")
 
   local_answers("")
-  expect_error(quiet(confirm_action("do a thing")), "Cancelled")
+  expect_error(quiet(confirm_action("do a thing")), "Canceled")
 })
 
 test_that("level 2 confirmation needs the typed phrase", {
@@ -33,10 +33,10 @@ test_that("level 2 confirmation needs the typed phrase", {
   expect_no_error(quiet(confirm_action("rewrite history", level = 2L)))
 
   local_answers("y", "sure")
-  expect_error(quiet(confirm_action("rewrite history", level = 2L)), "Cancelled")
+  expect_error(quiet(confirm_action("rewrite history", level = 2L)), "Canceled")
 
   local_answers("n")
-  expect_error(quiet(confirm_action("rewrite history", level = 2L)), "Cancelled")
+  expect_error(quiet(confirm_action("rewrite history", level = 2L)), "Canceled")
 })
 
 test_that("fmt_ago gives friendly relative times", {
