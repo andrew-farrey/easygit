@@ -11,7 +11,21 @@ First development release.
   `git.rebase()`; stashing with `git.stash()`, `git.stash_list()`,
   `git.stash_pop()`, `git.stash_drop()`.
 * Authentication for GitHub, GitLab and enterprise hosts over HTTPS and SSH:
-  `git.auth()`, `git.auth_status()`, `git.auth_remove()`.
+  `git.auth()`, `git.auth_status()`, `git.auth_remove()`. With no `host`,
+  `git.auth()` uses the server of the project's remote, or offers a list.
+* CI/CD for GitLab CI and GitHub Actions through one vocabulary:
+  `git.ci.status()`, `git.ci.history()`, `git.ci.jobs()`, `git.ci.logs()`,
+  `git.ci.errors()`, `git.ci.artifacts()`, and confirmed `git.ci.run()`,
+  `git.ci.retry()`, `git.ci.cancel()`.
+* Merge requests (GitLab) and pull requests (GitHub): `git.mr()`,
+  `git.mr_new()`, `git.mr_merge()`, `git.mr_close()`, with `git.pr*()` aliases.
+* The provider is detected from the project's remote, including self-hosted
+  servers (probed, then remembered). With remotes on several servers easygit
+  asks which to use (`git.remote_use()`); `git.provider()` declares a host
+  GitLab or GitHub. `git.project()` and `git.browse()` show or open the
+  project on the server.
+* `git.push()` now defaults to `origin` rather than the alphabetically first
+  remote when a new branch has no upstream.
 * Safety rails: confirmation (and double confirmation) for destructive
   actions, secret-file protection when staging, no silent merges or conflict
   resolution.

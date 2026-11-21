@@ -96,6 +96,8 @@ git.commit_push("Add analysis", repo = repo)
 | Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
 | Throw away edits (asks first)        | `git.discard()`                       |
 | Sign in                              | `git.auth()`, `git.auth_status()`     |
+| Check CI / why it failed             | `git.ci.status()`, `git.ci.errors()`  |
+| Open / merge a merge request         | `git.mr_new("title")`, `git.mr_merge(id)` |
 | Start or download a repository       | `git.init()`, `git.clone("url")`      |
 
 Everything is discoverable from the console: type `git.` and press Tab.
@@ -115,13 +117,42 @@ Everything is discoverable from the console: type `git.` and press Tab.
 - **Credentials never touch your project.** Tokens go to your operating
   system's credential manager and are never printed.
 
+## GitLab, GitHub and CI/CD
+
+easygit reads the project's remote and works out whether it is **GitLab**
+(gitlab.com or your organization's server) or **GitHub**, so the same commands
+work on either. If a project has remotes on both, it asks which to use.
+
+```r
+git.ci.status()      # is my branch green?
+git.ci.errors()      # why not? error lines from every failed job
+git.ci.logs()        # a job's log, cleaned up
+git.ci.history()     # recent pipelines / runs, as a tibble
+git.ci.jobs()        # jobs by stage, with durations
+git.ci.artifacts()   # list or download build artifacts
+git.ci.retry()       # re-run failed jobs (asks first)
+
+git.mr()                          # merge requests (GitLab) / pull requests (GitHub)
+git.mr_new("Add trend figure")    # open one from this branch (asks first)
+git.mr_merge(12, squash = TRUE)   # merge it (asks first)
+```
+
+```
+✖ Pipeline 4812 FAILED on feature/trend (a1b2c3d) 4 min ago
+  Jobs: 3 success, 1 failed, 1 skipped
+  ✖ unit-tests (test)
+  Why? git.ci.errors()   Full log: git.ci.logs()
+```
+
+See `vignette("gitlab-ci")`.
+
 ## Authentication
 
 ```r
-git.auth()                  # GitHub: opens the token page, stores it safely
-git.auth("gitlab.com")      # GitLab
+git.auth()                      # uses this project's server, or offers a list
+git.auth("gitlab.com")          # GitLab
 git.auth("git.mycompany.com")   # enterprise / self-hosted
-git.auth_status()           # what is connected, and does it still work?
+git.auth_status()               # what is connected, and does it still work?
 ```
 
 For CI and scheduled jobs, set `GITHUB_PAT` or `GITLAB_PAT` in the
@@ -135,19 +166,22 @@ it with `options(easygit.quiet = TRUE)`.
 
 ## Status
 
-easygit is young. Today it covers the core local workflow, collaboration with
-remotes, branches, merging, stashing and authentication, with an extensive
-test suite built on synthetic repositories and mocked API responses.
+easygit is young. It covers the core local workflow, collaboration with
+remotes, branches, merging, stashing, authentication, GitLab CI and GitHub
+Actions, and merge / pull requests, with an extensive test suite built on
+synthetic repositories and mocked API responses.
 
-**Coming next:** CI/CD interrogation for GitHub Actions and GitLab CI
-(`git.ci.status()`, `git.ci.history()`, `git.ci.jobs()`, `git.ci.logs()`,
-`git.ci.errors()`, `git.ci.artifacts()`, plus triggering, retrying and
-cancelling pipelines), pull / merge request helpers, tags and an interactive
-conflict helper.
+The server-side features (CI, merge requests) are tested against hand-written
+mock responses modelled on the GitLab and GitHub API documentation, **not yet
+against a live server**. Please report anything that behaves differently on
+yours.
+
+**Not yet:** tags and releases, issues, and an interactive conflict helper.
 
 ## Learn more
 
 - `vignette("easygit")`: a beginner's guide
 - `vignette("collaboration")`: branches, merging and conflicts
 - `vignette("authentication")`: signing in to GitHub, GitLab and enterprise hosts
+- `vignette("gitlab-ci")`: GitLab, merge requests and CI/CD
 - `vignette("safety")`: how easygit protects your work

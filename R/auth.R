@@ -27,7 +27,10 @@
 #' variables above instead of calling `git.auth()`.
 #'
 #' @param host Server name, such as `"github.com"`, `"gitlab.com"` or
-#'   `"git.mycompany.com"`.
+#'   `"git.mycompany.com"`. Leave it out and easygit uses the server of the
+#'   current project's remote; if the project has none (or you want a
+#'   different server) it shows a list of the servers it knows about,
+#'   including GitHub and GitLab, and lets you choose or type another.
 #' @param method `"https"` (token, the default and easiest) or `"ssh"`.
 #' @param check If `TRUE`, ask the provider whether the credential works. This
 #'   makes one small web request per host.
@@ -49,19 +52,18 @@
 #' git.auth("git.mycompany.com")    # self-hosted
 #' git.auth_remove("github.com")
 #' }
-git.auth <- function(host = "github.com", method = c("https", "ssh"), check = TRUE) {
+git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE) {
   method <- rlang::arg_match(method)
-  host <- clean_host(host)
-  provider <- provider_for(host)
-  vars <- token_env_vars(provider)
 
   if (!is_interactive()) {
     cli::cli_abort(c(
       "Signing in needs a person at the keyboard.",
-      "i" = "In scripts, CI or scheduled jobs, set {.envvar {vars[1]}} to a personal access token instead.",
+      "i" = "In scripts, CI or scheduled jobs, set {.envvar GITHUB_PAT} (GitHub) or {.envvar GITLAB_PAT} (GitLab) to a personal access token instead.",
       "i" = "Then check with {.code git.auth_status()}."
     ))
   }
+  host <- if (is.null(host)) pick_auth_host() else clean_host(host)
+  provider <- resolve_provider(host, probe = isTRUE(check))
 
   cli::cli_h1("Sign in to {host}")
   if (method == "ssh") {
@@ -138,14 +140,15 @@ git.auth <- function(host = "github.com", method = c("https", "ssh"), check = TR
 #' @export
 git.auth_status <- function(host = NULL, check = TRUE) {
   hosts <- if (is.null(host)) {
-    unique(c("github.com", "gitlab.com", repo_hosts(), getOption("easygit.hosts")))
+    unique(c("github.com", "gitlab.com", repo_hosts(), names(getOption("easygit.providers", character())),
+      getOption("easygit.hosts")))
   } else {
     clean_host(host)
   }
   has_ssh <- length(ssh_public_keys()) > 0
   rows <- lapply(hosts, function(h) {
-    provider <- provider_for(h)
     tok <- auth_token(h)
+    provider <- resolve_provider(h, probe = !is.null(tok) && isTRUE(check))
     valid <- NA
     user <- NA_character_
     if (!is.null(tok) && isTRUE(check)) {
@@ -189,8 +192,8 @@ print.easygit_auth <- function(x, ...) {
 
 #' @rdname git.auth
 #' @export
-git.auth_remove <- function(host = "github.com", confirm = TRUE) {
-  host <- clean_host(host)
+git.auth_remove <- function(host = NULL, confirm = TRUE) {
+  host <- if (is.null(host)) pick_auth_host(only_signed_in = TRUE) else clean_host(host)
   tok <- auth_token(host)
   if (is.null(tok)) {
     cli::cli_alert_info("No credential found for {host}. Nothing to remove.")
@@ -215,6 +218,37 @@ git.auth_remove <- function(host = "github.com", confirm = TRUE) {
 }
 
 # Internals --------------------------------------------------------------------
+
+# Which server do you mean? Use the project's own remote when it is
+# unambiguous; otherwise offer the servers easygit knows about.
+pick_auth_host <- function(only_signed_in = FALSE, call = rlang::caller_env()) {
+  from_repo <- repo_hosts()
+  if (length(from_repo) == 1 && !only_signed_in) {
+    cli::cli_alert_info("Using {.field {from_repo}}, the server of this project's remote.")
+    return(from_repo)
+  }
+  known <- unique(c(from_repo, "github.com", "gitlab.com", names(getOption("easygit.providers", character())),
+    getOption("easygit.hosts")))
+  if (only_signed_in) {
+    known <- known[vapply(known, function(h) !is.null(auth_token(h)), logical(1))]
+    if (length(known) == 0) {
+      cli::cli_abort("You are not signed in to any server easygit knows about.", call = call)
+    }
+    if (length(known) == 1) {
+      return(known)
+    }
+  }
+  options <- c(known, "Another server...")
+  n <- choose_option("Which server?", options, call = call)
+  if (n <= length(known)) {
+    return(known[n])
+  }
+  other <- clean_host(read_answer("Server name (for example git.mycompany.com): "))
+  if (!nzchar(other)) {
+    cli::cli_abort("Cancelled. Nothing was changed.", call = call)
+  }
+  other
+}
 
 clean_host <- function(host) {
   host <- tolower(trimws(host))

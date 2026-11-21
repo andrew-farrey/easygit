@@ -51,7 +51,7 @@ git.push <- function(remote = NULL, force = FALSE, confirm = TRUE, repo = ".") {
       "i" = "Add one with {.code git.remote_add(\"https://github.com/<you>/<repo>.git\")}."
     ))
   }
-  target <- remote %||% (if (is.na(info$remote)) remotes$name[1] else info$remote)
+  target <- remote %||% default_remote(info, remotes)
 
   has_upstream <- !is.na(info$upstream)
   if (has_upstream) {
@@ -106,7 +106,7 @@ git.fetch <- function(remote = NULL, repo = ".") {
       "i" = "Add one with {.code git.remote_add(\"<url>\")}."
     ))
   }
-  target <- remote %||% (if (is.na(info$remote)) remotes$name[1] else info$remote)
+  target <- remote %||% default_remote(info, remotes)
   tryCatch(
     gert::git_fetch(remote = target, verbose = FALSE, repo = root),
     error = function(e) explain_error(e, "check the remote for updates")
@@ -182,6 +182,15 @@ git.pull <- function(merge = FALSE, remote = NULL, repo = ".") {
   }
   cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}}.")
   invisible(TRUE)
+}
+
+# The branch's own remote if it has one, else "origin", else the first listed
+# (Git lists remotes alphabetically, so "first" alone could be the wrong server).
+default_remote <- function(info, remotes) {
+  if (!is.na(info$remote)) {
+    return(info$remote)
+  }
+  if ("origin" %in% remotes$name) "origin" else remotes$name[1]
 }
 
 fetch_quietly <- function(root, remote) {

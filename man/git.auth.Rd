@@ -6,15 +6,18 @@
 \alias{git.auth_remove}
 \title{Sign in to GitHub or GitLab}
 \usage{
-git.auth(host = "github.com", method = c("https", "ssh"), check = TRUE)
+git.auth(host = NULL, method = c("https", "ssh"), check = TRUE)
 
 git.auth_status(host = NULL, check = TRUE)
 
-git.auth_remove(host = "github.com", confirm = TRUE)
+git.auth_remove(host = NULL, confirm = TRUE)
 }
 \arguments{
 \item{host}{Server name, such as \code{"github.com"}, \code{"gitlab.com"} or
-\code{"git.mycompany.com"}.}
+\code{"git.mycompany.com"}. Leave it out and easygit uses the server of the
+current project's remote; if the project has none (or you want a
+different server) it shows a list of the servers it knows about,
+including GitHub and GitLab, and lets you choose or type another.}
 
 \item{method}{\code{"https"} (token, the default and easiest) or \code{"ssh"}.}
 
@@ -68,5 +71,9 @@ git.auth("gitlab.com")
 git.auth("git.mycompany.com")    # self-hosted
 git.auth_remove("github.com")
 }
+}
+\seealso{
+Other authentication:
+\code{\link[=git.provider]{git.provider()}}
 }
 \concept{authentication}

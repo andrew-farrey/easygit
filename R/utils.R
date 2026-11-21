@@ -146,6 +146,32 @@ ask_yes_no <- function(question) {
   }
 }
 
+# Let a person pick one of several options by number. Returns the index.
+choose_option <- function(question, options, call = rlang::caller_env()) {
+  if (!is_interactive()) {
+    cli::cli_abort(
+      c(
+        "{question}",
+        "i" = "Options: {.val {options}}. Name one explicitly, because nobody is here to ask."
+      ),
+      call = call
+    )
+  }
+  cli::cat_line(cli::style_bold(question))
+  cli::cat_line(paste0("  ", seq_along(options), ": ", options))
+  repeat {
+    ans <- trimws(read_answer("Number (blank to cancel): "))
+    if (!nzchar(ans)) {
+      cli::cli_abort("Cancelled. Nothing was changed.", call = call)
+    }
+    n <- suppressWarnings(as.integer(ans))
+    if (!is.na(n) && n >= 1 && n <= length(options)) {
+      return(n)
+    }
+    cli::cli_alert_info("Please type a number from 1 to {length(options)}.")
+  }
+}
+
 # Ask before doing something that destroys or rewrites work.
 #   level 1: a yes/no question.
 #   level 2: yes/no, then type a phrase (for history rewrites and mass discards).

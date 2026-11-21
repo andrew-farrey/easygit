@@ -26,6 +26,7 @@ Imports:
     utils,
     withr
 Suggests:
+    jsonlite,
     knitr,
     rmarkdown,
     testthat (>= 3.2.0)

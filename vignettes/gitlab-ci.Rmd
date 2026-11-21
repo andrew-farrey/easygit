@@ -1,0 +1,245 @@
+---
+title: "GitLab, merge requests and CI/CD"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GitLab, merge requests and CI/CD}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+easygit works the same way on **GitLab** (gitlab.com or your organization's
+own server) and **GitHub** (github.com or Enterprise). This guide covers the
+parts that talk to the server rather than to your local repository: signing in,
+pipelines, and merge requests. The chunks are not run when the vignette is
+built, because they need a real server.
+
+## It works out the provider for you
+
+You do not tell easygit "this is GitLab". It reads the address of the
+project's Git remote.
+
+```{r detect}
+git.remote()
+#>   name   url
+#> 1 origin https://git.mycompany.com/analytics/cohort-study.git
+```
+
+| Remote address looks like | easygit decides |
+|---|---|
+| `github.com`, or a host containing `github` | GitHub |
+| `gitlab.com`, or a host containing `gitlab` | GitLab |
+| anything else, such as `git.mycompany.com` | It asks the server (one small request, remembered) |
+
+If the server cannot be asked (you are off the VPN, or it blocks anonymous
+requests), tell easygit once:
+
+```{r provider}
+git.provider("git.mycompany.com", "gitlab")
+```
+
+and add the `options(easygit.providers = ...)` line it prints to your
+`.Rprofile` to make it permanent.
+
+### Both GitHub and GitLab in one project
+
+Some projects have a remote on each, for example your company's GitLab as
+`origin` and a public mirror on GitHub. easygit asks which to use, once, and
+remembers for the session:
+
+```{r both}
+git.ci.status()
+#> Which remote should easygit use for this project?
+#>   1: github  (github.com / github)
+#>   2: origin  (git.mycompany.com / gitlab)
+#> Number (blank to cancel): 2
+#> ✔ Using origin for this session. Change it with git.remote_use().
+```
+
+Choose directly with `git.remote_use("origin")`, or for a single call with the
+`remote` argument: `git.ci.status(remote = "github")`. In scripts nobody can be
+asked, so easygit uses the branch's own remote (normally `origin`) and says so.
+
+## Signing in to your GitLab
+
+```{r auth}
+git.auth()                       # uses this project's server if it has a remote
+git.auth("git.mycompany.com")    # or name the server
+```
+
+With no host, `git.auth()` uses the server of the current project's remote. If
+the project has none, it shows a list (GitHub, GitLab, any server you have used)
+and lets you pick or type another.
+
+The token page opens with the right permissions pre-selected. For everything
+in this guide your GitLab token needs the **`api`** scope. A read-only token
+(`read_api`) can list pipelines, jobs, logs and merge requests but cannot start,
+retry, cancel or merge anything. On GitHub use `repo` and `workflow`.
+
+```{r status}
+git.auth_status()
+#> ✔ github.com: signed in as octocat (Git credential manager)
+#> ✔ git.mycompany.com: signed in as afarrey (Git credential manager)
+```
+
+See `vignette("authentication")` for details, including tokens in environment
+variables for scheduled jobs.
+
+## CI/CD: is my branch green?
+
+```{r ci-status}
+git.ci.status()
+#> ✖ Pipeline 4812 FAILED on feature/trend (a1b2c3d) 4 min ago
+#>   https://git.mycompany.com/analytics/cohort-study/-/pipelines/4812
+#>   Jobs: 3 success, 1 failed, 1 skipped
+#>   ✖ unit-tests (test)
+#>   Why? git.ci.errors()   Full log: git.ci.logs()
+```
+
+### Why did it fail?
+
+Reading raw CI logs is slow. `git.ci.errors()` pulls the error lines out of every
+failed job (and ignores harmless ones such as `0 errors`):
+
+```{r ci-errors}
+git.ci.errors()
+#> ✖ unit-tests (test)
+#>      41 -- 1. Failure (test-cohort.R:27:3): ages are filtered --
+#>      42 Expected 18 to equal 21.
+#>      58 ERROR: Job failed: exit code 1
+```
+
+When you need the whole story:
+
+```{r ci-logs}
+git.ci.logs()                      # first failed job, last 100 lines
+git.ci.logs(job = "unit-tests", tail = NULL)   # a named job, everything
+```
+
+Colour codes, GitLab section markers and GitHub timestamps are stripped.
+
+### The rest of the vocabulary
+
+```{r ci-more}
+git.ci.history(n = 10)                 # recent pipelines on this branch
+git.ci.history(status = "failed")      # only the failures
+git.ci.jobs()                          # jobs grouped by stage, with durations
+git.ci.artifacts()                     # what did the pipeline produce?
+git.ci.artifacts(to = "artifacts")     # download it (never overwrites)
+```
+
+Everything is a tibble, so ordinary analysis works:
+
+```{r ci-analyse}
+library(dplyr)
+git.ci.history(n = 50) |>
+  count(status)
+
+git.ci.jobs() |>
+  arrange(desc(duration)) |>
+  select(name, stage, duration)
+```
+
+The provider's own fields are kept in the `raw` list-column when you need
+something easygit does not surface.
+
+### Starting, retrying and cancelling
+
+These change things on the server, and a pipeline may deploy, so easygit asks
+first. In scripts they refuse unless you pass `confirm = FALSE`.
+
+```{r ci-run}
+git.ci.run()                                   # new pipeline for this branch
+git.ci.run("main", variables = c(DEPLOY = "false"))
+git.ci.retry()                                 # re-run the failed jobs
+git.ci.cancel()                                # stop a running pipeline
+```
+
+On GitHub, `git.ci.run()` needs the workflow (`git.ci.run(workflow = "ci.yml")`)
+because only workflows with a `workflow_dispatch` trigger can be started by hand.
+
+### A project you have not cloned
+
+```{r ci-remote}
+git.ci.status(remote = "https://git.mycompany.com/analytics/other-project")
+```
+
+## Merge requests
+
+GitLab calls them merge requests (`!12`); GitHub calls them pull requests
+(`#12`). easygit uses one vocabulary, and `git.pr*()` are aliases for people who
+think in GitHub terms.
+
+```{r mr}
+git.mr()                          # open merge requests
+#> !12    opened  Add trend figure  (feature/trend -> main, ada)
+#> !11    opened  [draft] Cleanup   (cleanup -> main, grace)
+
+git.push()                        # the branch must be on the server first
+git.mr_new("Add trend figure", description = "Closes the plotting task.")
+git.mr_new("Early draft", draft = TRUE)
+
+git.mr_merge(12)                  # asks first
+git.mr_merge(12, squash = TRUE, delete_branch = TRUE)
+git.mr_close(11)
+```
+
+Opening, merging and closing notify other people and change shared branches, so
+each asks for confirmation. After a merge on the server, run `git.pull()` to
+bring it into your copy.
+
+A typical loop:
+
+```{r loop}
+git.branch_new("feature/trend")
+# ... edit ...
+git.commit_push("Add trend figure")
+git.mr_new("Add trend figure")
+git.ci.status()                 # wait for green
+git.ci.errors()                 # red? see why, fix, then:
+git.commit_push("Fix age filter")
+git.ci.status()
+git.mr_merge(12, squash = TRUE)
+git.switch("main"); git.pull()
+```
+
+## Other server operations
+
+```{r project}
+git.project()        # default branch, visibility, URL
+git.browse()         # open the project in your browser
+git.browse("pipelines")
+git.browse("mrs")
+```
+
+## Self-hosted notes
+
+* **VPN.** Internal servers often need one. A failed request says so ("Could not
+  reach ..., check your connection or VPN").
+* **Subgroups.** `team/subgroup/project` works; easygit encodes the path
+  correctly.
+* **Custom ports.** HTTPS addresses such as `https://host:8443/team/project` are
+  honoured. SSH ports in `ssh://` remotes are not used for the API.
+* **Certificates.** Servers with a private certificate authority need the CA
+  to be trusted by your system (or set `CURL_CA_BUNDLE`), as for any HTTPS
+  tool.
+* **Permissions.** A `403` means the token lacks a scope, or your organization
+  requires you to authorize it (SSO). A `404` on a private project usually means
+  no access, since private projects look missing without it.
+
+## Command summary
+
+| Task | GitLab and GitHub |
+|---|---|
+| Latest pipeline | `git.ci.status()` |
+| Why it failed | `git.ci.errors()` |
+| Recent pipelines | `git.ci.history()` |
+| Jobs / log | `git.ci.jobs()`, `git.ci.logs()` |
+| Artifacts | `git.ci.artifacts()` |
+| Start / retry / cancel | `git.ci.run()`, `git.ci.retry()`, `git.ci.cancel()` |
+| List / open / merge / close | `git.mr()`, `git.mr_new()`, `git.mr_merge()`, `git.mr_close()` |
+| Project info / browser | `git.project()`, `git.browse()` |
+| Which remote / which kind of server | `git.remote_use()`, `git.provider()` |

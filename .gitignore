@@ -5,3 +5,4 @@
 .httr-oauth
 docs/
 inst/doc
+.claude/

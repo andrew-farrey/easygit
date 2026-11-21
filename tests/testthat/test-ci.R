@@ -1,0 +1,320 @@
+gitlab_ci_routes <- function(failed_log = NULL) {
+  list(
+    "GET /pipelines/101/jobs" = json(list(
+      gl_job(1, "lint", "check", "success"),
+      gl_job(2, "unit-tests", "test", "failed", artifact = "report.zip"),
+      gl_job(3, "flaky-e2e", "test", "failed", allow_failure = TRUE),
+      gl_job(4, "deploy", "deploy", "skipped")
+    )),
+    "GET /jobs/2/trace" = text_response(failed_log %||% paste(
+      "\033[0KRunning with gitlab-runner",
+      "section_start:1700000000:step_script\r\033[0Kstep_script",
+      "\033[32;1m$ Rscript -e 'devtools::test()'\033[0;m",
+      "-- Failed --",
+      "-- 1. Failure (test-commit.R:12:3): commit saves files --",
+      "Expected 2 to equal 3.",
+      "\033[31;1mERROR: Job failed: exit code 1\033[0;m",
+      "section_end:1700000001:step_script\r",
+      "[ FAIL 1 | WARN 0 | SKIP 0 | PASS 40 ]",
+      "0 errors | 0 warnings",
+      sep = "\n"
+    )),
+    "GET /jobs/3/trace" = text_response("flaky thing\nError: timeout\n"),
+    "GET /pipelines" = json(list(gl_pipeline(101, 7, "failed"), gl_pipeline(100, 6, "success")))
+  )
+}
+
+test_that("git.ci.history() lists GitLab pipelines as a normalised tibble", {
+  repo <- local_provider_repo()
+  seen <- mock_api(gitlab_ci_routes())
+  h <- git.ci.history(n = 2)
+  expect_s3_class(h, "tbl_df")
+  expect_equal(h$id, c(101, 100))
+  expect_equal(h$status, c("failed", "success"))
+  expect_equal(h$sha, c("abcdef1", "abcdef1"))
+  expect_equal(h$name[1], "Pipeline #7")
+  expect_equal(h$provider, c("gitlab", "gitlab"))
+  expect_s3_class(h$created, "POSIXct")
+  expect_type(h$raw, "list")
+  # Filtered to the current branch, newest first, signed with the token
+  expect_match(seen$log[[1]]$url, "/projects/team%2Fsub%2Fproject/pipelines")
+  expect_match(seen$log[[1]]$url, "ref=main")
+  expect_equal(seen$log[[1]]$token, "glpat-fake-token")
+  expect_output(print(h), "failed")
+})
+
+test_that("git.ci.history() can filter by status and branch", {
+  repo <- local_provider_repo()
+  seen <- mock_api(gitlab_ci_routes())
+  git.ci.history(branch = "release", status = "failed")
+  expect_match(seen$log[[1]]$url, "ref=release")
+  expect_match(seen$log[[1]]$url, "status=failed")
+  expect_error(git.ci.history(status = "exploded"))
+})
+
+test_that("git.ci.status() summarises the latest pipeline and its failures", {
+  repo <- local_provider_repo()
+  seen <- mock_api(gitlab_ci_routes())
+  st <- git.ci.status()
+  expect_s3_class(st, "easygit_ci_status")
+  expect_equal(st$status, "failed")
+  expect_equal(nrow(attr(st, "jobs")), 4)
+  out <- paste(capture.output(print(st)), collapse = "\n")
+  expect_match(out, "Pipeline 101 FAILED on main")
+  expect_match(out, "unit-tests")
+  expect_match(out, "allowed to fail")
+  expect_match(out, "git.ci.errors")
+  expect_match(out, "1 success")
+  # Only one pipeline was fetched to find the latest
+  expect_match(seen$log[[1]]$url, "per_page=1")
+})
+
+test_that("git.ci.status() explains a project with no pipelines", {
+  repo <- local_provider_repo()
+  mock_api(list("GET /pipelines" = json(list())))
+  expect_error(git.ci.status(), "gitlab-ci.yml")
+})
+
+test_that("git.ci.jobs() groups jobs by stage and keeps provider detail", {
+  repo <- local_provider_repo()
+  mock_api(gitlab_ci_routes())
+  j <- git.ci.jobs()
+  expect_equal(j$name, c("lint", "unit-tests", "flaky-e2e", "deploy"))
+  expect_equal(j$stage, c("check", "test", "test", "deploy"))
+  expect_equal(j$status, c("success", "failed", "failed", "skipped"))
+  expect_equal(j$duration[1], 90.5)
+  expect_true(j$allow_failure[3])
+  expect_equal(j$run_id[1], 101)
+  expect_equal(j$raw[[2]]$name, "unit-tests")
+  out <- paste(capture.output(print(j)), collapse = "\n")
+  expect_match(out, "check")
+  expect_match(out, "unit-tests")
+
+  # An explicit run id skips the lookup
+  seen <- mock_api(gitlab_ci_routes())
+  git.ci.jobs(run = 101)
+  expect_false(any(grepl("/pipelines\\?", vapply(seen$log, `[[`, "", "url"))))
+})
+
+test_that("git.ci.logs() reads the first real failure and cleans the noise", {
+  repo <- local_provider_repo()
+  mock_api(gitlab_ci_routes())
+  lg <- git.ci.logs()
+  expect_s3_class(lg, "easygit_ci_log")
+  expect_equal(attr(lg, "job"), "unit-tests")  # not the allowed-to-fail one
+  text <- paste(unclass(lg), collapse = "\n")
+  expect_false(grepl("\033", text, fixed = TRUE))
+  expect_false(grepl("section_start", text, fixed = TRUE))
+  expect_match(text, "Failure \\(test-commit.R")
+  out <- paste(capture.output(print(lg, tail = 2)), collapse = "\n")
+  expect_match(out, "unit-tests")
+
+  # By name, and tail trimming
+  lg <- git.ci.logs(job = "flaky-e2e", tail = 1)
+  expect_match(paste(capture.output(print(lg)), collapse = "\n"), "earlier lines hidden")
+  expect_error(git.ci.logs(job = "nonexistent"), "No job")
+})
+
+test_that("git.ci.errors() extracts error lines, skipping benign ones", {
+  repo <- local_provider_repo()
+  mock_api(gitlab_ci_routes())
+  e <- git.ci.errors()
+  expect_s3_class(e, "tbl_df")
+  expect_setequal(unique(e$job), c("unit-tests", "flaky-e2e"))
+  texts <- e$text[e$job == "unit-tests"]
+  expect_true(any(grepl("Failure \\(test-commit.R", texts)))
+  expect_true(any(grepl("Job failed", texts)))
+  expect_false(any(grepl("0 errors", texts)))
+  expect_false(any(grepl("\033", texts, fixed = TRUE)))
+  expect_output(print(e), "unit-tests")
+  expect_output(print(e), "git.ci.logs")
+})
+
+test_that("git.ci.errors() falls back to the log tail and handles green runs", {
+  repo <- local_provider_repo()
+  mock_api(gitlab_ci_routes(failed_log = "step one\nstep two\nstep three\nthe end"))
+  e <- git.ci.errors()
+  expect_true("the end" %in% e$text[e$job == "unit-tests"])
+
+  mock_api(list(
+    "GET /pipelines/100/jobs" = json(list(gl_job(1, "lint", "check", "success"))),
+    "GET /pipelines" = json(list(gl_pipeline(100, 6, "success")))
+  ))
+  expect_match(all_messages(e <- git.ci.errors()), "No failed jobs")
+  expect_equal(nrow(e), 0)
+})
+
+test_that("git.ci.artifacts() lists and downloads, never overwriting", {
+  repo <- local_provider_repo()
+  routes <- c(
+    list("GET /jobs/2/artifacts" = httr2::response(
+      status_code = 200, headers = list(`Content-Type` = "application/zip"), body = as.raw(c(0x50, 0x4b, 3, 4))
+    )),
+    gitlab_ci_routes()
+  )
+  mock_api(routes)
+  a <- git.ci.artifacts()
+  expect_equal(a$name, "report.zip")
+  expect_equal(a$job, "unit-tests")
+  expect_equal(a$size, 2500000)
+  expect_false(a$expired)
+  expect_output(print(a), "report.zip")
+
+  dest <- withr::local_tempdir()
+  msgs <- all_messages(d <- git.ci.artifacts(to = dest))
+  expect_match(msgs, "Downloaded 1 artifact")
+  expect_true(file.exists(d$file))
+  expect_equal(readBin(d$file, "raw", 4), as.raw(c(0x50, 0x4b, 3, 4)))
+  expect_match(basename(d$file), "unit-tests-report")
+
+  # A second download into the same folder is refused
+  expect_error(quiet(git.ci.artifacts(to = dest)), "overwrite")
+})
+
+test_that("starting, retrying and cancelling pipelines asks first", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list(
+    "POST /pipeline" = json(list(id = 202, web_url = "https://gitlab.example.com/team/sub/project/-/pipelines/202")),
+    "POST /pipelines/101/retry" = json(list(id = 101)),
+    "POST /pipelines/101/cancel" = json(list(id = 101)),
+    "GET /pipelines" = json(list(gl_pipeline(101, 7, "failed")))
+  ))
+
+  # Unattended and unconfirmed: nothing is sent
+  withr::local_options(easygit.interactive = FALSE)
+  expect_error(git.ci.run(), "needs a human")
+  expect_error(git.ci.retry(), "needs a human")
+  expect_error(git.ci.cancel(), "needs a human")
+  expect_false(any(vapply(seen$log, function(r) r$method == "POST", logical(1))))
+
+  # Said no
+  local_answers("n")
+  expect_error(quiet(git.ci.run()), "Cancelled")
+
+  # Confirmed
+  id <- quiet(git.ci.run(confirm = FALSE, variables = c(DEPLOY = "false")))
+  expect_equal(id, 202)
+  post <- Filter(function(r) r$method == "POST", seen$log)[[1]]
+  expect_equal(post$body$ref, "main")
+  expect_match(post$url, "/pipeline$")
+
+  expect_equal(quiet(git.ci.retry(confirm = FALSE)), "101")
+  expect_equal(quiet(git.ci.cancel(confirm = FALSE)), "101")
+  expect_error(git.ci.run(variables = c("unnamed"), confirm = FALSE), "named")
+})
+
+test_that("GitLab variables are sent as key/value pairs", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list("POST /pipeline" = json(list(id = 1, web_url = "u"))))
+  quiet(git.ci.run("main", variables = c(A = "1", B = "2"), confirm = FALSE))
+  sent <- seen$log[[1]]$body
+  sent <- if (is.character(sent)) jsonlite::fromJSON(sent, simplifyVector = FALSE) else sent
+  expect_equal(vapply(sent$variables, `[[`, "", "key"), c("A", "B"))
+  expect_equal(vapply(sent$variables, `[[`, "", "value"), c("1", "2"))
+})
+
+# GitHub Actions ---------------------------------------------------------------
+
+github_ci_routes <- function() {
+  list(
+    "GET /actions/runs/5001/jobs" = json(list(jobs = list(
+      list(id = 91, name = "build", status = "completed", conclusion = "success",
+        started_at = "2026-11-20T10:00:00Z", completed_at = "2026-11-20T10:02:00Z",
+        html_url = "https://github.com/acme/widgets/actions/runs/5001/job/91", steps = list()),
+      list(id = 92, name = "test", status = "completed", conclusion = "failure",
+        started_at = "2026-11-20T10:00:00Z", completed_at = "2026-11-20T10:03:00Z",
+        html_url = "https://github.com/acme/widgets/actions/runs/5001/job/92",
+        steps = list(list(name = "Checkout", conclusion = "success"), list(name = "Run tests", conclusion = "failure")))
+    ))),
+    "GET /actions/jobs/92/logs" = text_response(paste(
+      "2026-11-20T10:01:00.1234567Z ##[group]Run tests",
+      "2026-11-20T10:01:01.0000000Z Error: object 'x' not found",
+      "2026-11-20T10:01:02.0000000Z ##[error]Process completed with exit code 1.",
+      sep = "\n"
+    )),
+    "GET /actions/runs/5001/artifacts" = json(list(artifacts = list(
+      list(id = 700, name = "coverage", size_in_bytes = 1200000, expired = FALSE, expires_at = "2999-01-01T00:00:00Z")
+    ))),
+    "GET /actions/artifacts/700/zip" = httr2::response(status_code = 200, body = as.raw(1:4)),
+    "GET /actions/runs" = json(list(total_count = 2, workflow_runs = list(
+      gh_run(5001, "failure"), gh_run(5000, "success")
+    )))
+  )
+}
+
+test_that("GitHub Actions runs come back in the same shape as GitLab pipelines", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  seen <- mock_api(github_ci_routes())
+  h <- git.ci.history()
+  expect_equal(h$status, c("failed", "success"))
+  expect_equal(h$user, c("octocat", "octocat"))
+  expect_equal(h$name[1], "CI #42")
+  expect_equal(h$provider[1], "github")
+  expect_match(seen$log[[1]]$url, "/repos/acme/widgets/actions/runs")
+  expect_match(seen$log[[1]]$url, "branch=main")
+
+  git.ci.history(status = "failed")
+  expect_match(seen$log[[length(seen$log)]]$url, "status=failure")
+})
+
+test_that("GitHub jobs report the step that failed", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  mock_api(github_ci_routes())
+  j <- git.ci.jobs()
+  expect_equal(j$status, c("success", "failed"))
+  expect_equal(j$failed_step, c(NA, "Run tests"))
+  expect_equal(j$duration, c(120, 180))
+  expect_output(print(j), "failed at: Run tests")
+
+  st <- git.ci.status()
+  expect_match(paste(capture.output(print(st)), collapse = "\n"), "Run 5001 FAILED")
+})
+
+test_that("GitHub logs and errors strip timestamps", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  mock_api(github_ci_routes())
+  lg <- git.ci.logs()
+  expect_false(any(grepl("^2026-", unclass(lg))))
+  e <- git.ci.errors()
+  expect_equal(unique(e$job), "test")
+  expect_true(any(grepl("object 'x' not found", e$text)))
+})
+
+test_that("GitHub artifacts download through the zip endpoint", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  mock_api(github_ci_routes())
+  a <- git.ci.artifacts()
+  expect_equal(a$name, "coverage")
+  dest <- withr::local_tempdir()
+  d <- quiet(git.ci.artifacts(to = dest))
+  expect_true(file.exists(file.path(dest, "coverage.zip")))
+  expect_equal(readBin(d$file, "raw", 4), as.raw(1:4))
+})
+
+test_that("GitHub needs to be told which workflow to start", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  seen <- mock_api(list(
+    "POST /actions/workflows/ci.yml/dispatches" = httr2::response(status_code = 204),
+    "POST /actions/runs/5001/rerun-failed-jobs" = httr2::response(status_code = 201),
+    "POST /actions/runs/5001/cancel" = httr2::response(status_code = 202),
+    "GET /actions/runs" = json(list(workflow_runs = list(gh_run(5001, "failure"))))
+  ))
+  expect_error(git.ci.run(confirm = FALSE), "which workflow")
+  msgs <- all_messages(id <- git.ci.run(workflow = "ci.yml", confirm = FALSE))
+  expect_true(is.na(id))
+  expect_match(msgs, "git.ci.status")
+  expect_equal(quiet(git.ci.retry(confirm = FALSE)), "5001")
+  expect_equal(quiet(git.ci.cancel(confirm = FALSE)), "5001")
+})
+
+test_that("a project can be inspected without cloning it", {
+  repo <- local_repo()  # no remote at all
+  withr::local_dir(repo)
+  withr::local_options(easygit.providers = c("git.example.org" = "gitlab"))
+  testthat::local_mocked_bindings(auth_token = function(host) list(token = "t", source = "x"))
+  seen <- mock_api(gitlab_ci_routes())
+  h <- git.ci.history(remote = "https://git.example.org/team/other.git", n = 2)
+  expect_equal(nrow(h), 2)
+  expect_match(seen$log[[1]]$url, "https://git.example.org/api/v4/projects/team%2Fother/pipelines")
+  expect_false(grepl("ref=", seen$log[[1]]$url))  # no current branch to filter on
+})

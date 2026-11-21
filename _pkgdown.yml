@@ -20,6 +20,7 @@ articles:
       - easygit
       - collaboration
       - authentication
+      - gitlab-ci
       - safety
 
 reference:
@@ -52,6 +53,20 @@ reference:
     desc: Guided, secure authentication without leaving R.
     contents:
       - git.auth
+  - title: CI/CD and merge requests
+    desc: >
+      GitLab CI and GitHub Actions, merge and pull requests, through one
+      vocabulary. The provider is detected from the project's remote.
+    contents:
+      - git.ci
+      - git.ci.run
+      - git.mr
+  - title: The server side of a project
+    contents:
+      - git.project
+      - git.browse
+      - git.remote_use
+      - git.provider
   - title: Set up and practice
     contents:
       - git.init
