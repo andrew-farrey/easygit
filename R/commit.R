@@ -1,0 +1,298 @@
+#' Save your work: stage, commit, and (optionally) push
+#'
+#' A *commit* is a saved snapshot of your project that lives on **your
+#' computer**. Nothing is shared with anyone until you push (see [git.push()]).
+#'
+#' * `git.commit()` saves a snapshot. With no `files`, it commits everything
+#'   that changed (new, edited and deleted files), unless you already staged
+#'   specific files with `git.add()`, in which case only those are committed.
+#' * `git.commit_push()` commits and then pushes in one step.
+#' * `git.add()` / `git.unstage()` choose exactly which files go into the next
+#'   commit. Most people never need them.
+#'
+#' **Secrets are protected.** Files such as `.Renviron`, `.env`, `.Rhistory`,
+#' `.RData`, private keys and anything with "token", "secret" or "password" in
+#' the name are never added automatically. They are skipped with a warning.
+#' Add one on purpose with `allow_risky = TRUE` (think twice!).
+#'
+#' @param message A short description of what you changed, in quotes, for
+#'   example `"Updated analysis"`.
+#' @param files Optional character vector of files or folders (relative to the
+#'   repository root) to include. `NULL` means "everything that changed".
+#' @param all If `TRUE`, stage everything that changed even if some files are
+#'   already staged.
+#' @param allow_risky If `TRUE`, allow files that look like secrets.
+#' @param remote Remote to push to ([git.commit_push()] only). `NULL` uses the
+#'   branch's own remote.
+#' @param repo Path to the repository.
+#'
+#' @return `git.commit()` and `git.commit_push()` invisibly return an
+#'   `easygit_commit` object (id, message and files), or `NULL` when there was
+#'   nothing to commit. `git.add()` and `git.unstage()` invisibly return the
+#'   files they changed.
+#' @family saving work
+#' @export
+#' @examples
+#' repo <- git.sandbox()
+#' writeLines("x <- 1", file.path(repo, "analysis.R"))
+#' git.commit("Add analysis script", repo = repo)
+#' git.history(repo = repo)
+git.commit <- function(message, files = NULL, all = FALSE, allow_risky = FALSE,
+                       repo = ".") {
+  if (missing(message) || !is.character(message) || length(message) != 1 ||
+      is.na(message) || !nzchar(trimws(message))) {
+    cli::cli_abort(c(
+      "A commit needs a message that says what you changed.",
+      "i" = "Try {.code git.commit(\"Updated analysis\")}."
+    ))
+  }
+  root <- repo_root(repo)
+  check_identity(root)
+
+  staged_now <- gert::git_status(staged = TRUE, repo = root)
+  keep_staged_only <- is.null(files) && !all && nrow(staged_now) > 0
+  skipped <- NULL
+  if (keep_staged_only) {
+    all_pending <- gert::git_status(repo = root)
+    skipped <- setdiff(all_pending$file[!all_pending$staged], staged_now$file)
+  } else {
+    stage_files(root, files, allow_risky = allow_risky)
+  }
+
+  staged <- gert::git_status(staged = TRUE, repo = root)
+  if (nrow(staged) == 0) {
+    cli::cli_alert_info("Nothing to commit. Your working folder matches the last commit.")
+    return(invisible(NULL))
+  }
+
+  id <- tryCatch(
+    gert::git_commit(message, repo = root),
+    error = function(e) explain_error(e, "commit")
+  )
+  n <- nrow(staged)
+  cli::cli_alert_success(
+    "Committed {.field {short_id(id)}} on your computer: {first_line(message)} ({n} file{?s})"
+  )
+  if (length(skipped)) {
+    cli::cli_alert_info(
+      "{length(skipped)} other changed file{?s} {?was/were} left out because you staged files by hand. Use {.code git.commit(\"...\", all = TRUE)} to include everything."
+    )
+  }
+  info <- repo_info(root)
+  remotes <- gert::git_remote_list(repo = root)
+  if (nrow(remotes) == 0) {
+    cli::cli_alert_info("This repository has no remote yet, so it only exists on this computer.")
+  } else {
+    cli::cli_alert_info(
+      "Saved locally only. Nothing has been sent to the remote yet. Run {.code git.push()} to share it."
+    )
+  }
+  invisible(structure(
+    list(id = id, message = message, files = staged$file, repo = root, branch = info$branch),
+    class = "easygit_commit"
+  ))
+}
+
+#' @export
+print.easygit_commit <- function(x, ...) {
+  cli::cat_line(cli::format_inline(
+    "{.strong Commit} {.field {short_id(x$id)}} on {.field {x$branch}}: {first_line(x$message)}"
+  ))
+  cli::cat_bullet(x$files)
+  invisible(x)
+}
+
+#' @rdname git.commit
+#' @export
+git.commit_push <- function(message, files = NULL, all = FALSE,
+                            allow_risky = FALSE, remote = NULL, repo = ".") {
+  res <- git.commit(message, files = files, all = all, allow_risky = allow_risky, repo = repo)
+  tryCatch(
+    git.push(remote = remote, repo = repo),
+    error = function(e) {
+      cli::cli_alert_warning(
+        "Your commit is safe on your computer, but the push did not happen. Fix the problem below, then run {.code git.push()}."
+      )
+      stop(e)
+    }
+  )
+  invisible(res)
+}
+
+#' @rdname git.commit
+#' @export
+git.add <- function(files = NULL, allow_risky = FALSE, repo = ".") {
+  root <- repo_root(repo)
+  staged <- stage_files(root, files, allow_risky = allow_risky)
+  if (length(staged)) {
+    cli::cli_alert_success("Staged {length(staged)} file{?s} for the next commit.")
+  }
+  invisible(staged)
+}
+
+#' @rdname git.commit
+#' @export
+git.unstage <- function(files = NULL, repo = ".") {
+  root <- repo_root(repo)
+  st <- gert::git_status(staged = TRUE, repo = root)
+  targets <- if (is.null(files)) st$file else intersect(rel_to_root(files, root), st$file)
+  if (length(targets) == 0) {
+    cli::cli_alert_info("Nothing staged to unstage.")
+    return(invisible(character()))
+  }
+  if (is.na(repo_info(root)$commit)) {
+    git_cli(c("rm", "--cached", "-q", "--", targets), root)
+  } else {
+    git_cli(c("reset", "-q", "--", targets), root)
+  }
+  cli::cli_alert_success("Unstaged {length(targets)} file{?s}. Your edits are untouched.")
+  invisible(targets)
+}
+
+# Stage files, protecting secrets. Returns the files that were staged.
+stage_files <- function(root, files = NULL, allow_risky = FALSE,
+                        call = rlang::caller_env()) {
+  st <- gert::git_status(repo = root)
+  pending <- st[!st$staged, , drop = FALSE]
+  # Git reports a brand-new folder as one entry ("config/"). Look inside it so
+  # secrets hidden in new folders get the same scrutiny as everything else.
+  pending <- expand_untracked_dirs(root, pending)
+  explicit <- !is.null(files) && !identical(files, ".")
+  rel <- character()
+
+  if (explicit) {
+    rel <- rel_to_root(files, root)
+    targets <- unique(unlist(lapply(rel, function(f) {
+      f <- sub("/+$", "", f)
+      pending$file[pending$file == f | startsWith(pending$file, paste0(f, "/"))]
+    })))
+    targets <- as.character(targets)
+    unmatched <- rel[!vapply(rel, function(f) {
+      f <- sub("/+$", "", f)
+      any(pending$file == f | startsWith(pending$file, paste0(f, "/")))
+    }, logical(1))]
+    if (length(unmatched)) {
+      cli::cli_warn("Nothing to stage for: {.file {unmatched}} (unchanged, ignored, or not found).")
+    }
+  } else {
+    targets <- unique(pending$file)
+  }
+
+  risky <- if (allow_risky) character() else risky_files(targets)
+  if (length(risky)) {
+    # A secret the user named on purpose is refused loudly; one that merely
+    # came along with "everything" or a folder is skipped with a warning.
+    named <- intersect(risky, rel)
+    if (length(named)) {
+      cli::cli_abort(
+        c(
+          "easygit will not stage files that look like secrets: {.file {named}}",
+          "i" = "Add them to {.file .gitignore} instead, or use {.code allow_risky = TRUE} if you are sure."
+        ),
+        call = call
+      )
+    }
+    cli::cli_warn(c(
+      "Skipped {length(risky)} file{?s} that look{?s/} like secrets: {.file {risky}}",
+      "i" = "To commit one anyway, name it in {.arg files} and set {.code allow_risky = TRUE}."
+    ))
+    targets <- setdiff(targets, risky)
+  }
+
+  if (length(targets) == 0) {
+    return(invisible(character()))
+  }
+  deleted <- targets[targets %in% pending$file[pending$status == "deleted"]]
+  present <- setdiff(targets, deleted)
+  if (length(present)) gert::git_add(present, repo = root)
+  if (length(deleted)) gert::git_rm(deleted, repo = root)
+  invisible(targets)
+}
+
+# Replace untracked-folder entries ("dir/") with the files inside them, minus
+# anything .gitignore covers.
+expand_untracked_dirs <- function(root, pending) {
+  is_dir <- endsWith(pending$file, "/")
+  if (!any(is_dir)) {
+    return(pending)
+  }
+  inside <- unlist(lapply(pending$file[is_dir], function(d) {
+    inner <- list.files(file.path(root, d), recursive = TRUE, all.files = TRUE, no.. = TRUE)
+    paste0(d, inner)
+  }))
+  inside <- as.character(inside)
+  if (length(inside)) {
+    inside <- inside[!gert::git_ignore_path_is_ignored(inside, repo = root)]
+  }
+  expanded <- tibble::tibble(file = inside, status = rep("new", length(inside)),
+                             staged = rep(FALSE, length(inside)))
+  rbind(tibble::as_tibble(pending[!is_dir, , drop = FALSE]), expanded)
+}
+
+# Accept paths relative to the repo root or to the working directory.
+rel_to_root <- function(paths, root) {
+  root <- normalizePath(root, winslash = "/", mustWork = FALSE)
+  root <- sub("/+$", "", root)
+  vapply(paths, function(p) {
+    if (file.exists(file.path(root, p)) || !file.exists(p)) {
+      return(sub("^\\./", "", p))
+    }
+    full <- normalizePath(p, winslash = "/", mustWork = FALSE)
+    if (startsWith(full, paste0(root, "/"))) substring(full, nchar(root) + 2L) else p
+  }, character(1), USE.NAMES = FALSE)
+}
+
+check_identity <- function(root, call = rlang::caller_env()) {
+  if (!isTRUE(gert::user_is_configured(repo = root))) {
+    cli::cli_abort(
+      c(
+        "Git does not know who you are yet, so it cannot sign your commits.",
+        "i" = "Tell it once with {.code git.identity(\"Your Name\", \"you@example.com\")}."
+      ),
+      call = call
+    )
+  }
+}
+
+#' Throw away uncommitted changes (carefully)
+#'
+#' `git.discard()` puts files back the way they were at the last commit. **The
+#' edits you discard cannot be recovered**, so easygit shows what will be lost
+#' and asks first. Discarding *everything* asks twice.
+#'
+#' New files that Git is not tracking are never deleted by this function.
+#'
+#' @param files Files to restore. `NULL` restores every changed file.
+#' @param confirm Set to `FALSE` to skip the questions (for scripts).
+#' @param repo Path to the repository.
+#'
+#' @return Invisibly, the files that were restored.
+#' @family saving work
+#' @export
+#' @examples
+#' repo <- git.sandbox()
+#' writeLines("oops", file.path(repo, "README.md"))
+#' git.discard("README.md", confirm = FALSE, repo = repo)
+git.discard <- function(files = NULL, confirm = TRUE, repo = ".") {
+  root <- repo_root(repo)
+  st <- gert::git_status(repo = root)
+  tracked <- unique(st$file[st$status != "new"])
+  targets <- if (is.null(files)) tracked else intersect(rel_to_root(files, root), tracked)
+  if (length(targets) == 0) {
+    cli::cli_alert_info("No tracked changes to discard.")
+    return(invisible(character()))
+  }
+  confirm_action(
+    what = "permanently throw away your uncommitted edits to the files below",
+    details = targets,
+    level = if (is.null(files)) 2L else 1L,
+    confirm = confirm
+  )
+  staged_targets <- intersect(targets, st$file[st$staged])
+  if (length(staged_targets) && !is.na(repo_info(root)$commit)) {
+    git_cli(c("reset", "-q", "--", staged_targets), root)
+  }
+  for (f in targets) gert::git_restore(f, ref = "HEAD", repo = root)
+  cli::cli_alert_success("Restored {length(targets)} file{?s} to the last commit.")
+  invisible(targets)
+}

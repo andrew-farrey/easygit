@@ -1,0 +1,153 @@
+# easygit
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+**Version control from the R console. No terminal, no Git GUI.**
+
+easygit gives routine Git (and GitHub / GitLab) a small, memorable vocabulary of
+`git.` commands. They print readable output, return tibbles you can analyse,
+and refuse to silently lose your work.
+
+```r
+library(easygit)
+
+git.status()                          # what changed?
+git.commit("Updated analysis")        # save a snapshot on your computer
+git.push()                            # share it
+git.pull()                            # get your collaborators' work
+```
+
+> **Success means an R user can learn routine version control with a small
+> vocabulary and operate GitHub or GitLab confidently without ever opening a
+> terminal.**
+
+## Installation
+
+```r
+# install.packages("pak")
+pak::pak("andrew-farrey/easygit")
+```
+
+easygit uses [gert](https://docs.ropensci.org/gert/) (libgit2) for almost
+everything, so you do not need to install Git to get started. A few features
+(staged diffs, unstaging) call the `git` program if it is present, and
+credential storage uses Git's credential helpers, so installing
+[Git](https://git-scm.com/downloads) is still recommended.
+
+## A five-minute tour
+
+```r
+git.help()                            # the whole vocabulary on one screen
+
+git.identity("Ada Lovelace", "ada@example.com")   # once per computer
+git.auth()                            # guided sign-in to GitHub (no terminal)
+
+git.clone("https://github.com/user/project.git")  # download a repository
+git.status()
+```
+
+```
+Repository: C:/work/project
+Branch: main
+↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
+
+Changed, not staged:
+  modified  analysis.R
+
+New files (not tracked yet):
+  new       figures/trend.png
+
+Next: git.commit("describe what you did")
+```
+
+Every informational command returns a tibble when you assign it:
+
+```r
+st <- git.status()
+st$file[st$status == "modified"]
+
+git.history(n = 5)                    # commits; unpushed ones are flagged
+git.diff()                            # line-by-line changes, with a tibble summary
+```
+
+### Practice safely
+
+No GitHub account yet? `git.sandbox()` builds a throwaway repository (with a
+local "remote" if you ask) so you can try every command without risk:
+
+```r
+repo <- git.sandbox(remote = TRUE)
+writeLines("x <- 1", file.path(repo, "analysis.R"))
+git.commit_push("Add analysis", repo = repo)
+```
+
+## The vocabulary
+
+| You want to...                       | Run                                   |
+|--------------------------------------|---------------------------------------|
+| See what changed                     | `git.status()`, `git.diff()`          |
+| Browse past work                     | `git.history()`                       |
+| Save a snapshot                      | `git.commit("message")`               |
+| Save and share in one step           | `git.commit_push("message")`          |
+| Share / receive                      | `git.push()`, `git.pull()`, `git.fetch()` |
+| Work on an idea separately           | `git.branch_new("idea")`, `git.switch("main")` |
+| Combine work                         | `git.merge("idea")`, `git.rebase()`   |
+| Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
+| Throw away edits (asks first)        | `git.discard()`                       |
+| Sign in                              | `git.auth()`, `git.auth_status()`     |
+| Start or download a repository       | `git.init()`, `git.clone("url")`      |
+
+Everything is discoverable from the console: type `git.` and press Tab.
+
+## Safety is a feature
+
+- **Commits stay local until you push**, and every message says which is which.
+- **Secrets are protected.** `.Renviron`, `.env`, `.Rhistory`, private keys and
+  anything named like a token are never added automatically, even inside new
+  folders.
+- **Destructive actions ask first.** Discarding edits, deleting branches with
+  unmerged work, force-pushing and rewriting history all show you what will be
+  lost; the truly dangerous ones ask twice. In scripts they refuse to run
+  unless you pass `confirm = FALSE` on purpose.
+- **Nothing is resolved behind your back.** `git.pull()` only fast-forwards
+  unless you ask it to merge, and merge conflicts are listed, never guessed at.
+- **Credentials never touch your project.** Tokens go to your operating
+  system's credential manager and are never printed.
+
+## Authentication
+
+```r
+git.auth()                  # GitHub: opens the token page, stores it safely
+git.auth("gitlab.com")      # GitLab
+git.auth("git.mycompany.com")   # enterprise / self-hosted
+git.auth_status()           # what is connected, and does it still work?
+```
+
+For CI and scheduled jobs, set `GITHUB_PAT` or `GITLAB_PAT` in the
+environment instead. See `vignette("authentication")`.
+
+## Loading from `.Rprofile`
+
+easygit prints a short message when it loads, including where you are if the
+working directory is a repository, so a startup file is never silent. Silence
+it with `options(easygit.quiet = TRUE)`.
+
+## Status
+
+easygit is young. Today it covers the core local workflow, collaboration with
+remotes, branches, merging, stashing and authentication, with an extensive
+test suite built on synthetic repositories and mocked API responses.
+
+**Coming next:** CI/CD interrogation for GitHub Actions and GitLab CI
+(`git.ci.status()`, `git.ci.history()`, `git.ci.jobs()`, `git.ci.logs()`,
+`git.ci.errors()`, `git.ci.artifacts()`, plus triggering, retrying and
+cancelling pipelines), pull / merge request helpers, tags and an interactive
+conflict helper.
+
+## Learn more
+
+- `vignette("easygit")`: a beginner's guide
+- `vignette("collaboration")`: branches, merging and conflicts
+- `vignette("authentication")`: signing in to GitHub, GitLab and enterprise hosts
+- `vignette("safety")`: how easygit protects your work

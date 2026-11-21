@@ -1,0 +1,60 @@
+url: https://andrew-farrey.github.io/easygit/
+template:
+  bootstrap: 5
+
+home:
+  title: Git, GitHub and GitLab from simple R console commands
+
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+  components:
+    intro:
+      text: Get started
+      href: articles/easygit.html
+
+articles:
+  - title: Guides
+    navbar: ~
+    contents:
+      - easygit
+      - collaboration
+      - authentication
+      - safety
+
+reference:
+  - title: Look around
+    desc: >
+      Understand where you are. These return tibbles and print a readable
+      summary.
+    contents:
+      - git.status
+      - git.diff
+      - git.history
+      - git.help
+  - title: Save your work
+    desc: Commit snapshots, choose files, set work aside, undo edits.
+    contents:
+      - git.commit
+      - git.discard
+      - git.stash
+  - title: Share and collaborate
+    desc: Push, pull and connect to GitHub, GitLab or any Git server.
+    contents:
+      - git.push
+      - git.remote
+  - title: Branches
+    desc: Work on ideas separately, then combine them.
+    contents:
+      - git.branch
+      - git.merge
+  - title: Sign in
+    desc: Guided, secure authentication without leaving R.
+    contents:
+      - git.auth
+  - title: Set up and practice
+    contents:
+      - git.init
+      - git.identity
+      - git.sandbox
+      - easygit-package

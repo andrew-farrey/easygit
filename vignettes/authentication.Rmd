@@ -1,0 +1,166 @@
+---
+title: "Signing in to GitHub, GitLab and enterprise servers"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Signing in to GitHub, GitLab and enterprise servers}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+To push to or pull from a private repository, or to use a hosting provider's
+features, Git needs to know who you are. easygit lets you set this up and
+check it without leaving R. The chunks on this page are not run when the
+vignette is built, because they would touch your real credentials.
+
+## The short version
+
+```{r short}
+library(easygit)
+
+git.auth_status()   # what is set up right now?
+git.auth()          # sign in to GitHub
+```
+
+`git.auth()` is interactive and does these steps:
+
+1. Looks for an existing credential and, if one works, tells you and stops.
+2. Opens the correct token page in your browser with the right permissions
+   pre-selected.
+3. Asks you to paste the token (hidden input).
+4. Stores it in your operating system's credential manager.
+5. Asks the provider who you are, to prove it works.
+
+```
+── Sign in to github.com ─────────────────────────────────────
+easygit signs in with a personal access token: a long, password-like code
+you create on github.com. It is stored in your computer's credential
+manager, not in your project or R history.
+1. Open the token page and create a token.
+2. Tick these permissions: repo, workflow, read:org.
+3. Copy the token, then paste it when R asks. (Typing is hidden.)
+Open the token page in your browser now? [y/N] y
+...
+✔ All set: signed in to github.com as octocat.
+```
+
+## Supported hosts
+
+| Host | Command |
+|---|---|
+| GitHub | `git.auth()` |
+| GitLab | `git.auth("gitlab.com")` |
+| GitHub Enterprise | `git.auth("github.mycompany.com")` |
+| Self-hosted GitLab | `git.auth("gitlab.mycompany.com")` |
+| Any other Git server | `git.auth("git.mycompany.com")` (stores the token; no web check) |
+
+easygit recognises GitHub and GitLab by the host name. For other servers it
+stores the credential for Git to use but cannot verify it against an API.
+
+## What gets stored, and where
+
+For HTTPS you use a **personal access token** in place of a password.
+easygit hands it to Git's credential system through the
+[gitcreds](https://gitcreds.r-lib.org/) package, which uses whichever
+credential helper Git is configured with:
+
+* Windows: Git Credential Manager (Windows Credential Manager)
+* macOS: Keychain
+* Linux: libsecret, or the cache helper
+
+Because it is the same store every other Git tool uses, signing in once works
+for RStudio's Git pane, `usethis`, `gert` and the command line alike.
+
+easygit **never** writes your token to a project file, prints it, or accepts it
+as a function argument (arguments are saved in `.Rhistory`).
+
+## Reusing credentials you already have
+
+You do not need to start over. easygit finds:
+
+* tokens already in Git Credential Manager or your keychain
+  (for instance from `usethis::create_github_token()`, GitHub Desktop or `gh`);
+* environment variables: `GITHUB_PAT`, `GITHUB_TOKEN`, `GH_TOKEN` for GitHub,
+  and `GITLAB_PAT`, `GITLAB_TOKEN` for GitLab.
+
+`git.auth_status()` shows where each credential was found:
+
+```{r status}
+git.auth_status()
+#> ✔ github.com: signed in as octocat (Git credential manager)
+#> ✖ gitlab.com: no credential. Run `git.auth("gitlab.com")`.
+#> ℹ An SSH key exists on this computer (used for git@ addresses).
+
+# It is a tibble:
+st <- git.auth_status()
+st[c("host", "credential", "source", "valid", "user")]
+```
+
+Pass `check = FALSE` to skip the web request (for example when offline).
+
+## Scripts, CI and scheduled jobs
+
+Interactive sign-in needs a person. Unattended, set an environment variable
+instead (for example in a repository secret):
+
+```{r env, eval = FALSE}
+Sys.setenv(GITHUB_PAT = "<token from your secrets store>")
+git.auth_status()
+```
+
+Put long-lived tokens in `~/.Renviron` (`usethis::edit_r_environ()`), never in a
+script or a project file. easygit's secret-file guard keeps `.Renviron` out of
+commits.
+
+## SSH instead of tokens
+
+If you prefer SSH keys:
+
+```{r ssh}
+git.auth("github.com", method = "ssh")
+```
+
+easygit looks for a key in `~/.ssh`, shows the **public** half (safe to share)
+and opens the page where you paste it. If you have no key it points you to
+`credentials::ssh_setup_github()` or RStudio's *Tools > Global Options >
+Git/SVN > Create SSH Key*. Then use SSH addresses
+(`git@github.com:user/repo.git`) for your remotes.
+
+## Signing out
+
+```{r remove}
+git.auth_remove("github.com")
+```
+
+This removes the saved credential from your credential manager (asking first).
+It does **not** delete the token on the website; revoke it under your account
+settings if it has been exposed. Credentials that come from an environment
+variable cannot be removed by easygit; unset the variable yourself.
+
+## When something goes wrong
+
+easygit translates authentication failures into a next step. A failed push
+looks like this:
+
+```
+✖ Could not push to the remote.
+x remote: Invalid username or password.
+i This looks like a sign-in problem. Run `git.auth()` to set up or refresh your credentials.
+i Check what easygit can see with `git.auth_status()`.
+```
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `git.auth_status()` shows **rejected** | Token expired or revoked | `git.auth("host")` and make a new token |
+| Push says permission denied / 403 | Token lacks `repo` (GitHub) or `write_repository` (GitLab) | Create a token with those scopes |
+| Works on github.com but not at work | SAML single sign-on | Authorize the token for your organization on the token page |
+| Credential store errors | No credential helper configured | Install Git Credential Manager, or see <https://git-scm.com/doc/credential-helpers> |
+| Prompts keep appearing | An old credential is cached | `git.auth_remove("host")`, then `git.auth("host")` |
+
+## Privacy
+
+`git.auth_status()` and `git.auth()` make at most one small request per host
+(`GET /user`) to confirm the token works. No project information is sent.

@@ -1,0 +1,241 @@
+test_that("git.commit() needs a real message", {
+  repo <- local_repo()
+  expect_error(git.commit(repo = repo), "needs a message")
+  expect_error(git.commit("", repo = repo), "needs a message")
+  expect_error(git.commit("   ", repo = repo), "needs a message")
+  expect_error(git.commit(c("a", "b"), repo = repo), "needs a message")
+  expect_error(git.commit(NA_character_, repo = repo), "needs a message")
+})
+
+test_that("git.commit() saves everything that changed and says it is local", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "README.md", "edited")
+  write_file(repo, "new.R", "x <- 1")
+
+  msgs <- all_messages(res <- git.commit("Edit and add", repo = repo))
+  expect_match(msgs, "Committed")
+  expect_match(msgs, "Saved locally only")
+  expect_s3_class(res, "easygit_commit")
+  expect_setequal(res$files, c("README.md", "new.R"))
+  expect_equal(nrow(git.status(repo = repo)), 0)
+  expect_equal(git.history(n = 1, repo = repo)$message, "Edit and add")
+  expect_output(print(res), "Edit and add")
+})
+
+test_that("git.commit() on a repo with no remote says so", {
+  repo <- local_repo()
+  write_file(repo, "a.R")
+  expect_match(all_messages(git.commit("Add a", repo = repo)), "no remote")
+})
+
+test_that("git.commit() with nothing to commit does nothing", {
+  repo <- local_repo()
+  msgs <- all_messages(res <- git.commit("Nothing", repo = repo))
+  expect_null(res)
+  expect_match(msgs, "Nothing to commit")
+})
+
+test_that("git.commit() commits deletions", {
+  repo <- local_repo()
+  unlink(file.path(repo, "README.md"))
+  quiet(git.commit("Remove readme", repo = repo))
+  expect_false(file.exists(file.path(repo, "README.md")))
+  expect_equal(nrow(git.status(repo = repo)), 0)
+})
+
+test_that("git.commit() never auto-stages secret-looking files", {
+  repo <- local_repo()
+  write_file(repo, ".Renviron", "TOKEN=abc")
+  write_file(repo, "analysis.R", "x <- 1")
+
+  expect_warning(
+    res <- suppressMessages(git.commit("Add analysis", repo = repo)),
+    "like secrets"
+  )
+  expect_equal(res$files, "analysis.R")
+  # The secret is still untracked, not committed
+  st <- git.status(repo = repo)
+  expect_equal(st$file, ".Renviron")
+  expect_equal(st$status, "new")
+})
+
+test_that("secrets hidden inside a brand-new folder are caught too", {
+  repo <- local_repo()
+  write_file(repo, "config/settings.yml", "ok: true")
+  write_file(repo, "config/.Renviron", "TOKEN=abc")
+  write_file(repo, "config/deep/api_token.txt", "abc")
+
+  expect_warning(
+    res <- suppressMessages(git.commit("Add config", repo = repo)),
+    "like secrets"
+  )
+  expect_equal(res$files, "config/settings.yml")
+  tracked <- gert::git_ls(repo = repo)$path
+  expect_false(any(grepl("Renviron|api_token", tracked)))
+
+  # Naming the folder does not smuggle them in either
+  repo2 <- local_repo()
+  write_file(repo2, "config/settings.yml", "ok: true")
+  write_file(repo2, "config/.env", "TOKEN=abc")
+  expect_warning(
+    res2 <- suppressMessages(git.commit("Add config", files = "config", repo = repo2)),
+    "like secrets"
+  )
+  expect_equal(res2$files, "config/settings.yml")
+})
+
+test_that("ignored files inside new folders are not committed", {
+  repo <- local_repo()
+  write_file(repo, ".gitignore", "*.log")
+  write_file(repo, "logs/run.log", "noise")
+  write_file(repo, "logs/notes.txt", "keep")
+  res <- quiet(git.commit("Add logs", repo = repo))
+  expect_setequal(res$files, c(".gitignore", "logs/notes.txt"))
+})
+
+test_that("naming a secret explicitly is refused unless allow_risky = TRUE", {
+  repo <- local_repo()
+  write_file(repo, ".Renviron", "TOKEN=abc")
+  expect_error(
+    git.commit("Oops", files = ".Renviron", repo = repo),
+    "look like secrets"
+  )
+  expect_error(git.add(".Renviron", repo = repo), "look like secrets")
+  expect_equal(nrow(gert::git_status(staged = TRUE, repo = repo)), 0)
+
+  res <- quiet(git.commit("On purpose", files = ".Renviron", allow_risky = TRUE, repo = repo))
+  expect_equal(res$files, ".Renviron")
+})
+
+test_that("git.commit() with `files` commits only those files", {
+  repo <- local_repo()
+  write_file(repo, "a.R")
+  write_file(repo, "b.R")
+  write_file(repo, "dir/c.R")
+  res <- quiet(git.commit("Just a and dir", files = c("a.R", "dir"), repo = repo))
+  expect_setequal(res$files, c("a.R", "dir/c.R"))
+  expect_equal(git.status(repo = repo)$file, "b.R")
+  expect_warning(
+    quiet(git.commit("Missing", files = "does-not-exist.R", repo = repo)),
+    "Nothing to stage"
+  )
+})
+
+test_that("already-staged files are respected unless all = TRUE", {
+  repo <- local_repo()
+  write_file(repo, "a.R")
+  write_file(repo, "b.R")
+  quiet(git.add("a.R", repo = repo))
+
+  msgs <- all_messages(res <- git.commit("Only a", repo = repo))
+  expect_equal(res$files, "a.R")
+  expect_match(msgs, "left out")
+  expect_equal(git.status(repo = repo)$file, "b.R")
+
+  write_file(repo, "c.R")
+  quiet(git.add("c.R", repo = repo))
+  res2 <- quiet(git.commit("Everything", all = TRUE, repo = repo))
+  expect_setequal(res2$files, c("b.R", "c.R"))
+})
+
+test_that("git.unstage() removes files from the next commit but keeps edits", {
+  repo <- local_repo()
+  write_file(repo, "a.R")
+  quiet(git.add("a.R", repo = repo))
+  expect_equal(nrow(gert::git_status(staged = TRUE, repo = repo)), 1)
+
+  quiet(git.unstage("a.R", repo = repo))
+  expect_equal(nrow(gert::git_status(staged = TRUE, repo = repo)), 0)
+  expect_true(file.exists(file.path(repo, "a.R")))
+  expect_match(all_messages(git.unstage(repo = repo)), "Nothing staged")
+})
+
+test_that("git.commit() explains a missing identity", {
+  repo <- local_repo()
+  write_file(repo, "a.R")
+  testthat::local_mocked_bindings(
+    user_is_configured = function(...) FALSE,
+    .package = "gert"
+  )
+  expect_error(git.commit("Add a", repo = repo), "git.identity")
+})
+
+test_that("git.identity() reads and writes repository-level settings", {
+  repo <- local_repo()
+  who <- quiet(git.identity("Ada Lovelace", "ada@example.com", global = FALSE, repo = repo))
+  expect_equal(who$name, "Ada Lovelace")
+  looked <- quiet(git.identity(repo = repo))
+  expect_equal(looked$email, "ada@example.com")
+  expect_error(git.identity("Only a name", repo = repo), "both")
+
+  write_file(repo, "a.R")
+  res <- quiet(git.commit("Signed", repo = repo))
+  expect_equal(gert::git_log(max = 1, repo = repo)$author, "Ada Lovelace <ada@example.com>")
+  expect_s3_class(res, "easygit_commit")
+})
+
+test_that("git.discard() restores files after confirmation", {
+  repo <- local_repo()
+  write_file(repo, "README.md", "oops")
+
+  # Unattended and unconfirmed: refuse and change nothing
+  withr::local_options(easygit.interactive = FALSE)
+  expect_error(git.discard("README.md", repo = repo), "needs a human")
+  expect_equal(readLines(file.path(repo, "README.md")), "oops")
+
+  # Said no
+  local_answers("n")
+  expect_error(quiet(git.discard("README.md", repo = repo)), "Cancelled")
+  expect_equal(readLines(file.path(repo, "README.md")), "oops")
+
+  # Said yes
+  local_answers("y")
+  quiet(git.discard("README.md", repo = repo))
+  expect_equal(nrow(git.status(repo = repo)), 0)
+  expect_match(readLines(file.path(repo, "README.md"))[1], "Practice project")
+})
+
+test_that("discarding everything asks twice and spares untracked files", {
+  repo <- local_repo()
+  write_file(repo, "README.md", "oops")
+  write_file(repo, "untracked.R", "keep me")
+
+  local_answers("y", "nope")
+  expect_error(quiet(git.discard(repo = repo)), "Cancelled")
+  expect_equal(readLines(file.path(repo, "README.md")), "oops")
+
+  local_answers("y", "I understand")
+  quiet(git.discard(repo = repo))
+  expect_true(file.exists(file.path(repo, "untracked.R")))
+  expect_equal(git.status(repo = repo)$file, "untracked.R")
+})
+
+test_that("git.discard() also restores staged edits and deleted files", {
+  repo <- local_repo()
+  write_file(repo, "README.md", "staged edit")
+  quiet(git.add("README.md", repo = repo))
+  quiet(git.discard("README.md", confirm = FALSE, repo = repo))
+  expect_equal(nrow(git.status(repo = repo)), 0)
+
+  unlink(file.path(repo, "README.md"))
+  quiet(git.discard("README.md", confirm = FALSE, repo = repo))
+  expect_true(file.exists(file.path(repo, "README.md")))
+
+  expect_match(all_messages(git.discard(confirm = FALSE, repo = repo)), "No tracked changes")
+})
+
+test_that("git.commit_push() commits and pushes", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R")
+  quiet(git.commit_push("Add a", repo = repo))
+  h <- git.history(repo = repo)
+  expect_true(all(h$pushed))
+  expect_equal(h$message[1], "Add a")
+})
+
+test_that("git.commit_push() keeps the commit when the push fails", {
+  repo <- local_repo()  # no remote
+  write_file(repo, "a.R")
+  expect_error(suppressMessages(git.commit_push("Add a", repo = repo)), "no remote")
+  expect_equal(git.history(n = 1, repo = repo)$message, "Add a")
+})

@@ -1,0 +1,207 @@
+---
+title: "Branches, merging and working with a team"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Branches, merging and working with a team}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(easygit.quiet = TRUE)
+library(easygit)
+
+# A practice repository plus a "teammate" who has their own copy.
+repo <- git.sandbox(remote = TRUE)
+knitr::opts_knit$set(root.dir = repo)
+teammate <- file.path(tempdir(), "teammate")
+git.clone(git.remote(repo = repo)$url, teammate)
+git.identity("Grace Hopper", "grace@example.com", global = FALSE, repo = teammate)
+```
+
+Working alone, `git.commit()` and `git.push()` get you a long way. This guide
+covers the situations that come with other people, and with trying ideas
+without breaking what already works.
+
+## Branches: try things safely
+
+A **branch** is a parallel copy of your work. Your main line is usually called
+`main`. Start a branch for each idea, finish it, then merge it back.
+
+```{r branch-new}
+git.branch_new("new-figure")
+git.branch()
+```
+
+You are now on `new-figure`. Work as normal:
+
+```{r branch-work}
+writeLines("plot(mtcars$mpg)", "figure.R")
+git.commit("Draft new figure")
+```
+
+Go back to `main`. The figure is gone, because it belongs to the other branch:
+
+```{r branch-switch}
+git.switch("main")
+file.exists("figure.R")
+```
+
+Satisfied with the idea? Bring it in:
+
+```{r merge}
+git.merge("new-figure")
+file.exists("figure.R")
+```
+
+easygit previews what is coming (how many commits, and whether it is a simple
+fast-forward or a merge commit) before it merges. The merge is saved locally;
+push it when you are ready.
+
+Finished with the branch? Delete it. It was merged, so a single yes is enough:
+
+```{r branch-delete, eval = FALSE}
+git.branch_delete("new-figure")
+```
+
+If a branch has work that is **not** merged, easygit refuses unless you use
+`force = TRUE`, and then asks twice, because that work would be lost.
+
+## Working with teammates
+
+Your teammate pushes some work:
+
+```{r teammate-push}
+writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
+git.commit_push("Add notes", repo = teammate)
+```
+
+You can look without changing anything. `git.fetch()` checks the remote:
+
+```{r fetch}
+git.fetch()
+git.status()
+```
+
+Then bring it in:
+
+```{r pull}
+git.pull()
+```
+
+### When you both changed things
+
+Suppose you make a commit while your teammate pushes another.
+
+```{r diverge}
+writeLines("# My notes", "mine.md")
+git.commit("Add my notes")
+
+writeLines("# More from Grace", file.path(teammate, "more.md"))
+git.commit_push("Add more notes", repo = teammate)
+```
+
+Pushing now would overwrite their work, so easygit refuses and says what to do:
+
+```{r push-refused, error = TRUE}
+git.push()
+```
+
+`git.pull()` will not silently merge two lines of history either. It explains
+the options:
+
+```{r pull-diverged}
+git.pull()
+```
+
+When you are happy for Git to combine them with a merge commit:
+
+```{r pull-merge}
+git.pull(merge = TRUE)
+git.push()
+```
+
+## Conflicts
+
+A **conflict** happens when two people change the same lines. Git cannot know
+which version you want, so it stops. easygit never picks for you.
+
+First you publish a title. Your teammate pulls it and changes the same line:
+
+```{r conflict-setup}
+writeLines("The title is mine", "title.txt")
+git.commit_push("Add a title")
+
+git.pull(repo = teammate)
+writeLines("The title is Grace's", file.path(teammate, "title.txt"))
+git.commit_push("Edit the title", repo = teammate)
+```
+
+Meanwhile, without pulling, you change that same line yourself and then pull:
+
+```{r conflict}
+writeLines("The title is definitely mine", "title.txt")
+git.commit("Change the title again")
+git.pull(merge = TRUE)
+```
+
+To see exactly which files are in conflict:
+
+```{r conflicts-list}
+git.conflicts()
+```
+
+You have two choices.
+
+1. **Resolve it.** Open the file. Between the `<<<<<<<` and `>>>>>>>` markers
+   are both versions; keep what you want and delete the markers. Then run
+   `git.add("title.txt")` and `git.commit("Resolve title conflict")`.
+2. **Back out.** `git.merge_abort()` returns everything to how it was before
+   you started the merge. Nothing is lost.
+
+```{r abort}
+git.merge_abort(confirm = FALSE)
+git.status()
+```
+
+## Tidier history with rebase
+
+Instead of a merge commit, `git.rebase()` replays *your* commits on top of the
+latest remote work, giving a straight line of history. Because it creates new
+copies of your commits, easygit asks first, and asks twice if some of the
+commits are already on the remote (you would then need a force push, which
+rewrites shared history).
+
+```{r rebase, eval = FALSE}
+git.rebase()          # onto your branch's remote copy
+git.rebase("main")    # onto another branch
+```
+
+If you are unsure, prefer `git.pull(merge = TRUE)`.
+
+## Setting work aside
+
+You are mid-edit and need to pull or switch branches. Stash your unfinished
+work, then bring it back.
+
+```{r stash}
+writeLines("half-written idea", "title.txt")
+git.stash("half-written")
+git.stash_list()
+git.stash_pop()
+```
+
+## Quick reference
+
+| Situation | Command |
+|---|---|
+| Start an idea | `git.branch_new("idea")` |
+| Move between ideas | `git.switch("name")` |
+| See what exists | `git.branch(remote = TRUE)` |
+| Bring a branch in | `git.merge("idea")` |
+| Check for teammates' work | `git.fetch()` |
+| Get it | `git.pull()` or `git.pull(merge = TRUE)` |
+| A merge hit conflicts | `git.conflicts()`, then fix or `git.merge_abort()` |
+| Tidy history | `git.rebase()` |
+| Shelve unfinished work | `git.stash()` / `git.stash_pop()` |

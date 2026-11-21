@@ -1,0 +1,1 @@
+options(easygit.quiet = TRUE)

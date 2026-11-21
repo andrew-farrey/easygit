@@ -1,0 +1,36 @@
+Package: easygit
+Title: Git, 'GitHub', 'GitLab' and CI/CD from Simple R Console Commands
+Version: 0.1.0.9000
+Authors@R:
+    person("Package", "Maintainer", , "maintainer@example.com", role = c("aut", "cre"))
+Description: Makes version control feel like a native R feature. Provides
+    short, discoverable 'git.' commands (for example 'git.status()',
+    'git.commit()' and 'git.push()') that print readable output and return
+    tibbles, guides authentication for 'GitHub' and 'GitLab' (including
+    enterprise hosts) from inside R, and adds safety rails such as previews,
+    confirmations and secret-file protection. Built on 'gert', 'gitcreds',
+    'httr2' and 'cli'.
+License: MIT + file LICENSE
+URL: https://github.com/andrew-farrey/easygit, https://andrew-farrey.github.io/easygit/
+BugReports: https://github.com/andrew-farrey/easygit/issues
+Depends:
+    R (>= 4.1.0)
+Imports:
+    cli (>= 3.6.0),
+    gert (>= 2.0.0),
+    gitcreds,
+    httr2 (>= 1.0.0),
+    processx,
+    rlang (>= 1.1.0),
+    tibble,
+    utils,
+    withr
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.2.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

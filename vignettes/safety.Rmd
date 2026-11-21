@@ -1,0 +1,148 @@
+---
+title: "How easygit protects your work"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{How easygit protects your work}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(easygit.quiet = TRUE)
+library(easygit)
+repo <- git.sandbox(remote = TRUE)
+knitr::opts_knit$set(root.dir = repo)
+```
+
+Git is powerful and unforgiving. easygit's defaults lean toward caution: it
+never silently overwrites history, discards changes, or resolves conflicts.
+This page lists every safeguard so you know what to expect.
+
+## 1. Preview before consequential actions
+
+Before a push or a merge, easygit lists the commits involved.
+
+```{r preview}
+writeLines("x <- 1", "a.R")
+git.commit("Add a")
+git.push()
+```
+
+## 2. Commits and pushes are never confused
+
+After every commit easygit says it is **local only**. `git.status()` and
+`git.history()` flag commits that have not been pushed, so you always know
+what exists only on your computer.
+
+```{r local-only}
+writeLines("x <- 2", "b.R")
+git.commit("Add b")
+git.history(n = 2)
+```
+
+## 3. Secrets are not committed
+
+A leaked token in a Git history is hard to clean up. When easygit stages files
+for you it skips anything that looks like a secret:
+
+* R secrets and state: `.Renviron`, `.Rprofile`, `.Rhistory`, `.RData`, `.httr-oauth`
+* environment files: `.env`, `.env.local`, `.netrc`
+* keys and certificates: `id_rsa`, `*.pem`, `*.key`, `*.p12`, `*.pfx`
+* anything with `token`, `secret`, `password` or `credential` in the name
+
+This includes files **inside brand-new folders**, which Git itself reports as a
+single entry.
+
+```{r secrets}
+dir.create("config")
+writeLines("ok: true", "config/settings.yml")
+writeLines("TOKEN=abc123", "config/.Renviron")
+git.commit("Add config")
+```
+
+If you name a secret on purpose, easygit still refuses unless you also pass
+`allow_risky = TRUE`:
+
+```{r secrets-explicit, error = TRUE}
+git.commit("Oops", files = "config/.Renviron")
+```
+
+The better fix is to list such files in `.gitignore` so they never show up.
+
+## 4. Destructive actions ask first
+
+| Action | What easygit does |
+|---|---|
+| `git.discard("file")` | Shows the files, asks yes/no |
+| `git.discard()` (everything) | Asks yes/no, then makes you type `I understand` |
+| `git.branch_delete()` of a merged branch | Asks yes/no |
+| `git.branch_delete(force = TRUE)` of an **unmerged** branch | Double confirmation |
+| `git.push(force = TRUE)` | Double confirmation (rewrites shared history) |
+| `git.rebase()` | Asks; double confirmation if commits are already on the remote |
+| `git.merge_abort()`, `git.stash_drop()`, `git.auth_remove()` | Ask yes/no |
+
+A confirmation looks like this (with an occasional quip, because the point is
+to make you pause):
+
+```
+! This will permanently throw away your uncommitted edits to the files below.
+• analysis.R
+✖ There is no Ctrl+Z for this one.
+Continue? [y/N] y
+Type 'I understand' to proceed:
+```
+
+### In scripts
+
+Nobody can answer a question in a script or scheduled job, so easygit
+**refuses** rather than guessing:
+
+```{r script, error = TRUE}
+writeLines("oops", "a.R")
+git.discard("a.R")
+```
+
+When you are certain, say so explicitly with `confirm = FALSE`:
+
+```{r script-ok}
+git.discard("a.R", confirm = FALSE)
+```
+
+## 5. Nothing is merged or resolved behind your back
+
+* `git.pull()` only **fast-forwards**. If you and the remote have both moved on
+  it stops and explains; you opt in with `git.pull(merge = TRUE)`.
+* `git.push()` refuses when the remote has commits you lack.
+* `git.merge()` and `git.pull(merge = TRUE)` refuse to start with uncommitted
+  changes, because they could be tangled into the merge. Commit or
+  `git.stash()` first.
+* Merge conflicts are listed and left for you. `git.merge_abort()` always
+  takes you back to where you started.
+
+## 6. Credentials stay out of your project
+
+* Tokens are stored by your operating system's credential manager through
+  Git's own credential system, shared with your other Git tools.
+* Tokens are **never printed**, never written to a project file and cannot be
+  passed as a function argument (which would end up in `.Rhistory`).
+* `git.auth_status()` reports whether credentials exist and work, not what
+  they are.
+
+See `vignette("authentication")`.
+
+## 7. Failures explain themselves
+
+Errors from Git are translated into plain language with a next step:
+
+```
+✖ Could not push to the remote.
+x remote: Invalid username or password.
+i This looks like a sign-in problem. Run `git.auth()` to set up or refresh your credentials.
+```
+
+## What easygit will not do
+
+* It will not delete files that Git does not track (untracked files are left alone by `git.discard()`).
+* It will not upload anything until you call `git.push()` or `git.commit_push()`.
+* It will not rewrite history without asking.
