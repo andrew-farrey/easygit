@@ -18,6 +18,11 @@ First development release.
   (including a GitHub CLI sign-in, with your say-so) and uses
   `usethis::create_github_token()` for github.com. With no `host`, it uses the
   server of the project's remote, or offers a list.
+* The token walkthrough is step by step: it checks the server is reachable
+  (VPN hint), shows four short steps naming the exact buttons and scopes for
+  GitHub, GitLab or other servers, pauses between them, checks the pasted token
+  for common slips, explains likely causes if the server rejects it, and lets
+  you retry up to three times.
 * CI/CD for GitLab CI and GitHub Actions through one vocabulary:
   `git.ci.status()`, `git.ci.history()`, `git.ci.jobs()`, `git.ci.logs()`,
   `git.ci.errors()`, `git.ci.artifacts()`, and confirmed `git.ci.run()`,

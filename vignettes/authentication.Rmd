@@ -69,10 +69,35 @@ anything new:
    RStudio, `usethis` or GitHub Desktop), or in an environment variable;
 2. on GitHub, a sign-in the GitHub CLI (`gh`) already has. easygit checks that it
    works and offers to copy it into Git's credential store;
-3. otherwise a new token. For github.com easygit uses `usethis::create_github_token()`
-   to open the page with sensible permissions; for GitLab and other servers it
-   opens the server's own token page with the permissions pre-selected. You
-   paste the token when R asks (hidden input).
+3. otherwise a new token, made step by step (below).
+
+### Making a new token
+
+If you have never made a token, this is the part to follow slowly. easygit
+shows four short steps, one at a time, and waits for you between them (press
+Enter for the next one, or `q` to stop):
+
+1. **Open the token page.** easygit first checks it can reach the server. If not,
+   it tells you to connect the VPN. It then opens the page, or shows the
+   address to copy into your browser (useful on Workbench, where a browser
+   cannot open on your computer). Each server's steps name its exact menus: for
+   GitLab, *avatar > Edit profile > Access tokens*, with a fallback if your
+   version's layout differs.
+2. **Fill in the form.** Name it `easygit`, pick an expiry date, and tick the
+   listed scopes, each with a one-line reason. GitHub's link arrives with the
+   boxes ticked.
+3. **Copy the token** with the copy button. The server shows it only once, so
+   keep that page open until step 4 is done.
+4. **Paste it into R.** In RStudio a box appears; elsewhere the console asks.
+   Nothing may show as you paste.
+
+Then easygit checks the token before moving on. If something is off, it says
+what, removes the bad token so it cannot cause confusion later, lists the usual
+causes in order of likelihood (an incomplete copy, the wrong kind of token, an
+expired token, missing permissions, single sign-on on GitHub, the VPN), and lets
+you paste again, up to three tries. The checks catch common slips directly: a
+pasted web address instead of a token, stray spaces or line breaks, and a token
+too short to be real.
 
 To see the checklist without changing anything, or to use it in a script:
 

@@ -257,7 +257,13 @@ mock_auth_world <- function(..., env = parent.frame()) {
     repo_hosts = function() character(),
     gh_cli_token = function(host) NULL,
     open_token_page = function(host, provider) NULL,
-    auth_token = function(host) list(token = "tok-secret", source = "Git credential manager"),
+    host_reachable = function(host) TRUE,
+    pause_step = function() invisible(""),
+    # Credential stores: harmless by default. A test that cares overrides them.
+    store_credential = function(host) invisible(TRUE),
+    store_token = function(host, user, token) invisible(TRUE),
+    remove_credential = function(host) invisible(TRUE),
+    auth_token = function(host) list(token = paste0("tok-secret-", strrep("x", 30)), source = "Git credential manager"),
     api_user = function(host, provider, token) {
       list(ok = TRUE, user = "octocat", scopes = c("repo", "workflow"))
     }
@@ -274,7 +280,7 @@ token_after_first_ask <- function(source = "Git credential manager") {
   asked <- 0L
   function(host) {
     asked <<- asked + 1L
-    if (asked == 1L) NULL else list(token = "new-secret", source = source)
+    if (asked == 1L) NULL else list(token = paste0("new-secret-", strrep("y", 30)), source = source)
   }
 }
 
@@ -391,25 +397,39 @@ test_that("the GitHub CLI sign-in is not offered when it lacks the needed permis
 
 test_that("git.auth() replaces a token the server rejects", {
   stored <- FALSE
+  removed <- NULL
+  asked <- 0L
   mock_auth_world(
-    api_user = function(host, provider, token) list(ok = FALSE, user = NA_character_, scopes = NA_character_),
-    store_credential = function(host) stored <<- TRUE
+    # rejected when first checked, accepted once the new token is saved
+    api_user = function(host, provider, token) {
+      asked <<- asked + 1L
+      list(ok = asked > 1L, user = "tanuki", scopes = c("api", "write_repository"))
+    },
+    store_credential = function(host) stored <<- TRUE,
+    remove_credential = function(host) removed <<- host
   )
   out <- capture.output(msgs <- all_messages(git.auth("gitlab.com")))
+  all_out <- paste(c(out, msgs), collapse = "
+")
   expect_true(stored)
-  expect_match(paste(c(out, msgs), collapse = "\n"), "rejected")
+  expect_equal(removed, "gitlab.com")  # the stale one is cleared first
+  expect_match(all_out, "rejected")
+  expect_match(all_out, "accepted it")
 })
 
 test_that("git.auth() asks for a new token when permissions are missing", {
   stored <- FALSE
+  asked <- 0L
   mock_auth_world(
     api_user = function(host, provider, token) {
-      list(ok = TRUE, user = "octocat", scopes = c("gist", "read:org"))
+      asked <<- asked + 1L
+      list(ok = TRUE, user = "octocat", scopes = if (asked == 1L) c("gist", "read:org") else c("repo", "workflow"))
     },
     store_credential = function(host) stored <<- TRUE
   )
   out <- capture.output(msgs <- all_messages(git.auth("github.com")))
-  all_out <- paste(c(out, msgs), collapse = "\n")
+  all_out <- paste(c(out, msgs), collapse = "
+")
   expect_match(all_out, "missing: repo")
   expect_match(all_out, "lacks permissions")
   expect_true(stored)
@@ -522,9 +542,9 @@ test_that("open_token_page() uses usethis for github.com and the server's page o
 
   local_answers("n")
   msgs <- all_messages(open_token_page("git.corp.com", "gitlab"))
-  expect_match(msgs, "Open this yourself")
+  expect_match(msgs, "Open this address in your browser")
   msgs <- all_messages(open_token_page("git.corp.com", "other"))
-  expect_match(msgs, "account settings")
+  expect_match(msgs, "find the token page")
 
   skip_if_not_installed("usethis")
   withr::local_options(easygit.use_usethis = TRUE)
@@ -563,4 +583,214 @@ test_that("git.auth() with no host uses the project's server, or offers a menu",
   local_answers("1")
   quiet(capture.output(git.auth()))
   expect_equal(stored, "github.com")
+})
+
+# The token walkthrough --------------------------------------------------------
+
+test_that("each server gets four steps that name its exact buttons and scopes", {
+  gl <- token_steps("git.corp.com", "gitlab")
+  expect_length(gl, 4)
+  expect_equal(vapply(gl, `[[`, "", "title"),
+    c("Open the token page", "Fill in the form", "Copy the token", "Paste it into R"))
+  gl_text <- paste(unlist(lapply(gl, `[[`, "lines")), collapse = "\n")
+  expect_match(gl_text, "Add new token")
+  expect_match(gl_text, "Create personal access token")
+  expect_match(gl_text, "glpat-")
+  expect_match(gl_text, "Page not found")           # the fallback when GitLab's layout differs
+  expect_match(gl_text, "api")
+  expect_match(gl_text, "write_repository")
+  expect_match(gl_text, "only once")
+  expect_true(gl[[1]]$open)                          # the browser opens at step 1
+
+  gh_text <- paste(unlist(lapply(token_steps("github.com", "github"), `[[`, "lines")), collapse = "\n")
+  expect_match(gh_text, "Generate token")
+  expect_match(gh_text, "ghp_")
+  expect_match(gh_text, "repo")
+  expect_match(gh_text, "workflow")
+  expect_match(gh_text, "single sign-on")
+
+  other <- token_steps("git.corp.com", "other")
+  expect_length(other, 4)
+  expect_match(paste(unlist(lapply(other, `[[`, "lines")), collapse = " "), "does not know this server")
+})
+
+test_that("every step's markup renders without errors", {
+  for (prov in c("gitlab", "github", "other")) {
+    host <- "git.corp.com"
+    for (step in token_steps(host, prov)) {
+      expect_no_error(cli::format_inline(paste(step$lines, collapse = " ")))
+    }
+  }
+})
+
+test_that("the walkthrough shows numbered steps in order and pauses between them", {
+  pauses <- 0L
+  opened <- NULL
+  stored <- 0L
+  mock_auth_world(
+    pause_step = function() pauses <<- pauses + 1L,
+    open_token_page = function(host, provider) opened <<- c(opened, host),
+    store_credential = function(host) stored <<- stored + 1L,
+    auth_token = function(host) list(token = strrep("a", 40), source = "Git credential manager")
+  )
+  msgs <- all_messages(token_walkthrough("git.corp.com", "gitlab", check = FALSE))
+  positions <- vapply(sprintf("Step %d of 4", 1:4), function(x) regexpr(x, msgs, fixed = TRUE)[1], numeric(1))
+  expect_true(all(positions > 0))
+  expect_equal(order(positions), 1:4)
+  expect_equal(pauses, 3L)           # between steps, not after the last
+  expect_equal(opened, "git.corp.com")
+  expect_equal(stored, 1L)
+})
+
+test_that("pause_step() continues on Enter and stops on q", {
+  local_answers("")
+  expect_no_error(quiet(pause_step()))
+  local_answers("q")
+  expect_error(quiet(pause_step()), "Canceled")
+  local_answers("Q")
+  expect_error(quiet(pause_step()), "Canceled")
+})
+
+test_that("an unreachable server prompts about the VPN before anything else", {
+  stored <- FALSE
+  mock_auth_world(
+    host_reachable = function(host) FALSE,
+    store_credential = function(host) stored <<- TRUE,
+    auth_token = function(host) list(token = strrep("a", 40), source = "x")
+  )
+  local_answers("n")
+  msgs <- all_messages(expect_error(token_walkthrough("git.corp.com", "gitlab", check = FALSE), "Canceled"))
+  expect_match(msgs, "VPN")
+  expect_false(stored)
+
+  mock_auth_world(
+    host_reachable = function(host) FALSE,
+    store_credential = function(host) stored <<- TRUE,
+    auth_token = function(host) list(token = strrep("a", 40), source = "x")
+  )
+  local_answers("y")
+  quiet(token_walkthrough("git.corp.com", "gitlab", check = FALSE))
+  expect_true(stored)
+})
+
+test_that("host_reachable() counts any HTTP reply, including errors, as reachable", {
+  mock_api(list("GET https://git.up.example" = json(list(), status = 404)))
+  expect_true(host_reachable("git.up.example"))
+  httr2::local_mocked_responses(function(req) stop("could not resolve host"))
+  expect_false(host_reachable("git.down.example"))
+})
+
+test_that("common copy-and-paste slips are named", {
+  good <- strrep("a", 30)
+  expect_null(token_format_problem(good, "github"))
+  expect_null(token_format_problem(paste0("glpat-", strrep("x", 20)), "gitlab"))
+  expect_match(token_format_problem(paste0(good, " ", good), "github"), "space or line break")
+  expect_match(token_format_problem(paste0(good, "\n"), "github"), "space or line break")
+  expect_match(token_format_problem("https://gitlab.com/-/profile/personal_access_tokens", "gitlab"), "web address")
+  expect_match(token_format_problem("glpat-short", "gitlab"), "too short")
+})
+
+test_that("a bad paste is cleared and the person can try again", {
+  stored <- 0L
+  removed <- 0L
+  pasted <- c("https://git.corp.com/oops", strrep("g", 30))
+  mock_auth_world(
+    store_credential = function(host) stored <<- stored + 1L,
+    remove_credential = function(host) removed <<- removed + 1L,
+    auth_token = function(host) list(token = pasted[stored], source = "Git credential manager")
+  )
+  local_answers("y")  # yes, try again
+  out <- capture.output(msgs <- all_messages(res <- store_and_verify("git.corp.com", "gitlab", check = FALSE)))
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_true(res)
+  expect_equal(stored, 2L)
+  expect_equal(removed, 1L)          # the bad one was removed, the good one kept
+  expect_match(all_out, "web address")
+  expect_match(all_out, "Copy the token again")
+})
+
+test_that("a token the server rejects is removed, explained, and retried at most three times", {
+  stored <- 0L
+  removed <- 0L
+  mock_auth_world(
+    store_credential = function(host) stored <<- stored + 1L,
+    remove_credential = function(host) removed <<- removed + 1L,
+    auth_token = function(host) list(token = strrep("z", 40), source = "Git credential manager"),
+    api_user = function(host, provider, token) list(ok = FALSE, user = NA_character_, scopes = NA_character_)
+  )
+  local_answers("y", "y")  # try again twice; the third failure ends it without asking
+  out <- capture.output(msgs <- all_messages(res <- store_and_verify("github.com", "github")))
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_false(res)
+  expect_equal(stored, 3L)
+  expect_equal(removed, 3L)
+  expect_match(all_out, "did not accept it")
+  expect_match(all_out, "Configure SSO")        # GitHub-specific cause
+  expect_match(all_out, "Stopping here")
+})
+
+test_that("failure advice is specific to the server", {
+  gl <- all_messages(explain_token_failure("git.corp.com", "gitlab"))
+  expect_match(gl, "VPN")
+  expect_match(gl, "api")
+  expect_false(grepl("Configure SSO", gl, fixed = TRUE))
+  gh <- all_messages(explain_token_failure("github.com", "github"))
+  expect_match(gh, "Configure SSO")
+})
+
+test_that("declining another try stops cleanly", {
+  mock_auth_world(
+    auth_token = function(host) list(token = strrep("z", 40), source = "Git credential manager"),
+    api_user = function(host, provider, token) list(ok = FALSE, user = NA_character_, scopes = NA_character_)
+  )
+  local_answers("n")
+  res <- quiet(capture.output(r <- store_and_verify("git.corp.com", "gitlab")))
+  expect_false(r)
+})
+
+test_that("nothing pasted is treated as a slip, not a success", {
+  mock_auth_world(auth_token = function(host) NULL)
+  local_answers("n")
+  msgs <- all_messages(r <- store_and_verify("git.corp.com", "gitlab"))
+  expect_false(r)
+  expect_match(msgs, "Nothing was saved")
+})
+
+test_that("a stale saved token is removed first, but an environment variable is left alone", {
+  removed <- NULL
+  mock_auth_world(
+    auth_token = function(host) list(token = "t", source = "Git credential manager"),
+    remove_credential = function(host) removed <<- host
+  )
+  msgs <- all_messages(drop_stale_credential("git.corp.com"))
+  expect_equal(removed, "git.corp.com")
+  expect_match(msgs, "Removed the old saved token")
+
+  removed <- NULL
+  mock_auth_world(
+    auth_token = function(host) list(token = "t", source = "environment variable GITLAB_PAT"),
+    remove_credential = function(host) removed <<- host
+  )
+  quiet(drop_stale_credential("git.corp.com"))
+  expect_null(removed)
+})
+
+test_that("the whole GitLab flow works end to end for a first-time user", {
+  stored <- NULL
+  steps_seen <- character()
+  mock_auth_world(
+    auth_token = token_after_first_ask(),
+    store_credential = function(host) stored <<- host,
+    open_token_page = function(host, provider) steps_seen <<- c(steps_seen, "opened"),
+    pause_step = function() steps_seen <<- c(steps_seen, "pause"),
+    api_user = function(host, provider, token) list(ok = TRUE, user = "tanuki", scopes = c("api", "write_repository"))
+  )
+  # Declare the host so nothing probes the network to find out what it is
+  withr::local_options(easygit.providers = c("git.corp.com" = "gitlab"))
+  out <- capture.output(msgs <- all_messages(git.auth("git.corp.com")))
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_equal(stored, "git.corp.com")
+  expect_equal(steps_seen, c("opened", "pause", "pause", "pause"))
+  expect_match(all_out, "Step 4 of 4: Paste it into R")
+  expect_match(all_out, "All set")
 })

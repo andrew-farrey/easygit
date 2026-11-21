@@ -262,8 +262,10 @@ get_token <- function(host, provider, report, check = TRUE) {
     cli::cli_alert_info("There is no token for {host} yet.")
   } else if (isFALSE(report$ok[report$id == "valid"])) {
     cli::cli_alert_warning("{host} rejected the saved token. It has probably expired or been revoked.")
+    drop_stale_credential(host)
   } else {
     cli::cli_alert_warning("The saved token works but lacks permissions easygit needs: {report$detail[report$id == 'scopes']}.")
+    drop_stale_credential(host)
   }
 
   # 1. Reuse a sign-in the GitHub CLI already has, instead of making a new token
@@ -286,45 +288,304 @@ get_token <- function(host, provider, report, check = TRUE) {
     }
   }
 
-  # 2. Otherwise make a new token
-  cli::cli_text("easygit signs in with a {.strong personal access token}: a long, password-like code you create on {host}. It goes into your computer's credential store, never into your project or R history.")
-  cli::cli_bullets(c(
-    "1" = "Create the token on the page that opens.",
-    "2" = "Give it these permissions: {.field {token_scopes(provider)}}.",
-    "3" = "Copy it, then paste it when R asks. Typing is hidden."
-  ))
-  open_token_page(host, provider)
-  ensure_credential_helper()
-  tryCatch(
-    store_credential(host),
-    error = function(e) {
-      cli::cli_abort(c(
-        "Could not store the credential.",
-        "x" = "{conditionMessage(e)}",
-        "i" = "Is a Git credential helper configured? See {.url https://git-scm.com/doc/credential-helpers}."
-      ))
+  # 2. Otherwise make a new token, step by step
+  token_walkthrough(host, provider, check = check)
+}
+
+# A stale or under-powered saved token would make the next prompt ask whether to
+# replace it, which is one more thing to be confused by. Remove it, with notice.
+drop_stale_credential <- function(host) {
+  tok <- auth_token(host)
+  if (!is.null(tok) && identical(tok$source, "Git credential manager")) {
+    removed <- tryCatch({
+      remove_credential(host)
+      TRUE
+    }, error = function(e) FALSE)
+    if (removed) {
+      cli::cli_alert_info("Removed the old saved token for {host} so the new one can replace it.")
     }
+  }
+  invisible()
+}
+
+# What the person has to do on the website, written for the server in question.
+# Each step is list(title, lines, open); `open` marks the step that opens the page.
+token_steps <- function(host, provider) {
+  help <- token_scope_help(provider)
+  # An indented sub-list under the "tick these boxes" line (a " " name = indent)
+  scope_lines <- stats::setNames(paste0("{.field ", names(help), "} - ", help), rep(" ", length(help)))
+
+  if (provider == "gitlab") {
+    list(
+      list(
+        title = "Open the token page",
+        lines = c(
+          "Sign in to {host} if it asks you to.",
+          "The page is called {.emph Personal access tokens} (in GitLab: your avatar > {.emph Edit profile} > {.emph Access tokens}).",
+          "Make sure it is {.strong your own} account's page, not a project's or a group's.",
+          "If you see {.emph Page not found}, use the avatar route above: GitLab versions differ."
+        ),
+        open = TRUE
+      ),
+      list(
+        title = "Fill in the form",
+        lines = c(
+          "Click {.emph Add new token}.",
+          "{.field Token name}: type {.code easygit}.",
+          "{.field Expiration date}: pick a date. GitLab needs one. 90 days to a year is usual. When it runs out, {.code git.auth()} will tell you and walk you through a new one.",
+          "{.field Select scopes}: tick these boxes and leave the rest alone.",
+          scope_lines,
+          "Click {.emph Create personal access token}."
+        )
+      ),
+      list(
+        title = "Copy the token",
+        lines = c(
+          "The new token appears in a box at the top of the page. It usually starts with {.code glpat-}.",
+          "Click the {.emph copy} button next to it. Do not try to select it by hand: that is how pieces get missed.",
+          "GitLab shows it {.strong only once}. If you leave the page first, you will have to make another one.",
+          "Keep that page open until the next step is finished."
+        )
+      ),
+      list(
+        title = "Paste it into R",
+        lines = c(
+          "A box will appear in RStudio (or a prompt in the console) asking for a {.emph password or token}.",
+          "Paste the token there and press Enter. Nothing may show as you paste. That is normal."
+        )
+      )
+    )
+  } else if (provider == "github") {
+    list(
+      list(
+        title = "Open the token page",
+        lines = c(
+          "Sign in to {host} if it asks you to.",
+          "The page is called {.emph New personal access token (classic)} (in GitHub: your avatar > {.emph Settings} > {.emph Developer settings} > {.emph Personal access tokens} > {.emph Tokens (classic)}).",
+          "If you open the link easygit gives you, the boxes below are already ticked. Just check them."
+        ),
+        open = TRUE
+      ),
+      list(
+        title = "Fill in the form",
+        lines = c(
+          "{.field Note}: type {.code easygit}.",
+          "{.field Expiration}: pick a length. 90 days is a good start; avoid {.emph No expiration}.",
+          "{.field Select scopes}: these boxes should be ticked:",
+          scope_lines,
+          "If your work uses a GitHub organization with single sign-on, you will authorize the token for it after creating it (the page tells you how).",
+          "Scroll down and click the green {.emph Generate token} button."
+        )
+      ),
+      list(
+        title = "Copy the token",
+        lines = c(
+          "The new token appears in a green box. It starts with {.code ghp_}.",
+          "Click the {.emph copy} icon next to it. Do not select it by hand.",
+          "GitHub shows it {.strong only once}. If you leave the page first, you will have to make another one.",
+          "Keep that page open until the next step is finished."
+        )
+      ),
+      list(
+        title = "Paste it into R",
+        lines = c(
+          "A box will appear in RStudio (or a prompt in the console) asking for a {.emph password or token}.",
+          "Paste the token there and press Enter. Nothing may show as you paste. That is normal."
+        )
+      )
+    )
+  } else {
+    list(
+      list(
+        title = "Open your account settings",
+        lines = c(
+          "Sign in to {host} and find the page for creating a {.emph personal access token} (often under your profile or account settings).",
+          "easygit does not know this server's layout, so these are the general steps."
+        ),
+        open = TRUE
+      ),
+      list(
+        title = "Create the token",
+        lines = c(
+          "Name it {.code easygit} and choose an expiry date.",
+          "Give it permission to read and write repositories."
+        )
+      ),
+      list(
+        title = "Copy the token",
+        lines = c(
+          "Use the {.emph copy} button. Most servers show the token only once."
+        )
+      ),
+      list(
+        title = "Paste it into R",
+        lines = c(
+          "A box will appear in RStudio (or a prompt in the console). Paste the token and press Enter."
+        )
+      )
+    )
+  }
+}
+
+token_scope_help <- function(provider) {
+  switch(provider,
+    github = c(
+      repo = "read and write your repositories (needed to push, and for pull requests)",
+      workflow = "start and manage Actions workflows (optional, but needed for git.ci.run())",
+      `read:org` = "see which organizations you belong to (optional)"
+    ),
+    gitlab = c(
+      api = "use GitLab's API: pipelines, merge requests, project info (required)",
+      read_repository = "download code over HTTPS",
+      write_repository = "push code over HTTPS"
+    ),
+    c(repository = "read and write access to repositories")
   )
-  invisible(TRUE)
+}
+
+token_walkthrough <- function(host, provider, check = TRUE) {
+  if (!host_reachable(host)) {
+    cli::cli_alert_warning("easygit could not reach {.field {host}} from this computer.")
+    cli::cli_bullets(c(
+      "i" = "Internal servers usually need the company {.strong VPN} (or being on the office network). Connect, then continue.",
+      "i" = "If {host} is spelled wrong, press {.code n}, and run {.code git.auth(\"the-right-name\")}."
+    ))
+    if (!ask_yes_no("Continue anyway?")) {
+      cli::cli_abort("Canceled. Nothing was changed.")
+    }
+  }
+
+  cli::cli_text("easygit signs in with a {.strong personal access token}: a long, password-like code that you create on {host}. It goes into your computer's credential store, never into your project or your R history. This takes about two minutes and has four steps.")
+  steps <- token_steps(host, provider)
+  total <- length(steps)
+  for (i in seq_len(total)) {
+    step <- steps[[i]]
+    cli::cli_h2("Step {i} of {total}: {step$title}")
+    bullets <- step$lines
+    kind <- names(bullets)
+    if (is.null(kind)) kind <- rep("", length(bullets))
+    kind[!nzchar(kind)] <- "*"
+    cli::cli_bullets(stats::setNames(unname(bullets), kind))
+    if (isTRUE(step$open)) {
+      open_token_page(host, provider)
+    }
+    if (i < total) {
+      pause_step()
+    }
+  }
+
+  ensure_credential_helper()
+  store_and_verify(host, provider, check = check)
+}
+
+pause_step <- function() {
+  ans <- tolower(trimws(read_answer("Press Enter when you are ready for the next step (or type q to stop): ")))
+  if (ans %in% c("q", "quit")) {
+    cli::cli_abort("Canceled. Nothing was changed. Run {.code git.auth()} again whenever you like.")
+  }
+  invisible(ans)
+}
+
+# Does anything answer at this address? Any HTTP reply, even an error, counts.
+host_reachable <- function(host) {
+  req <- httr2::request(paste0("https://", host))
+  req <- httr2::req_error(httr2::req_timeout(req, 6), is_error = function(resp) FALSE)
+  !is.null(tryCatch(httr2::req_perform(req), error = function(e) NULL))
+}
+
+# Store the pasted token, test it, and help the person recover from the usual slips.
+store_and_verify <- function(host, provider, check = TRUE, max_tries = 3L) {
+  for (attempt in seq_len(max_tries)) {
+    tryCatch(
+      store_credential(host),
+      error = function(e) {
+        cli::cli_abort(c(
+          "Could not store the credential.",
+          "x" = "{conditionMessage(e)}",
+          "i" = "Is a Git credential helper configured? See {.url https://git-scm.com/doc/credential-helpers}."
+        ))
+      }
+    )
+    tok <- auth_token(host)
+    if (is.null(tok)) {
+      cli::cli_alert_warning("Nothing was saved. The box may have been closed or left empty.")
+      problem <- "nothing was pasted"
+    } else {
+      problem <- token_format_problem(tok$token, provider)
+      if (is.null(problem) && isTRUE(check)) {
+        who <- api_user(host, provider, tok$token)
+        if (isFALSE(who$ok)) {
+          problem <- "the server did not accept it"
+        } else if (isTRUE(who$ok)) {
+          cli::cli_alert_success("{host} accepted it: signed in as {.strong {who$user}}.")
+        }
+      }
+    }
+    if (is.null(problem)) {
+      return(invisible(TRUE))
+    }
+
+    cli::cli_alert_danger("That did not work: {problem}.")
+    explain_token_failure(host, provider)
+    if (!is.null(tok)) {
+      tryCatch(remove_credential(host), error = function(e) NULL)
+    }
+    if (attempt == max_tries || !ask_yes_no("Try pasting the token again?")) {
+      cli::cli_alert_warning("Stopping here. When you are ready, run {.code git.auth(\"{host}\")} again. A new token is quick to make.")
+      return(invisible(FALSE))
+    }
+  }
+  invisible(FALSE)
+}
+
+token_format_problem <- function(token, provider) {
+  if (grepl("[[:space:]]", token)) {
+    return("the token contains a space or line break (a copy-and-paste slip)")
+  }
+  if (grepl("://", token, fixed = TRUE) || grepl("^www[.]", token)) {
+    return("what was pasted looks like a web address, not a token")
+  }
+  if (nchar(token) < 20) {
+    return("it is too short to be a token, so some of it was probably missed")
+  }
+  NULL
+}
+
+explain_token_failure <- function(host, provider) {
+  tips <- c(
+    "*" = "Copy the token again with the {.emph copy} button instead of selecting it by hand. Pieces at the start or end get missed.",
+    "*" = "It must be a {.strong personal} access token created on {.field {host}}, not a token from another server, or a project or group token.",
+    "*" = "Check it has not expired and was not deleted. If the page showing it is closed, make a new one.",
+    "*" = "The scopes ticked on the form must include {.field {names(token_scope_help(provider))[1]}}."
+  )
+  if (provider == "github") {
+    tips <- c(tips, "*" = "If your organization uses single sign-on, open the token's page on GitHub and click {.emph Configure SSO}, then {.emph Authorize}.")
+  }
+  tips <- c(tips, "*" = "Internal server? Make sure the VPN is connected.")
+  cli::cli_alert_info("Most common causes, in order:")
+  cli::cli_bullets(tips)
 }
 
 # Open the right "create a token" page. For github.com, usethis already knows
 # the page and sensible scopes, so use it when it is installed.
 open_token_page <- function(host, provider) {
+  url <- token_page(host, provider)
   if (provider == "github" && host == "github.com" && getOption("easygit.use_usethis", TRUE) &&
       requireNamespace("usethis", quietly = TRUE)) {
-    if (ask_yes_no("Open GitHub's token page in your browser now?")) {
+    if (ask_yes_no("Open GitHub's token page in your browser for you?")) {
       usethis::create_github_token(scopes = c("repo", "workflow", "read:org"), description = "easygit")
+    } else {
+      cli::cli_alert_info("Open this yourself: {.url {url}}")
     }
     return(invisible())
   }
-  url <- token_page(host, provider)
   if (is.na(url)) {
-    cli::cli_alert_info("Create a token in your account settings on {.url https://{host}}.")
-  } else if (ask_yes_no("Open the token page in your browser now?")) {
+    cli::cli_alert_info("Open {.url https://{host}} in your browser and find the token page, as described above.")
+  } else if (ask_yes_no("Open the token page in your browser for you?")) {
     browse_url(url)
+    cli::cli_alert_info("If nothing opened (common on remote servers such as Workbench), copy this address into your browser: {.url {url}}")
   } else {
-    cli::cli_alert_info("Open this yourself: {.url {url}}")
+    cli::cli_alert_info("Open this address in your browser: {.url {url}}")
   }
   invisible()
 }
