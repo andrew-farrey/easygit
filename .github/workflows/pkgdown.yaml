@@ -1,3 +1,13 @@
+# Builds the pkgdown site and publishes it to the gh-pages branch.
+#
+# Two jobs, so that the code that installs packages and runs vignettes never
+# holds a token that can write to the repository:
+#   build   read-only token; produces the site as an artifact
+#   deploy  write token; does nothing except publish that artifact
+#
+# Every third-party action is pinned to a full commit SHA (the version is in the
+# comment). Dependabot (see ../dependabot.yml) proposes updates to the pins.
+
 on:
   push:
     branches: [main, master]
@@ -8,7 +18,7 @@ on:
 name: pkgdown
 
 jobs:
-  pkgdown:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -16,9 +26,11 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     permissions:
-      contents: write
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       # pkgdown renders every top-level .md file as a web page and cannot be told
       # to skip one. These are git-ignored, so a clean checkout should not have
@@ -26,11 +38,11 @@ jobs:
       - name: Keep project instruction files off the site
         run: rm -f CLAUDE.md AGENTS.md
 
-      - uses: r-lib/actions/setup-pandoc@v2
-      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
@@ -47,8 +59,34 @@ jobs:
             exit 1
           fi
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: docs
+          retention-days: 1
+          if-no-files-found: error
+          # pkgdown writes docs/.nojekyll, which GitHub Pages needs
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pkgdown-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: docs
+
       - name: Deploy to GitHub pages
-        uses: JamesIves/github-pages-deploy-action@v4.9.0
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           clean: false
           branch: gh-pages
