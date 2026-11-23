@@ -6,3 +6,10 @@
 docs/
 inst/doc
 .claude/
+
+# Project instruction files for coding assistants. They are not part of the
+# package, and pkgdown would publish them as web pages if CI ever saw them.
+CLAUDE.md
+AGENTS.md
+**/CLAUDE.md
+**/AGENTS.md
