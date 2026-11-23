@@ -1,0 +1,102 @@
+# Changelog
+
+## easygit 0.1.0.9000
+
+First development release.
+
+- Core workflow:
+  [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md),
+  [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md),
+  [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md),
+  [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+  [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+  [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+  [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md).
+- Collaboration:
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
+  [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
+  [`git.remote()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md),
+  [`git.remote_add()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md),
+  [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md),
+  [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md),
+  [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md).
+- Branching:
+  [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
+  [`git.branch_new()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
+  [`git.switch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
+  [`git.branch_delete()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
+  [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+  [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+  [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+  [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md);
+  stashing with
+  [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
+  [`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
+  [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
+  [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md).
+- Authentication for GitHub, GitLab and enterprise hosts over HTTPS and
+  SSH:
+  [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md),
+  [`git.auth_check()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md),
+  [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md),
+  [`git.auth_remove()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md).
+  [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+  first checks Git, your identity, credential storage, the token,
+  whether the server accepts it, and its permissions; stops if all is
+  well; otherwise fixes only what is missing. It reuses existing
+  credentials (including a GitHub CLI sign-in, with your say-so) and
+  uses
+  [`usethis::create_github_token()`](https://usethis.r-lib.org/reference/github-token.html)
+  for github.com. With no `host`, it uses the server of the project’s
+  remote, or offers a list.
+- The token walkthrough is step by step: it checks the server is
+  reachable (VPN hint), shows four short steps naming the exact buttons
+  and scopes for GitHub, GitLab or other servers, pauses between them,
+  checks the pasted token for common slips, explains likely causes if
+  the server rejects it, and lets you retry up to three times.
+- CI/CD for GitLab CI and GitHub Actions through one vocabulary:
+  [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.history()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.jobs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.artifacts()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  and confirmed
+  [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
+  [`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
+  [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md).
+- Merge requests (GitLab) and pull requests (GitHub):
+  [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+  [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+  [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+  [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+  with `git.pr*()` aliases.
+- The provider is detected from the project’s remote, including
+  self-hosted servers (probed, then remembered). With remotes on several
+  servers easygit asks which to use
+  ([`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md));
+  [`git.provider()`](https://andrew-farrey.github.io/easygit/reference/git.provider.md)
+  declares a host GitLab or GitHub.
+  [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)
+  and
+  [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md)
+  show or open the project on the server.
+- [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+  detects when Git has no credential store (common on Linux servers such
+  as Posit Workbench) and offers to set one up (memory cache, or a
+  home-folder file after an explicit second confirmation).
+  [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+  reports the credential-storage state.
+- [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  now defaults to `origin` rather than the alphabetically first remote
+  when a new branch has no upstream.
+- Safety rails: confirmation (and double confirmation) for destructive
+  actions, secret-file protection when staging, no silent merges or
+  conflict resolution.
+- [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md)
+  prints the whole vocabulary;
+  [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
+  builds a practice repository; a load message keeps `.Rprofile` use
+  visible.

@@ -1,0 +1,13 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  authentication: authentication.html
+  collaboration: collaboration.html
+  easygit: easygit.html
+  gitlab-ci: gitlab-ci.html
+  safety: safety.html
+last_built: 2026-11-23T18:20Z
+urls:
+  reference: https://andrew-farrey.github.io/easygit/reference
+  article: https://andrew-farrey.github.io/easygit/articles

@@ -1,0 +1,203 @@
+# easygit
+
+**Version control from the R console. No terminal, no Git GUI.**
+
+easygit gives routine Git (and GitHub / GitLab) a small, memorable
+vocabulary of `git.` commands. They print readable output, return
+tibbles you can analyze, and refuse to silently lose your work.
+
+``` r
+
+library(easygit)
+
+git.status()                          # what changed?
+git.commit("Updated analysis")        # save a snapshot on your computer
+git.push()                            # share it
+git.pull()                            # get your collaborators' work
+```
+
+## Installation
+
+``` r
+
+# install.packages("pak")
+pak::pak("andrew-farrey/easygit")
+```
+
+easygit uses [gert](https://docs.ropensci.org/gert/) (libgit2) for
+almost everything, so you do not need to install Git to get started. A
+few features (staged diffs, unstaging) call the `git` program if it is
+present, and credential storage uses Git’s credential helpers, so
+installing [Git](https://git-scm.com/downloads) is still recommended.
+
+## A five-minute tour
+
+``` r
+
+git.help()                            # the whole vocabulary on one screen
+
+git.identity("Ada Lovelace", "ada@example.com")   # once per computer
+git.auth()                            # guided sign-in to GitHub (no terminal)
+
+git.clone("https://github.com/user/project.git")  # download a repository
+git.status()
+```
+
+    Repository: C:/work/project
+    Branch: main
+    ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
+
+    Changed, not staged:
+      modified  analysis.R
+
+    New files (not tracked yet):
+      new       figures/trend.png
+
+    Next: git.commit("describe what you did")
+
+Every informational command returns a tibble when you assign it:
+
+``` r
+
+st <- git.status()
+st$file[st$status == "modified"]
+
+git.history(n = 5)                    # commits; unpushed ones are flagged
+git.diff()                            # line-by-line changes, with a tibble summary
+```
+
+### Practice safely
+
+No GitHub account yet?
+[`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
+builds a throwaway repository (with a local “remote” if you ask) so you
+can try every command without risk:
+
+``` r
+
+repo <- git.sandbox(remote = TRUE)
+writeLines("x <- 1", file.path(repo, "analysis.R"))
+git.commit_push("Add analysis", repo = repo)
+```
+
+## The vocabulary
+
+| You want to… | Run |
+|----|----|
+| See what changed | [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md), [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md) |
+| Browse past work | [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md) |
+| Save a snapshot | `git.commit("message")` |
+| Save and share in one step | `git.commit_push("message")` |
+| Share / receive | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
+| Work on an idea separately | `git.branch_new("idea")`, `git.switch("main")` |
+| Combine work | `git.merge("idea")`, [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
+| Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
+| Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
+| Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |
+| Check CI / why it failed | [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
+| Open / merge a merge request | `git.mr_new("title")`, `git.mr_merge(id)` |
+| Start or download a repository | [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md), `git.clone("url")` |
+
+Everything is discoverable from the console: type `git.` and press Tab.
+
+## Safety
+
+- **Commits stay local until you push**, and every message says which is
+  which.
+- **Secrets are protected.** `.Renviron`, `.env`, `.Rhistory`, private
+  keys and anything named like a token are never added automatically,
+  even inside new folders.
+- **Destructive actions ask first.** Discarding edits, deleting branches
+  with unmerged work, force-pushing and rewriting history all show you
+  what will be lost; the truly dangerous ones ask twice. In scripts they
+  refuse to run unless you pass `confirm = FALSE` on purpose.
+- **Nothing is resolved behind your back.**
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  only fast-forwards unless you ask it to merge, and merge conflicts are
+  listed, never guessed at.
+- **Credentials never touch your project.** Tokens go to your operating
+  system’s credential manager and are never printed.
+
+## GitLab, GitHub and CI/CD
+
+easygit reads the project’s remote and works out whether it is
+**GitLab** (gitlab.com or your organization’s server) or **GitHub**, so
+the same commands work on either. If a project has remotes on both, it
+asks which to use.
+
+``` r
+
+git.ci.status()      # is my branch green?
+git.ci.errors()      # why not? error lines from every failed job
+git.ci.logs()        # a job's log, cleaned up
+git.ci.history()     # recent pipelines / runs, as a tibble
+git.ci.jobs()        # jobs by stage, with durations
+git.ci.artifacts()   # list or download build artifacts
+git.ci.retry()       # re-run failed jobs (asks first)
+
+git.mr()                          # merge requests (GitLab) / pull requests (GitHub)
+git.mr_new("Add trend figure")    # open one from this branch (asks first)
+git.mr_merge(12, squash = TRUE)   # merge it (asks first)
+```
+
+    ✖ Pipeline 4812 FAILED on feature/trend (a1b2c3d) 4 min ago
+      Jobs: 3 success, 1 failed, 1 skipped
+      ✖ unit-tests (test)
+      Why? git.ci.errors()   Full log: git.ci.logs()
+
+See
+[`vignette("gitlab-ci")`](https://andrew-farrey.github.io/easygit/articles/gitlab-ci.md).
+
+## Authentication
+
+``` r
+
+git.auth_check()                # what is set up? changes nothing
+git.auth()                      # checks, then fixes only what is missing
+git.auth("gitlab.com")          # GitLab
+git.auth("git.mycompany.com")   # enterprise / self-hosted
+git.auth_status()               # what is connected, and does it still work?
+```
+
+For CI and scheduled jobs, set `GITHUB_PAT` or `GITLAB_PAT` in the
+environment instead. See
+[`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md).
+
+## Loading from `.Rprofile`
+
+easygit prints a short message when it loads, including where you are if
+the working directory is a repository, so a startup file is never
+silent. Silence it with `options(easygit.quiet = TRUE)`.
+
+## Status
+
+easygit is young. It covers the core local workflow, collaboration with
+remotes, branches, merging, stashing, authentication, GitLab CI and
+GitHub Actions, and merge / pull requests, with an extensive test suite
+built on synthetic repositories and mocked API responses.
+
+The server-side features (CI, merge requests) are tested against
+hand-written mock responses modelled on the GitLab and GitHub API
+documentation, **not yet against a live server**. Please report anything
+that behaves differently on yours.
+
+**Not yet:** tags and releases, issues, and an interactive conflict
+helper.
+
+## Learn more
+
+- [`vignette("easygit")`](https://andrew-farrey.github.io/easygit/articles/easygit.md):
+  a beginner’s guide
+- [`vignette("collaboration")`](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
+  branches, merging and conflicts
+- [`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md):
+  signing in to GitHub, GitLab and enterprise hosts
+- [`vignette("gitlab-ci")`](https://andrew-farrey.github.io/easygit/articles/gitlab-ci.md):
+  GitLab, merge requests and CI/CD
+- [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):
+  how easygit protects your work
+
+## License
+
+MIT License. Copyright (c) 2026 University of Kentucky. See
+[LICENSE.md](https://andrew-farrey.github.io/easygit/LICENSE.md).
