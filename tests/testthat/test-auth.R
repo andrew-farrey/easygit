@@ -258,6 +258,7 @@ mock_auth_world <- function(..., env = parent.frame()) {
     gh_cli_token = function(host) NULL,
     open_token_page = function(host, provider) NULL,
     host_reachable = function(host) TRUE,
+    has_token_already = function(host) FALSE,
     pause_step = function() invisible(""),
     # Credential stores: harmless by default. A test that cares overrides them.
     store_credential = function(host) invisible(TRUE),
@@ -792,5 +793,63 @@ test_that("the whole GitLab flow works end to end for a first-time user", {
   expect_equal(stored, "git.corp.com")
   expect_equal(steps_seen, c("opened", "pause", "pause", "pause"))
   expect_match(all_out, "Step 4 of 4: Paste it into R")
+  expect_match(all_out, "All set")
+})
+
+# "I already have a token" ------------------------------------------------------
+
+test_that("someone who already has a token skips the how-to-make-one steps", {
+  stored <- 0L
+  opened <- FALSE
+  paused <- 0L
+  mock_auth_world(
+    has_token_already = function(host) TRUE,
+    open_token_page = function(host, provider) opened <<- TRUE,
+    pause_step = function() paused <<- paused + 1L,
+    store_credential = function(host) stored <<- stored + 1L,
+    auth_token = function(host) list(token = strrep("a", 40), source = "Git credential manager")
+  )
+  msgs <- all_messages(token_walkthrough("cphgit.example.edu", "gitlab", check = FALSE))
+  expect_match(msgs, "Paste your token")
+  expect_match(msgs, "Never into a chat")
+  expect_match(msgs, "api")                    # the permission a GitLab token needs
+  expect_false(grepl("Step 1 of", msgs, fixed = TRUE))
+  expect_false(opened)                          # no browser, no step-by-step pauses
+  expect_equal(paused, 0L)
+  expect_equal(stored, 1L)
+})
+
+test_that("a token you already have is still checked, and a bad paste can be retried", {
+  stored <- 0L
+  pasted <- c("two words in it", strrep("g", 40))
+  mock_auth_world(
+    has_token_already = function(host) TRUE,
+    store_credential = function(host) stored <<- stored + 1L,
+    auth_token = function(host) list(token = pasted[stored], source = "Git credential manager")
+  )
+  local_answers("y")
+  out <- capture.output(msgs <- all_messages(res <- token_walkthrough("github.com", "github", check = FALSE)))
+  expect_true(res)
+  expect_equal(stored, 2L)
+  expect_match(paste(c(out, msgs), collapse = "\n"), "space or line break")
+})
+
+test_that("git.auth() for an internal GitLab with an existing token goes straight to pasting it", {
+  local_config()
+  stored <- NULL
+  steps_seen <- character()
+  mock_auth_world(
+    has_token_already = function(host) TRUE,
+    auth_token = token_after_first_ask(),
+    store_credential = function(host) stored <<- host,
+    open_token_page = function(host, provider) steps_seen <<- c(steps_seen, "opened"),
+    api_user = function(host, provider, token) list(ok = TRUE, user = "tanuki", scopes = c("api", "write_repository"))
+  )
+  quiet(git.provider("cphgit.example.edu", "gitlab"))
+  out <- capture.output(msgs <- all_messages(git.auth("cphgit.example.edu")))
+  all_out <- paste(c(out, msgs), collapse = "\n")
+  expect_equal(stored, "cphgit.example.edu")
+  expect_length(steps_seen, 0)
+  expect_match(all_out, "Paste your token")
   expect_match(all_out, "All set")
 })

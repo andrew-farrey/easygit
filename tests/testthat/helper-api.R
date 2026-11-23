@@ -76,3 +76,14 @@ gh_run <- function(id = 5001, conclusion = "failure", status = "completed", bran
     html_url = paste0("https://github.com/acme/widgets/actions/runs/", id)
   )
 }
+
+# Each of these gets its own configuration folder, so nothing is written to the
+# real one and nothing leaks between tests.
+local_config <- function(env = parent.frame()) {
+  withr::local_options(
+    easygit.config_dir = withr::local_tempdir(.local_envir = env),
+    easygit.providers = NULL,
+    .local_envir = env
+  )
+  rm(list = ls(.provider_cache), envir = .provider_cache)
+}

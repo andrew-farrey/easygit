@@ -4,29 +4,38 @@
 \alias{git.provider}
 \title{Tell easygit which kind of server a host is}
 \usage{
-git.provider(host, provider = c("gitlab", "github"))
+git.provider(host, provider = c("gitlab", "github", "forget"), save = TRUE)
 }
 \arguments{
 \item{host}{Server name, such as \code{"git.mycompany.com"}.}
 
-\item{provider}{\code{"gitlab"} or \code{"github"}.}
+\item{provider}{\code{"gitlab"} or \code{"github"}, or \code{"forget"} to remove a saved
+answer.}
+
+\item{save}{Keep the answer for future R sessions. Defaults to \code{TRUE}.}
 }
 \value{
-Invisibly, the named vector of registered hosts.
+Invisibly, the named vector of known hosts.
 }
 \description{
-easygit recognizes \verb{github.*} and \verb{gitlab.*} host names automatically. For an
-internal server with an unrelated name (for example \code{git.mycompany.com}) it
-probes the server's API the first time it is needed. If that does not work
-(a VPN is down, or the server blocks anonymous requests) tell easygit once
-with \code{git.provider()}.
+easygit recognizes \verb{github.*} and \verb{gitlab.*} host names automatically. For a
+server with an unrelated name (for example your university's
+\code{git.myuniversity.edu}) it asks the server the first time it is needed. That
+needs the server to be reachable, so an internal server may need the VPN. If
+it cannot be reached or does not answer, easygit asks you which kind it is,
+and \code{git.provider()} is the same thing as a command.
 }
 \details{
-The setting lasts for the R session. To make it permanent, put the
-\code{\link[=options]{options()}} line that \code{git.provider()} prints into your \code{.Rprofile}.
+The answer is saved in R's per-user configuration folder
+(\code{tools::R_user_dir("easygit", "config")}), so you only do this once per
+computer. Nothing is added to your \code{.Rprofile}. Use \code{"forget"} to remove a
+host, or \code{save = FALSE} to last only for the current R session.
 }
 \examples{
+\dontrun{
 git.provider("git.mycompany.com", "gitlab")
+git.provider("git.mycompany.com", "forget")
+}
 }
 \seealso{
 Other authentication:

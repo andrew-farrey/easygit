@@ -1,8 +1,10 @@
 Package: easygit
 Title: Git, 'GitHub', 'GitLab' and CI/CD from Simple R Console Commands
 Version: 0.1.0.9000
-Authors@R:
-    person("Package", "Maintainer", , "maintainer@example.com", role = c("aut", "cre"))
+Authors@R: c(
+    person("Package", "Maintainer", , "maintainer@example.com", role = c("aut", "cre")),
+    person("University of Kentucky", role = "cph")
+  )
 Description: Makes version control feel like a native R feature. Provides
     short, discoverable 'git.' commands (for example 'git.status()',
     'git.commit()' and 'git.push()') that print readable output and return

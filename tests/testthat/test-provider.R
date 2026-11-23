@@ -54,14 +54,6 @@ test_that("unknown hosts are probed once and remembered", {
   expect_equal(resolve_provider("internal-d.example.com"), "other")
 })
 
-test_that("git.provider() registers a host for the session", {
-  withr::local_options(easygit.providers = NULL)
-  msgs <- all_messages(git.provider("https://Git.Corp.com/", "gitlab"))
-  expect_equal(unname(getOption("easygit.providers")[["git.corp.com"]]), "gitlab")
-  expect_match(msgs, "Rprofile")
-  expect_error(git.provider("x.com", "bitbucket"))
-})
-
 test_that("provider_context() reads the project from the remote and explains problems", {
   repo <- local_provider_repo()
   ctx <- provider_context(repo)
@@ -258,4 +250,125 @@ test_that("git.project() and git.browse() work for GitLab and GitHub", {
   expect_equal(opened, "https://github.com/acme/widgets/actions")
   quiet(git.browse("mrs"))
   expect_equal(opened, "https://github.com/acme/widgets/pulls")
+})
+
+# Remembering what kind of server a host is --------------------------------------
+
+test_that("git.provider() saves its answer for future sessions", {
+  local_config()
+  msgs <- all_messages(git.provider("https://Cphgit.Example.edu/", "gitlab"))
+  expect_match(msgs, "will be treated as gitlab")
+  expect_match(msgs, "Saved in")
+  expect_match(msgs, "not need to do this again")
+  expect_true(file.exists(registry_file()))
+  expect_equal(unname(read_saved_registry()[["cphgit.example.edu"]]), "gitlab")
+
+  # A fresh session has no options set, but still knows
+  options(easygit.providers = NULL)
+  expect_equal(resolve_provider("cphgit.example.edu", probe = FALSE), "gitlab")
+  expect_error(git.provider("x.edu", "bitbucket"))
+})
+
+test_that("git.provider(save = FALSE) lasts only for the session", {
+  local_config()
+  msgs <- all_messages(git.provider("temp.example.edu", "github", save = FALSE))
+  expect_match(msgs, "current R session only")
+  expect_false(file.exists(registry_file()))
+  expect_equal(resolve_provider("temp.example.edu", probe = FALSE), "github")
+})
+
+test_that("a session setting overrides a saved one, and 'forget' removes both", {
+  local_config()
+  quiet(git.provider("a.example.edu", "gitlab"))
+  quiet(git.provider("a.example.edu", "github", save = FALSE))
+  expect_equal(resolve_provider("a.example.edu", probe = FALSE), "github")
+
+  quiet(git.provider("b.example.edu", "gitlab"))
+  msgs <- all_messages(git.provider("a.example.edu", "forget"))
+  expect_match(msgs, "forgotten")
+  expect_equal(resolve_provider("a.example.edu", probe = FALSE), "other")
+  expect_equal(resolve_provider("b.example.edu", probe = FALSE), "gitlab")  # others untouched
+
+  quiet(git.provider("b.example.edu", "forget"))
+  expect_false(file.exists(registry_file()))  # nothing left, so the file goes too
+})
+
+test_that("a damaged registry file is ignored, not fatal", {
+  local_config()
+  dir.create(config_dir(), recursive = TRUE, showWarnings = FALSE)
+  writeLines("this is not,a valid\nregistry", registry_file())
+  expect_equal(read_saved_registry(), character())
+  expect_equal(resolve_provider("git.example.edu", probe = FALSE), "other")
+})
+
+test_that("a server that answers only its sign-in page is still recognized as GitLab", {
+  local_config()
+  # Single sign-on in front: the API redirects to an HTML login, but /users/sign_in
+  # is GitLab's own page and says so.
+  mock_api(list(
+    "GET /api/v4/version" = text_response("<html>Login via campus SSO</html>"),
+    "GET /users/sign_in" = httr2::response(
+      status_code = 200, headers = list(`Content-Type` = "text/html"),
+      body = charToRaw("<html><title>Sign in &middot; GitLab</title></html>")
+    )
+  ))
+  expect_equal(resolve_provider("sso.example.edu"), "gitlab")
+
+  # A generic corporate login page that never mentions GitLab is not enough
+  mock_api(list(
+    "GET /api/v4/version" = text_response("<html>Login</html>"),
+    "GET /users/sign_in" = text_response("<html>Welcome to Example University</html>"),
+    "GET /api/v3/" = json(list(), status = 404)
+  ))
+  expect_equal(resolve_provider("plain.example.edu"), "other")
+})
+
+test_that("when a person is present and the server is unknown, easygit asks", {
+  local_config()
+  httr2::local_mocked_responses(function(req) stop("offline"))
+  withr::local_options(easygit.interactive = TRUE)
+
+  local_answers("1")  # GitLab
+  msgs <- all_messages(res <- resolve_or_ask("offline.example.edu"))
+  expect_equal(res, "gitlab")
+  expect_match(msgs, "Saved in")
+  # ... and it is remembered: no second question, no network
+  local_answers(NA_character_)
+  expect_equal(resolve_or_ask("offline.example.edu"), "gitlab")
+
+  local_answers("2")  # GitHub Enterprise
+  quiet(res <- resolve_or_ask("ghe-offline.example.edu"))
+  expect_equal(res, "github")
+
+  local_answers("3")  # something else: nothing is saved
+  expect_equal(quiet(resolve_or_ask("mystery.example.edu")), "other")
+  expect_equal(resolve_provider("mystery.example.edu", probe = FALSE), "other")
+
+  local_answers("")   # cancelled
+  expect_error(quiet(resolve_or_ask("cancel.example.edu")), "Canceled")
+})
+
+test_that("unattended, an unknown server is reported rather than guessed", {
+  local_config()
+  httr2::local_mocked_responses(function(req) stop("offline"))
+  withr::local_options(easygit.interactive = FALSE)
+  expect_equal(resolve_or_ask("offline.example.edu"), "other")
+
+  repo <- local_provider_repo("https://offline.example.edu/team/proj.git")
+  err <- tryCatch(provider_context(repo), error = function(e) conditionMessage(e))
+  expect_match(err, "VPN")
+  expect_match(err, "git.provider")
+})
+
+test_that("an internal GitLab with an unrelated name works end to end once recognized", {
+  local_config()
+  withr::local_options(easygit.interactive = FALSE)
+  repo <- local_provider_repo("git@cphgit.example.edu:team/sub/project.git")
+  quiet(git.provider("cphgit.example.edu", "gitlab"))
+  ctx <- provider_context(repo)
+  expect_equal(ctx$provider, "gitlab")
+  expect_equal(ctx$api, "https://cphgit.example.edu/api/v4")
+  expect_equal(ctx$project_id, "team%2Fsub%2Fproject")
+  expect_equal(ctx$web, "https://cphgit.example.edu/team/sub/project")
+  expect_match(token_page("cphgit.example.edu", "gitlab"), "^https://cphgit.example.edu/-/user_settings/personal_access_tokens")
 })

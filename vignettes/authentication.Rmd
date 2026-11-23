@@ -71,6 +71,15 @@ anything new:
    works and offers to copy it into Git's credential store;
 3. otherwise a new token, made step by step (below).
 
+### If you already have a token
+
+If you made a token earlier, tell `git.auth()` when it asks *Do you already have
+a personal access token?* and it skips the how-to steps: you paste the token
+into the box, and easygit checks it as usual. A broad token (a GitHub "classic"
+token, or a GitLab token with the `api` scope) works fine. easygit needs `repo`
+on GitHub or `api` on GitLab, and tells you afterwards if something is missing.
+Paste the token only into that box, never into a chat or a script.
+
 ### Making a new token
 
 If you have never made a token, this is the part to follow slowly. easygit

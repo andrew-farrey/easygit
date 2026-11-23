@@ -9,3 +9,5 @@
 ^\.lintr$
 ^\.claude$
 ^dev$
+^AGENTS\.md$
+^LICENSE\.md$

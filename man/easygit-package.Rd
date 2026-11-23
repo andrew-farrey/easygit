@@ -43,5 +43,10 @@ Authors:
   \item Package Maintainer \email{maintainer@example.com}
 }
 
+Other contributors:
+\itemize{
+  \item University of Kentucky [copyright holder]
+}
+
 }
 \keyword{internal}

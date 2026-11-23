@@ -88,7 +88,7 @@ git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE) {
     ))
   }
   host <- if (is.null(host)) pick_auth_host() else clean_host(host)
-  provider <- resolve_provider(host, probe = isTRUE(check))
+  provider <- resolve_or_ask(host, probe = isTRUE(check))
 
   if (method == "ssh") {
     cli::cli_h1("SSH key for {host}")
@@ -323,7 +323,7 @@ token_steps <- function(host, provider) {
           "Sign in to {host} if it asks you to.",
           "The page is called {.emph Personal access tokens} (in GitLab: your avatar > {.emph Edit profile} > {.emph Access tokens}).",
           "Make sure it is {.strong your own} account's page, not a project's or a group's.",
-          "If you see {.emph Page not found}, use the avatar route above: GitLab versions differ."
+          "If you see {.emph Page not found}, use the avatar route above. On older GitLab versions the address is {.url https://{host}/-/profile/personal_access_tokens}."
         ),
         open = TRUE
       ),
@@ -455,6 +455,19 @@ token_walkthrough <- function(host, provider, check = TRUE) {
     }
   }
 
+  # Someone who already made a token should not have to sit through how to make one
+  if (has_token_already(host)) {
+    cli::cli_h2("Paste your token")
+    cli::cli_bullets(c(
+      "*" = "Have the token ready to copy. It is the long code, such as one starting {.code ghp_} (GitHub) or {.code glpat-} (GitLab).",
+      "*" = "A box will appear in RStudio (or a prompt in the console) asking for a {.emph password or token}. Paste the token there and press Enter. Nothing may show as you paste.",
+      "!" = "Paste it only into that box. Never into a chat, an email or a script: anyone who sees it can act as you.",
+      "i" = "It needs {.field {names(token_scope_help(provider))[1]}} permission at least. easygit checks this afterwards and tells you if something is missing."
+    ))
+    ensure_credential_helper()
+    return(store_and_verify(host, provider, check = check))
+  }
+
   cli::cli_text("easygit signs in with a {.strong personal access token}: a long, password-like code that you create on {host}. It goes into your computer's credential store, never into your project or your R history. This takes about two minutes and has four steps.")
   steps <- token_steps(host, provider)
   total <- length(steps)
@@ -476,6 +489,10 @@ token_walkthrough <- function(host, provider, check = TRUE) {
 
   ensure_credential_helper()
   store_and_verify(host, provider, check = check)
+}
+
+has_token_already <- function(host) {
+  ask_yes_no(paste0("Do you already have a personal access token for ", host, " that you can copy?"))
 }
 
 pause_step <- function() {

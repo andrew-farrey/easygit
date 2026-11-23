@@ -34,15 +34,28 @@ git.remote()
 | `gitlab.com`, or a host containing `gitlab` | GitLab |
 | anything else, such as `git.mycompany.com` | It asks the server (one small request, remembered) |
 
-If the server cannot be asked (you are off the VPN, or it blocks anonymous
-requests), tell easygit once:
+Asking the server needs the server to be reachable, and an internal server often
+needs the **VPN**. If easygit cannot tell, it asks you:
+
+```{r provider-ask}
+git.ci.status()
+#> easygit could not tell what kind of server git.mycompany.com is. If it is an
+#> internal server, is the VPN connected? Otherwise, which is it?
+#>   1: GitLab (including a university or company GitLab)
+#>   2: GitHub Enterprise
+#>   3: Something else
+#> Number (blank to cancel): 1
+#> ✔ git.mycompany.com will be treated as gitlab.
+#> ℹ Saved in ~/.local/share/.../providers.csv, so you will not need to do this again on this computer.
+```
+
+The answer is saved in R's per-user configuration folder, not in your
+`.Rprofile`, so it is a one-time step. You can also say it directly, and undo it:
 
 ```{r provider}
 git.provider("git.mycompany.com", "gitlab")
+git.provider("git.mycompany.com", "forget")
 ```
-
-and add the `options(easygit.providers = ...)` line it prints to your
-`.Rprofile` to make it permanent.
 
 ### Both GitHub and GitLab in one project
 

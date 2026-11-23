@@ -6,39 +6,98 @@
 
 #' Tell easygit which kind of server a host is
 #'
-#' easygit recognizes `github.*` and `gitlab.*` host names automatically. For an
-#' internal server with an unrelated name (for example `git.mycompany.com`) it
-#' probes the server's API the first time it is needed. If that does not work
-#' (a VPN is down, or the server blocks anonymous requests) tell easygit once
-#' with `git.provider()`.
+#' easygit recognizes `github.*` and `gitlab.*` host names automatically. For a
+#' server with an unrelated name (for example your university's
+#' `git.myuniversity.edu`) it asks the server the first time it is needed. That
+#' needs the server to be reachable, so an internal server may need the VPN. If
+#' it cannot be reached or does not answer, easygit asks you which kind it is,
+#' and `git.provider()` is the same thing as a command.
 #'
-#' The setting lasts for the R session. To make it permanent, put the
-#' [options()] line that `git.provider()` prints into your `.Rprofile`.
+#' The answer is saved in R's per-user configuration folder
+#' (`tools::R_user_dir("easygit", "config")`), so you only do this once per
+#' computer. Nothing is added to your `.Rprofile`. Use `"forget"` to remove a
+#' host, or `save = FALSE` to last only for the current R session.
 #'
 #' @param host Server name, such as `"git.mycompany.com"`.
-#' @param provider `"gitlab"` or `"github"`.
+#' @param provider `"gitlab"` or `"github"`, or `"forget"` to remove a saved
+#'   answer.
+#' @param save Keep the answer for future R sessions. Defaults to `TRUE`.
 #'
-#' @return Invisibly, the named vector of registered hosts.
+#' @return Invisibly, the named vector of known hosts.
 #' @family authentication
 #' @export
 #' @examples
+#' \dontrun{
 #' git.provider("git.mycompany.com", "gitlab")
-git.provider <- function(host, provider = c("gitlab", "github")) {
+#' git.provider("git.mycompany.com", "forget")
+#' }
+git.provider <- function(host, provider = c("gitlab", "github", "forget"), save = TRUE) {
   provider <- rlang::arg_match(provider)
   host <- clean_host(host)
-  current <- getOption("easygit.providers", character())
-  current[[host]] <- provider
-  options(easygit.providers = current)
-  cli::cli_alert_success("{.field {host}} will be treated as {provider} for this session.")
-  line <- paste0("options(easygit.providers = c(", paste0("\"", names(current), "\" = \"", current, "\"", collapse = ", "), "))")
-  cli::cli_alert_info("To keep this, add to your {.file .Rprofile}: {.code {line}}")
-  invisible(current)
+  session <- getOption("easygit.providers", character())
+  saved <- read_saved_registry()
+
+  if (provider == "forget") {
+    session <- session[names(session) != host]
+    saved <- saved[names(saved) != host]
+    options(easygit.providers = session)
+    write_saved_registry(saved)
+    rm(list = intersect(host, ls(.provider_cache)), envir = .provider_cache)
+    cli::cli_alert_success("easygit has forgotten what kind of server {.field {host}} is.")
+    return(invisible(c(saved, session)))
+  }
+
+  session[[host]] <- provider
+  options(easygit.providers = session)
+  cli::cli_alert_success("{.field {host}} will be treated as {provider}.")
+  if (isTRUE(save)) {
+    saved[[host]] <- provider
+    where <- write_saved_registry(saved)
+    cli::cli_alert_info("Saved in {.file {where}}, so you will not need to do this again on this computer.")
+  } else {
+    cli::cli_alert_info("This lasts for the current R session only.")
+  }
+  invisible(c(saved, session))
+}
+
+config_dir <- function() getOption("easygit.config_dir", tools::R_user_dir("easygit", "config"))
+registry_file <- function() file.path(config_dir(), "providers.csv")
+
+read_saved_registry <- function() {
+  file <- registry_file()
+  if (!file.exists(file)) {
+    return(character())
+  }
+  d <- tryCatch(utils::read.csv(file, stringsAsFactors = FALSE), error = function(e) NULL)
+  if (is.null(d) || !all(c("host", "provider") %in% names(d)) || nrow(d) == 0) {
+    return(character())
+  }
+  stats::setNames(d$provider, d$host)
+}
+
+write_saved_registry <- function(reg) {
+  file <- registry_file()
+  if (length(reg) == 0) {
+    unlink(file)
+    return(invisible(file))
+  }
+  dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+  utils::write.csv(data.frame(host = names(reg), provider = unname(reg)), file, row.names = FALSE)
+  invisible(file)
+}
+
+# Saved answers, with this session's settings taking precedence.
+provider_registry <- function() {
+  reg <- read_saved_registry()
+  session <- getOption("easygit.providers", character())
+  reg[names(session)] <- session
+  reg
 }
 
 # Heuristic by name, then the user's registry, then a one-off probe.
 resolve_provider <- function(host, probe = TRUE) {
   host <- clean_host(host)
-  registry <- getOption("easygit.providers", character())
+  registry <- provider_registry()
   if (host %in% names(registry)) {
     return(unname(registry[[host]]))
   }
@@ -59,6 +118,30 @@ resolve_provider <- function(host, probe = TRUE) {
   found
 }
 
+# As resolve_provider(), but when a person is present and the server cannot be
+# identified (often: off the VPN), ask them instead of giving up.
+resolve_or_ask <- function(host, probe = TRUE, call = rlang::caller_env()) {
+  provider <- resolve_provider(host, probe = probe)
+  if (provider != "other" || !is_interactive()) {
+    return(provider)
+  }
+  n <- choose_option(
+    paste0("easygit could not tell what kind of server ", host,
+      " is. If it is an internal server, is the VPN connected? Otherwise, which is it?"),
+    c("GitLab (including a university or company GitLab)", "GitHub Enterprise", "Something else"),
+    call = call
+  )
+  if (n == 3) {
+    return("other")
+  }
+  chosen <- c("gitlab", "github")[n]
+  git.provider(host, chosen)
+  chosen
+}
+
+# Ask the server what it is. Any GitLab answers its API with a JSON "401, sign
+# in required", or serves a sign-in page that says GitLab; GitHub Enterprise
+# answers /api/v3/.
 probe_provider <- function(host) {
   try_get <- function(path) {
     req <- httr2::request(paste0("https://", host, path))
@@ -69,6 +152,15 @@ probe_provider <- function(host) {
   if (!is.null(resp) && httr2::resp_status(resp) %in% c(200, 401) &&
       grepl("json", httr2::resp_content_type(resp) %||% "")) {
     return("gitlab")
+  }
+  # Behind single sign-on the API may redirect to a login page, but GitLab's own
+  # sign-in page still names itself.
+  resp <- try_get("/users/sign_in")
+  if (!is.null(resp) && httr2::resp_status(resp) == 200) {
+    page <- tryCatch(httr2::resp_body_string(resp), error = function(e) "")
+    if (grepl("gitlab", page, ignore.case = TRUE)) {
+      return("gitlab")
+    }
   }
   resp <- try_get("/api/v3/")
   if (!is.null(resp) && httr2::resp_status(resp) == 200) {
@@ -220,11 +312,12 @@ git.remote_use <- function(name = NULL, repo = ".") {
 # Everything an API call needs: where to send it, how to sign it, which project.
 provider_context <- function(repo = ".", remote = NULL, call = rlang::caller_env()) {
   src <- remote_source(repo, remote, call = call)
-  provider <- resolve_provider(src$host)
+  provider <- resolve_or_ask(src$host, call = call)
   if (provider == "other") {
     cli::cli_abort(c(
       "easygit could not tell whether {.field {src$host}} is GitLab or GitHub.",
-      "i" = "Tell it once with {.code git.provider(\"{src$host}\", \"gitlab\")}."
+      "i" = "If it is an internal server, connect to the VPN and try again.",
+      "i" = "Or tell easygit once (it remembers): {.code git.provider(\"{src$host}\", \"gitlab\")}."
     ), call = call)
   }
   tok <- auth_token(src$host)

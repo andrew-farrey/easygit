@@ -182,3 +182,7 @@ yours.
 - `vignette("authentication")`: signing in to GitHub, GitLab and enterprise hosts
 - `vignette("gitlab-ci")`: GitLab, merge requests and CI/CD
 - `vignette("safety")`: how easygit protects your work
+
+## License
+
+MIT License. Copyright (c) 2026 University of Kentucky. See [LICENSE.md](LICENSE.md).
