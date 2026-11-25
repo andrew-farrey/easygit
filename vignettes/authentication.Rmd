@@ -155,8 +155,11 @@ You do not need to start over. easygit finds:
 
 * tokens already in Git Credential Manager or your keychain
   (for instance from `usethis::create_github_token()`, GitHub Desktop or `gh`);
-* environment variables: `GITHUB_PAT`, `GITHUB_TOKEN`, `GH_TOKEN` for GitHub,
-  and `GITLAB_PAT`, `GITLAB_TOKEN` for GitLab.
+* environment variables, each used only for the server it belongs to:
+  `GITHUB_PAT`, `GITHUB_TOKEN` or `GH_TOKEN` for github.com;
+  `GITLAB_PAT` or `GITLAB_TOKEN` for gitlab.com; and `GITLAB_PAT_<HOST>` for any
+  other GitLab, for example `GITLAB_PAT_GIT_EXAMPLE_EDU` for `git.example.edu`. A
+  token for one server is never sent to another.
 
 `git.auth_status()` shows where each credential was found:
 
@@ -217,22 +220,63 @@ installation:
   saved in memory or a file is lost with the session, and an administrator-set
   helper or SSH key is the better route.
 
-Environment variables work on any server. Put the token in your `~/.Renviron`
-(`usethis::edit_r_environ()`), restart R, and check:
-
-```{r first-env}
-# in ~/.Renviron (keep this file private):
-# GITLAB_PAT=<your token>
-git.auth_status()
-```
+Environment variables work on any server, and `git.auth()` can set one up for
+you: see the next section.
 
 An environment variable is enough for everything that talks to the server's API
 (`git.ci.*`, `git.mr*`, `git.project()`). For `git.push()`, `git.pull()` and
 `git.clone()` over HTTPS, Git itself needs the token, so use credential
-storage as above, or SSH.
+storage as above (or choose *both* below), or SSH.
 
 SSH keys avoid tokens entirely and suit servers well:
 `git.auth(method = "ssh")` shows your public key and where to paste it.
+
+## Keeping the token in `.Renviron`
+
+Besides Git's credential store, `git.auth()` can keep the token in your
+`~/.Renviron` file. When it asks where to keep a new token, choose the second
+option, or say so up front:
+
+```{r renviron, eval = FALSE}
+git.auth("git.mycompany.com", keep = "renviron")   # .Renviron only
+git.auth("git.mycompany.com", keep = "both")       # .Renviron and Git's credential store
+```
+
+You paste the token into the usual hidden box, easygit checks it with the
+server, and only then writes one line to the file:
+
+```
+# easygit: sign-in token for git.mycompany.com, added 2026-11-25. Permanent until you change or delete the line below.
+GITLAB_PAT_GIT_MYCOMPANY_COM=glpat-...
+```
+
+It also sets the variable for the current session, so there is nothing to
+restart. Your other lines in the file are never touched.
+
+**Permanent.** The line stays in the file, and loads in every R session you
+start, until you overwrite it (run `git.auth()` again) or delete it. To delete
+it, run `git.auth_remove("git.mycompany.com")`, which asks first, or edit the
+file yourself with `usethis::edit_r_environ()`.
+
+**Plain text.** `.Renviron` is not encrypted. Anyone who can read your files, or
+a backup of your home folder, can read the token. easygit restricts the file's
+permissions on Linux and macOS, and its secret-file guard will not commit it to
+Git. Prefer the credential store where you have one, and give each machine its
+own token so a leak is easy to contain.
+
+**Which variable.** `GITHUB_PAT` for github.com, `GITLAB_PAT` for gitlab.com, and
+`GITLAB_PAT_<HOST>` for any other GitLab (dots and dashes become underscores).
+Each server has its own, so tokens never mix.
+
+**Which file.** R reads `~/.Renviron` unless the folder you start in has its own
+`.Renviron`, in which case it reads that one instead. easygit warns you when a
+project file would hide the saved token. Where `R_ENVIRON_USER` is set, that
+file is used.
+
+**Where this helps.** Posit Workbench and other servers with no credential
+store, scripts, and anywhere you want the token in every R session. What it does
+not cover by itself is `git.push()` and `git.pull()` over HTTPS, which need the
+token in Git's credential store too: choose *both*, or use SSH.
 
 ## Scripts, CI and scheduled jobs
 
@@ -240,13 +284,12 @@ Interactive sign-in needs a person. Unattended, set an environment variable
 instead (for example in a repository secret):
 
 ```{r env, eval = FALSE}
-Sys.setenv(GITHUB_PAT = "<token from your secrets store>")
+Sys.setenv(GITLAB_PAT_GIT_MYCOMPANY_COM = "<token from your secrets store>")
 git.auth_status()
 ```
 
-Put long-lived tokens in `~/.Renviron` (`usethis::edit_r_environ()`), never in a
-script or a project file. easygit's secret-file guard keeps `.Renviron` out of
-commits.
+Put long-lived tokens in `~/.Renviron`, never in a script or a project file.
+easygit's secret-file guard keeps `.Renviron` out of commits.
 
 ## SSH instead of tokens
 

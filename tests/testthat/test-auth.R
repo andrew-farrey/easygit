@@ -215,7 +215,7 @@ test_that("a missing credential store is detected and set up on request", {
   helper <- character()
   set_to <- NULL
   local_answers("3")
-  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "GITLAB_PAT")
+  expect_error(quiet(ensure_credential_helper(windows = FALSE)), "keep = \"renviron\"", fixed = TRUE)
   expect_null(set_to)
 })
 
@@ -245,45 +245,6 @@ test_that("current_credential_helper() reads Git's configuration", {
 })
 
 # The guided sign-in ----------------------------------------------------------
-
-# A computer where everything works. Override any piece by naming it in `...`.
-# Nothing here can reach a real credential store, the gh CLI, or a browser.
-mock_auth_world <- function(..., env = parent.frame()) {
-  defaults <- list(
-    git_available = function() TRUE,
-    identity_configured = function() TRUE,
-    current_credential_helper = function() "manager",
-    ssh_public_keys = function() character(),
-    repo_hosts = function() character(),
-    gh_cli_token = function(host) NULL,
-    open_token_page = function(host, provider) NULL,
-    host_reachable = function(host) TRUE,
-    has_token_already = function(host) FALSE,
-    pause_step = function() invisible(""),
-    # Credential stores: harmless by default. A test that cares overrides them.
-    store_credential = function(host) invisible(TRUE),
-    store_token = function(host, user, token) invisible(TRUE),
-    remove_credential = function(host) invisible(TRUE),
-    auth_token = function(host) list(token = paste0("tok-secret-", strrep("x", 30)), source = "Git credential manager"),
-    api_user = function(host, provider, token) {
-      list(ok = TRUE, user = "octocat", scopes = c("repo", "workflow"))
-    }
-  )
-  mocks <- utils::modifyList(defaults, list(...))
-  do.call(testthat::local_mocked_bindings, c(mocks, list(.env = env)))
-  withr::local_options(easygit.interactive = TRUE, easygit.providers = NULL, .local_envir = env)
-  invisible(mocks)
-}
-
-# Returns NULL the first time it is asked about a host, then a working token:
-# "nothing stored yet" followed by "stored by the sign-in flow".
-token_after_first_ask <- function(source = "Git credential manager") {
-  asked <- 0L
-  function(host) {
-    asked <<- asked + 1L
-    if (asked == 1L) NULL else list(token = paste0("new-secret-", strrep("y", 30)), source = source)
-  }
-}
 
 test_that("git.auth_check() is a read-only checklist", {
   mock_auth_world()

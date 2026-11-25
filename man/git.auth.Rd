@@ -7,7 +7,12 @@
 \alias{git.auth_remove}
 \title{Sign in to GitHub or GitLab}
 \usage{
-git.auth(host = NULL, method = c("https", "ssh"), check = TRUE)
+git.auth(
+  host = NULL,
+  method = c("https", "ssh"),
+  check = TRUE,
+  keep = c("ask", "git", "renviron", "both")
+)
 
 git.auth_check(host = NULL, check = TRUE)
 
@@ -26,6 +31,10 @@ including GitHub and GitLab, and lets you choose or type another.}
 
 \item{check}{If \code{TRUE}, ask the provider whether the credential works and
 what it is allowed to do. This makes one or two small web requests per host.}
+
+\item{keep}{Where to keep a new token: \code{"git"} (Git's credential store),
+\code{"renviron"} (your \verb{~/.Renviron} file), \code{"both"}, or \code{"ask"} (the default)
+to be asked. See the section on \code{.Renviron} below.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question.}
 }
@@ -70,8 +79,9 @@ password-like string you create on the website. easygit tries, in order:
 \enumerate{
 \item A token that already exists: in Git's credential store (this includes
 sign-ins made through RStudio, GitHub Desktop or \code{usethis}), or in an
-environment variable (\code{GITHUB_PAT}, \code{GITHUB_TOKEN}, \code{GH_TOKEN},
-\code{GITLAB_PAT}, \code{GITLAB_TOKEN}).
+environment variable, used only for the server it belongs to
+(\code{GITHUB_PAT} for github.com, \code{GITLAB_PAT} for gitlab.com,
+\verb{GITLAB_PAT_<HOST>} for another GitLab).
 \item On GitHub, a sign-in the GitHub CLI (\code{gh}) already has. easygit offers to
 copy it into Git's credential store, after checking that it works.
 \item A new token. For github.com, easygit uses
@@ -86,6 +96,34 @@ are shared with your other Git tools. They are \strong{never} written to your
 project, printed to the console, or saved in your R history. The token prompt
 is hidden input, and there is deliberately no way to pass a token as a
 function argument.
+}
+
+\section{Keeping the token in \code{.Renviron}}{
+
+By default the token goes into Git's credential store. If you choose
+\code{"renviron"} (or \code{"both"}), easygit instead saves it as a line in your
+\verb{~/.Renviron} file, which R reads every time it starts, and sets it for the
+current session too. This is useful where there is no credential store, such
+as many Linux servers, and for scripts.
+
+Things to know:
+\itemize{
+\item The line \strong{stays there permanently}, and loads in every R session, until
+you overwrite it (run \code{git.auth()} again) or delete it (\code{git.auth_remove()}
+does this for you). A comment above the line says so.
+\item \code{.Renviron} is a plain text file. Anyone who can read your files can read
+the token. easygit restricts the file's permissions on Linux and macOS, and
+will not commit \code{.Renviron} to Git.
+\item An environment variable covers everything that talks to the server's API
+(\verb{git.ci.*}, \verb{git.mr*}, \code{git.project()}). For \code{git.push()} and \code{git.pull()}
+over HTTPS, Git itself needs the token, so choose \code{"both"} (or use SSH).
+\item The variable is named for the server: \code{GITHUB_PAT} for github.com,
+\code{GITLAB_PAT} for gitlab.com, and \verb{GITLAB_PAT_<HOST>} for any other GitLab
+(for example \code{GITLAB_PAT_GIT_MYCOMPANY_COM}), so tokens for different
+servers never mix.
+\item If the folder you are working in has its own \code{.Renviron}, R reads that
+instead of the one in your home folder. easygit warns you.
+}
 
 For SSH, \code{git.auth(method = "ssh")} finds your public key and tells you
 where to paste it.

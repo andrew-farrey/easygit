@@ -18,6 +18,17 @@ First development release.
   (including a GitHub CLI sign-in, with your say-so) and uses
   `usethis::create_github_token()` for github.com. With no `host`, it uses the
   server of the project's remote, or offers a list.
+* `git.auth()` can keep the token in `~/.Renviron` instead of, or as well as,
+  Git's credential store (`keep = "renviron"` or `"both"`, or choose when asked).
+  The token is checked before it is written; the line is permanent until you
+  overwrite it or run `git.auth_remove()`; the file is plain text, and easygit
+  says so. The variable is named for the server (`GITLAB_PAT_GIT_EXAMPLE_EDU`),
+  so tokens for different servers never mix, and a generic `GITLAB_PAT` is no
+  longer sent to servers other than gitlab.com (it used to be tried on every
+  GitLab, including internal ones with a different token).
+* The test suite is non-interactive by default and restores every option it
+  sets, so running `devtools::test()` from RStudio no longer asks questions or
+  leaves settings behind.
 * The token walkthrough is step by step: it checks the server is reachable
   (VPN hint), shows four short steps naming the exact buttons and scopes for
   GitHub, GitLab or other servers, pauses between them, checks the pasted token

@@ -152,8 +152,10 @@ git.auth("git.mycompany.com")   # enterprise / self-hosted
 git.auth_status()               # what is connected, and does it still work?
 ```
 
-For CI and scheduled jobs, set `GITHUB_PAT` or `GITLAB_PAT` in the
-environment instead. See `vignette("authentication")`.
+`git.auth(keep = "renviron")` saves the token in your `~/.Renviron` instead (useful
+on servers with no credential store). It stays there until you overwrite or delete
+the line, and the file is plain text. For CI and scheduled jobs, set the
+environment variable directly. See `vignette("authentication")`.
 
 ## Loading from `.Rprofile`
 
