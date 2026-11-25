@@ -280,9 +280,13 @@ prints it, or accepts it as a function argument (arguments are saved in
 <li>tokens already in Git Credential Manager or your keychain (for
 instance from <code><a href="https://usethis.r-lib.org/reference/github-token.html" class="external-link">usethis::create_github_token()</a></code>, GitHub
 Desktop or <code>gh</code>);</li>
-<li>environment variables: <code>GITHUB_PAT</code>,
-<code>GITHUB_TOKEN</code>, <code>GH_TOKEN</code> for GitHub, and
-<code>GITLAB_PAT</code>, <code>GITLAB_TOKEN</code> for GitLab.</li>
+<li>environment variables, each used only for the server it belongs to:
+<code>GITHUB_PAT</code>, <code>GITHUB_TOKEN</code> or
+<code>GH_TOKEN</code> for github.com; <code>GITLAB_PAT</code> or
+<code>GITLAB_TOKEN</code> for gitlab.com; and
+<code>GITLAB_PAT_&lt;HOST&gt;</code> for any other GitLab, for example
+<code>GITLAB_PAT_GIT_EXAMPLE_EDU</code> for <code>git.example.edu</code>.
+A token for one server is never sent to another.</li>
 </ul>
 <p><code><a href="../reference/git.auth.html">git.auth_status()</a></code> shows where each credential was
 found:</p>
@@ -348,41 +352,79 @@ uses whatever credential helper Git is configured with;</li>
 a token saved in memory or a file is lost with the session, and an
 administrator-set helper or SSH key is the better route.</li>
 </ul>
-<p>Environment variables work on any server. Put the token in your
-<code>~/.Renviron</code> (<code><a href="https://usethis.r-lib.org/reference/edit.html" class="external-link">usethis::edit_r_environ()</a></code>),
-restart R, and check:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># in ~/.Renviron (keep this file private):</span></span>
-<span><span class="co"># GITLAB_PAT=&lt;your token&gt;</span></span>
-<span><span class="fu"><a href="../reference/git.auth.html">git.auth_status</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Environment variables work on any server, and <code><a href="../reference/git.auth.html">git.auth()</a></code>
+can set one up for you: see the next section.</p>
 <p>An environment variable is enough for everything that talks to the
 server’s API (<code>git.ci.*</code>, <code>git.mr*</code>,
 <code><a href="../reference/git.project.html">git.project()</a></code>). For <code><a href="../reference/git.push.html">git.push()</a></code>,
 <code><a href="../reference/git.push.html">git.pull()</a></code> and <code><a href="../reference/git.init.html">git.clone()</a></code> over HTTPS, Git
-itself needs the token, so use credential storage as above, or SSH.</p>
+itself needs the token, so use credential storage as above (or choose
+<em>both</em> below), or SSH.</p>
 <p>SSH keys avoid tokens entirely and suit servers well:
 <code>git.auth(method = "ssh")</code> shows your public key and where to
 paste it.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="keeping-the-token-in--renviron">Keeping the token in <code>.Renviron</code><a class="anchor" aria-label="anchor" href="#keeping-the-token-in--renviron"></a>
+</h2>
+<p>Besides Git’s credential store, <code><a href="../reference/git.auth.html">git.auth()</a></code> can keep the
+token in your <code>~/.Renviron</code> file. When it asks where to keep
+a new token, choose the second option, or say so up front:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span>, keep <span class="op">=</span> <span class="st">"renviron"</span><span class="op">)</span>   <span class="co"># .Renviron only</span></span>
+<span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span>, keep <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span>       <span class="co"># .Renviron and Git's credential store</span></span></code></pre></div>
+<p>You paste the token into the usual hidden box, easygit checks it with
+the server, and only then writes one line to the file:</p>
+<pre><code><span><span class="co"># easygit: sign-in token for git.mycompany.com, added 2026-11-25. Permanent until you change or delete the line below.</span></span>
+<span><span class="va">GITLAB_PAT_GIT_MYCOMPANY_COM</span><span class="op">=</span><span class="va">glpat</span><span class="op">-</span><span class="va">...</span></span></code></pre>
+<p>It also sets the variable for the current session, so there is
+nothing to restart. Your other lines in the file are never touched.</p>
+<p><strong>Permanent.</strong> The line stays in the file, and loads in
+every R session you start, until you overwrite it (run
+<code><a href="../reference/git.auth.html">git.auth()</a></code> again) or delete it. To delete it, run
+<code>git.auth_remove("git.mycompany.com")</code>, which asks first, or
+edit the file yourself with <code><a href="https://usethis.r-lib.org/reference/edit.html" class="external-link">usethis::edit_r_environ()</a></code>.</p>
+<p><strong>Plain text.</strong> <code>.Renviron</code> is not encrypted.
+Anyone who can read your files, or a backup of your home folder, can
+read the token. easygit restricts the file’s permissions on Linux and
+macOS, and its secret-file guard will not commit it to Git. Prefer the
+credential store where you have one, and give each machine its own token
+so a leak is easy to contain.</p>
+<p><strong>Which variable.</strong> <code>GITHUB_PAT</code> for
+github.com, <code>GITLAB_PAT</code> for gitlab.com, and
+<code>GITLAB_PAT_&lt;HOST&gt;</code> for any other GitLab (dots and
+dashes become underscores). Each server has its own, so tokens never
+mix.</p>
+<p><strong>Which file.</strong> R reads <code>~/.Renviron</code> unless
+the folder you start in has its own <code>.Renviron</code>, in which
+case it reads that one instead. easygit warns you when a project file
+would hide the saved token. Where <code>R_ENVIRON_USER</code> is set,
+that file is used.</p>
+<p><strong>Where this helps.</strong> Posit Workbench and other servers
+with no credential store, scripts, and anywhere you want the token in
+every R session. What it does not cover by itself is
+<code><a href="../reference/git.push.html">git.push()</a></code> and <code><a href="../reference/git.push.html">git.pull()</a></code> over HTTPS, which
+need the token in Git’s credential store too: choose <em>both</em>, or
+use SSH.</p>
+</div>
+<div class="section level2">
 <h2 id="scripts-ci-and-scheduled-jobs">Scripts, CI and scheduled jobs<a class="anchor" aria-label="anchor" href="#scripts-ci-and-scheduled-jobs"></a>
 </h2>
 <p>Interactive sign-in needs a person. Unattended, set an environment
 variable instead (for example in a repository secret):</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>GITHUB_PAT <span class="op">=</span> <span class="st">"&lt;token from your secrets store&gt;"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>GITLAB_PAT_GIT_MYCOMPANY_COM <span class="op">=</span> <span class="st">"&lt;token from your secrets store&gt;"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.auth.html">git.auth_status</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Put long-lived tokens in <code>~/.Renviron</code>
-(<code><a href="https://usethis.r-lib.org/reference/edit.html" class="external-link">usethis::edit_r_environ()</a></code>), never in a script or a project
-file. easygit’s secret-file guard keeps <code>.Renviron</code> out of
-commits.</p>
+<p>Put long-lived tokens in <code>~/.Renviron</code>, never in a script
+or a project file. easygit’s secret-file guard keeps
+<code>.Renviron</code> out of commits.</p>
 </div>
 <div class="section level2">
 <h2 id="ssh-instead-of-tokens">SSH instead of tokens<a class="anchor" aria-label="anchor" href="#ssh-instead-of-tokens"></a>
 </h2>
 <p>If you prefer SSH keys:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"github.com"</span>, method <span class="op">=</span> <span class="st">"ssh"</span><span class="op">)</span></span></code></pre></div>
 <p>easygit looks for a key in <code>~/.ssh</code>, shows the
 <strong>public</strong> half (safe to share) and opens the page where
@@ -395,7 +437,7 @@ remotes.</p>
 <div class="section level2">
 <h2 id="signing-out">Signing out<a class="anchor" aria-label="anchor" href="#signing-out"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth_remove</a></span><span class="op">(</span><span class="st">"github.com"</span><span class="op">)</span></span></code></pre></div>
 <p>This removes the saved credential from your credential manager
 (asking first). It does <strong>not</strong> delete the token on the

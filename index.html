@@ -250,7 +250,7 @@ Next: git.commit("describe what you did")</code></pre>
 <span><span class="fu"><a href="reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"gitlab.com"</span><span class="op">)</span>          <span class="co"># GitLab</span></span>
 <span><span class="fu"><a href="reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span><span class="op">)</span>   <span class="co"># enterprise / self-hosted</span></span>
 <span><span class="fu"><a href="reference/git.auth.html">git.auth_status</a></span><span class="op">(</span><span class="op">)</span>               <span class="co"># what is connected, and does it still work?</span></span></code></pre></div>
-<p>For CI and scheduled jobs, set <code>GITHUB_PAT</code> or <code>GITLAB_PAT</code> in the environment instead. See <code><a href="articles/authentication.html">vignette("authentication")</a></code>.</p>
+<p><code>git.auth(keep = "renviron")</code> saves the token in your <code>~/.Renviron</code> instead (useful on servers with no credential store). It stays there until you overwrite or delete the line, and the file is plain text. For CI and scheduled jobs, set the environment variable directly. See <code><a href="articles/authentication.html">vignette("authentication")</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="loading-from-rprofile">Loading from <code>.Rprofile</code>

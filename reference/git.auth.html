@@ -59,7 +59,12 @@ every server at once, and <code>git.auth_remove()</code> signs you out.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.auth</span><span class="op">(</span>host <span class="op">=</span> <span class="cn">NULL</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https"</span>, <span class="st">"ssh"</span><span class="op">)</span>, check <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.auth</span><span class="op">(</span></span>
+<span>  host <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https"</span>, <span class="st">"ssh"</span><span class="op">)</span>,</span>
+<span>  check <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ask"</span>, <span class="st">"git"</span>, <span class="st">"renviron"</span>, <span class="st">"both"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">git.auth_check</span><span class="op">(</span>host <span class="op">=</span> <span class="cn">NULL</span>, check <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -87,6 +92,12 @@ including GitHub and GitLab, and lets you choose or type another.</p></dd>
 <dt id="arg-check">check<a class="anchor" aria-label="anchor" href="#arg-check"></a></dt>
 <dd><p>If <code>TRUE</code>, ask the provider whether the credential works and
 what it is allowed to do. This makes one or two small web requests per host.</p></dd>
+
+
+<dt id="arg-keep">keep<a class="anchor" aria-label="anchor" href="#arg-keep"></a></dt>
+<dd><p>Where to keep a new token: <code>"git"</code> (Git's credential store),
+<code>"renviron"</code> (your <code>~/.Renviron</code> file), <code>"both"</code>, or <code>"ask"</code> (the default)
+to be asked. See the section on <code>.Renviron</code> below.</p></dd>
 
 
 <dt id="arg-confirm">confirm<a class="anchor" aria-label="anchor" href="#arg-confirm"></a></dt>
@@ -126,8 +137,9 @@ missing items in order, then checks again.</p>
 <p>For web (HTTPS) addresses you use a <em>personal access token</em>: a long
 password-like string you create on the website. easygit tries, in order:</p><ol><li><p>A token that already exists: in Git's credential store (this includes
 sign-ins made through RStudio, GitHub Desktop or <code>usethis</code>), or in an
-environment variable (<code>GITHUB_PAT</code>, <code>GITHUB_TOKEN</code>, <code>GH_TOKEN</code>,
-<code>GITLAB_PAT</code>, <code>GITLAB_TOKEN</code>).</p></li>
+environment variable, used only for the server it belongs to
+(<code>GITHUB_PAT</code> for github.com, <code>GITLAB_PAT</code> for gitlab.com,
+<code>GITLAB_PAT_&lt;HOST&gt;</code> for another GitLab).</p></li>
 <li><p>On GitHub, a sign-in the GitHub CLI (<code>gh</code>) already has. easygit offers to
 copy it into Git's credential store, after checking that it works.</p></li>
 <li><p>A new token. For github.com, easygit uses
@@ -140,7 +152,32 @@ are shared with your other Git tools. They are <strong>never</strong> written to
 project, printed to the console, or saved in your R history. The token prompt
 is hidden input, and there is deliberately no way to pass a token as a
 function argument.</p>
-<p>For SSH, <code>git.auth(method = "ssh")</code> finds your public key and tells you
+    </div>
+    <div class="section level2">
+    <h2 id="keeping-the-token-in-renviron">Keeping the token in <code>.Renviron</code><a class="anchor" aria-label="anchor" href="#keeping-the-token-in-renviron"></a></h2>
+
+
+<p>By default the token goes into Git's credential store. If you choose
+<code>"renviron"</code> (or <code>"both"</code>), easygit instead saves it as a line in your
+<code>~/.Renviron</code> file, which R reads every time it starts, and sets it for the
+current session too. This is useful where there is no credential store, such
+as many Linux servers, and for scripts.</p>
+<p>Things to know:</p><ul><li><p>The line <strong>stays there permanently</strong>, and loads in every R session, until
+you overwrite it (run <code>git.auth()</code> again) or delete it (<code>git.auth_remove()</code>
+does this for you). A comment above the line says so.</p></li>
+<li><p><code>.Renviron</code> is a plain text file. Anyone who can read your files can read
+the token. easygit restricts the file's permissions on Linux and macOS, and
+will not commit <code>.Renviron</code> to Git.</p></li>
+<li><p>An environment variable covers everything that talks to the server's API
+(<code>git.ci.*</code>, <code>git.mr*</code>, <code><a href="git.project.html">git.project()</a></code>). For <code><a href="git.push.html">git.push()</a></code> and <code><a href="git.push.html">git.pull()</a></code>
+over HTTPS, Git itself needs the token, so choose <code>"both"</code> (or use SSH).</p></li>
+<li><p>The variable is named for the server: <code>GITHUB_PAT</code> for github.com,
+<code>GITLAB_PAT</code> for gitlab.com, and <code>GITLAB_PAT_&lt;HOST&gt;</code> for any other GitLab
+(for example <code>GITLAB_PAT_GIT_MYCOMPANY_COM</code>), so tokens for different
+servers never mix.</p></li>
+<li><p>If the folder you are working in has its own <code>.Renviron</code>, R reads that
+instead of the one in your home folder. easygit warns you.</p></li>
+</ul><p>For SSH, <code>git.auth(method = "ssh")</code> finds your public key and tells you
 where to paste it.</p>
 <p>Non-interactive use (CI, scheduled jobs): set one of the environment
 variables above instead of calling <code>git.auth()</code>, and use <code>git.auth_check()</code>

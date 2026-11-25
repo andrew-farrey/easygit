@@ -10,7 +10,12 @@ works for GitHub, GitLab and enterprise or self-hosted servers.
 ## Usage
 
 ``` r
-git.auth(host = NULL, method = c("https", "ssh"), check = TRUE)
+git.auth(
+  host = NULL,
+  method = c("https", "ssh"),
+  check = TRUE,
+  keep = c("ask", "git", "renviron", "both")
+)
 
 git.auth_check(host = NULL, check = TRUE)
 
@@ -37,6 +42,12 @@ git.auth_remove(host = NULL, confirm = TRUE)
 
   If `TRUE`, ask the provider whether the credential works and what it
   is allowed to do. This makes one or two small web requests per host.
+
+- keep:
+
+  Where to keep a new token: `"git"` (Git's credential store),
+  `"renviron"` (your `~/.Renviron` file), `"both"`, or `"ask"` (the
+  default) to be asked. See the section on `.Renviron` below.
 
 - confirm:
 
@@ -79,8 +90,9 @@ password-like string you create on the website. easygit tries, in order:
 
 1.  A token that already exists: in Git's credential store (this
     includes sign-ins made through RStudio, GitHub Desktop or
-    `usethis`), or in an environment variable (`GITHUB_PAT`,
-    `GITHUB_TOKEN`, `GH_TOKEN`, `GITLAB_PAT`, `GITLAB_TOKEN`).
+    `usethis`), or in an environment variable, used only for the server
+    it belongs to (`GITHUB_PAT` for github.com, `GITLAB_PAT` for
+    gitlab.com, `GITLAB_PAT_<HOST>` for another GitLab).
 
 2.  On GitHub, a sign-in the GitHub CLI (`gh`) already has. easygit
     offers to copy it into Git's credential store, after checking that
@@ -98,6 +110,43 @@ so they are shared with your other Git tools. They are **never** written
 to your project, printed to the console, or saved in your R history. The
 token prompt is hidden input, and there is deliberately no way to pass a
 token as a function argument.
+
+## Keeping the token in `.Renviron`
+
+By default the token goes into Git's credential store. If you choose
+`"renviron"` (or `"both"`), easygit instead saves it as a line in your
+`~/.Renviron` file, which R reads every time it starts, and sets it for
+the current session too. This is useful where there is no credential
+store, such as many Linux servers, and for scripts.
+
+Things to know:
+
+- The line **stays there permanently**, and loads in every R session,
+  until you overwrite it (run `git.auth()` again) or delete it
+  (`git.auth_remove()` does this for you). A comment above the line says
+  so.
+
+- `.Renviron` is a plain text file. Anyone who can read your files can
+  read the token. easygit restricts the file's permissions on Linux and
+  macOS, and will not commit `.Renviron` to Git.
+
+- An environment variable covers everything that talks to the server's
+  API (`git.ci.*`, `git.mr*`,
+  [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)).
+  For
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  and
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  over HTTPS, Git itself needs the token, so choose `"both"` (or use
+  SSH).
+
+- The variable is named for the server: `GITHUB_PAT` for github.com,
+  `GITLAB_PAT` for gitlab.com, and `GITLAB_PAT_<HOST>` for any other
+  GitLab (for example `GITLAB_PAT_GIT_MYCOMPANY_COM`), so tokens for
+  different servers never mix.
+
+- If the folder you are working in has its own `.Renviron`, R reads that
+  instead of the one in your home folder. easygit warns you.
 
 For SSH, `git.auth(method = "ssh")` finds your public key and tells you
 where to paste it.
