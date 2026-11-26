@@ -2,6 +2,13 @@
 
 First development release.
 
+* `git.auth_check()` now says explicitly when it is falling back to
+  `github.com` because the project has no single remote, instead of seeming to
+  check a server you did not ask for.
+* `git.mr(state = "merged")` (and `"closed"`) now pages through the server's
+  list until it has found the requested number, instead of filtering one page
+  and silently returning fewer results.
+
 * Core workflow: `git.status()`, `git.diff()`, `git.history()`, `git.add()`,
   `git.unstage()`, `git.commit()`, `git.commit_push()`, `git.discard()`.
 * Collaboration: `git.push()`, `git.pull()`, `git.fetch()`, `git.remote()`,

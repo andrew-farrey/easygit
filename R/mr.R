@@ -44,17 +44,24 @@
 #' git.mr_new("Add trend figure", description = "Closes the plotting task.")
 #' git.mr_merge(12, squash = TRUE)
 #' }
-git.mr <- function(state = c("opened", "merged", "closed", "all"), n = 20, repo = ".", remote = NULL) {
+git.mr <- function(
+  state = c("opened", "merged", "closed", "all"),
+  n = 20,
+  repo = ".",
+  remote = NULL
+) {
   state <- rlang::arg_match(state)
   ctx <- provider_context(repo, remote)
   mr_list(ctx, state, n)
 }
 
-mr_list <- function(ctx, state = "opened", n = 20) {
+mr_list <- function(ctx, state = "opened", n = 20, call = rlang::caller_env()) {
   if (ctx$provider == "gitlab") {
     items <- api_list(
-      ctx, paste0("/projects/", ctx$project_id, "/merge_requests"),
-      query = list(state = state, order_by = "created_at", sort = "desc"), n = n
+      ctx,
+      paste0("/projects/", ctx$project_id, "/merge_requests"),
+      query = list(state = state, order_by = "created_at", sort = "desc"),
+      n = n
     )
     out <- tibble::tibble(
       id = pick_num(items, "iid"),
@@ -68,13 +75,13 @@ mr_list <- function(ctx, state = "opened", n = 20) {
       url = pick_chr(items, "web_url")
     )
   } else {
-    gh_state <- switch(state, opened = "open", merged = "closed", closed = "closed", all = "all")
-    items <- api_list(
-      ctx, paste0("/repos/", ctx$project_id, "/pulls"),
-      query = list(state = gh_state, sort = "created", direction = "desc"), n = n
-    )
+    items <- gh_pr_items(ctx, state, n, call)
     merged <- !is.na(pick_chr(items, "merged_at"))
-    st <- ifelse(merged, "merged", ifelse(pick_chr(items, "state") == "open", "opened", "closed"))
+    st <- ifelse(
+      merged,
+      "merged",
+      ifelse(pick_chr(items, "state") == "open", "opened", "closed")
+    )
     out <- tibble::tibble(
       id = pick_num(items, "number"),
       title = pick_chr(items, "title"),
@@ -86,13 +93,65 @@ mr_list <- function(ctx, state = "opened", n = 20) {
       created = as_time(pick_chr(items, "created_at")),
       url = pick_chr(items, "html_url")
     )
-    if (state == "merged") out <- out[out$state == "merged", , drop = FALSE]
-    if (state == "closed") out <- out[out$state == "closed", , drop = FALSE]
   }
   out$draft[is.na(out$draft)] <- FALSE
   out$provider <- rep(ctx$provider, nrow(out))
-  out$raw <- if (nrow(out) == length(items)) items else items[seq_len(nrow(out))]
+  out$raw <- if (nrow(out) == length(items)) {
+    items
+  } else {
+    items[seq_len(nrow(out))]
+  }
   structure(out, class = c("easygit_mr", class(out)))
+}
+
+# GitHub's API cannot ask for "merged pull requests" directly: merged ones sit
+# inside state = "closed". So fetch closed PRs page by page, keeping only the
+# ones that match the requested state, until `n` have been collected (or the
+# project has no more).
+gh_pr_items <- function(ctx, state, n, call) {
+  gh_state <- switch(
+    state,
+    opened = "open",
+    merged = "closed",
+    closed = "closed",
+    all = "all"
+  )
+  qualifies <- function(p) {
+    is_merged <- !is.na(pick(p, "merged_at", .default = NA_character_))
+    is_open <- identical(
+      as.character(pick(p, "state", .default = NA_character_)),
+      "open"
+    )
+    switch(
+      state,
+      opened = is_open,
+      merged = is_merged,
+      closed = !is_merged && !is_open,
+      all = TRUE
+    )
+  }
+  items <- list()
+  page <- 1L
+  while (length(items) < n && page <= 10L) {
+    batch <- api_call(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/pulls"),
+      query = list(
+        state = gh_state,
+        sort = "created",
+        direction = "desc",
+        per_page = 100L,
+        page = page
+      ),
+      call = call
+    )
+    items <- c(items, Filter(qualifies, batch))
+    if (length(batch) < 100L) {
+      break
+    }
+    page <- page + 1L
+  }
+  utils::head(items, n)
 }
 
 #' @export
@@ -103,12 +162,28 @@ print.easygit_mr <- function(x, ...) {
   }
   prefix <- if (x$provider[1] == "gitlab") "!" else "#"
   for (i in seq_len(nrow(x))) {
-    state_col <- switch(x$state[i], opened = cli::col_green, merged = cli::col_magenta, cli::col_silver)
+    state_col <- switch(
+      x$state[i],
+      opened = cli::col_green,
+      merged = cli::col_magenta,
+      cli::col_silver
+    )
     cli::cat_line(
-      format(paste0(prefix, format(x$id[i], scientific = FALSE)), width = 6), " ",
-      state_col(format(x$state[i], width = 7)), " ",
-      if (x$draft[i]) cli::col_silver("[draft] "), x$title[i],
-      cli::col_silver(paste0("  (", x$source[i], " -> ", x$target[i], ", ", x$author[i], ")"))
+      format(paste0(prefix, format(x$id[i], scientific = FALSE)), width = 6),
+      " ",
+      state_col(format(x$state[i], width = 7)),
+      " ",
+      if (x$draft[i]) cli::col_silver("[draft] "),
+      x$title[i],
+      cli::col_silver(paste0(
+        "  (",
+        x$source[i],
+        " -> ",
+        x$target[i],
+        ", ",
+        x$author[i],
+        ")"
+      ))
     )
   }
   invisible(x)
@@ -116,10 +191,26 @@ print.easygit_mr <- function(x, ...) {
 
 #' @rdname git.mr
 #' @export
-git.mr_new <- function(title, description = "", target = NULL, source = NULL, draft = FALSE,
-                       confirm = TRUE, repo = ".", remote = NULL) {
-  if (missing(title) || !is.character(title) || length(title) != 1 || !nzchar(trimws(title))) {
-    cli::cli_abort(c("A request needs a title.", "i" = "Try {.code git.mr_new(\"Add trend figure\")}."))
+git.mr_new <- function(
+  title,
+  description = "",
+  target = NULL,
+  source = NULL,
+  draft = FALSE,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+) {
+  if (
+    missing(title) ||
+      !is.character(title) ||
+      length(title) != 1 ||
+      !nzchar(trimws(title))
+  ) {
+    cli::cli_abort(c(
+      "A request needs a title.",
+      "i" = "Try {.code git.mr_new(\"Add trend figure\")}."
+    ))
   }
   ctx <- provider_context(repo, remote)
   source <- source %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
@@ -136,63 +227,133 @@ git.mr_new <- function(title, description = "", target = NULL, source = NULL, dr
     }
     ab <- ahead_behind(ctx$root)
     if (!is.na(ab[["ahead"]]) && ab[["ahead"]] > 0) {
-      cli::cli_warn("{ab[['ahead']]} local commit{?s} on {.field {source}} {?is/are} not pushed, so the request will not include {?it/them}. Run {.code git.push()} first.")
+      cli::cli_warn(
+        "{ab[['ahead']]} local commit{?s} on {.field {source}} {?is/are} not pushed, so the request will not include {?it/them}. Run {.code git.push()} first."
+      )
     }
   }
   if (is.null(target)) {
     target <- git.project(repo, remote)$default_branch
   }
   if (identical(source, target)) {
-    cli::cli_abort("Source and target are both {.field {source}}. Switch to a feature branch first with {.code git.branch_new()}.")
+    cli::cli_abort(
+      "Source and target are both {.field {source}}. Switch to a feature branch first with {.code git.branch_new()}."
+    )
   }
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
   confirm_action(
-    what = paste0("open a ", noun, " on ", ctx$path, ": ", source, " -> ", target, " (reviewers are notified)"),
-    details = title, confirm = confirm
+    what = paste0(
+      "open a ",
+      noun,
+      " on ",
+      ctx$path,
+      ": ",
+      source,
+      " -> ",
+      target,
+      " (reviewers are notified)"
+    ),
+    details = title,
+    confirm = confirm
   )
   if (ctx$provider == "gitlab") {
     body <- list(
-      source_branch = source, target_branch = target,
-      title = if (draft) paste0("Draft: ", title) else title, description = description
+      source_branch = source,
+      target_branch = target,
+      title = if (draft) paste0("Draft: ", title) else title,
+      description = description
     )
-    rec <- api_call(ctx, paste0("/projects/", ctx$project_id, "/merge_requests"), method = "POST", body = body)
+    rec <- api_call(
+      ctx,
+      paste0("/projects/", ctx$project_id, "/merge_requests"),
+      method = "POST",
+      body = body
+    )
     id <- pick(rec, "iid")
     url <- pick(rec, "web_url", .default = NA_character_)
   } else {
-    body <- list(title = title, head = source, base = target, body = description, draft = draft)
-    rec <- api_call(ctx, paste0("/repos/", ctx$project_id, "/pulls"), method = "POST", body = body)
+    body <- list(
+      title = title,
+      head = source,
+      base = target,
+      body = description,
+      draft = draft
+    )
+    rec <- api_call(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/pulls"),
+      method = "POST",
+      body = body
+    )
     id <- pick(rec, "number")
     url <- pick(rec, "html_url", .default = NA_character_)
   }
   cli::cli_alert_success("Opened {noun} {id}: {.url {url}}")
-  invisible(tibble::tibble(id = id, title = title, source = source, target = target, url = url, provider = ctx$provider, raw = list(rec)))
+  invisible(tibble::tibble(
+    id = id,
+    title = title,
+    source = source,
+    target = target,
+    url = url,
+    provider = ctx$provider,
+    raw = list(rec)
+  ))
 }
 
 #' @rdname git.mr
 #' @export
-git.mr_merge <- function(id, squash = FALSE, delete_branch = FALSE, confirm = TRUE, repo = ".", remote = NULL) {
+git.mr_merge <- function(
+  id,
+  squash = FALSE,
+  delete_branch = FALSE,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+) {
   ctx <- provider_context(repo, remote)
   mr_check_id(id)
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
   confirm_action(
-    what = paste0("merge ", noun, " ", id, " into its target branch on the server of ", ctx$path, if (squash) " (squashing its commits)"),
+    what = paste0(
+      "merge ",
+      noun,
+      " ",
+      id,
+      " into its target branch on the server of ",
+      ctx$path,
+      if (squash) " (squashing its commits)"
+    ),
     confirm = confirm
   )
   if (ctx$provider == "gitlab") {
-    rec <- api_call(ctx, paste0("/projects/", ctx$project_id, "/merge_requests/", id, "/merge"), method = "PUT",
-      body = list(squash = squash, should_remove_source_branch = delete_branch))
+    rec <- api_call(
+      ctx,
+      paste0("/projects/", ctx$project_id, "/merge_requests/", id, "/merge"),
+      method = "PUT",
+      body = list(squash = squash, should_remove_source_branch = delete_branch)
+    )
   } else {
-    rec <- api_call(ctx, paste0("/repos/", ctx$project_id, "/pulls/", id, "/merge"), method = "PUT",
-      body = list(merge_method = if (squash) "squash" else "merge"))
+    rec <- api_call(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/pulls/", id, "/merge"),
+      method = "PUT",
+      body = list(merge_method = if (squash) "squash" else "merge")
+    )
     if (delete_branch) {
       pr <- api_call(ctx, paste0("/repos/", ctx$project_id, "/pulls/", id))
       ref <- pick(pr, "head", "ref", .default = NULL)
       if (!is.null(ref)) {
-        api_call(ctx, paste0("/repos/", ctx$project_id, "/git/refs/heads/", ref), method = "DELETE")
+        api_call(
+          ctx,
+          paste0("/repos/", ctx$project_id, "/git/refs/heads/", ref),
+          method = "DELETE"
+        )
       }
     }
   }
-  cli::cli_alert_success("Merged {noun} {id}. Run {.code git.pull()} to bring it into your copy.")
+  cli::cli_alert_success(
+    "Merged {noun} {id}. Run {.code git.pull()} to bring it into your copy."
+  )
   invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
 }
 
@@ -202,19 +363,40 @@ git.mr_close <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
   ctx <- provider_context(repo, remote)
   mr_check_id(id)
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
-  confirm_action(what = paste0("close ", noun, " ", id, " without merging it"), confirm = confirm)
+  confirm_action(
+    what = paste0("close ", noun, " ", id, " without merging it"),
+    confirm = confirm
+  )
   if (ctx$provider == "gitlab") {
-    rec <- api_call(ctx, paste0("/projects/", ctx$project_id, "/merge_requests/", id), method = "PUT", body = list(state_event = "close"))
+    rec <- api_call(
+      ctx,
+      paste0("/projects/", ctx$project_id, "/merge_requests/", id),
+      method = "PUT",
+      body = list(state_event = "close")
+    )
   } else {
-    rec <- api_call(ctx, paste0("/repos/", ctx$project_id, "/pulls/", id), method = "PATCH", body = list(state = "closed"))
+    rec <- api_call(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/pulls/", id),
+      method = "PATCH",
+      body = list(state = "closed")
+    )
   }
   cli::cli_alert_success("Closed {noun} {id}.")
   invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
 }
 
 mr_check_id <- function(id, call = rlang::caller_env()) {
-  if (missing(id) || !is.numeric(id) || length(id) != 1 || is.na(id) || id < 1) {
-    cli::cli_abort(c("Give the request number, e.g. {.code git.mr_merge(12)}.", "i" = "List them with {.code git.mr()}."), call = call)
+  if (
+    missing(id) || !is.numeric(id) || length(id) != 1 || is.na(id) || id < 1
+  ) {
+    cli::cli_abort(
+      c(
+        "Give the request number, e.g. {.code git.mr_merge(12)}.",
+        "i" = "List them with {.code git.mr()}."
+      ),
+      call = call
+    )
   }
 }
 

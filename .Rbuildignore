@@ -11,3 +11,4 @@
 ^dev$
 ^AGENTS\.md$
 ^LICENSE\.md$
+^easygit_.*\.tar\.gz$

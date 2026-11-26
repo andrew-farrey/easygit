@@ -105,8 +105,12 @@
 #' git.auth("git.mycompany.com")    # self-hosted
 #' git.auth_remove("github.com")
 #' }
-git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE,
-                     keep = c("ask", "git", "renviron", "both")) {
+git.auth <- function(
+  host = NULL,
+  method = c("https", "ssh"),
+  check = TRUE,
+  keep = c("ask", "git", "renviron", "both")
+) {
   method <- rlang::arg_match(method)
   keep <- rlang::arg_match(keep)
 
@@ -134,7 +138,9 @@ git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE,
   todo <- broken(report)
   if (length(todo) == 0) {
     cli::cli_alert_success("You are all set. Nothing to do.")
-    cli::cli_text("Try {.code git.push()}, {.code git.ci.status()} or {.code git.mr()}. To start over with a new token, run {.code git.auth_remove(\"{host}\")} first.")
+    cli::cli_text(
+      "Try {.code git.push()}, {.code git.ci.status()} or {.code git.mr()}. To start over with a new token, run {.code git.auth_remove(\"{host}\")} first."
+    )
     return(invisible(host))
   }
 
@@ -164,7 +170,9 @@ git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE,
   if (length(broken(after)) == 0) {
     cli::cli_alert_success("All set.")
   } else {
-    cli::cli_alert_warning("Something is still missing. Follow the arrows above, then run {.code git.auth(\"{host}\")} again.")
+    cli::cli_alert_warning(
+      "Something is still missing. Follow the arrows above, then run {.code git.auth(\"{host}\")} again."
+    )
   }
   invisible(host)
 }
@@ -174,7 +182,14 @@ git.auth <- function(host = NULL, method = c("https", "ssh"), check = TRUE,
 git.auth_check <- function(host = NULL, check = TRUE) {
   if (is.null(host)) {
     from_repo <- repo_hosts()
-    host <- if (length(from_repo) == 1) from_repo else "github.com"
+    if (length(from_repo) == 1) {
+      host <- from_repo
+    } else {
+      host <- "github.com"
+      cli::cli_alert_info(
+        "This project has no single remote, so checking {.field github.com}. Pass {.arg host} to check another server."
+      )
+    }
   }
   host <- clean_host(host)
   auth_check(host, resolve_provider(host, probe = isTRUE(check)), check = check)
@@ -185,7 +200,11 @@ git.auth_check <- function(host = NULL, check = TRUE) {
 auth_check <- function(host, provider, check = TRUE) {
   tok <- auth_token(host)
   unknown <- list(ok = NA, user = NA_character_, scopes = NA_character_)
-  who <- if (!is.null(tok) && isTRUE(check)) api_user(host, provider, tok$token) else unknown
+  who <- if (!is.null(tok) && isTRUE(check)) {
+    api_user(host, provider, tok$token)
+  } else {
+    unknown
+  }
   sc <- scope_status(provider, who$scopes %||% NA_character_)
   from_env <- !is.null(tok) && grepl("^environment variable", tok$source)
   helper <- current_credential_helper()
@@ -193,34 +212,103 @@ auth_check <- function(host, provider, check = TRUE) {
   login <- auth_cmd(host)
 
   row <- function(id, label, ok, required, detail, fix = NA_character_) {
-    tibble::tibble(id = id, check = label, ok = ok, required = required, detail = detail, fix = fix)
+    tibble::tibble(
+      id = id,
+      check = label,
+      ok = ok,
+      required = required,
+      detail = detail,
+      fix = fix
+    )
   }
   out <- rbind(
-    row("git", "Git program", git_available(), TRUE,
+    row(
+      "git",
+      "Git program",
+      git_available(),
+      TRUE,
       if (git_available()) "found" else "not found",
-      "Install Git from https://git-scm.com/downloads"),
-    row("identity", "Your name and email", identity_configured(), TRUE,
-      if (identity_configured()) "set" else "not set (commits are signed with them)",
-      "git.auth() will ask for them, or run git.identity(\"Your Name\", \"you@example.com\")"),
-    row("storage", "Credential storage", length(helper) > 0, !from_env,
-      if (length(helper)) helper[1] else if (from_env) "none (fine: your token comes from an environment variable)" else "none: nowhere to keep a token",
-      "git.auth() will offer to set one up"),
-    row("token", paste("A token for", host), !is.null(tok), TRUE,
+      "Install Git from https://git-scm.com/downloads"
+    ),
+    row(
+      "identity",
+      "Your name and email",
+      identity_configured(),
+      TRUE,
+      if (identity_configured()) {
+        "set"
+      } else {
+        "not set (commits are signed with them)"
+      },
+      "git.auth() will ask for them, or run git.identity(\"Your Name\", \"you@example.com\")"
+    ),
+    row(
+      "storage",
+      "Credential storage",
+      length(helper) > 0,
+      !from_env,
+      if (length(helper)) {
+        helper[1]
+      } else if (from_env) {
+        "none (fine: your token comes from an environment variable)"
+      } else {
+        "none: nowhere to keep a token"
+      },
+      "git.auth() will offer to set one up"
+    ),
+    row(
+      "token",
+      paste("A token for", host),
+      !is.null(tok),
+      TRUE,
       if (is.null(tok)) "none found" else tok$source,
-      paste0("Create one: ", login)),
-    row("valid", paste(host, "accepts it"),
-      if (is.null(tok)) NA else who$ok, TRUE,
-      if (is.null(tok)) "no token to test" else if (!isTRUE(check)) "not checked" else if (isTRUE(who$ok)) paste("signed in as", who$user)
-      else if (isFALSE(who$ok)) "rejected (expired or revoked)" else "could not reach the server (offline or VPN?)",
-      paste0("Make a new token: ", login)),
-    row("scopes", "Token permissions", if (is.null(tok)) NA else sc$ok, TRUE,
+      paste0("Create one: ", login)
+    ),
+    row(
+      "valid",
+      paste(host, "accepts it"),
+      if (is.null(tok)) NA else who$ok,
+      TRUE,
+      if (is.null(tok)) {
+        "no token to test"
+      } else if (!isTRUE(check)) {
+        "not checked"
+      } else if (isTRUE(who$ok)) {
+        paste("signed in as", who$user)
+      } else if (isFALSE(who$ok)) {
+        "rejected (expired or revoked)"
+      } else {
+        "could not reach the server (offline or VPN?)"
+      },
+      paste0("Make a new token: ", login)
+    ),
+    row(
+      "scopes",
+      "Token permissions",
+      if (is.null(tok)) NA else sc$ok,
+      TRUE,
       if (is.null(tok)) "no token to test" else sc$detail,
-      paste0("Make a token with: ", token_scopes(provider))),
-    row("ssh", "SSH key (optional)", if (length(keys)) TRUE else NA, FALSE,
-      if (length(keys)) basename(keys[1]) else "none (only needed for git@ addresses)",
-      "git.auth(method = \"ssh\")")
+      paste0("Make a token with: ", token_scopes(provider))
+    ),
+    row(
+      "ssh",
+      "SSH key (optional)",
+      if (length(keys)) TRUE else NA,
+      FALSE,
+      if (length(keys)) {
+        basename(keys[1])
+      } else {
+        "none (only needed for git@ addresses)"
+      },
+      "git.auth(method = \"ssh\")"
+    )
   )
-  structure(out, class = c("easygit_auth_report", class(out)), host = host, provider = provider)
+  structure(
+    out,
+    class = c("easygit_auth_report", class(out)),
+    host = host,
+    provider = provider
+  )
 }
 
 auth_cmd <- function(host) paste0("git.auth(\"", host, "\")")
@@ -231,13 +319,22 @@ print.easygit_auth_report <- function(x, ...) {
     sym <- if (isTRUE(x$ok[i])) {
       cli::col_green(cli::symbol$tick)
     } else if (isFALSE(x$ok[i])) {
-      if (x$required[i]) cli::col_red(cli::symbol$cross) else cli::col_yellow(cli::symbol$warning)
+      if (x$required[i]) {
+        cli::col_red(cli::symbol$cross)
+      } else {
+        cli::col_yellow(cli::symbol$warning)
+      }
     } else if (x$required[i]) {
       cli::col_silver(cli::symbol$line)
     } else {
       cli::col_silver(cli::symbol$bullet)
     }
-    cli::cat_line(sym, " ", format(x$check[i], width = 28), cli::col_silver(x$detail[i]))
+    cli::cat_line(
+      sym,
+      " ",
+      format(x$check[i], width = 28),
+      cli::col_silver(x$detail[i])
+    )
     if (isFALSE(x$ok[i]) && !is.na(x$fix[i])) {
       cli::cat_line("    ", cli::symbol$arrow_right, " ", x$fix[i])
     }
@@ -249,23 +346,42 @@ print.easygit_auth_report <- function(x, ...) {
 # GitLab personal access tokens report their scopes; other kinds cannot be read.
 scope_status <- function(provider, scopes) {
   required <- switch(provider, github = "repo", gitlab = "api", character())
-  extra <- switch(provider,
+  extra <- switch(
+    provider,
     github = c(workflow = "to start workflows"),
     gitlab = c(write_repository = "to push over HTTPS"),
-    character())
+    character()
+  )
   if (length(required) == 0) {
     return(list(ok = NA, detail = "not checked for this kind of server"))
   }
   if (length(scopes) == 1 && is.na(scopes)) {
-    return(list(ok = NA, detail = "cannot be read (fine-grained or non-standard token), so not verified"))
+    return(list(
+      ok = NA,
+      detail = "cannot be read (fine-grained or non-standard token), so not verified"
+    ))
   }
   missing <- setdiff(required, scopes)
   if (length(missing)) {
-    return(list(ok = FALSE, detail = paste0("missing: ", paste(missing, collapse = ", "),
-      if (length(scopes)) paste0(" (has: ", paste(scopes, collapse = ", "), ")"))))
+    return(list(
+      ok = FALSE,
+      detail = paste0(
+        "missing: ",
+        paste(missing, collapse = ", "),
+        if (length(scopes)) {
+          paste0(" (has: ", paste(scopes, collapse = ", "), ")")
+        }
+      )
+    ))
   }
   also <- setdiff(names(extra), scopes)
-  note <- if (length(also)) paste0("; add ", paste0(also, " ", extra[also], collapse = ", "), " if you need that")
+  note <- if (length(also)) {
+    paste0(
+      "; add ",
+      paste0(also, " ", extra[also], collapse = ", "),
+      " if you need that"
+    )
+  }
   list(ok = TRUE, detail = paste0("has ", paste(scopes, collapse = ", "), note))
 }
 
@@ -279,11 +395,17 @@ identity_configured <- function() {
 }
 
 setup_identity <- function() {
-  cli::cli_text("Git signs every commit with a name and email. GitHub and GitLab use the email to link your commits to your account. Set them once per computer.")
+  cli::cli_text(
+    "Git signs every commit with a name and email. GitHub and GitLab use the email to link your commits to your account. Set them once per computer."
+  )
   name <- trimws(read_answer("Your name: "))
-  email <- trimws(read_answer("Your email (use the one on your GitHub/GitLab account): "))
+  email <- trimws(read_answer(
+    "Your email (use the one on your GitHub/GitLab account): "
+  ))
   if (!nzchar(name) || !grepl("@", email, fixed = TRUE)) {
-    cli::cli_abort("A name and an email address are both needed. Run {.code git.auth()} again to retry.")
+    cli::cli_abort(
+      "A name and an email address are both needed. Run {.code git.auth()} again to retry."
+    )
   }
   git.identity(name, email)
 }
@@ -294,10 +416,14 @@ get_token <- function(host, provider, report, check = TRUE, keep = "ask") {
   if (isFALSE(state)) {
     cli::cli_alert_info("There is no token for {host} yet.")
   } else if (isFALSE(report$ok[report$id == "valid"])) {
-    cli::cli_alert_warning("{host} rejected the saved token. It has probably expired or been revoked.")
+    cli::cli_alert_warning(
+      "{host} rejected the saved token. It has probably expired or been revoked."
+    )
     drop_stale_credential(host)
   } else {
-    cli::cli_alert_warning("The saved token works but lacks permissions easygit needs: {report$detail[report$id == 'scopes']}.")
+    cli::cli_alert_warning(
+      "The saved token works but lacks permissions easygit needs: {report$detail[report$id == 'scopes']}."
+    )
     drop_stale_credential(host)
   }
 
@@ -309,8 +435,14 @@ get_token <- function(host, provider, report, check = TRUE, keep = "ask") {
     if (!is.null(gh)) {
       who <- api_user(host, provider, gh)
       if (isTRUE(who$ok) && isTRUE(scope_status(provider, who$scopes)$ok)) {
-        cli::cli_alert_info("The GitHub CLI ({.code gh}) is already signed in to {host} as {.strong {who$user}}.")
-        if (ask_yes_no("Copy that sign-in to where you chose, so easygit can use it?")) {
+        cli::cli_alert_info(
+          "The GitHub CLI ({.code gh}) is already signed in to {host} as {.strong {who$user}}."
+        )
+        if (
+          ask_yes_no(
+            "Copy that sign-in to where you chose, so easygit can use it?"
+          )
+        ) {
           save_token(host, provider, gh, who$user, keep)
           return(invisible(TRUE))
         }
@@ -345,12 +477,22 @@ save_token <- function(host, provider, token, user, keep) {
     who <- if (is.null(user) || is.na(user)) "oauth2" else user
     tryCatch(
       store_token(host, who, token),
-      error = function(e) cli::cli_abort(c("Could not store the credential.", "x" = "{conditionMessage(e)}"))
+      error = function(e) {
+        cli::cli_abort(c(
+          "Could not store the credential.",
+          "x" = "{conditionMessage(e)}"
+        ))
+      }
     )
     cli::cli_alert_success("Saved in Git's credential store.")
   }
   if (keep %in% c("renviron", "both")) {
-    renviron_save(token_env_var_name(host, provider), token, host, also_git_store = identical(keep, "both"))
+    renviron_save(
+      token_env_var_name(host, provider),
+      token,
+      host,
+      also_git_store = identical(keep, "both")
+    )
   }
   invisible(TRUE)
 }
@@ -360,12 +502,17 @@ save_token <- function(host, provider, token, user, keep) {
 drop_stale_credential <- function(host) {
   tok <- auth_token(host)
   if (!is.null(tok) && identical(tok$source, "Git credential manager")) {
-    removed <- tryCatch({
-      remove_credential(host)
-      TRUE
-    }, error = function(e) FALSE)
+    removed <- tryCatch(
+      {
+        remove_credential(host)
+        TRUE
+      },
+      error = function(e) FALSE
+    )
     if (removed) {
-      cli::cli_alert_info("Removed the old saved token for {host} so the new one can replace it.")
+      cli::cli_alert_info(
+        "Removed the old saved token for {host} so the new one can replace it."
+      )
     }
   }
   invisible()
@@ -376,7 +523,10 @@ drop_stale_credential <- function(host) {
 token_steps <- function(host, provider) {
   help <- token_scope_help(provider)
   # An indented sub-list under the "tick these boxes" line (a " " name = indent)
-  scope_lines <- stats::setNames(paste0("{.field ", names(help), "} - ", help), rep(" ", length(help)))
+  scope_lines <- stats::setNames(
+    paste0("{.field ", names(help), "} - ", help),
+    rep(" ", length(help))
+  )
 
   if (provider == "gitlab") {
     list(
@@ -491,7 +641,8 @@ token_steps <- function(host, provider) {
 }
 
 token_scope_help <- function(provider) {
-  switch(provider,
+  switch(
+    provider,
     github = c(
       repo = "read and write your repositories (needed to push, and for pull requests)",
       workflow = "start and manage Actions workflows (optional, but needed for git.ci.run())",
@@ -508,7 +659,9 @@ token_scope_help <- function(provider) {
 
 token_walkthrough <- function(host, provider, check = TRUE, keep = "git") {
   if (!host_reachable(host)) {
-    cli::cli_alert_warning("easygit could not reach {.field {host}} from this computer.")
+    cli::cli_alert_warning(
+      "easygit could not reach {.field {host}} from this computer."
+    )
     cli::cli_bullets(c(
       "i" = "Internal servers usually need the company {.strong VPN} (or being on the office network). Connect, then continue.",
       "i" = "If {host} is spelled wrong, press {.code n}, and run {.code git.auth(\"the-right-name\")}."
@@ -527,16 +680,21 @@ token_walkthrough <- function(host, provider, check = TRUE, keep = "git") {
       "!" = "Paste it only into that box. Never into a chat, an email or a script: anyone who sees it can act as you.",
       "i" = "It needs {.field {names(token_scope_help(provider))[1]}} permission at least. easygit checks this afterwards and tells you if something is missing."
     ))
-    if (keep %in% c("git", "both")) ensure_credential_helper()
+    if (keep %in% c("git", "both")) {
+      ensure_credential_helper()
+    }
     return(store_and_verify(host, provider, check = check, keep = keep))
   }
 
-  where <- switch(keep,
+  where <- switch(
+    keep,
     renviron = "your ~/.Renviron file",
     both = "your computer's credential store and your ~/.Renviron file",
     "your computer's credential store"
   )
-  cli::cli_text("easygit signs in with a {.strong personal access token}: a long, password-like code that you create on {host}. It goes into {where}, never into your project or your R history. This takes about two minutes and has four steps.")
+  cli::cli_text(
+    "easygit signs in with a {.strong personal access token}: a long, password-like code that you create on {host}. It goes into {where}, never into your project or your R history. This takes about two minutes and has four steps."
+  )
   steps <- token_steps(host, provider)
   total <- length(steps)
   for (i in seq_len(total)) {
@@ -544,7 +702,9 @@ token_walkthrough <- function(host, provider, check = TRUE, keep = "git") {
     cli::cli_h2("Step {i} of {total}: {step$title}")
     bullets <- step$lines
     kind <- names(bullets)
-    if (is.null(kind)) kind <- rep("", length(bullets))
+    if (is.null(kind)) {
+      kind <- rep("", length(bullets))
+    }
     kind[!nzchar(kind)] <- "*"
     cli::cli_bullets(stats::setNames(unname(bullets), kind))
     if (isTRUE(step$open)) {
@@ -555,18 +715,28 @@ token_walkthrough <- function(host, provider, check = TRUE, keep = "git") {
     }
   }
 
-  if (keep %in% c("git", "both")) ensure_credential_helper()
+  if (keep %in% c("git", "both")) {
+    ensure_credential_helper()
+  }
   store_and_verify(host, provider, check = check, keep = keep)
 }
 
 has_token_already <- function(host) {
-  ask_yes_no(paste0("Do you already have a personal access token for ", host, " that you can copy?"))
+  ask_yes_no(paste0(
+    "Do you already have a personal access token for ",
+    host,
+    " that you can copy?"
+  ))
 }
 
 pause_step <- function() {
-  ans <- tolower(trimws(read_answer("Press Enter when you are ready for the next step (or type q to stop): ")))
+  ans <- tolower(trimws(read_answer(
+    "Press Enter when you are ready for the next step (or type q to stop): "
+  )))
   if (ans %in% c("q", "quit")) {
-    cli::cli_abort("Canceled. Nothing was changed. Run {.code git.auth()} again whenever you like.")
+    cli::cli_abort(
+      "Canceled. Nothing was changed. Run {.code git.auth()} again whenever you like."
+    )
   }
   invisible(ans)
 }
@@ -574,13 +744,22 @@ pause_step <- function() {
 # Does anything answer at this address? Any HTTP reply, even an error, counts.
 host_reachable <- function(host) {
   req <- httr2::request(paste0("https://", host))
-  req <- httr2::req_error(httr2::req_timeout(req, 6), is_error = function(resp) FALSE)
+  req <- httr2::req_error(
+    httr2::req_timeout(req, 6),
+    is_error = function(resp) FALSE
+  )
   !is.null(tryCatch(httr2::req_perform(req), error = function(e) NULL))
 }
 
 # Take the pasted token, test it, save it where the person chose, and help them
 # recover from the usual slips.
-store_and_verify <- function(host, provider, check = TRUE, keep = "git", max_tries = 3L) {
+store_and_verify <- function(
+  host,
+  provider,
+  check = TRUE,
+  keep = "git",
+  max_tries = 3L
+) {
   for (attempt in seq_len(max_tries)) {
     outcome <- if (identical(keep, "git")) {
       paste_into_credential_store(host, provider, check)
@@ -597,7 +776,9 @@ store_and_verify <- function(host, provider, check = TRUE, keep = "git", max_tri
       tryCatch(remove_credential(host), error = function(e) NULL)
     }
     if (attempt == max_tries || !ask_yes_no("Try pasting the token again?")) {
-      cli::cli_alert_warning("Stopping here. When you are ready, run {.code git.auth(\"{host}\")} again. A new token is quick to make.")
+      cli::cli_alert_warning(
+        "Stopping here. When you are ready, run {.code git.auth(\"{host}\")} again. A new token is quick to make."
+      )
       return(invisible(FALSE))
     }
   }
@@ -619,7 +800,9 @@ paste_into_credential_store <- function(host, provider, check) {
   )
   tok <- auth_token(host)
   if (is.null(tok)) {
-    cli::cli_alert_warning("Nothing was saved. The box may have been closed or left empty.")
+    cli::cli_alert_warning(
+      "Nothing was saved. The box may have been closed or left empty."
+    )
     return(list(problem = "nothing was pasted", saved = FALSE))
   }
   problem <- token_format_problem(tok$token, provider)
@@ -628,7 +811,9 @@ paste_into_credential_store <- function(host, provider, check) {
     if (isFALSE(who$ok)) {
       problem <- "the server did not accept it"
     } else if (isTRUE(who$ok)) {
-      cli::cli_alert_success("{host} accepted it: signed in as {.strong {who$user}}.")
+      cli::cli_alert_success(
+        "{host} accepted it: signed in as {.strong {who$user}}."
+      )
     }
   }
   list(problem = problem, saved = TRUE)
@@ -637,9 +822,15 @@ paste_into_credential_store <- function(host, provider, check) {
 # For .Renviron the token is read here, from a hidden prompt, and only saved once
 # it has been checked, so a bad paste never reaches the file.
 paste_and_save <- function(host, provider, check, keep) {
-  token <- read_secret(paste0("Paste your ", host, " token, then press Enter: "))
+  token <- read_secret(paste0(
+    "Paste your ",
+    host,
+    " token, then press Enter: "
+  ))
   if (!nzchar(token)) {
-    cli::cli_alert_warning("Nothing was pasted. The box may have been closed or left empty.")
+    cli::cli_alert_warning(
+      "Nothing was pasted. The box may have been closed or left empty."
+    )
     return(list(problem = "nothing was pasted", saved = FALSE))
   }
   problem <- token_format_problem(token, provider)
@@ -653,7 +844,9 @@ paste_and_save <- function(host, provider, check, keep) {
       return(list(problem = "the server did not accept it", saved = FALSE))
     }
     if (isTRUE(who$ok)) {
-      cli::cli_alert_success("{host} accepted it: signed in as {.strong {who$user}}.")
+      cli::cli_alert_success(
+        "{host} accepted it: signed in as {.strong {who$user}}."
+      )
     }
   }
   save_token(host, provider, token, who$user, keep)
@@ -681,7 +874,10 @@ explain_token_failure <- function(host, provider) {
     "*" = "The scopes ticked on the form must include {.field {names(token_scope_help(provider))[1]}}."
   )
   if (provider == "github") {
-    tips <- c(tips, "*" = "If your organization uses single sign-on, open the token's page on GitHub and click {.emph Configure SSO}, then {.emph Authorize}.")
+    tips <- c(
+      tips,
+      "*" = "If your organization uses single sign-on, open the token's page on GitHub and click {.emph Configure SSO}, then {.emph Authorize}."
+    )
   }
   tips <- c(tips, "*" = "Internal server? Make sure the VPN is connected.")
   cli::cli_alert_info("Most common causes, in order:")
@@ -692,20 +888,31 @@ explain_token_failure <- function(host, provider) {
 # the page and sensible scopes, so use it when it is installed.
 open_token_page <- function(host, provider) {
   url <- token_page(host, provider)
-  if (provider == "github" && host == "github.com" && getOption("easygit.use_usethis", TRUE) &&
-      requireNamespace("usethis", quietly = TRUE)) {
+  if (
+    provider == "github" &&
+      host == "github.com" &&
+      getOption("easygit.use_usethis", TRUE) &&
+      requireNamespace("usethis", quietly = TRUE)
+  ) {
     if (ask_yes_no("Open GitHub's token page in your browser for you?")) {
-      usethis::create_github_token(scopes = c("repo", "workflow", "read:org"), description = "easygit")
+      usethis::create_github_token(
+        scopes = c("repo", "workflow", "read:org"),
+        description = "easygit"
+      )
     } else {
       cli::cli_alert_info("Open this yourself: {.url {url}}")
     }
     return(invisible())
   }
   if (is.na(url)) {
-    cli::cli_alert_info("Open {.url https://{host}} in your browser and find the token page, as described above.")
+    cli::cli_alert_info(
+      "Open {.url https://{host}} in your browser and find the token page, as described above."
+    )
   } else if (ask_yes_no("Open the token page in your browser for you?")) {
     browse_url(url)
-    cli::cli_alert_info("If nothing opened (common on remote servers such as Workbench), copy this address into your browser: {.url {url}}")
+    cli::cli_alert_info(
+      "If nothing opened (common on remote servers such as Workbench), copy this address into your browser: {.url {url}}"
+    )
   } else {
     cli::cli_alert_info("Open this address in your browser: {.url {url}}")
   }
@@ -719,7 +926,12 @@ gh_cli_token <- function(host) {
     return(NULL)
   }
   res <- tryCatch(
-    processx::run(gh, c("auth", "token", "--hostname", host), error_on_status = FALSE, timeout = 10),
+    processx::run(
+      gh,
+      c("auth", "token", "--hostname", host),
+      error_on_status = FALSE,
+      timeout = 10
+    ),
     error = function(e) NULL
   )
   if (is.null(res) || res$status != 0) {
@@ -732,7 +944,12 @@ gh_cli_token <- function(host) {
 store_token <- function(host, user, token) {
   withr::with_envvar(
     c(GCM_INTERACTIVE = "never"),
-    gitcreds::gitcreds_approve(list(protocol = "https", host = host, username = user, password = token))
+    gitcreds::gitcreds_approve(list(
+      protocol = "https",
+      host = host,
+      username = user,
+      password = token
+    ))
   )
   invisible(TRUE)
 }
@@ -741,8 +958,13 @@ store_token <- function(host, user, token) {
 #' @export
 git.auth_status <- function(host = NULL, check = TRUE) {
   hosts <- if (is.null(host)) {
-    unique(c("github.com", "gitlab.com", repo_hosts(), names(getOption("easygit.providers", character())),
-      getOption("easygit.hosts")))
+    unique(c(
+      "github.com",
+      "gitlab.com",
+      repo_hosts(),
+      names(getOption("easygit.providers", character())),
+      getOption("easygit.hosts")
+    ))
   } else {
     clean_host(host)
   }
@@ -768,7 +990,11 @@ git.auth_status <- function(host = NULL, check = TRUE) {
     )
   })
   out <- do.call(rbind, rows)
-  structure(out, class = c("easygit_auth", class(out)), helper = current_credential_helper())
+  structure(
+    out,
+    class = c("easygit_auth", class(out)),
+    helper = current_credential_helper()
+  )
 }
 
 #' @export
@@ -776,13 +1002,21 @@ print.easygit_auth <- function(x, ...) {
   for (i in seq_len(nrow(x))) {
     host <- x$host[i]
     if (!x$credential[i]) {
-      cli::cat_line(cli::format_inline("{cli::col_silver(cli::symbol$line)} {.strong {host}}: no credential. Run {.code git.auth(\"{host}\")}."))
+      cli::cat_line(cli::format_inline(
+        "{cli::col_silver(cli::symbol$line)} {.strong {host}}: no credential. Run {.code git.auth(\"{host}\")}."
+      ))
     } else if (isTRUE(x$valid[i])) {
-      cli::cat_line(cli::format_inline("{cli::col_green(cli::symbol$tick)} {.strong {host}}: signed in as {.strong {x$user[i]}} ({x$source[i]})"))
+      cli::cat_line(cli::format_inline(
+        "{cli::col_green(cli::symbol$tick)} {.strong {host}}: signed in as {.strong {x$user[i]}} ({x$source[i]})"
+      ))
     } else if (isFALSE(x$valid[i])) {
-      cli::cat_line(cli::format_inline("{cli::col_red(cli::symbol$cross)} {.strong {host}}: credential found ({x$source[i]}) but the server rejected it. Run {.code git.auth(\"{host}\")}."))
+      cli::cat_line(cli::format_inline(
+        "{cli::col_red(cli::symbol$cross)} {.strong {host}}: credential found ({x$source[i]}) but the server rejected it. Run {.code git.auth(\"{host}\")}."
+      ))
     } else {
-      cli::cat_line(cli::format_inline("{cli::col_yellow(cli::symbol$warning)} {.strong {host}}: credential found ({x$source[i]}), not verified."))
+      cli::cat_line(cli::format_inline(
+        "{cli::col_yellow(cli::symbol$warning)} {.strong {host}}: credential found ({x$source[i]}), not verified."
+      ))
     }
   }
   helper <- attr(x, "helper")
@@ -791,10 +1025,14 @@ print.easygit_auth <- function(x, ...) {
       "{cli::col_yellow(cli::symbol$warning)} No credential storage is configured on this computer, so a token cannot be saved. {.code git.auth()} will set one up."
     ))
   } else {
-    cli::cat_line(cli::format_inline("{cli::symbol$info} Credential storage: {.field {helper[1]}}"))
+    cli::cat_line(cli::format_inline(
+      "{cli::symbol$info} Credential storage: {.field {helper[1]}}"
+    ))
   }
   if (any(x$ssh_key)) {
-    cli::cat_line(cli::format_inline("{cli::symbol$info} An SSH key exists on this computer (used for {.field git@} addresses)."))
+    cli::cat_line(cli::format_inline(
+      "{cli::symbol$info} An SSH key exists on this computer (used for {.field git@} addresses)."
+    ))
   }
   invisible(x)
 }
@@ -802,7 +1040,11 @@ print.easygit_auth <- function(x, ...) {
 #' @rdname git.auth
 #' @export
 git.auth_remove <- function(host = NULL, confirm = TRUE) {
-  host <- if (is.null(host)) pick_auth_host(only_signed_in = TRUE) else clean_host(host)
+  host <- if (is.null(host)) {
+    pick_auth_host(only_signed_in = TRUE)
+  } else {
+    clean_host(host)
+  }
   tok <- auth_token(host)
   if (is.null(tok)) {
     cli::cli_alert_info("No credential found for {host}. Nothing to remove.")
@@ -817,26 +1059,49 @@ git.auth_remove <- function(host = NULL, confirm = TRUE) {
       ))
     }
     confirm_action(
-      what = paste0("delete the ", var, " line from ", renviron_path(), ". That signs easygit out of ", host, " in every future R session"),
+      what = paste0(
+        "delete the ",
+        var,
+        " line from ",
+        renviron_path(),
+        ". That signs easygit out of ",
+        host,
+        " in every future R session"
+      ),
       confirm = confirm
     )
     renviron_unset(var)
     Sys.unsetenv(var)
-    cli::cli_alert_success("Removed {.field {var}} from {.file {renviron_path()}}. It remains valid on the website until you delete the token there.")
+    cli::cli_alert_success(
+      "Removed {.field {var}} from {.file {renviron_path()}}. It remains valid on the website until you delete the token there."
+    )
     if (!is.null(auth_token(host))) {
-      cli::cli_alert_info("A token is also saved in Git's credential store. Run {.code git.auth_remove(\"{host}\")} again to remove that one too.")
+      cli::cli_alert_info(
+        "A token is also saved in Git's credential store. Run {.code git.auth_remove(\"{host}\")} again to remove that one too."
+      )
     }
     return(invisible(host))
   }
   confirm_action(
-    what = paste0("remove the saved sign-in for ", host, " from your computer's credential manager (this affects every Git tool, not just R)"),
+    what = paste0(
+      "remove the saved sign-in for ",
+      host,
+      " from your computer's credential manager (this affects every Git tool, not just R)"
+    ),
     confirm = confirm
   )
   tryCatch(
     remove_credential(host),
-    error = function(e) cli::cli_abort(c("Could not remove the credential.", "x" = "{conditionMessage(e)}"))
+    error = function(e) {
+      cli::cli_abort(c(
+        "Could not remove the credential.",
+        "x" = "{conditionMessage(e)}"
+      ))
+    }
   )
-  cli::cli_alert_success("Removed the saved credential for {host}. It remains valid on the website until you delete the token there.")
+  cli::cli_alert_success(
+    "Removed the saved credential for {host}. It remains valid on the website until you delete the token there."
+  )
   invisible(host)
 }
 
@@ -847,15 +1112,29 @@ git.auth_remove <- function(host = NULL, confirm = TRUE) {
 pick_auth_host <- function(only_signed_in = FALSE, call = rlang::caller_env()) {
   from_repo <- repo_hosts()
   if (length(from_repo) == 1 && !only_signed_in) {
-    cli::cli_alert_info("Using {.field {from_repo}}, the server of this project's remote.")
+    cli::cli_alert_info(
+      "Using {.field {from_repo}}, the server of this project's remote."
+    )
     return(from_repo)
   }
-  known <- unique(c(from_repo, "github.com", "gitlab.com", names(getOption("easygit.providers", character())),
-    getOption("easygit.hosts")))
+  known <- unique(c(
+    from_repo,
+    "github.com",
+    "gitlab.com",
+    names(getOption("easygit.providers", character())),
+    getOption("easygit.hosts")
+  ))
   if (only_signed_in) {
-    known <- known[vapply(known, function(h) !is.null(auth_token(h)), logical(1))]
+    known <- known[vapply(
+      known,
+      function(h) !is.null(auth_token(h)),
+      logical(1)
+    )]
     if (length(known) == 0) {
-      cli::cli_abort("You are not signed in to any server easygit knows about.", call = call)
+      cli::cli_abort(
+        "You are not signed in to any server easygit knows about.",
+        call = call
+      )
     }
     if (length(known) == 1) {
       return(known)
@@ -866,7 +1145,9 @@ pick_auth_host <- function(only_signed_in = FALSE, call = rlang::caller_env()) {
   if (n <= length(known)) {
     return(known[n])
   }
-  other <- clean_host(read_answer("Server name (for example git.mycompany.com): "))
+  other <- clean_host(read_answer(
+    "Server name (for example git.mycompany.com): "
+  ))
   if (!nzchar(other)) {
     cli::cli_abort("Canceled. Nothing was changed.", call = call)
   }
@@ -881,7 +1162,9 @@ clean_host <- function(host) {
 }
 
 host_from_url <- function(url) {
-  if (is.na(url) || !nzchar(url)) return(NA_character_)
+  if (is.na(url) || !nzchar(url)) {
+    return(NA_character_)
+  }
   clean_host(url)
 }
 
@@ -897,15 +1180,22 @@ provider_for <- function(host) {
 
 repo_hosts <- function() {
   root <- tryCatch(gert::git_find("."), error = function(e) NULL)
-  if (is.null(root)) return(character())
-  remotes <- tryCatch(gert::git_remote_list(repo = root), error = function(e) NULL)
-  if (is.null(remotes) || nrow(remotes) == 0) return(character())
+  if (is.null(root)) {
+    return(character())
+  }
+  remotes <- tryCatch(gert::git_remote_list(repo = root), error = function(e) {
+    NULL
+  })
+  if (is.null(remotes) || nrow(remotes) == 0) {
+    return(character())
+  }
   hosts <- vapply(remotes$url, host_from_url, character(1), USE.NAMES = FALSE)
   unique(hosts[!is.na(hosts) & grepl("[.]", hosts)])
 }
 
 token_env_vars <- function(provider) {
-  switch(provider,
+  switch(
+    provider,
     github = c("GITHUB_PAT", "GITHUB_TOKEN", "GH_TOKEN"),
     gitlab = c("GITLAB_PAT", "GITLAB_TOKEN"),
     c("GIT_TOKEN")
@@ -913,15 +1203,25 @@ token_env_vars <- function(provider) {
 }
 
 token_page <- function(host, provider) {
-  switch(provider,
-    github = paste0("https://", host, "/settings/tokens/new?scopes=repo,workflow,read:org&description=easygit"),
-    gitlab = paste0("https://", host, "/-/user_settings/personal_access_tokens?name=easygit&scopes=api,read_repository,write_repository"),
+  switch(
+    provider,
+    github = paste0(
+      "https://",
+      host,
+      "/settings/tokens/new?scopes=repo,workflow,read:org&description=easygit"
+    ),
+    gitlab = paste0(
+      "https://",
+      host,
+      "/-/user_settings/personal_access_tokens?name=easygit&scopes=api,read_repository,write_repository"
+    ),
     NA_character_
   )
 }
 
 token_scopes <- function(provider) {
-  switch(provider,
+  switch(
+    provider,
     github = "repo, workflow, read:org",
     gitlab = "api, read_repository, write_repository",
     "read and write access to repositories"
@@ -972,7 +1272,11 @@ auth_token <- function(host) {
 # has none, and without one there is nowhere to put a token.
 current_credential_helper <- function() {
   res <- tryCatch(
-    git_cli(c("config", "--get-all", "credential.helper"), getwd(), ok_fail = TRUE),
+    git_cli(
+      c("config", "--get-all", "credential.helper"),
+      getwd(),
+      ok_fail = TRUE
+    ),
     error = function(e) NULL
   )
   if (is.null(res)) {
@@ -989,20 +1293,29 @@ set_credential_helper <- function(value) {
 
 # Make sure there is somewhere to store a token, asking the person to choose
 # when there is not.
-ensure_credential_helper <- function(windows = .Platform$OS.type == "windows",
-                                     call = rlang::caller_env()) {
+ensure_credential_helper <- function(
+  windows = .Platform$OS.type == "windows",
+  call = rlang::caller_env()
+) {
   helper <- current_credential_helper()
   if (length(helper)) {
     return(invisible(helper))
   }
-  cli::cli_alert_warning("This computer has no place set up to keep sign-in tokens.")
+  cli::cli_alert_warning(
+    "This computer has no place set up to keep sign-in tokens."
+  )
   if (windows) {
-    cli::cli_abort(c(
-      "Git for Windows normally includes the Git Credential Manager, but it is not configured here.",
-      "i" = "Reinstall Git from {.url https://git-scm.com/downloads} (keep the Credential Manager option ticked), restart R, and run {.code git.auth()} again."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "Git for Windows normally includes the Git Credential Manager, but it is not configured here.",
+        "i" = "Reinstall Git from {.url https://git-scm.com/downloads} (keep the Credential Manager option ticked), restart R, and run {.code git.auth()} again."
+      ),
+      call = call
+    )
   }
-  cli::cli_text("This is normal on Linux servers, including Posit Workbench. Choose where easygit should keep your token:")
+  cli::cli_text(
+    "This is normal on Linux servers, including Posit Workbench. Choose where easygit should keep your token:"
+  )
   options <- c(
     "Remember it in memory for 8 hours (safest; you sign in again afterwards)",
     "Save it in a file in my home folder (survives restarts, but the file is not encrypted)",
@@ -1018,13 +1331,18 @@ ensure_credential_helper <- function(windows = .Platform$OS.type == "windows",
       call = call
     )
     set_credential_helper("store")
-    cli::cli_alert_success("Tokens will be saved in {.file ~/.git-credentials}. Revoke a token on the website if it is ever exposed.")
+    cli::cli_alert_success(
+      "Tokens will be saved in {.file ~/.git-credentials}. Revoke a token on the website if it is ever exposed."
+    )
   } else {
-    cli::cli_abort(c(
-      "No credential storage was set up, so nothing was saved.",
-      "i" = "For API features (CI, merge requests), let easygit save the token in your {.file ~/.Renviron}: run {.code git.auth(keep = \"renviron\")}.",
-      "i" = "For pushing and pulling, SSH keys also work: {.code git.auth(method = \"ssh\")}."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "No credential storage was set up, so nothing was saved.",
+        "i" = "For API features (CI, merge requests), let easygit save the token in your {.file ~/.Renviron}: run {.code git.auth(keep = \"renviron\")}.",
+        "i" = "For pushing and pulling, SSH keys also work: {.code git.auth(method = \"ssh\")}."
+      ),
+      call = call
+    )
   }
   invisible(current_credential_helper())
 }
@@ -1051,7 +1369,11 @@ stored_credential <- function(host) {
   withr::with_envvar(
     c(GCM_INTERACTIVE = "never", GIT_TERMINAL_PROMPT = "0"),
     tryCatch(
-      suppressMessages(gitcreds::gitcreds_get(paste0("https://", host), use_cache = FALSE, set_cache = FALSE)),
+      suppressMessages(gitcreds::gitcreds_get(
+        paste0("https://", host),
+        use_cache = FALSE,
+        set_cache = FALSE
+      )),
       error = function(e) NULL
     )
   )
@@ -1059,7 +1381,11 @@ stored_credential <- function(host) {
 
 api_base <- function(host, provider) {
   if (provider == "github") {
-    if (host %in% c("github.com", "www.github.com")) "https://api.github.com" else paste0("https://", host, "/api/v3")
+    if (host %in% c("github.com", "www.github.com")) {
+      "https://api.github.com"
+    } else {
+      paste0("https://", host, "/api/v3")
+    }
   } else if (provider == "gitlab") {
     paste0("https://", host, "/api/v4")
   } else {
@@ -1070,18 +1396,27 @@ api_base <- function(host, provider) {
 # Ask the provider who this token belongs to. Returns list(ok, user) where ok is
 # TRUE (valid), FALSE (rejected) or NA (could not tell).
 api_user <- function(host, provider, token) {
-  no_answer <- function(ok) list(ok = ok, user = NA_character_, scopes = NA_character_)
+  no_answer <- function(ok) {
+    list(ok = ok, user = NA_character_, scopes = NA_character_)
+  }
   base <- api_base(host, provider)
   if (is.na(base)) {
     return(no_answer(NA))
   }
   req <- httr2::request(paste0(base, "/user"))
   req <- if (provider == "github") {
-    httr2::req_headers(req, Authorization = paste("Bearer", token), Accept = "application/vnd.github+json")
+    httr2::req_headers(
+      req,
+      Authorization = paste("Bearer", token),
+      Accept = "application/vnd.github+json"
+    )
   } else {
     httr2::req_headers(req, `PRIVATE-TOKEN` = token)
   }
-  req <- httr2::req_error(httr2::req_timeout(req, 10), is_error = function(resp) FALSE)
+  req <- httr2::req_error(
+    httr2::req_timeout(req, 10),
+    is_error = function(resp) FALSE
+  )
   resp <- tryCatch(httr2::req_perform(req), error = function(e) NULL)
   if (is.null(resp)) {
     return(no_answer(NA))
@@ -1090,7 +1425,11 @@ api_user <- function(host, provider, token) {
   if (status == 200) {
     body <- tryCatch(httr2::resp_body_json(resp), error = function(e) list())
     user <- body$login %||% body$username %||% NA_character_
-    scopes <- if (provider == "github") github_scopes(resp) else gitlab_scopes(base, token)
+    scopes <- if (provider == "github") {
+      github_scopes(resp)
+    } else {
+      gitlab_scopes(base, token)
+    }
     list(ok = TRUE, user = user, scopes = scopes)
   } else if (status %in% c(401, 403)) {
     no_answer(FALSE)
@@ -1115,24 +1454,34 @@ github_scopes <- function(resp) {
 gitlab_scopes <- function(base, token) {
   req <- httr2::request(paste0(base, "/personal_access_tokens/self"))
   req <- httr2::req_headers(req, `PRIVATE-TOKEN` = token)
-  req <- httr2::req_error(httr2::req_timeout(req, 10), is_error = function(resp) FALSE)
+  req <- httr2::req_error(
+    httr2::req_timeout(req, 10),
+    is_error = function(resp) FALSE
+  )
   resp <- tryCatch(httr2::req_perform(req), error = function(e) NULL)
   if (is.null(resp) || httr2::resp_status(resp) != 200) {
     return(NA_character_)
   }
   body <- tryCatch(httr2::resp_body_json(resp), error = function(e) NULL)
-  if (is.null(body) || is.null(body$scopes)) NA_character_ else as.character(unlist(body$scopes))
+  if (is.null(body) || is.null(body$scopes)) {
+    NA_character_
+  } else {
+    as.character(unlist(body$scopes))
+  }
 }
 
 ssh_public_keys <- function() {
   dir <- file.path(path.expand("~"), ".ssh")
-  if (!dir.exists(dir)) return(character())
+  if (!dir.exists(dir)) {
+    return(character())
+  }
   list.files(dir, pattern = "^id_.*[.]pub$", full.names = TRUE)
 }
 
 guide_ssh <- function(host, provider) {
   keys <- ssh_public_keys()
-  page <- switch(provider,
+  page <- switch(
+    provider,
     github = paste0("https://", host, "/settings/ssh/new"),
     gitlab = paste0("https://", host, "/-/user_settings/ssh_keys"),
     NA_character_
@@ -1148,7 +1497,9 @@ guide_ssh <- function(host, provider) {
   }
   key <- keys[1]
   cli::cli_alert_success("Found an SSH key: {.file {key}}")
-  cli::cli_text("Add this {.emph public} key to your {host} account (it is safe to share; never share the file without {.code .pub}):")
+  cli::cli_text(
+    "Add this {.emph public} key to your {host} account (it is safe to share; never share the file without {.code .pub}):"
+  )
   cli::cat_line()
   cli::cat_line(readLines(key, warn = FALSE))
   cli::cat_line()
@@ -1159,6 +1510,8 @@ guide_ssh <- function(host, provider) {
       cli::cli_alert_info("Open {.url {page}} and paste the key above.")
     }
   }
-  cli::cli_alert_info("Then use SSH addresses such as {.val git@{host}:user/repo.git} for your remotes.")
+  cli::cli_alert_info(
+    "Then use SSH addresses such as {.val git@{host}:user/repo.git} for your remotes."
+  )
   invisible(key)
 }
