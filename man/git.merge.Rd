@@ -7,7 +7,7 @@
 \alias{git.rebase}
 \title{Combine branches: merge and rebase}
 \usage{
-git.merge(branch, squash = FALSE, repo = ".")
+git.merge(branch, squash = FALSE, ff = c("auto", "only", "never"), repo = ".")
 
 git.merge_abort(confirm = TRUE, repo = ".")
 
@@ -21,6 +21,10 @@ git.rebase(onto = NULL, confirm = TRUE, repo = ".")
 \item{squash}{Combine all of the branch's commits into one (staged, not yet
 committed).}
 
+\item{ff}{How to treat a fast-forward: \code{"auto"} (the default) fast-forwards
+when possible and makes a merge commit when it must; \code{"only"} stops unless
+a fast-forward is possible; \code{"never"} always makes a merge commit.}
+
 \item{repo}{Path to the repository.}
 
 \item{confirm}{Set to \code{FALSE} to skip confirmation questions (scripts).}
@@ -32,7 +36,7 @@ branch.}
 \code{git.merge()} invisibly returns \code{TRUE} for a clean merge and
 \code{FALSE} if it stopped on conflicts. \code{git.conflicts()} returns a tibble of
 conflicting files. \code{git.rebase()} invisibly returns the number of commits
-replayed.
+replayed (\code{NA} if it stopped on conflicts).
 }
 \description{
 \itemize{
@@ -47,8 +51,27 @@ the remote copy of your current branch). It produces a tidier history but
 \details{
 None of these resolve conflicts for you. If Git cannot combine changes
 automatically, easygit stops, lists the files, and explains how to continue
-or go back.
+(\code{\link[=git.continue]{git.continue()}}) or go back (\code{\link[=git.abort]{git.abort()}}).
 }
+\section{Merge or rebase?}{
+
+Both combine two lines of work. A \strong{merge} keeps both histories exactly as
+they happened and adds one extra "merge commit" where they meet: nothing is
+rewritten, so it is always safe. A \strong{rebase} picks your commits up and sets
+them down again on top of the other work, so the history reads as one
+straight line. That is tidier, but your commits get new ids, so only rebase
+commits you have not shared yet. When in doubt, merge.
+}
+
+\section{Fast-forwarding}{
+
+When your branch has nothing the other branch lacks, there is nothing to
+combine: Git just moves your branch forward to the other branch's tip. That
+is a \emph{fast-forward}, and it is what \code{git.merge()} does by default whenever it
+can. Use \code{ff = "only"} to refuse anything but a fast-forward, or
+\code{ff = "never"} to always record a merge commit.
+}
+
 \examples{
 repo <- git.sandbox()
 git.branch_new("feature", repo = repo)
@@ -58,7 +81,12 @@ git.switch("main", repo = repo)
 git.merge("feature", repo = repo)
 }
 \seealso{
+\code{\link[=git.continue]{git.continue()}} and \code{\link[=git.abort]{git.abort()}} to finish or abandon a merge or
+rebase that stopped on conflicts, and \code{\link[=git.undo]{git.undo()}} to take back one that
+finished.
+
 Other branching:
-\code{\link[=git.branch]{git.branch()}}
+\code{\link[=git.branch]{git.branch()}},
+\code{\link[=git.continue]{git.continue()}}
 }
 \concept{branching}

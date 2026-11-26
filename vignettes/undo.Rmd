@@ -1,0 +1,150 @@
+---
+title: "Taking things back: undo, revert and reset"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Taking things back: undo, revert and reset}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(easygit.quiet = TRUE)
+library(easygit)
+
+repo <- git.sandbox(remote = TRUE)
+knitr::opts_knit$set(root.dir = repo)
+```
+
+Everyone saves the wrong file, commits too soon, or pulls in something they did
+not expect. Git is built so that almost none of this is permanent, and easygit
+puts the safety net within reach. This guide covers the four commands, and how
+to pick between them.
+
+| What happened | Run |
+|---|---|
+| I committed, and have not pushed yet | `git.undo()` |
+| I pulled, merged or rebased, and regret it | `git.undo()` |
+| I pushed a commit that should not be there | `git.revert()` |
+| I want the branch back at an earlier commit | `git.reset()` |
+| I cannot find work that seems to have vanished | `git.reflog()` |
+| I have not committed yet, and want my edits gone | `git.discard()` |
+
+## Undo the last thing you did
+
+Suppose you commit a scratch file by mistake:
+
+```{r oops}
+writeLines("scratch <- 1", "scratch.R")
+git.commit("Add analysis")
+```
+
+`git.undo()` takes the commit back. It shows you what it will do and asks
+first (here `confirm = FALSE` skips the question so the guide can run on its
+own):
+
+```{r undo}
+git.undo(confirm = FALSE)
+```
+
+The commit is gone, but your work is not: the file is still there, staged and
+ready to commit again, perhaps without the scratch file this time.
+
+```{r status}
+git.status()
+```
+
+Commit it again, with a better message this time:
+
+```{r recommit}
+git.commit_push("Add scratch notes")
+```
+
+`git.undo()` takes back whichever step you took last: a commit, a
+`git.pull()`, a `git.merge()` or a `git.rebase()`. After undoing a pull, merge
+or rebase, running `git.undo()` again redoes it. After undoing a commit, you
+redo it by committing again.
+
+### What `git.undo()` will not do
+
+* **It will not take back something you have already pushed.** Once a commit is
+  on the server, other people may have built on it, and rewriting it would
+  leave your copy disagreeing with theirs. easygit says so and points to
+  `git.revert()`.
+* **It will not run over unsaved edits.** For a pull, merge or rebase it needs
+  a tidy working folder, because going back would overwrite them. Commit
+  them (`git.commit()`) or shelve them (`git.stash()`) first.
+* **It does not undo switching branches.** Use `git.switch()` to go back.
+
+## Take back something you already pushed
+
+`git.revert()` adds a **new** commit that cancels an earlier one. The earlier
+commit stays in the history, so nobody's copy is disturbed, and you push the
+reversal like any other commit. It is the safe way to take back shared work.
+
+```{r revert-setup}
+writeLines("mistake <- TRUE", "mistake.R")
+git.commit_push("Add a file we did not need")
+writeLines("fine <- TRUE", "fine.R")
+git.commit_push("Add a good file")
+git.history(n = 3)
+```
+
+Give `git.revert()` the id of the commit to cancel (from `git.history()`):
+
+```{r revert}
+bad <- git.history(n = 3)$commit[2]
+git.revert(bad, confirm = FALSE)
+file.exists("mistake.R")
+git.push()
+```
+
+If later commits changed the same lines, easygit stops and helps you fix the
+conflict (`git.continue()`) or give up (`git.abort()`).
+
+## Move the branch back: `git.reset()`
+
+`git.reset()` moves your branch to an earlier commit. Name where with an id,
+a branch name, or `"HEAD~1"` (one commit back), `"HEAD~2"`, and so on. It is the
+sharp tool, so pick the strength with `mode`:
+
+| `mode` | The commits you move past... |
+|---|---|
+| `"soft"` (default) | disappear from the history, but their changes stay **staged** |
+| `"mixed"` | disappear, and their changes stay in your files, **unstaged** |
+| `"hard"` | disappear, and their changes are **thrown away** (asks twice) |
+
+```{r reset}
+writeLines("draft <- 1", "draft.R")
+git.commit("A draft I will rethink")
+git.reset("HEAD~1", confirm = FALSE)
+git.status()
+```
+
+A hard reset is the one that can lose uncommitted edits, so easygit lists
+what will be lost and makes you type `I understand`. Even then, the commits it
+moved past are still recoverable (see below).
+
+## Find lost work: `git.reflog()`
+
+Git keeps a private diary of every place your branch has been, for about three
+months. `git.reflog()` shows it, newest first:
+
+```{r reflog}
+git.reflog(n = 6)
+```
+
+If work seems to have vanished (an unwanted hard reset, a confusing rebase),
+find the moment before it in the list. `HEAD@{n}` names that moment, and you
+can go straight back to it:
+
+```{r reflog-go, eval = FALSE}
+git.reset("HEAD@{3}", mode = "hard")
+```
+
+## The one thing none of these can rescue
+
+Edits you never committed. Git cannot return a file you changed and discarded
+without ever saving it in a commit. That is why `git.discard()` asks before it
+acts, and why committing early and often (it costs nothing, and
+`git.undo()` is there if you change your mind) is the best habit you can build.

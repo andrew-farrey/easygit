@@ -146,6 +146,7 @@ tibble::tribble(
   "get my team's work",            "git.pull()",
   "see recent commits",            "git.history()",
   "undo uncommitted edits",        "git.discard(\"file.R\")   (asks first)",
+  "take back my last commit/pull", "git.undo()",
   "set unfinished work aside",     "git.stash()  /  git.stash_pop()",
   "try an idea separately",        "git.branch_new(\"idea\")",
   "come back to main",             "git.switch(\"main\")"
@@ -182,6 +183,7 @@ has new work, the message says what happened and which command to run next.
 ## What to read next
 
 - `vignette("collaboration")`: branches, merging, conflicts and working with a team.
+- `vignette("undo")`: taking back a commit, a pull, a merge or something you pushed.
 - `vignette("authentication")`: signing in to GitHub, GitLab and company servers.
 - `vignette("safety")`: exactly how easygit protects your work.
 - `?git.commit`, `?git.push`: every command is documented with examples.

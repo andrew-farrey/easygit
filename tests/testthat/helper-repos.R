@@ -47,3 +47,30 @@ local_answers <- function(..., env = parent.frame()) {
 all_messages <- function(expr) {
   paste(testthat::capture_messages(expr), collapse = "")
 }
+
+# A repository and its collaborator's clone that have DIVERGED: the collaborator
+# pushed one commit, and the repository has one local commit not pushed. With
+# `conflict = TRUE` both sides edited README.md, so combining them conflicts.
+local_diverged <- function(conflict = FALSE, env = parent.frame()) {
+  repo <- local_repo(remote = TRUE, env = env)
+  other <- local_clone(repo, env = env)
+  if (conflict) {
+    write_file(other, "README.md", "their version")
+  } else {
+    write_file(other, "theirs.R", "theirs <- 1")
+  }
+  quiet(git.commit_push("Their work", repo = other))
+  if (conflict) {
+    write_file(repo, "README.md", "my version")
+  } else {
+    write_file(repo, "mine.R", "mine <- 1")
+  }
+  quiet(git.commit("My work", repo = repo))
+  list(repo = repo, other = other)
+}
+
+head_id <- function(repo) gert::git_commit_id("HEAD", repo = repo)
+
+n_parents <- function(repo, ref = "HEAD") {
+  length(gert::git_commit_info(gert::git_commit_id(ref, repo = repo), repo = repo)$parents)
+}

@@ -79,8 +79,10 @@ The better fix is to list such files in `.gitignore` so they never show up.
 | `git.branch_delete()` of a merged branch | Asks yes/no |
 | `git.branch_delete(force = TRUE)` of an **unmerged** branch | Double confirmation |
 | `git.push(force = TRUE)` | Double confirmation (rewrites shared history) |
-| `git.rebase()` | Asks; double confirmation if commits are already on the remote |
-| `git.merge_abort()`, `git.stash_drop()`, `git.auth_remove()` | Ask yes/no |
+| `git.rebase()`, or choosing rebase in `git.push()` / `git.pull()` | Asks; double confirmation if commits are already on the remote |
+| `git.undo()`, `git.revert()`, `git.reset()` | Show what will change, ask yes/no |
+| `git.reset(mode = "hard")` | Double confirmation (throws away file changes) |
+| `git.abort()`, `git.merge_abort()`, `git.stash_drop()`, `git.auth_remove()` | Ask yes/no |
 
 A confirmation looks like this (with an occasional quip, because the point is
 to make you pause):
@@ -111,14 +113,20 @@ git.discard("a.R", confirm = FALSE)
 
 ## 5. Nothing is merged or resolved behind your back
 
-* `git.pull()` only **fast-forwards**. If you and the remote have both moved on
-  it stops and explains; you opt in with `git.pull(merge = TRUE)`.
-* `git.push()` refuses when the remote has commits you lack.
-* `git.merge()` and `git.pull(merge = TRUE)` refuse to start with uncommitted
-  changes, because they could be tangled into the merge. Commit or
-  `git.stash()` first.
-* Merge conflicts are listed and left for you. `git.merge_abort()` always
-  takes you back to where you started.
+* `git.pull()` only **fast-forwards** by itself. If you and the remote have both
+  moved on, it shows you both sides and asks whether to merge or rebase
+  (`git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` answer in advance).
+* `git.push()` never overwrites the remote's commits. When the remote has
+  commits you lack, it offers to combine the two (merge or rebase) and then
+  pushes; in a script it stops and explains instead.
+* `git.merge()`, `git.rebase()` and the combining done by `git.pull()` and
+  `git.push()` refuse to start with uncommitted changes, because they could be
+  tangled into the result. Commit or `git.stash()` first.
+* Merge and rebase conflicts are listed and left for you. `git.abort()` always
+  takes you back to where you started, and `git.continue()` refuses to finish
+  while a file still has conflict markers in it.
+* If you regret a commit, pull, merge or rebase, `git.undo()` takes it back;
+  `git.revert()` safely cancels one you already pushed. See `vignette("undo")`.
 
 ## 6. Credentials stay out of your project
 

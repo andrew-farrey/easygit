@@ -26,7 +26,7 @@
 #' st$file
 git.status <- function(repo = ".") {
   root <- repo_root(repo)
-  st <- tibble::as_tibble(gert::git_status(repo = root))
+  st <- tibble::as_tibble(full_status(root))
   st <- st[order(!st$staged, st$file), , drop = FALSE]
   info <- repo_info(root)
   ab <- ahead_behind(root)
@@ -37,7 +37,8 @@ git.status <- function(repo = ".") {
     branch = info$branch,
     upstream = info$upstream,
     ahead = ab[["ahead"]],
-    behind = ab[["behind"]]
+    behind = ab[["behind"]],
+    operation = operation_in_progress(root)
   )
 }
 
@@ -50,17 +51,25 @@ print.easygit_status <- function(x, ...) {
   behind <- attr(x, "behind")
 
   cli::cat_line(cli::format_inline("{.strong Repository:} {.path {root}}"))
+  operation <- attr(x, "operation")
+  if (!is.null(operation) && !is.na(operation)) {
+    cli::cat_line(cli::format_inline(
+      "{cli::symbol$warning} A {operation} is in progress. Fix any conflicts and run {.code git.continue()}, or go back with {.code git.abort()}."
+    ))
+  }
   if (is.na(branch)) {
     cli::cat_line(cli::format_inline("{.strong Branch:} (no commits yet)"))
   } else {
     cli::cat_line(cli::format_inline("{.strong Branch:} {.field {branch}}"))
-    if (is.na(upstream)) {
+    if (identical(branch, "HEAD") && !is.na(operation)) {
+      cli::cat_line(cli::format_inline("{cli::symbol$info} The branch is set aside while the {operation} runs."))
+    } else if (is.na(upstream)) {
       cli::cat_line(cli::format_inline(
         "{cli::symbol$info} Local only: this branch has not been pushed. Run {.code git.push()} to publish it."
       ))
     } else if (!is.na(ahead) && ahead > 0 && !is.na(behind) && behind > 0) {
       cli::cat_line(cli::format_inline(
-        "{cli::symbol$warning} Diverged from {.field {upstream}}: {ahead} local commit{?s} not pushed, {behind} new on the remote. Run {.code git.pull()}."
+        "{cli::symbol$warning} Diverged from {.field {upstream}}: {ahead} local commit{?s} not pushed, {behind} new on the remote. Run {.code git.push()} or {.code git.pull()} to combine them."
       ))
     } else if (!is.na(ahead) && ahead > 0) {
       cli::cat_line(cli::format_inline(
@@ -93,6 +102,10 @@ print.easygit_status <- function(x, ...) {
   print_group(x[!x$staged & x$status != "new", ], "Changed, not staged:", cli::col_yellow)
   print_group(x[!x$staged & x$status == "new", ], "New files (not tracked yet):", cli::col_red)
 
-  cli::cat_line(cli::format_inline("Next: {.code git.commit(\"describe what you did\")}"))
+  if (!is.null(operation) && !is.na(operation)) {
+    cli::cat_line(cli::format_inline("Next: fix each conflicted file, {.code git.add()} it, then {.code git.continue()}"))
+  } else {
+    cli::cat_line(cli::format_inline("Next: {.code git.commit(\"describe what you did\")}"))
+  }
   invisible(x)
 }

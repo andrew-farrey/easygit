@@ -129,7 +129,8 @@ test_that("conflicts are reported, never resolved, and can be aborted", {
   msgs <- all_messages(res <- git.merge("feature", repo = repo))
   expect_false(res)
   expect_match(msgs, "conflicts in 1 file")
-  expect_match(msgs, "git.merge_abort")
+  expect_match(msgs, "git.abort")
+  expect_match(msgs, "git.continue")
   expect_equal(quiet(git.conflicts(repo = repo))$our, "README.md")
 
   withr::local_options(easygit.interactive = FALSE)

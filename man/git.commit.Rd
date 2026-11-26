@@ -15,6 +15,7 @@ git.commit_push(
   all = FALSE,
   allow_risky = FALSE,
   remote = NULL,
+  if_behind = c("ask", "merge", "rebase", "stop"),
   repo = "."
 )
 
@@ -38,6 +39,11 @@ already staged.}
 
 \item{remote}{Remote to push to (\code{\link[=git.commit_push]{git.commit_push()}} only). \code{NULL} uses the
 branch's own remote.}
+
+\item{if_behind}{What \code{\link[=git.commit_push]{git.commit_push()}} does when the remote has commits you
+do not have: \code{"ask"} (the default) shows both sides and asks how to combine
+them, then pushes; \code{"merge"} or \code{"rebase"} do so without asking; \code{"stop"}
+refuses. See \code{\link[=git.push]{git.push()}}.}
 }
 \value{
 \code{git.commit()} and \code{git.commit_push()} invisibly return an

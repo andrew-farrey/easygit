@@ -6,27 +6,57 @@
 #'   commits without changing any of your files.
 #'
 #' `git.pull()` is deliberately cautious. It only fast-forwards (adds the
-#' remote's new commits on top of yours) unless you ask it to merge with
-#' `merge = TRUE`. If both you and the remote have new commits it stops and
-#' explains instead of guessing. It never resolves conflicts for you.
+#' remote's new commits on top of yours) unless the two of you have both moved
+#' on, in which case it asks how to combine the work: a merge
+#' (`merge = TRUE`) or a rebase (`rebase = TRUE`). It never resolves conflicts
+#' for you.
 #'
 #' `git.push()` refuses to overwrite remote work. Forced pushes
 #' (`force = TRUE`) rewrite shared history, so they require a double
 #' confirmation.
 #'
+#' @section When the remote has changes you do not have:
+#' The most common snag in shared work: someone (a teammate, a CI job, or you
+#' on another computer) pushed to the branch after you last pulled, and you
+#' have committed in the meantime. Your copy and the remote have *diverged*.
+#' Git will not let you push, because that would throw their work away.
+#'
+#' `git.push()` and `git.commit_push()` deal with it on the spot. They show you
+#' both sides (what is new on the remote, and what you have not pushed), ask
+#' how to combine them, do it, and then push, all in one go:
+#'
+#' * **Merge** (the safe choice): keeps both histories and adds a merge commit.
+#' * **Rebase** (the tidy choice): replays your unpushed commits on top of the
+#'   remote's, so the history stays a straight line. Your commits get new ids,
+#'   which is fine because nobody else has them yet.
+#'
+#' If the two sides changed the same lines, easygit stops and helps you fix the
+#' conflict ([git.continue()]); nothing is lost, and [git.abort()] puts
+#' everything back. To skip the question in a script, set `if_behind`.
+#'
 #' @param remote Name of the remote (usually `"origin"`). `NULL` uses the
 #'   branch's own remote.
 #' @param force Push even if it overwrites commits on the remote. Dangerous.
-#' @param merge For `git.pull()`: allow a merge commit when your branch and the
-#'   remote have both moved on.
+#' @param merge For `git.pull()`: when your branch and the remote have both
+#'   moved on, combine them with a merge commit.
+#' @param rebase For `git.pull()`: when your branch and the remote have both
+#'   moved on, replay your unpushed commits on top of the remote's instead.
+#' @param if_behind For `git.push()`: what to do when the remote has commits
+#'   you do not have. `"ask"` (the default) shows both sides and asks;
+#'   `"merge"` and `"rebase"` combine them without asking (a rebase still
+#'   confirms unless `confirm = FALSE`); `"stop"` refuses, as older versions
+#'   did. When nobody is there to answer, `"ask"` behaves like `"stop"`.
 #' @param confirm Set to `FALSE` to skip confirmation questions (scripts).
 #' @param repo Path to the repository.
 #'
 #' @return `git.push()` and `git.pull()` invisibly return `TRUE` when something
 #'   was transferred and `FALSE` when there was nothing to do (or, for
-#'   `git.pull()`, when it stopped to ask you to choose). `git.fetch()`
-#'   invisibly returns the number of new commits waiting on the remote.
+#'   `git.pull()`, when it stopped to ask you to choose, or conflicts need your
+#'   attention). `git.fetch()` invisibly returns the number of new commits
+#'   waiting on the remote.
 #' @family collaboration
+#' @seealso [git.merge()] and [git.rebase()] for combining branches, and
+#'   [git.undo()] to take back a pull or push-time merge you regret.
 #' @export
 #' @examples
 #' # A sandbox with a local "remote" so we can practice safely
@@ -35,7 +65,9 @@
 #' git.commit("Add analysis", repo = repo)
 #' git.push(repo = repo)
 #' git.pull(repo = repo)
-git.push <- function(remote = NULL, force = FALSE, confirm = TRUE, repo = ".") {
+git.push <- function(remote = NULL, force = FALSE, confirm = TRUE,
+                     if_behind = c("ask", "merge", "rebase", "stop"), repo = ".") {
+  if_behind <- rlang::arg_match(if_behind)
   root <- repo_root(repo)
   info <- repo_info(root)
   if (is.na(info$branch)) {
@@ -58,10 +90,39 @@ git.push <- function(remote = NULL, force = FALSE, confirm = TRUE, repo = ".") {
     fetch_quietly(root, target)
     ab <- ahead_behind(root)
     if (!is.na(ab[["behind"]]) && ab[["behind"]] > 0 && !force) {
-      cli::cli_abort(c(
-        "The remote has {ab[['behind']]} commit{?s} you don't have yet, so pushing would overwrite them.",
-        "i" = "Run {.code git.pull()} first, then {.code git.push()} again."
-      ))
+      if (is.na(ab[["ahead"]]) || ab[["ahead"]] == 0) {
+        cli::cli_abort(c(
+          "The remote has {ab[['behind']]} commit{?s} you don't have yet, and you have nothing new to push.",
+          "i" = "{cli::qty(ab[['behind']])}Run {.code git.pull()} to bring {?it/them} in."
+        ))
+      }
+      how <- if_behind
+      if (how == "ask") {
+        how <- if (is_interactive()) {
+          show_divergence(root, info, ab)
+          choose_how_to_combine(ab)
+        } else {
+          "stop"
+        }
+      }
+      if (how == "stop") {
+        cli::cli_abort(c(
+          "The remote has {ab[['behind']]} commit{?s} you don't have yet, so pushing would overwrite them.",
+          "i" = "Run {.code git.pull()} first, then {.code git.push()} again.",
+          "i" = "Or let easygit combine them for you: {.code git.push(if_behind = \"rebase\")} or {.code git.push(if_behind = \"merge\")}."
+        ))
+      }
+      if (how == "wait") {
+        cli::cli_alert_info("Nothing was changed. Look first with {.code git.history()}, then run {.code git.push()} again.")
+        return(invisible(FALSE))
+      }
+      outcome <- integrate_upstream(root, info, how, confirm)
+      if (outcome == "conflict") {
+        cli::cli_alert_info("Your push is waiting. Once the conflicts are sorted out and {.code git.continue()} has finished, run {.code git.push()}.")
+        return(invisible(FALSE))
+      }
+      info <- repo_info(root)
+      ab <- ahead_behind(root)
     }
     if (!is.na(ab[["ahead"]]) && ab[["ahead"]] == 0 && !force) {
       cli::cli_alert_success("Nothing to push. The remote already has all your commits.")
@@ -123,7 +184,10 @@ git.fetch <- function(remote = NULL, repo = ".") {
 
 #' @rdname git.push
 #' @export
-git.pull <- function(merge = FALSE, remote = NULL, repo = ".") {
+git.pull <- function(merge = FALSE, rebase = FALSE, remote = NULL, confirm = TRUE, repo = ".") {
+  if (isTRUE(merge) && isTRUE(rebase)) {
+    cli::cli_abort("Choose one: {.code merge = TRUE} or {.code rebase = TRUE}, not both.")
+  }
   root <- repo_root(repo)
   info <- repo_info(root)
   if (is.na(info$branch)) {
@@ -159,29 +223,104 @@ git.pull <- function(merge = FALSE, remote = NULL, repo = ".") {
     ))
   }
 
-  if (ahead > 0 && !merge) {
-    cli::cli_alert_warning(
-      "Your branch and the remote have both moved on ({ahead} local, {behind} remote commit{?s}). easygit will not merge them silently."
-    )
-    cli::cli_bullets(c(
-      "i" = "To combine them with a merge commit: {.code git.pull(merge = TRUE)}",
-      "i" = "To replay your commits on top of the remote's: {.code git.rebase()}",
-      "i" = "To see what is coming first: {.code git.history(branch = \"{info$upstream}\")}"
-    ))
-    return(invisible(FALSE))
+  if (ahead > 0 && !merge && !rebase) {
+    if (is_interactive()) {
+      show_divergence(root, info, ab)
+      how <- choose_how_to_combine(ab)
+      if (how == "wait") {
+        cli::cli_alert_info("Nothing was changed.")
+        return(invisible(FALSE))
+      }
+    } else {
+      cli::cli_alert_warning(
+        "Your branch and the remote have both moved on ({ahead} local, {behind} remote commit{?s}). easygit will not combine them silently."
+      )
+      cli::cli_bullets(c(
+        "i" = "To combine them with a merge commit: {.code git.pull(merge = TRUE)}",
+        "i" = "To replay your commits on top of the remote's: {.code git.pull(rebase = TRUE)}",
+        "i" = "To see what is coming first: {.code git.history(branch = \"{info$upstream}\")}"
+      ))
+      return(invisible(FALSE))
+    }
+  } else {
+    how <- if (rebase && ahead > 0) "rebase" else "merge"
   }
 
+  outcome <- integrate_upstream(root, info, how, confirm = confirm)
+  if (outcome == "conflict") {
+    return(invisible(FALSE))
+  }
+  if (outcome == "nothing") {
+    return(invisible(FALSE))
+  }
+  if (how == "rebase") {
+    cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}} and put your {ahead} on top.")
+  } else if (ahead > 0) {
+    cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}} and merged them with your {ahead}.")
+    cli::cli_alert_info("The merge is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}.")
+  } else {
+    cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}}.")
+  }
+  invisible(TRUE)
+}
+
+# Bring the upstream branch's new commits into the current branch by merging or
+# rebasing. Returns "done", "conflict" (stopped for the person to resolve) or
+# "nothing".
+integrate_upstream <- function(root, info, how, confirm = TRUE, call = rlang::caller_env()) {
+  check_nothing_pending(root, "merge or rebase", call = call)
+  if (how == "rebase") {
+    res <- rebase_onto(root, info, info$upstream, confirm = confirm, call = call)
+    return(res$status)
+  }
   tryCatch(
     gert::git_merge(info$upstream_ref, commit = TRUE, repo = root),
     error = function(e) explain_error(e, "bring in the remote's commits")
   )
-  conflicts <- gert::git_conflicts(repo = root)
+  conflicts <- conflict_table(root)
   if (nrow(conflicts) > 0) {
-    report_conflicts(conflicts)
-    return(invisible(FALSE))
+    report_conflicts(conflicts, kind = "merge")
+    return("conflict")
   }
-  cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}}.")
-  invisible(TRUE)
+  "done"
+}
+
+# Show both sides of a divergence: what is new on the remote and what is only
+# on this computer.
+show_divergence <- function(root, info, ab) {
+  cli::cli_alert_warning("Your copy and {.field {info$upstream}} have both changed since you last synced.")
+  show <- function(title, commits, n) {
+    cli::cat_line(cli::style_bold(title))
+    shown <- utils::head(commits, 6)
+    who <- if ("author" %in% names(shown)) paste0(" (", sub(" <.*$", "", shown$author), ")") else ""
+    cli::cat_bullet(paste0(short_id(shown$commit), " ", first_line(shown$message), who))
+    if (n > nrow(shown)) {
+      cli::cat_line("  ... and ", n - nrow(shown), " more")
+    }
+  }
+  theirs <- tryCatch(gert::git_log(ref = info$upstream_ref, max = max(ab[["behind"]], 1L), repo = root), error = function(e) NULL)
+  mine <- tryCatch(gert::git_log(max = max(ab[["ahead"]], 1L), repo = root), error = function(e) NULL)
+  if (!is.null(theirs)) {
+    show(paste0("New on ", info$upstream, " (", ab[["behind"]], "):"), theirs, ab[["behind"]])
+  }
+  if (!is.null(mine)) {
+    show(paste0("Only on your computer (", ab[["ahead"]], "):"), mine, ab[["ahead"]])
+  }
+  invisible()
+}
+
+# Ask which way to combine diverged work. Returns "merge", "rebase" or "wait".
+choose_how_to_combine <- function(ab, call = rlang::caller_env()) {
+  options <- c(
+    "Merge: keep both histories and add one merge commit. The safest choice; nothing is rewritten.",
+    paste0(
+      "Rebase: replay your ", ab[["ahead"]], " unpushed commit", if (ab[["ahead"]] != 1) "s",
+      " on top of theirs. A tidier, straight-line history; your commits get new ids (fine, nobody has them yet)."
+    ),
+    "Wait: change nothing for now, so I can look first."
+  )
+  i <- choose_option("How should your work and theirs be combined?", options, call = call)
+  c("merge", "rebase", "wait")[i]
 }
 
 # The branch's own remote if it has one, else "origin", else the first listed
@@ -206,15 +345,16 @@ fetch_quietly <- function(root, remote) {
   invisible()
 }
 
-report_conflicts <- function(conflicts) {
-  files <- unique(conflicts$our)
+report_conflicts <- function(conflicts, kind = "merge") {
+  files <- conflict_paths(conflicts)
   cli::cli_alert_danger("Git found conflicts in {length(files)} file{?s}. Nothing was resolved for you.")
   cli::cat_bullet(files, bullet = "cross")
   marker <- strrep("<", 7)
+  what <- switch(kind, rebase = "rebase", revert = "revert", "merge")
   cli::cli_bullets(c(
-    "i" = "Open each file, look for {.code {marker}} markers, and keep the version you want.",
-    "i" = "Then run {.code git.add()} and {.code git.commit(\"Resolve conflicts\")}.",
-    "i" = "Or go back to how things were with {.code git.merge_abort()}."
+    "i" = "Open each file, look for {.code {marker}} markers, and keep the version you want (delete the marker lines).",
+    "i" = "Then run {.code git.add()} on each fixed file, and {.code git.continue()} to finish the {what}.",
+    "i" = "Or go back to how things were with {.code git.abort()}."
   ))
   invisible(files)
 }

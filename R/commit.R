@@ -24,6 +24,10 @@
 #' @param allow_risky If `TRUE`, allow files that look like secrets.
 #' @param remote Remote to push to ([git.commit_push()] only). `NULL` uses the
 #'   branch's own remote.
+#' @param if_behind What [git.commit_push()] does when the remote has commits you
+#'   do not have: `"ask"` (the default) shows both sides and asks how to combine
+#'   them, then pushes; `"merge"` or `"rebase"` do so without asking; `"stop"`
+#'   refuses. See [git.push()].
 #' @param repo Path to the repository.
 #'
 #' @return `git.commit()` and `git.commit_push()` invisibly return an
@@ -52,9 +56,11 @@ git.commit <- function(message, files = NULL, all = FALSE, allow_risky = FALSE,
   staged_now <- gert::git_status(staged = TRUE, repo = root)
   keep_staged_only <- is.null(files) && !all && nrow(staged_now) > 0
   skipped <- NULL
+  edited_since <- NULL
   if (keep_staged_only) {
-    all_pending <- gert::git_status(repo = root)
+    all_pending <- full_status(root)
     skipped <- setdiff(all_pending$file[!all_pending$staged], staged_now$file)
+    edited_since <- intersect(all_pending$file[!all_pending$staged], staged_now$file)
   } else {
     stage_files(root, files, allow_risky = allow_risky)
   }
@@ -76,6 +82,11 @@ git.commit <- function(message, files = NULL, all = FALSE, allow_risky = FALSE,
   if (length(skipped)) {
     cli::cli_alert_info(
       "{length(skipped)} other changed file{?s} {?was/were} left out because you staged files by hand. Use {.code git.commit(\"...\", all = TRUE)} to include everything."
+    )
+  }
+  if (length(edited_since)) {
+    cli::cli_alert_warning(
+      "{length(edited_since)} file{?s} changed again after you staged {?it/them}, so the commit holds the staged version: {.file {edited_since}}. Run {.code git.add()} and commit again to include the later edits."
     )
   }
   info <- repo_info(root)
@@ -105,10 +116,12 @@ print.easygit_commit <- function(x, ...) {
 #' @rdname git.commit
 #' @export
 git.commit_push <- function(message, files = NULL, all = FALSE,
-                            allow_risky = FALSE, remote = NULL, repo = ".") {
+                            allow_risky = FALSE, remote = NULL,
+                            if_behind = c("ask", "merge", "rebase", "stop"), repo = ".") {
+  if_behind <- rlang::arg_match(if_behind)
   res <- git.commit(message, files = files, all = all, allow_risky = allow_risky, repo = repo)
   tryCatch(
-    git.push(remote = remote, repo = repo),
+    git.push(remote = remote, if_behind = if_behind, repo = repo),
     error = function(e) {
       cli::cli_alert_warning(
         "Your commit is safe on your computer, but the push did not happen. Fix the problem below, then run {.code git.push()}."
@@ -152,7 +165,7 @@ git.unstage <- function(files = NULL, repo = ".") {
 # Stage files, protecting secrets. Returns the files that were staged.
 stage_files <- function(root, files = NULL, allow_risky = FALSE,
                         call = rlang::caller_env()) {
-  st <- gert::git_status(repo = root)
+  st <- full_status(root)
   pending <- st[!st$staged, , drop = FALSE]
   # Git reports a brand-new folder as one entry ("config/"). Look inside it so
   # secrets hidden in new folders get the same scrutiny as everything else.

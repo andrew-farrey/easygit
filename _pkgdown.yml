@@ -19,6 +19,7 @@ articles:
     contents:
       - easygit
       - collaboration
+      - undo
       - authentication
       - gitlab-ci
       - safety
@@ -49,6 +50,11 @@ reference:
     contents:
       - git.branch
       - git.merge
+      - git.continue
+  - title: Undo
+    desc: Take back a commit, a pull, a merge or a push.
+    contents:
+      - git.undo
   - title: Sign in
     desc: Guided, secure authentication without leaving R.
     contents:

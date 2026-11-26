@@ -36,11 +36,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Package Maintainer \email{maintainer@example.com}
+\strong{Maintainer}: Andrew Farrey \email{69201632+andrew-farrey@users.noreply.github.com}
 
 Authors:
 \itemize{
-  \item Package Maintainer \email{maintainer@example.com}
+  \item Andrew Farrey \email{69201632+andrew-farrey@users.noreply.github.com}
 }
 
 Other contributors:

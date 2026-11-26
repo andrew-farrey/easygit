@@ -54,6 +54,107 @@ ahead_behind <- function(root) {
   c(ahead = as.integer(ab$ahead), behind = as.integer(ab$behind))
 }
 
+# The folder holding Git's own bookkeeping. Usually `<root>/.git`, but in a
+# linked worktree `.git` is a file that points elsewhere.
+git_dir <- function(root) {
+  dot_git <- file.path(root, ".git")
+  if (dir.exists(dot_git)) {
+    return(dot_git)
+  }
+  pointer <- tryCatch(readLines(dot_git, n = 1L, warn = FALSE), error = function(e) character())
+  if (length(pointer) == 1 && startsWith(pointer, "gitdir: ")) {
+    path <- sub("^gitdir: ", "", pointer)
+    return(if (grepl("^([A-Za-z]:|/)", path)) path else file.path(root, path))
+  }
+  dot_git
+}
+
+# Which unfinished operation (if any) is waiting for the person: "merge",
+# "rebase", "revert", "cherry-pick", or NA.
+operation_in_progress <- function(root) {
+  gd <- git_dir(root)
+  if (dir.exists(file.path(gd, "rebase-merge")) || dir.exists(file.path(gd, "rebase-apply"))) {
+    return("rebase")
+  }
+  if (file.exists(file.path(gd, "MERGE_HEAD"))) {
+    return("merge")
+  }
+  if (file.exists(file.path(gd, "REVERT_HEAD"))) {
+    return("revert")
+  }
+  if (file.exists(file.path(gd, "CHERRY_PICK_HEAD"))) {
+    return("cherry-pick")
+  }
+  NA_character_
+}
+
+# Files with unresolved conflicts, as a tibble with the columns ancestor, our
+# and their (a path, or NA when that side has no such file).
+#
+# This asks the git program rather than gert::git_conflicts(): when one side
+# deleted a file the other side changed, libgit2 hands gert a missing entry and
+# the whole R session crashes. Falls back to gert only when git is not found.
+conflict_table <- function(root) {
+  if (git_available()) {
+    res <- tryCatch(git_cli(c("ls-files", "--unmerged"), root, ok_fail = TRUE), error = function(e) NULL)
+    if (!is.null(res) && res$status == 0) {
+      return(parse_unmerged(res$stdout))
+    }
+  }
+  tibble::as_tibble(gert::git_conflicts(repo = root))
+}
+
+# Lines look like "<mode> <id> <stage><TAB><path>"; stage 1 is the common
+# ancestor, 2 is ours and 3 is theirs.
+parse_unmerged <- function(text) {
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  lines <- lines[nzchar(lines)]
+  if (!length(lines)) {
+    return(tibble::tibble(ancestor = character(), our = character(), their = character()))
+  }
+  path <- sub("^[^\t]*\t", "", lines)
+  stage <- as.integer(sub("^.* ([0-9])\t.*$", "\\1", lines))
+  files <- unique(path)
+  side <- function(n) ifelse(files %in% path[stage == n], files, NA_character_)
+  tibble::tibble(ancestor = side(1L), our = side(2L), their = side(3L))
+}
+
+# One path per conflicted file, whichever side(s) still have it.
+conflict_paths <- function(conflicts) {
+  unique(first_present(conflicts$our, conflicts$their, conflicts$ancestor))
+}
+
+first_present <- function(...) {
+  args <- list(...)
+  out <- args[[1]]
+  for (a in args[-1]) {
+    out <- ifelse(is.na(out), a, out)
+  }
+  out
+}
+
+# gert reports a file that is staged AND edited again afterwards as staged only,
+# which hides the later edits: re-running git.add() would do nothing and a
+# commit would silently leave them out. Ask the git program which staged files
+# have newer edits and report those as unstaged too.
+full_status <- function(root) {
+  st <- gert::git_status(repo = root)
+  if (!any(st$staged) || !git_available()) {
+    return(st)
+  }
+  out <- tryCatch(git_cli(c("diff", "--name-only"), root, ok_fail = TRUE)$stdout, error = function(e) "")
+  edited <- trimws(strsplit(out, "\n", fixed = TRUE)[[1]])
+  both <- setdiff(intersect(edited[nzchar(edited)], st$file[st$staged]), st$file[!st$staged])
+  if (!length(both)) {
+    return(st)
+  }
+  extra <- st[rep(1L, length(both)), , drop = FALSE]
+  extra$file <- both
+  extra$status <- "modified"
+  extra$staged <- FALSE
+  rbind(st, extra)
+}
+
 # TRUE if there are changes to tracked files (staged or not). Untracked files
 # are ignored because they cannot be overwritten by a merge or switch.
 has_tracked_changes <- function(root) {
@@ -77,12 +178,19 @@ git_cli <- function(args, root, ok_fail = FALSE, call = rlang::caller_env()) {
       call = call
     )
   }
+  # GIT_EDITOR=true: never open an editor (for example for a rebase or merge
+  # message) that nobody could see or close.
   res <- processx::run(
     command = unname(Sys.which("git")),
     args = c("-c", "core.quotepath=false", args),
     wd = root,
     error_on_status = FALSE,
-    env = c("current", GIT_TERMINAL_PROMPT = "0", GCM_INTERACTIVE = "never")
+    env = c(
+      "current",
+      GIT_TERMINAL_PROMPT = "0",
+      GCM_INTERACTIVE = "never",
+      GIT_EDITOR = "true"
+    )
   )
   if (res$status != 0 && !ok_fail) {
     err <- trimws(res$stderr)

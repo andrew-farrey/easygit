@@ -60,6 +60,7 @@ git.switch("main", repo = repo)
 }
 \seealso{
 Other branching:
+\code{\link[=git.continue]{git.continue()}},
 \code{\link[=git.merge]{git.merge()}}
 }
 \concept{branching}

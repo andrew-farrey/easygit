@@ -6,11 +6,23 @@
 \alias{git.pull}
 \title{Share and receive work: push, pull and fetch}
 \usage{
-git.push(remote = NULL, force = FALSE, confirm = TRUE, repo = ".")
+git.push(
+  remote = NULL,
+  force = FALSE,
+  confirm = TRUE,
+  if_behind = c("ask", "merge", "rebase", "stop"),
+  repo = "."
+)
 
 git.fetch(remote = NULL, repo = ".")
 
-git.pull(merge = FALSE, remote = NULL, repo = ".")
+git.pull(
+  merge = FALSE,
+  rebase = FALSE,
+  remote = NULL,
+  confirm = TRUE,
+  repo = "."
+)
 }
 \arguments{
 \item{remote}{Name of the remote (usually \code{"origin"}). \code{NULL} uses the
@@ -20,16 +32,26 @@ branch's own remote.}
 
 \item{confirm}{Set to \code{FALSE} to skip confirmation questions (scripts).}
 
+\item{if_behind}{For \code{git.push()}: what to do when the remote has commits
+you do not have. \code{"ask"} (the default) shows both sides and asks;
+\code{"merge"} and \code{"rebase"} combine them without asking (a rebase still
+confirms unless \code{confirm = FALSE}); \code{"stop"} refuses, as older versions
+did. When nobody is there to answer, \code{"ask"} behaves like \code{"stop"}.}
+
 \item{repo}{Path to the repository.}
 
-\item{merge}{For \code{git.pull()}: allow a merge commit when your branch and the
-remote have both moved on.}
+\item{merge}{For \code{git.pull()}: when your branch and the remote have both
+moved on, combine them with a merge commit.}
+
+\item{rebase}{For \code{git.pull()}: when your branch and the remote have both
+moved on, replay your unpushed commits on top of the remote's instead.}
 }
 \value{
 \code{git.push()} and \code{git.pull()} invisibly return \code{TRUE} when something
 was transferred and \code{FALSE} when there was nothing to do (or, for
-\code{git.pull()}, when it stopped to ask you to choose). \code{git.fetch()}
-invisibly returns the number of new commits waiting on the remote.
+\code{git.pull()}, when it stopped to ask you to choose, or conflicts need your
+attention). \code{git.fetch()} invisibly returns the number of new commits
+waiting on the remote.
 }
 \description{
 \itemize{
@@ -41,14 +63,37 @@ commits without changing any of your files.
 }
 \details{
 \code{git.pull()} is deliberately cautious. It only fast-forwards (adds the
-remote's new commits on top of yours) unless you ask it to merge with
-\code{merge = TRUE}. If both you and the remote have new commits it stops and
-explains instead of guessing. It never resolves conflicts for you.
+remote's new commits on top of yours) unless the two of you have both moved
+on, in which case it asks how to combine the work: a merge
+(\code{merge = TRUE}) or a rebase (\code{rebase = TRUE}). It never resolves conflicts
+for you.
 
 \code{git.push()} refuses to overwrite remote work. Forced pushes
 (\code{force = TRUE}) rewrite shared history, so they require a double
 confirmation.
 }
+\section{When the remote has changes you do not have}{
+
+The most common snag in shared work: someone (a teammate, a CI job, or you
+on another computer) pushed to the branch after you last pulled, and you
+have committed in the meantime. Your copy and the remote have \emph{diverged}.
+Git will not let you push, because that would throw their work away.
+
+\code{git.push()} and \code{git.commit_push()} deal with it on the spot. They show you
+both sides (what is new on the remote, and what you have not pushed), ask
+how to combine them, do it, and then push, all in one go:
+\itemize{
+\item \strong{Merge} (the safe choice): keeps both histories and adds a merge commit.
+\item \strong{Rebase} (the tidy choice): replays your unpushed commits on top of the
+remote's, so the history stays a straight line. Your commits get new ids,
+which is fine because nobody else has them yet.
+}
+
+If the two sides changed the same lines, easygit stops and helps you fix the
+conflict (\code{\link[=git.continue]{git.continue()}}); nothing is lost, and \code{\link[=git.abort]{git.abort()}} puts
+everything back. To skip the question in a script, set \code{if_behind}.
+}
+
 \examples{
 # A sandbox with a local "remote" so we can practice safely
 repo <- git.sandbox(remote = TRUE)
@@ -58,6 +103,9 @@ git.push(repo = repo)
 git.pull(repo = repo)
 }
 \seealso{
+\code{\link[=git.merge]{git.merge()}} and \code{\link[=git.rebase]{git.rebase()}} for combining branches, and
+\code{\link[=git.undo]{git.undo()}} to take back a pull or push-time merge you regret.
+
 Other collaboration:
 \code{\link[=git.remote]{git.remote()}}
 }

@@ -9,11 +9,29 @@
 #'
 #' None of these resolve conflicts for you. If Git cannot combine changes
 #' automatically, easygit stops, lists the files, and explains how to continue
-#' or go back.
+#' ([git.continue()]) or go back ([git.abort()]).
+#'
+#' @section Merge or rebase?:
+#' Both combine two lines of work. A **merge** keeps both histories exactly as
+#' they happened and adds one extra "merge commit" where they meet: nothing is
+#' rewritten, so it is always safe. A **rebase** picks your commits up and sets
+#' them down again on top of the other work, so the history reads as one
+#' straight line. That is tidier, but your commits get new ids, so only rebase
+#' commits you have not shared yet. When in doubt, merge.
+#'
+#' @section Fast-forwarding:
+#' When your branch has nothing the other branch lacks, there is nothing to
+#' combine: Git just moves your branch forward to the other branch's tip. That
+#' is a *fast-forward*, and it is what `git.merge()` does by default whenever it
+#' can. Use `ff = "only"` to refuse anything but a fast-forward, or
+#' `ff = "never"` to always record a merge commit.
 #'
 #' @param branch Branch to merge into the current one.
 #' @param squash Combine all of the branch's commits into one (staged, not yet
 #'   committed).
+#' @param ff How to treat a fast-forward: `"auto"` (the default) fast-forwards
+#'   when possible and makes a merge commit when it must; `"only"` stops unless
+#'   a fast-forward is possible; `"never"` always makes a merge commit.
 #' @param onto Branch to rebase on. `NULL` uses the upstream of the current
 #'   branch.
 #' @param confirm Set to `FALSE` to skip confirmation questions (scripts).
@@ -22,8 +40,11 @@
 #' @return `git.merge()` invisibly returns `TRUE` for a clean merge and
 #'   `FALSE` if it stopped on conflicts. `git.conflicts()` returns a tibble of
 #'   conflicting files. `git.rebase()` invisibly returns the number of commits
-#'   replayed.
+#'   replayed (`NA` if it stopped on conflicts).
 #' @family branching
+#' @seealso [git.continue()] and [git.abort()] to finish or abandon a merge or
+#'   rebase that stopped on conflicts, and [git.undo()] to take back one that
+#'   finished.
 #' @export
 #' @examples
 #' repo <- git.sandbox()
@@ -32,7 +53,8 @@
 #' git.commit("Add an idea", repo = repo)
 #' git.switch("main", repo = repo)
 #' git.merge("feature", repo = repo)
-git.merge <- function(branch, squash = FALSE, repo = ".") {
+git.merge <- function(branch, squash = FALSE, ff = c("auto", "only", "never"), repo = ".") {
+  ff <- rlang::arg_match(ff)
   root <- repo_root(repo)
   info <- repo_info(root)
   if (missing(branch)) branch <- NULL
@@ -56,30 +78,44 @@ git.merge <- function(branch, squash = FALSE, repo = ".") {
     cli::cli_alert_success("Already up to date. {.field {branch}} has nothing new for {.field {info$branch}}.")
     return(invisible(TRUE))
   }
+  can_fast_forward <- "fastforward" %in% analysis
+  if (ff == "only" && !can_fast_forward) {
+    cli::cli_abort(c(
+      "{.field {branch}} cannot be fast-forwarded: both branches have commits the other lacks.",
+      "i" = "Combine them with a merge commit: {.code git.merge(\"{branch}\")}.",
+      "i" = "Or replay your commits on top of it first: {.code git.rebase(\"{branch}\")}."
+    ))
+  }
   incoming <- tryCatch(gert::git_log(ref = branch, max = 50, repo = root), error = function(e) NULL)
   if (!is.null(incoming)) {
     mine <- gert::git_log(max = 500, repo = root)$commit
     new <- incoming[!incoming$commit %in% mine, , drop = FALSE]
     n_new <- nrow(new)
-    kind <- if ("fastforward" %in% analysis) "a simple fast-forward" else "a merge commit"
+    kind <- if (can_fast_forward && ff != "never") "a simple fast-forward" else "a merge commit"
     cli::cli_alert_info("Merging {.field {branch}} into {.field {info$branch}}: {n_new} new commit{?s}, as {kind}.")
     cli::cat_bullet(paste(short_id(new$commit), first_line(new$message))[seq_len(min(n_new, 10L))])
   }
 
-  tryCatch(
-    gert::git_merge(branch, commit = !squash, squash = squash, repo = root),
-    error = function(e) explain_error(e, paste0("merge ", branch))
-  )
-  conflicts <- gert::git_conflicts(repo = root)
+  if (ff == "never" && can_fast_forward && !squash) {
+    # libgit2 always fast-forwards when it can, so ask the git program for the
+    # merge commit.
+    git_cli(c("merge", "--no-ff", "--no-edit", branch), root, ok_fail = TRUE)
+  } else {
+    tryCatch(
+      gert::git_merge(branch, commit = !squash, squash = squash, repo = root),
+      error = function(e) explain_error(e, paste0("merge ", branch))
+    )
+  }
+  conflicts <- conflict_table(root)
   if (nrow(conflicts) > 0) {
-    report_conflicts(conflicts)
+    report_conflicts(conflicts, kind = "merge")
     return(invisible(FALSE))
   }
   if (squash) {
     cli::cli_alert_success("Squashed {.field {branch}} into your working folder. Review it, then run {.code git.commit()}.")
   } else {
     cli::cli_alert_success("Merged {.field {branch}} into {.field {info$branch}}.")
-    cli::cli_alert_info("This is saved on your computer only. Run {.code git.push()} to share it.")
+    cli::cli_alert_info("This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}.")
   }
   invisible(TRUE)
 }
@@ -88,8 +124,8 @@ git.merge <- function(branch, squash = FALSE, repo = ".") {
 #' @export
 git.merge_abort <- function(confirm = TRUE, repo = ".") {
   root <- repo_root(repo)
-  conflicts <- gert::git_conflicts(repo = root)
-  merging <- file.exists(file.path(root, ".git", "MERGE_HEAD"))
+  conflicts <- conflict_table(root)
+  merging <- identical(operation_in_progress(root), "merge")
   if (!merging && nrow(conflicts) == 0) {
     cli::cli_alert_info("No merge is in progress. Nothing to abort.")
     return(invisible(FALSE))
@@ -110,7 +146,7 @@ git.merge_abort <- function(confirm = TRUE, repo = ".") {
 #' @export
 git.conflicts <- function(repo = ".") {
   root <- repo_root(repo)
-  out <- tibble::as_tibble(gert::git_conflicts(repo = root))
+  out <- conflict_table(root)
   if (nrow(out) == 0) {
     cli::cli_alert_success("No conflicts.")
   }
@@ -129,12 +165,19 @@ git.rebase <- function(onto = NULL, confirm = TRUE, repo = ".") {
       "i" = "Name a branch, e.g. {.code git.rebase(\"main\")}."
     ))
   }
-  if (has_tracked_changes(root)) {
-    cli::cli_abort(c(
-      "You have uncommitted changes.",
-      "i" = "Save them with {.code git.commit()} or set them aside with {.code git.stash()} first."
-    ))
-  }
+  check_nothing_pending(root, "rebase")
+  res <- rebase_onto(root, info, target, confirm)
+  invisible(res$replayed)
+}
+
+# Replay the current branch's own commits on top of `target`. Returns
+# list(status = "nothing" | "done" | "conflict", replayed = <count or NA>).
+#
+# libgit2 (through gert) rebases all-or-nothing: if any commit conflicts it
+# backs out and leaves the branch exactly as it was. When that happens we hand
+# over to the git program, which stops at the conflict and lets the person fix
+# it, then git.continue() or git.abort().
+rebase_onto <- function(root, info, target, confirm = TRUE, call = rlang::caller_env()) {
   plan <- tryCatch(
     gert::git_rebase_list(upstream = target, repo = root),
     error = function(e) explain_error(e, paste0("plan a rebase onto ", target))
@@ -147,7 +190,7 @@ git.rebase <- function(onto = NULL, confirm = TRUE, repo = ".") {
     isTRUE(gert::git_commit_descendant_of(ancestor = target_id, ref = "HEAD", repo = root))
   if (nrow(plan) == 0 || already_on_top) {
     cli::cli_alert_success("Nothing to rebase: your commits already sit on top of {.field {target}}.")
-    return(invisible(0L))
+    return(list(status = "nothing", replayed = 0L))
   }
   ab <- ahead_behind(root)
   shared <- !is.na(info$upstream) && !is.na(ab[["ahead"]]) && ab[["ahead"]] < nrow(plan)
@@ -160,17 +203,65 @@ git.rebase <- function(onto = NULL, confirm = TRUE, repo = ".") {
     what = what,
     details = paste(short_id(plan$commit), "(will get a new id)"),
     level = if (shared) 2L else 1L,
-    confirm = confirm
+    confirm = confirm,
+    call = call
   )
-  res <- tryCatch(
-    gert::git_rebase_commit(upstream = target, repo = root),
-    error = function(e) {
-      cli::cli_abort(c(
-        "The rebase stopped: {conditionMessage(e)}",
-        "i" = "Check {.code git.status()}. Your original commits are still safe in {.code git.history()} of the branch you started from."
-      ))
+  res <- tryCatch(gert::git_rebase_commit(upstream = target, repo = root), error = function(e) e)
+  if (inherits(res, "error")) {
+    unchanged <- identical(tryCatch(gert::git_commit_id("HEAD", repo = root), error = function(e) NA), info$commit)
+    if (unchanged && grepl("conflict", conditionMessage(res), ignore.case = TRUE)) {
+      return(rebase_with_conflicts(root, target, call))
     }
-  )
+    cli::cli_abort(c(
+      "The rebase stopped: {conditionMessage(res)}",
+      "i" = if (unchanged) "Nothing was changed." else "Check {.code git.status()}. You can go back with {.code git.undo()}."
+    ), call = call)
+  }
   cli::cli_alert_success("Replayed {nrow(plan)} commit{?s} onto {.field {target}}.")
-  invisible(nrow(plan))
+  list(status = "done", replayed = nrow(plan))
+}
+
+rebase_with_conflicts <- function(root, target, call = rlang::caller_env()) {
+  cli::cli_alert_warning("Your commits and the new ones on {.field {target}} change some of the same lines.")
+  if (!git_available()) {
+    cli::cli_abort(c(
+      "easygit cannot replay them automatically, and stepping through the conflicts needs the {.code git} program, which was not found.",
+      "i" = "Nothing was changed.",
+      "i" = "Combine them with a merge instead: {.code git.merge(\"{target}\")} (or {.code git.pull(merge = TRUE)})."
+    ), call = call)
+  }
+  res <- git_cli(c("rebase", target), root, ok_fail = TRUE)
+  conflicts <- conflict_table(root)
+  if (nrow(conflicts) > 0) {
+    report_conflicts(conflicts, kind = "rebase")
+    return(list(status = "conflict", replayed = NA_integer_))
+  }
+  if (res$status != 0) {
+    err <- trimws(res$stderr)
+    cli::cli_abort(c(
+      "The rebase stopped.", "x" = "{err}",
+      "i" = "Check {.code git.status()}. Run {.code git.abort()} to go back to how things were."
+    ), call = call)
+  }
+  cli::cli_alert_success("Replayed your commits onto {.field {target}}.")
+  list(status = "done", replayed = NA_integer_)
+}
+
+# Refuse to start a merge or rebase while something else is half done or while
+# uncommitted edits could be tangled up in it.
+check_nothing_pending <- function(root, what, call = rlang::caller_env()) {
+  op <- operation_in_progress(root)
+  if (!is.na(op)) {
+    cli::cli_abort(c(
+      "A {op} is already in progress, so a new {what} cannot start.",
+      "i" = "Fix any conflicts, then run {.code git.continue()}. Or go back with {.code git.abort()}."
+    ), call = call)
+  }
+  if (has_tracked_changes(root)) {
+    cli::cli_abort(c(
+      "You have uncommitted changes.",
+      "i" = "Save them with {.code git.commit()} or set them aside with {.code git.stash()} first."
+    ), call = call)
+  }
+  invisible(TRUE)
 }

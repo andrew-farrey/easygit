@@ -2,6 +2,30 @@
 
 First development release.
 
+* **When the remote has moved on.** `git.push()` and `git.commit_push()` no
+  longer just refuse when the remote has commits you lack. Interactively they
+  show both sides (what is new on the remote, what is only on your computer),
+  ask whether to **merge** or **rebase**, combine the work and then push. In
+  scripts, `if_behind = "merge"` or `"rebase"` answers in advance, and the
+  default still stops with an explanation. `git.pull()` gains `rebase = TRUE`
+  and the same question, and `confirm`.
+* `git.continue()` and `git.abort()` finish or abandon a merge, rebase or
+  revert that stopped on conflicts. `git.continue()` will not carry on while a
+  file still has conflicts or leftover `<<<<<<<` marker lines. `git.status()`
+  says when one is in progress.
+* `git.rebase()` and rebasing pulls/pushes now stop at a conflict so it can be
+  fixed (using the `git` program), instead of failing with nothing to go on.
+* `git.merge(ff = )` controls fast-forwarding (`"auto"`, `"only"`, `"never"`).
+* **Undo.** `git.undo()` takes back the last commit, pull, merge or rebase (and
+  refuses for anything already pushed); `git.revert()` safely cancels a pushed
+  commit with a new one; `git.reset()` moves the branch back (`"hard"` asks
+  twice); `git.reflog()` lists where the branch has been.
+* Fixed: a file that was staged and then edited again was shown as staged only,
+  so `git.add()` did nothing and `git.commit()` silently left the later edits
+  out. They now show as unstaged, and `git.commit()` says when it left some out.
+* Fixed: a merge where one side deleted a file the other edited crashed R
+  (a libgit2 problem in `gert::git_conflicts()`). Conflicts are now read
+  through the `git` program.
 * `git.auth_check()` now says explicitly when it is falling back to
   `github.com` because the project has no single remote, instead of seeming to
   check a server you did not ask for.

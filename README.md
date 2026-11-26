@@ -89,6 +89,8 @@ git.commit_push("Add analysis", repo = repo)
 | Share / receive                      | `git.push()`, `git.pull()`, `git.fetch()` |
 | Work on an idea separately           | `git.branch_new("idea")`, `git.switch("main")` |
 | Combine work                         | `git.merge("idea")`, `git.rebase()`   |
+| Finish / abandon a conflicted merge  | `git.continue()`, `git.abort()`       |
+| Take something back                  | `git.undo()`, `git.revert()`, `git.reset()` |
 | Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
 | Throw away edits (asks first)        | `git.discard()`                       |
 | Sign in                              | `git.auth()`, `git.auth_status()`     |
@@ -109,7 +111,10 @@ Everything is discoverable from the console: type `git.` and press Tab.
   lost; the truly dangerous ones ask twice. In scripts they refuse to run
   unless you pass `confirm = FALSE` on purpose.
 - **Nothing is resolved behind your back.** `git.pull()` only fast-forwards
-  unless you ask it to merge, and merge conflicts are listed, never guessed at.
+  by itself; if you and the remote both moved on, `git.push()` and `git.pull()`
+  show both sides and ask whether to merge or rebase. Conflicts are listed,
+  never guessed at, and `git.undo()` takes back the last commit, pull, merge or
+  rebase.
 - **Credentials never touch your project.** Tokens go to your operating
   system's credential manager and are never printed.
 
@@ -182,6 +187,7 @@ yours.
 - `vignette("easygit")`: a beginner's guide
 - `vignette("collaboration")`: branches, merging and conflicts
 - `vignette("authentication")`: signing in to GitHub, GitLab and enterprise hosts
+- `vignette("undo")`: taking back a commit, a pull, a merge or a push
 - `vignette("gitlab-ci")`: GitLab, merge requests and CI/CD
 - `vignette("safety")`: how easygit protects your work
 

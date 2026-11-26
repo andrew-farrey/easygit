@@ -92,7 +92,10 @@ git.pull()
 
 ### When you both changed things
 
-Suppose you make a commit while your teammate pushes another.
+This is the most common "serious" snag in shared work. You make a commit, but
+while you were busy your teammate (or a CI job, or you on another computer)
+pushed to the same branch. Your copy and the remote have **diverged**: each
+has commits the other lacks.
 
 ```{r diverge}
 writeLines("# My notes", "mine.md")
@@ -102,25 +105,40 @@ writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
 ```
 
-Pushing now would overwrite their work, so easygit refuses and says what to do:
+Pushing now would overwrite their work, so Git refuses. When you are working at
+the console, easygit does not just refuse: it shows you both sides, asks how
+you want to combine them, does it, and pushes, all from the one `git.push()`
+(or `git.commit_push()`). In a script, where nobody can be asked, it stops and
+tells you your options instead:
 
 ```{r push-refused, error = TRUE}
 git.push()
 ```
 
-`git.pull()` will not silently merge two lines of history either. It explains
-the options:
+There are two ways to combine the work:
 
-```{r pull-diverged}
-git.pull()
+* A **merge** keeps both histories exactly as they happened and adds one merge
+  commit where they meet. Nothing is rewritten, so it is always safe.
+* A **rebase** picks up your unpushed commits and sets them down again on top
+  of your teammate's, so the history stays a straight line. Your commits get
+  new ids, which is fine while nobody else has them yet.
+
+When in doubt, merge. To choose in advance (handy in scripts), name it:
+
+```{r push-merge}
+git.push(if_behind = "merge")
 ```
 
-When you are happy for Git to combine them with a merge commit:
+The same choice exists on the pull side, if you would rather bring their work
+in first and push afterwards:
 
-```{r pull-merge}
-git.pull(merge = TRUE)
-git.push()
+```{r pull-options, eval = FALSE}
+git.pull(merge = TRUE)    # combine with a merge commit
+git.pull(rebase = TRUE)   # replay your commits on top of theirs
 ```
+
+If you regret it, `git.undo()` takes the merge or rebase back; see
+`vignette("undo")`.
 
 ## Conflicts
 
@@ -138,15 +156,17 @@ writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
 ```
 
-Meanwhile, without pulling, you change that same line yourself and then pull:
+Meanwhile, without pulling, you change that same line yourself and then try to
+push. easygit combines the two lines of work, and stops at the conflict:
 
 ```{r conflict}
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-git.pull(merge = TRUE)
+git.push(if_behind = "merge")
 ```
 
-To see exactly which files are in conflict:
+`git.status()` now tells you a merge is waiting for you, and `git.conflicts()`
+lists exactly which files are in conflict:
 
 ```{r conflicts-list}
 git.conflicts()
@@ -155,15 +175,25 @@ git.conflicts()
 You have two choices.
 
 1. **Resolve it.** Open the file. Between the `<<<<<<<` and `>>>>>>>` markers
-   are both versions; keep what you want and delete the markers. Then run
-   `git.add("title.txt")` and `git.commit("Resolve title conflict")`.
-2. **Back out.** `git.merge_abort()` returns everything to how it was before
-   you started the merge. Nothing is lost.
+   are both versions; edit the file so it holds exactly what you want, and
+   delete the marker lines. Then tell Git the file is sorted out with
+   `git.add("title.txt")`, finish with `git.continue()`, and push. (If you
+   forget to delete the markers, `git.continue()` notices and stops.)
+2. **Back out.** `git.abort()` returns everything to how it was before you
+   started. Nothing is lost.
 
-```{r abort}
-git.merge_abort(confirm = FALSE)
-git.status()
+Here is the first choice:
+
+```{r resolve}
+writeLines("The title is ours", "title.txt")
+git.add("title.txt")
+git.continue()
+git.push()
 ```
+
+The same two commands, `git.continue()` and `git.abort()`, finish or abandon a
+rebase that hit a conflict. And to go back after the fact, there is
+`git.undo()`.
 
 ## Tidier history with rebase
 
@@ -178,7 +208,23 @@ git.rebase()          # onto your branch's remote copy
 git.rebase("main")    # onto another branch
 ```
 
-If you are unsure, prefer `git.pull(merge = TRUE)`.
+If your commits and the new ones touch different lines, a rebase simply works.
+If they clash, easygit stops at the clash so you can fix it and run
+`git.continue()`, or give up with `git.abort()`.
+
+If you are unsure, prefer a merge.
+
+## Fast-forwards
+
+Sometimes there is nothing to combine. If you have no new commits of your own,
+Git simply moves your branch forward to the other branch's tip, a
+**fast-forward**. `git.pull()` and `git.merge()` do this by default whenever
+they can. You can insist on it, or forbid it:
+
+```{r ff, eval = FALSE}
+git.merge("idea", ff = "only")    # refuse unless it can fast-forward
+git.merge("idea", ff = "never")   # always record a merge commit
+```
 
 ## Setting work aside
 
@@ -201,7 +247,9 @@ git.stash_pop()
 | See what exists | `git.branch(remote = TRUE)` |
 | Bring a branch in | `git.merge("idea")` |
 | Check for teammates' work | `git.fetch()` |
-| Get it | `git.pull()` or `git.pull(merge = TRUE)` |
-| A merge hit conflicts | `git.conflicts()`, then fix or `git.merge_abort()` |
+| Get it | `git.pull()`; `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
+| Push when they pushed first | `git.push()` offers to combine, then pushes |
+| A merge or rebase hit conflicts | `git.conflicts()`, fix, `git.add()`, then `git.continue()` (or `git.abort()`) |
 | Tidy history | `git.rebase()` |
+| Take a step back | `git.undo()`, `git.revert()` (see `vignette("undo")`) |
 | Shelve unfinished work | `git.stash()` / `git.stash_pop()` |
