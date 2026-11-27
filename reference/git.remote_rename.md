@@ -113,7 +113,7 @@ git.remote_rename("origin", "upstream", repo = repo)
 #> ✔ Renamed remote origin to upstream.
 git.remote_protocol("upstream", "ssh", repo = repo) # only if you use SSH keys
 #> Error in git.remote_protocol("upstream", "ssh", repo = repo): Could not make sense of the address
-#> "/tmp/Rtmpub2GWK/easygit-remote-18ff6e3fba70".
+#> "/tmp/Rtmp12lCmj/easygit-remote-18ae4098f671".
 git.upstream(repo = repo)
 #> # A tibble: 1 × 4
 #>   branch upstream      ahead behind
