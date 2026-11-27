@@ -37,7 +37,9 @@ provider from that remote's address.
 
 Other provider:
 [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md),
-[`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)
+[`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md),
+[`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md),
+[`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
 
 ## Examples
 

@@ -123,6 +123,7 @@ Provider statuses are normalized to `"success"`, `"failed"`,
 
 Other CI/CD:
 [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
+[`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
 [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
 
 ## Examples

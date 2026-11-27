@@ -7,7 +7,7 @@ specific part of it.
 
 ``` r
 git.browse(
-  what = c("repo", "pipelines", "mrs", "branch"),
+  what = c("repo", "pipelines", "mrs", "issues", "commits", "tags", "branch"),
   repo = ".",
   remote = NULL
 )
@@ -18,7 +18,9 @@ git.browse(
 - what:
 
   Which page: `"repo"`, `"pipelines"` (CI), `"mrs"` (merge / pull
-  requests) or `"branch"` (the branch you are on).
+  requests), `"issues"`, `"commits"` (the history of the branch you are
+  on, with each commit's changes one click away), `"tags"` or `"branch"`
+  (the files on the branch you are on).
 
 - repo:
 
@@ -36,7 +38,9 @@ The URL, invisibly.
 
 Other provider:
 [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md),
-[`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md)
+[`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md),
+[`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md),
+[`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
 
 ## Examples
 

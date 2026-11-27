@@ -26,6 +26,7 @@ git.pull(
   rebase = FALSE,
   remote = NULL,
   confirm = TRUE,
+  stash = FALSE,
   repo = "."
 )
 ```
@@ -66,6 +67,14 @@ git.pull(
 
   For `git.pull()`: when your branch and the remote have both moved on,
   replay your unpushed commits on top of the remote's instead.
+
+- stash:
+
+  For `git.pull()`: if you have uncommitted edits, set them aside first,
+  pull, then put them back (see
+  [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)).
+  If they clash with the new commits, easygit tells you and keeps them
+  safe on the stash shelf.
 
 ## Value
 
@@ -125,7 +134,9 @@ for combining branches, and
 to take back a pull or push-time merge you regret.
 
 Other collaboration:
-[`git.remote()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md)
+[`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md),
+[`git.remote()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md),
+[`git.remote_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
 
 ## Examples
 
@@ -134,11 +145,11 @@ Other collaboration:
 repo <- git.sandbox(remote = TRUE)
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis", repo = repo)
-#> ✔ Committed 2fa3de3 on your computer: Add analysis (1 file)
+#> ✔ Committed bb79e4c on your computer: Add analysis (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(repo = repo)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 2fa3de3 Add analysis
+#> • bb79e4c Add analysis
 #> ✔ Pushed to origin/main. Your commits are now shared.
 git.pull(repo = repo)
 #> ✔ Already up to date.

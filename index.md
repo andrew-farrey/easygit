@@ -93,6 +93,12 @@ git.commit_push("Add analysis", repo = repo)
 | Combine work | `git.merge("idea")`, [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
 | Finish / abandon a conflicted merge | [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md), [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) |
 | Take something back | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) |
+| Create a project on GitHub / GitLab | `git.project_new(push = TRUE)` |
+| Fix up the last commit | [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md) |
+| Mark a version | `git.tag_new("v1.0")` |
+| How is this set up? Mine or theirs? | [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md) |
+| Keep a fork current | [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md) |
+| Track a task | `git.issue_new("title")` |
 | Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
 | Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |
@@ -204,6 +210,10 @@ helper.
   signing in to GitHub, GitLab and enterprise hosts
 - [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md):
   taking back a commit, a pull, a merge or a push
+- [`vignette("github-gitlab")`](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md):
+  the same commands on both, and where they differ
+- [`vignette("happy-git-coverage")`](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md):
+  what easygit covers from *Happy Git with R*, and the known limitations
 - [`vignette("gitlab-ci")`](https://andrew-farrey.github.io/easygit/articles/gitlab-ci.md):
   GitLab, merge requests and CI/CD
 - [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):

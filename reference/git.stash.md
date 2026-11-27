@@ -47,8 +47,10 @@ invisibly (`TRUE` when something happened).
 ## See also
 
 Other saving work:
+[`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
-[`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md)
+[`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md),
+[`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
 
 ## Examples
 
@@ -62,7 +64,7 @@ git.stash_list(repo = repo)
 #> # A tibble: 1 × 3
 #>   index message                 oid                                     
 #>   <int> <chr>                   <chr>                                   
-#> 1     0 On main: half-done edit a240208ac0119e7e5db840f16ec80b20d4f6ddca
+#> 1     0 On main: half-done edit b9c42fb979d39cbdb9bbb95d2057fd5338c7fdd7
 git.stash_pop(repo = repo)
 #> ✔ Brought your stashed changes back.
 ```

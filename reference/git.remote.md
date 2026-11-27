@@ -34,7 +34,9 @@ git.remote_add(url, name = "origin", repo = ".")
 ## See also
 
 Other collaboration:
-[`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+[`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md),
+[`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
+[`git.remote_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
 
 ## Examples
 

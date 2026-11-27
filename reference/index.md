@@ -23,6 +23,15 @@ Commit snapshots, choose files, set work aside, undo edits.
   [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   : Save your work: stage, commit, and (optionally) push
+- [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md)
+  [`git.restore()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md)
+  : Fix up your last commit, or fetch an old version of a file
+- [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
+  [`git.tag_new()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
+  [`git.tag_delete()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
+  : Tags: name a moment in your history
+- [`git.ignore()`](https://andrew-farrey.github.io/easygit/reference/git.ignore.md)
+  : Keep files out of Git with .gitignore
 - [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md)
   : Throw away uncommitted changes (carefully)
 - [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
@@ -42,6 +51,18 @@ Push, pull and connect to GitHub, GitLab or any Git server.
 - [`git.remote()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md)
   [`git.remote_add()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md)
   : Connect a repository to GitHub, GitLab or another host
+- [`git.remote_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  [`git.remote_set_url()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  [`git.remote_protocol()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  [`git.remote_remove()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  [`git.upstream()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  [`git.branch_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  [`git.default_branch()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
+  : Manage remotes, tracking and branch names
+- [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md)
+  [`git.mr_checkout()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md)
+  [`git.pr_checkout()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md)
+  : Keep a fork current, and try out a teammate's request
 
 ## Branches
 
@@ -106,11 +127,27 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.pr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.pr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   : Merge requests (GitLab) and pull requests (GitHub)
+- [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  [`git.issue_comment()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  [`git.issue_close()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  : Issues on GitHub and GitLab
 
 ## The server side of a project
 
 - [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)
   : Show details about the project on GitHub or GitLab
+- [`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.project_list()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.project_fork()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.project_delete()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.repo_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.repo_list()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.repo_fork()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  [`git.repo_delete()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  : Create, find, fork and delete projects on GitHub or GitLab
+- [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
+  : A status report on how this repository is set up
 - [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md)
   : Open the project in your web browser
 - [`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md)

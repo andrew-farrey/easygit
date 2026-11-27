@@ -30,6 +30,7 @@ The path to the new repository.
 
 Other setup:
 [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md),
+[`git.ignore()`](https://andrew-farrey.github.io/easygit/reference/git.ignore.md),
 [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
 
 ## Examples
@@ -37,7 +38,7 @@ Other setup:
 ``` r
 repo <- git.sandbox()
 git.status(repo = repo)
-#> Repository: /tmp/RtmpPvSXtd/easygit-sandbox-194f62293907
+#> Repository: /tmp/RtmpwxVTBp/easygit-sandbox-18c115371e9d
 #> Branch: main
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 

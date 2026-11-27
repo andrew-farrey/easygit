@@ -1,0 +1,117 @@
+# Issues on GitHub and GitLab
+
+An *issue* is a tracked task, bug or question attached to a project.
+These commands use one vocabulary for GitHub and GitLab.
+
+## Usage
+
+``` r
+git.issue(
+  state = c("opened", "closed", "all"),
+  n = 20,
+  repo = ".",
+  remote = NULL
+)
+
+git.issue_new(
+  title,
+  description = "",
+  labels = NULL,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+)
+
+git.issue_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
+
+git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
+```
+
+## Arguments
+
+- state:
+
+  Which to list: `"opened"` (default), `"closed"` or `"all"`.
+
+- n:
+
+  How many to list.
+
+- repo:
+
+  Path to the repository.
+
+- remote:
+
+  Remote name, or a project address such as
+  `"https://git.mycompany.com/team/project"`.
+
+- title:
+
+  Title of the new issue.
+
+- description:
+
+  Longer text. Markdown is fine.
+
+- labels:
+
+  Character vector of labels to attach. They must already exist in the
+  project (GitHub creates unknown ones; GitLab does too).
+
+- confirm:
+
+  Set to `FALSE` to skip the confirmation question (scripts).
+
+- id:
+
+  The issue number: GitLab's `#12` and GitHub's `#12` are both `12`.
+
+- body:
+
+  The comment's text. Markdown is fine.
+
+## Value
+
+`git.issue()` returns a tibble with `id`, `title`, `state`, `author`,
+`assignee`, `labels`, `created`, `url`, and the provider's full record
+in `raw`. The others invisibly return the affected issue as a one-row
+tibble.
+
+## Details
+
+- `git.issue()` lists them.
+
+- `git.issue_new()` opens one.
+
+- `git.issue_comment()` adds a comment to one.
+
+- `git.issue_close()` closes one.
+
+Opening, commenting and closing notify other people, so each asks for
+confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
+
+GitHub counts pull requests as a kind of issue; `git.issue()` leaves
+them out, since
+[`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+/
+[`git.pr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+lists them.
+
+## See also
+
+Other CI/CD:
+[`git.ci`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+[`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
+[`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+git.issue()
+git.issue_new("Plot axis is mislabelled", labels = "bug")
+git.issue_comment(7, "Fixed in the latest push.")
+git.issue_close(7)
+} # }
+```

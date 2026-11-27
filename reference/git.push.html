@@ -34,6 +34,8 @@ commits without changing any of your files.
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
     <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
+    <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
+    <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -81,6 +83,7 @@ commits without changing any of your files.</p></li>
 <span>  rebase <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  remote <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  confirm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  stash <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  repo <span class="op">=</span> <span class="st">"."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -122,6 +125,12 @@ moved on, combine them with a merge commit.</p></dd>
 <dt id="arg-rebase">rebase<a class="anchor" aria-label="anchor" href="#arg-rebase"></a></dt>
 <dd><p>For <code>git.pull()</code>: when your branch and the remote have both
 moved on, replay your unpushed commits on top of the remote's instead.</p></dd>
+
+
+<dt id="arg-stash">stash<a class="anchor" aria-label="anchor" href="#arg-stash"></a></dt>
+<dd><p>For <code>git.pull()</code>: if you have uncommitted edits, set them aside
+first, pull, then put them back (see <code><a href="git.stash.html">git.stash()</a></code>). If they clash with the
+new commits, easygit tells you and keeps them safe on the stash shelf.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -166,7 +175,9 @@ everything back. To skip the question in a script, set <code>if_behind</code>.</
     <div class="dont-index"><p><code><a href="git.merge.html">git.merge()</a></code> and <code><a href="git.merge.html">git.rebase()</a></code> for combining branches, and
 <code><a href="git.undo.html">git.undo()</a></code> to take back a pull or push-time merge you regret.</p>
 <p>Other collaboration:
-<code><a href="git.remote.html">git.remote()</a></code></p></div>
+<code><a href="git.fork_sync.html">git.fork_sync()</a></code>,
+<code><a href="git.remote.html">git.remote()</a></code>,
+<code><a href="git.remote_rename.html">git.remote_rename()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -175,11 +186,11 @@ everything back. To skip the question in a script, set <code>if_behind</code>.</
 <span class="r-in"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="git.sandbox.html">git.sandbox</a></span><span class="op">(</span>remote <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add analysis"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">2fa3de3</span> on your computer: Add analysis (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">bb79e4c</span> on your computer: Add analysis (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span>
 <span class="r-in"><span><span class="fu">git.push</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • 2fa3de3 Add analysis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • bb79e4c Add analysis</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span>
 <span class="r-in"><span><span class="fu">git.pull</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Already up to date.</span>

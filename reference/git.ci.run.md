@@ -87,6 +87,7 @@ there).
 
 Other CI/CD:
 [`git.ci`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+[`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
 [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
 
 ## Examples

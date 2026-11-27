@@ -8,6 +8,10 @@
   team](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
 - [Taking things back: undo, revert and
   reset](https://andrew-farrey.github.io/easygit/articles/undo.md):
+- [GitHub and GitLab side by
+  side](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md):
+- [Coming from Happy Git with R: what easygit
+  covers](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md):
 - [Signing in to GitHub, GitLab and enterprise
   servers](https://andrew-farrey.github.io/easygit/articles/authentication.md):
 - [GitLab, merge requests and

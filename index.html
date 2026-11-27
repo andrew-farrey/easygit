@@ -36,6 +36,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/collaboration.html">Branches, merging and working with a team</a></li>
     <li><a class="dropdown-item" href="articles/undo.html">Taking things back: undo, revert and reset</a></li>
+    <li><a class="dropdown-item" href="articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
+    <li><a class="dropdown-item" href="articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
     <li><a class="dropdown-item" href="articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="articles/safety.html">How easygit protects your work</a></li>
@@ -179,6 +181,30 @@ Next: git.commit("describe what you did")</code></pre>
 </td>
 </tr>
 <tr>
+<td>Create a project on GitHub / GitLab</td>
+<td><code>git.project_new(push = TRUE)</code></td>
+</tr>
+<tr>
+<td>Fix up the last commit</td>
+<td><code><a href="reference/git.amend.html">git.amend()</a></code></td>
+</tr>
+<tr>
+<td>Mark a version</td>
+<td><code>git.tag_new("v1.0")</code></td>
+</tr>
+<tr>
+<td>How is this set up? Mine or theirs?</td>
+<td><code><a href="reference/git.sitrep.html">git.sitrep()</a></code></td>
+</tr>
+<tr>
+<td>Keep a fork current</td>
+<td><code><a href="reference/git.fork_sync.html">git.fork_sync()</a></code></td>
+</tr>
+<tr>
+<td>Track a task</td>
+<td><code>git.issue_new("title")</code></td>
+</tr>
+<tr>
 <td>Set unfinished work aside</td>
 <td>
 <code><a href="reference/git.stash.html">git.stash()</a></code>, <code><a href="reference/git.stash.html">git.stash_pop()</a></code>
@@ -290,6 +316,10 @@ Next: git.commit("describe what you did")</code></pre>
 <code><a href="articles/authentication.html">vignette("authentication")</a></code>: signing in to GitHub, GitLab and enterprise hosts</li>
 <li>
 <code><a href="articles/undo.html">vignette("undo")</a></code>: taking back a commit, a pull, a merge or a push</li>
+<li>
+<code><a href="articles/github-gitlab.html">vignette("github-gitlab")</a></code>: the same commands on both, and where they differ</li>
+<li>
+<code><a href="articles/happy-git-coverage.html">vignette("happy-git-coverage")</a></code>: what easygit covers from <em>Happy Git with R</em>, and the known limitations</li>
 <li>
 <code><a href="articles/gitlab-ci.html">vignette("gitlab-ci")</a></code>: GitLab, merge requests and CI/CD</li>
 <li>

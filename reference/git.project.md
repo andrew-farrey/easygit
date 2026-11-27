@@ -20,14 +20,17 @@ git.project(repo = ".", remote = NULL)
 
 ## Value
 
-A one-row tibble: `provider`, `host`, `project`, `default_branch`,
+A one-row tibble: `provider`, `host`, `project`, `role` (`"ours"`,
+`"theirs"` or `"fork"`), `can_push`, `fork_of`, `default_branch`,
 `visibility`, `url`, plus the provider's full record in `raw`.
 
 ## See also
 
 Other provider:
 [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md),
-[`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md)
+[`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md),
+[`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md),
+[`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
 
 ## Examples
 

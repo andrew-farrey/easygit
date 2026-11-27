@@ -20,6 +20,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
     <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
+    <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
+    <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -65,14 +67,17 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A one-row tibble: <code>provider</code>, <code>host</code>, <code>project</code>, <code>default_branch</code>,
+    <p>A one-row tibble: <code>provider</code>, <code>host</code>, <code>project</code>, <code>role</code> (<code>"ours"</code>,
+<code>"theirs"</code> or <code>"fork"</code>), <code>can_push</code>, <code>fork_of</code>, <code>default_branch</code>,
 <code>visibility</code>, <code>url</code>, plus the provider's full record in <code>raw</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other provider:
 <code><a href="git.browse.html">git.browse()</a></code>,
-<code><a href="git.remote_use.html">git.remote_use()</a></code></p></div>
+<code><a href="git.project_new.html">git.project_new()</a></code>,
+<code><a href="git.remote_use.html">git.remote_use()</a></code>,
+<code><a href="git.sitrep.html">git.sitrep()</a></code></p></div>
     </div>
 
     <div class="section level2">

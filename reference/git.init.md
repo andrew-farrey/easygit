@@ -10,7 +10,7 @@
 ``` r
 git.init(path = ".", branch = "main")
 
-git.clone(url, path = NULL, branch = NULL)
+git.clone(url, path = NULL, branch = NULL, host = NULL)
 ```
 
 ## Arguments
@@ -29,7 +29,15 @@ git.clone(url, path = NULL, branch = NULL)
 
 - url:
 
-  Web address or SSH address of the repository to download.
+  Web address or SSH address of the repository to download, or just
+  `"owner/name"` (GitHub) or `"group/name"` (GitLab), completed using
+  `host`.
+
+- host:
+
+  Server for an `"owner/name"` shorthand, for example `"github.com"` or
+  `"git.mycompany.com"`. If you are signed in to only one server, that
+  one is used.
 
 ## Value
 
@@ -39,6 +47,7 @@ The path to the repository, invisibly.
 
 Other setup:
 [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md),
+[`git.ignore()`](https://andrew-farrey.github.io/easygit/reference/git.ignore.md),
 [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
 
 ## Examples
@@ -46,12 +55,12 @@ Other setup:
 ``` r
 dir <- file.path(tempdir(), "my-project")
 git.init(dir)
-#> ✔ Started a new Git repository in /tmp/RtmpPvSXtd/my-project
+#> ✔ Started a new Git repository in /tmp/RtmpwxVTBp/my-project
 #> ℹ Next: add some files, then run `git.commit("First commit")`.
-#> ℹ To put it on GitHub or GitLab later, use `git.remote_add("<url>")` and
-#>   `git.push()`.
+#> ℹ To put it on GitHub or GitLab, run `git.project_new(push = TRUE)`, or connect
+#>   an existing project with `git.remote_add("<url>")`.
 git.status(repo = dir)
-#> Repository: /tmp/RtmpPvSXtd/my-project
+#> Repository: /tmp/RtmpwxVTBp/my-project
 #> Branch: (no commits yet)
 #> 
 #> ✔ Nothing to commit. Your working folder is clean.

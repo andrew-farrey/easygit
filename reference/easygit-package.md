@@ -41,12 +41,11 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Andrew Farrey
-<69201632+andrew-farrey@users.noreply.github.com>
+**Maintainer**: Andrew Farrey <afarrey11@outlook.com>
 
 Authors:
 
-- Andrew Farrey <69201632+andrew-farrey@users.noreply.github.com>
+- Andrew Farrey <afarrey11@outlook.com>
 
 Other contributors:
 

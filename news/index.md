@@ -4,6 +4,63 @@
 
 First development release.
 
+- **Projects on the server, GitHub and GitLab alike.**
+  [`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  creates a project (and connects and pushes your repository, so you can
+  move work onto an internal GitLab without leaving R);
+  [`git.project_list()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md),
+  [`git.project_fork()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  and
+  [`git.project_delete()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
+  (asks twice and makes you type the name) complete the set.
+  `git.repo_*()` are the GitHub-named aliases.
+
+- **Issues:**
+  [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
+  [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
+  [`git.issue_comment()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
+  [`git.issue_close()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md).
+
+- **Everyday Git from Happy Git with R:** `git.tag*()`,
+  [`git.ignore()`](https://andrew-farrey.github.io/easygit/reference/git.ignore.md),
+  [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
+  [`git.restore()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
+  `git.diff(from =, to =)`,
+  [`git.upstream()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.branch_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.default_branch()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.remote_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.remote_set_url()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.remote_protocol()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.remote_remove()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md),
+  [`git.mr_checkout()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md)
+  /
+  [`git.pr_checkout()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md),
+  `git.pull(stash = TRUE)`, and `git.clone("owner/name", host = )`.
+
+- [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
+  reports who you are, where each branch pushes, and whether each remote
+  is yours, someone else’s or your fork
+  ([`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)
+  gains `role`, `can_push` and `fork_of`).
+  [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md)
+  can open issues, commits and tags.
+
+- [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
+  and
+  [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
+  warn about cloud-synced folders and nested repositories.
+
+- `git.push(remote = )` to a second remote (for example a new server) is
+  now treated as a first-time publish there.
+
+- New guides:
+  [`vignette("github-gitlab")`](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md)
+  and
+  [`vignette("happy-git-coverage")`](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md)
+  (what is covered, and the known limitations).
+
 - **When the remote has moved on.**
   [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
   and

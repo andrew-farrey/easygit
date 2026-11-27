@@ -7,7 +7,13 @@ you discarded your work.
 ## Usage
 
 ``` r
-git.diff(file = NULL, what = c("all", "unstaged", "staged"), repo = ".")
+git.diff(
+  file = NULL,
+  what = c("all", "unstaged", "staged"),
+  from = NULL,
+  to = NULL,
+  repo = "."
+)
 ```
 
 ## Arguments
@@ -21,6 +27,15 @@ git.diff(file = NULL, what = c("all", "unstaged", "staged"), repo = ".")
   Which changes to show: `"all"` (everything since the last commit, the
   default), `"unstaged"` (not yet staged), or `"staged"` (queued for the
   next commit).
+
+- from, to:
+
+  Compare two points in history instead: `git.diff(from = "HEAD~3")`
+  shows what changed since three commits ago, and
+  `git.diff(from = "v1.0", to = "v2.0")` what changed between two tags.
+  Each can be a commit id, a branch or tag name, or `"HEAD~n"`. Leave
+  `to` out to compare with your working folder. `what` is ignored when
+  `from` is given.
 
 - repo:
 

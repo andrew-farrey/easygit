@@ -149,7 +149,8 @@ scripts they refuse unless you pass `confirm = FALSE`.
 
 Other CI/CD:
 [`git.ci`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
-[`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
+[`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
+[`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
 
 ## Examples
 
