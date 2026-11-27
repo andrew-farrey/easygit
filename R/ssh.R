@@ -285,7 +285,7 @@ find_ssh_tool <- function(name, call = rlang::caller_env()) {
   cli::cli_abort(
     c(
       "easygit needs the {.code {name}} program, which was not found.",
-      "i" = "It comes with Git: install it from {.url https://git-scm.com/downloads}, then restart R."
+      "i" = "It comes with Git: install it from {.url https://git-scm.com/downloads/}, then restart R."
     ),
     call = call
   )

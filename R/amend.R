@@ -123,7 +123,7 @@ git.restore <- function(file, from = "HEAD", confirm = TRUE, repo = ".") {
     missing(file) ||
       !is.character(file) ||
       length(file) < 1 ||
-      any(!nzchar(file))
+      !all(nzchar(file))
   ) {
     cli::cli_abort(c(
       "Say which file to restore.",

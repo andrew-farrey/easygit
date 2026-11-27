@@ -148,7 +148,7 @@ git.auth <- function(
   if ("git" %in% todo) {
     cli::cli_abort(c(
       "easygit needs the {.code git} program to store credentials, and it was not found.",
-      "i" = "Install it from {.url https://git-scm.com/downloads}, restart R, and run {.code git.auth(\"{host}\")} again."
+      "i" = "Install it from {.url https://git-scm.com/downloads/}, restart R, and run {.code git.auth(\"{host}\")} again."
     ))
   }
   if ("identity" %in% todo) {
@@ -228,7 +228,7 @@ auth_check <- function(host, provider, check = TRUE) {
       git_available(),
       TRUE,
       if (git_available()) "found" else "not found",
-      "Install Git from https://git-scm.com/downloads"
+      "Install Git from https://git-scm.com/downloads/"
     ),
     row(
       "identity",
@@ -1308,7 +1308,7 @@ ensure_credential_helper <- function(
     cli::cli_abort(
       c(
         "Git for Windows normally includes the Git Credential Manager, but it is not configured here.",
-        "i" = "Reinstall Git from {.url https://git-scm.com/downloads} (keep the Credential Manager option ticked), restart R, and run {.code git.auth()} again."
+        "i" = "Reinstall Git from {.url https://git-scm.com/downloads/} (keep the Credential Manager option ticked), restart R, and run {.code git.auth()} again."
       ),
       call = call
     )

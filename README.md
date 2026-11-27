@@ -21,6 +21,9 @@ git.pull()                            # get your collaborators' work
 ## Installation
 
 ```r
+install.packages("easygit")
+
+# or the development version from GitHub:
 # install.packages("pak")
 pak::pak("andrew-farrey/easygit")
 ```
@@ -29,7 +32,7 @@ easygit uses [gert](https://docs.ropensci.org/gert/) (libgit2) for almost
 everything, so you do not need to install Git to get started. A few features
 (staged diffs, unstaging) call the `git` program if it is present, and
 credential storage uses Git's credential helpers, so installing
-[Git](https://git-scm.com/downloads) is still recommended.
+[Git](https://git-scm.com/downloads/) is still recommended.
 
 ## A five-minute tour
 
@@ -184,7 +187,7 @@ Actions, and merge / pull requests, with an extensive test suite built on
 synthetic repositories and mocked API responses.
 
 The server-side features (CI, merge requests) are tested against hand-written
-mock responses modelled on the GitLab and GitHub API documentation, **not yet
+mock responses modeled on the GitLab and GitHub API documentation, **not yet
 against a live server**. Please report anything that behaves differently on
 yours.
 
@@ -203,4 +206,4 @@ yours.
 
 ## License
 
-MIT License. Copyright (c) 2026 University of Kentucky. See [LICENSE.md](LICENSE.md).
+MIT License. Copyright (c) 2026 University of Kentucky. See [LICENSE.md](https://github.com/andrew-farrey/easygit/blob/main/LICENSE.md).

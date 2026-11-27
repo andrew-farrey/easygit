@@ -800,7 +800,7 @@ git.ci.run <- function(
   }
   if (
     !is.null(variables) &&
-      (is.null(names(variables)) || any(!nzchar(names(variables))))
+      (is.null(names(variables)) || !all(nzchar(names(variables))))
   ) {
     cli::cli_abort(
       "{.arg variables} must be named, e.g. {.code c(ENV = \"staging\")}."

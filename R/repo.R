@@ -39,7 +39,7 @@ git.init <- function(path = ".", branch = "main") {
   }
   if (!is.null(found)) {
     cli::cli_alert_warning(
-      "{.path {path}} is inside another Git repository ({.path {found}}). Nesting repositories causes confusing behaviour: the outer one will not track this folder's files."
+      "{.path {path}} is inside another Git repository ({.path {found}}). Nesting repositories causes confusing behavior: the outer one will not track this folder's files."
     )
   }
   warn_synced_folder(path)

@@ -184,7 +184,7 @@ full_status <- function(root) {
 # are ignored because they cannot be overwritten by a merge or switch.
 has_tracked_changes <- function(root) {
   st <- gert::git_status(repo = root)
-  any(!(st$status == "new" & !st$staged))
+  !all((st$status == "new" & !st$staged))
 }
 
 # Run the real `git` executable for the handful of things libgit2 cannot do
@@ -198,7 +198,7 @@ git_cli <- function(args, root, ok_fail = FALSE, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "This feature needs the {.code git} program, which was not found on your PATH.",
-        "i" = "Install it from {.url https://git-scm.com/downloads} and restart R."
+        "i" = "Install it from {.url https://git-scm.com/downloads/} and restart R."
       ),
       call = call
     )

@@ -12,3 +12,6 @@
 ^AGENTS\.md$
 ^LICENSE\.md$
 ^easygit_.*\.tar\.gz$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^\.context$

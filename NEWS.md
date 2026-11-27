@@ -1,6 +1,6 @@
-# easygit 0.1.0.9000
+# easygit 0.1.0
 
-First development release.
+First release.
 
 * **Projects on the server, GitHub and GitLab alike.** `git.project_new()`
   creates a project (and connects and pushes your repository, so you can move
