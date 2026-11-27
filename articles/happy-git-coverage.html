@@ -187,21 +187,24 @@ it works</td>
 <tr class="odd">
 <td>Create SSH keys</td>
 <td>
-<strong>Limitation.</strong> easygit finds your keys, shows the
-public one and opens the page to paste it, but does not generate keys
-(that needs a passphrase prompt Git handles better). Use
-<code><a href="https://docs.ropensci.org/credentials/reference/ssh_credentials.html" class="external-link">credentials::ssh_setup_github()</a></code>, or RStudio’s <em>Create
-SSH Key</em>.</td>
-<td>Partly</td>
+<code><a href="../reference/git.ssh_key_new.html">git.ssh_key_new()</a></code> (an Ed25519 key, never replacing one
+you have); <code>git.auth(method = "ssh")</code> offers it</td>
+<td>Yes</td>
 </tr>
 <tr class="even">
-<td>Register the key with the server automatically</td>
+<td>Register the key with the server</td>
 <td>
-<strong>Limitation.</strong> Not yet; paste it on the page
-<code>git.auth(method = "ssh")</code> opens.</td>
-<td>No</td>
+<code><a href="../reference/git.ssh_key_new.html">git.ssh_key_add()</a></code>, or as part of
+<code><a href="../reference/git.ssh_key_new.html">git.ssh_key_new()</a></code> (checks whether the server already has
+it)</td>
+<td>Yes</td>
 </tr>
 <tr class="odd">
+<td>Test the SSH sign-in</td>
+<td><code>git.ssh_test("github.com")</code></td>
+<td>Yes</td>
+</tr>
+<tr class="even">
 <td>Clone a repository and push a change</td>
 <td>
 <code><a href="../reference/git.init.html">git.clone()</a></code> (also
@@ -210,18 +213,18 @@ SSH Key</em>.</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Point RStudio at Git, fix the Git pane</td>
 <td>Specific to RStudio’s own settings.</td>
 <td>No</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Fix a missing PATH or Xcode license</td>
 <td>Operating-system setup. <code><a href="../reference/git.auth.html">git.auth_check()</a></code> reports that
 Git is missing but cannot repair it.</td>
 <td>No</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“Push is greyed out” / no upstream</td>
 <td>
 <code><a href="../reference/git.remote_rename.html">git.upstream()</a></code> shows what each branch follows;
@@ -229,7 +232,7 @@ Git is missing but cannot repair it.</td>
 <code><a href="../reference/git.push.html">git.push()</a></code> sets it for you on first push.</td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Spaces in names, cloud-synced folders, nested repositories</td>
 <td>
 <code><a href="../reference/git.init.html">git.init()</a></code> and <code><a href="../reference/git.init.html">git.clone()</a></code> warn about
@@ -358,9 +361,19 @@ files like any other</td>
 <tr class="even">
 <td>Rename a branch</td>
 <td>
-<code><a href="../reference/git.remote_rename.html">git.branch_rename()</a></code> (on your computer; see limitations
-for the server)</td>
-<td>Partly</td>
+<code><a href="../reference/git.remote_rename.html">git.branch_rename()</a></code> here;
+<code>git.branch_rename(server = TRUE)</code> on the server too</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Delete a branch on the server</td>
+<td><code><a href="../reference/git.branch_delete_remote.html">git.branch_delete_remote()</a></code></td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Change the project’s default branch</td>
+<td><code>git.project_default_branch("main")</code></td>
+<td>Yes</td>
 </tr>
 <tr class="odd">
 <td>Park unfinished work</td>
@@ -583,12 +596,15 @@ Sign-up is a web form, and an ordinary token cannot mint a new one.
 <code><a href="../reference/git.auth.html">git.auth()</a></code> takes you to the right page and checks the
 result.</li>
 <li>
-<strong>SSH keys are not generated or uploaded.</strong> easygit
-uses the keys you have.</li>
+<strong>SSH keys have no passphrase unless you ask for one, and need
+<code>ssh-keygen</code>.</strong> A passphrase typed at the hidden
+prompt is briefly visible to other users of a shared computer while the
+key is made, so on shared servers prefer HTTPS. Only one default key is
+created; extra keys are made in a terminal.</li>
 <li>
-<strong>Branches on the server cannot be renamed or deleted from
-R,</strong> and neither can a project’s default branch.
-<code><a href="../reference/git.remote_rename.html">git.branch_rename()</a></code> changes your local copy.</li>
+<strong>Protected branches stay protected.</strong> The server
+refuses to delete a protected or default branch; easygit reports that
+and points to the project’s settings, which it cannot change.</li>
 <li>
 <strong>Blame, line permalinks and cross-project search</strong>
 live on the website.</li>

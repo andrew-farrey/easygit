@@ -33,8 +33,9 @@ scope or not possible, with the reason.
 | Store the token so Git finds it | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) stores it in the operating system’s credential store (or `.Renviron` on request), after checking it works | Yes |
 | Check what is set up | [`git.auth_check()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md) | Yes |
 | Switch a remote between HTTPS and SSH | `git.remote_protocol("origin", "ssh")` | Yes |
-| Create SSH keys | **Limitation.** easygit finds your keys, shows the public one and opens the page to paste it, but does not generate keys (that needs a passphrase prompt Git handles better). Use [`credentials::ssh_setup_github()`](https://docs.ropensci.org/credentials/reference/ssh_credentials.html), or RStudio’s *Create SSH Key*. | Partly |
-| Register the key with the server automatically | **Limitation.** Not yet; paste it on the page `git.auth(method = "ssh")` opens. | No |
+| Create SSH keys | [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) (an Ed25519 key, never replacing one you have); `git.auth(method = "ssh")` offers it | Yes |
+| Register the key with the server | [`git.ssh_key_add()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md), or as part of [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) (checks whether the server already has it) | Yes |
+| Test the SSH sign-in | `git.ssh_test("github.com")` | Yes |
 | Clone a repository and push a change | [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md) (also `git.clone("owner/name", host = ...)`), [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md) | Yes |
 | Point RStudio at Git, fix the Git pane | Specific to RStudio’s own settings. | No |
 | Fix a missing PATH or Xcode license | Operating-system setup. [`git.auth_check()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) reports that Git is missing but cannot repair it. | No |
@@ -62,7 +63,9 @@ scope or not possible, with the reason.
 | Tags | [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md), [`git.tag_new()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md), [`git.tag_delete()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md) | Yes |
 | Clone, fetch, pull, push | [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) | Yes |
 | Branches: create, switch, merge, abort | [`git.branch_new()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md), [`git.switch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md), [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) | Yes |
-| Rename a branch | [`git.branch_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) (on your computer; see limitations for the server) | Partly |
+| Rename a branch | [`git.branch_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) here; `git.branch_rename(server = TRUE)` on the server too | Yes |
+| Delete a branch on the server | [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md) | Yes |
+| Change the project’s default branch | `git.project_default_branch("main")` | Yes |
 | Park unfinished work | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), or `git.pull(stash = TRUE)` | Yes |
 | Resolve conflicts | [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), edit, [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md), [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) | Yes |
 | Remotes: list, add, rename, repoint, remove | [`git.remote()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md), [`git.remote_add()`](https://andrew-farrey.github.io/easygit/reference/git.remote.md), [`git.remote_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md), [`git.remote_set_url()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md), [`git.remote_remove()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) | Yes |
@@ -117,12 +120,14 @@ These are things easygit does not do, and why.
     form, and an ordinary token cannot mint a new one.
     [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
     takes you to the right page and checks the result.
-2.  **SSH keys are not generated or uploaded.** easygit uses the keys
-    you have.
-3.  **Branches on the server cannot be renamed or deleted from R,** and
-    neither can a project’s default branch.
-    [`git.branch_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md)
-    changes your local copy.
+2.  **SSH keys have no passphrase unless you ask for one, and need
+    `ssh-keygen`.** A passphrase typed at the hidden prompt is briefly
+    visible to other users of a shared computer while the key is made,
+    so on shared servers prefer HTTPS. Only one default key is created;
+    extra keys are made in a terminal.
+3.  **Protected branches stay protected.** The server refuses to delete
+    a protected or default branch; easygit reports that and points to
+    the project’s settings, which it cannot change.
 4.  **Blame, line permalinks and cross-project search** live on the
     website.
 5.  **Pushing into someone else’s pull request** is not supported.

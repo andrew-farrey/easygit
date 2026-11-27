@@ -73,6 +73,7 @@ committed by accident.
 
 Other branching:
 [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
+[`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
 [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
 
 ## Examples
@@ -84,17 +85,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed 7c50297 on your computer: Feature edit (1 file)
+#> ✔ Committed ee52bd5 on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed 03ec081 on your computer: Main edit (1 file)
+#> ✔ Committed 5c4a16b on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • 7c50297 Feature edit
+#> • ee52bd5 Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md

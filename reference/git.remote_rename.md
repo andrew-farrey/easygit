@@ -16,7 +16,7 @@ git.remote_remove(name, confirm = TRUE, repo = ".")
 
 git.upstream(branch = NULL, to = NULL, repo = ".")
 
-git.branch_rename(new, old = NULL, repo = ".")
+git.branch_rename(new, old = NULL, server = FALSE, confirm = TRUE, repo = ".")
 
 git.default_branch(name = NULL)
 ```
@@ -53,6 +53,10 @@ git.default_branch(name = NULL)
   The upstream, written `"remote/branch"` such as `"origin/main"`.
   `NULL` just looks.
 
+- server:
+
+  For `git.branch_rename()`: rename on the server as well.
+
 ## Value
 
 `git.upstream()` returns a tibble with `branch`, `upstream`, `ahead` and
@@ -85,13 +89,14 @@ return the remote or branch name.
   branch of every *new* repository on this computer (the modern default
   is `"main"`).
 
-## Not covered
+## Renaming on the server
 
-Renaming a branch here renames it on your computer only. If it exists on
-GitHub or GitLab, publish the new name with
-[`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-and change the project's default branch in its web settings; easygit
-cannot delete or rename branches on the server.
+`git.branch_rename()` renames on your computer only, unless you give
+`server = TRUE`: then it also publishes the new name, moves the
+project's default branch if the old name was the default, and deletes
+the old name from the server. People who cloned the project must update
+their copies. See also
+[`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md).
 
 ## See also
 
@@ -108,7 +113,7 @@ git.remote_rename("origin", "upstream", repo = repo)
 #> ✔ Renamed remote origin to upstream.
 git.remote_protocol("upstream", "ssh", repo = repo) # only if you use SSH keys
 #> Error in git.remote_protocol("upstream", "ssh", repo = repo): Could not make sense of the address
-#> "/tmp/RtmpwxVTBp/easygit-remote-18c12246b71f".
+#> "/tmp/RtmpEPeQcv/easygit-remote-190f68fa7274".
 git.upstream(repo = repo)
 #> # A tibble: 1 × 4
 #>   branch upstream      ahead behind

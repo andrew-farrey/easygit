@@ -98,6 +98,8 @@ git.commit_push("Add analysis", repo = repo)
 | Mark a version | `git.tag_new("v1.0")` |
 | How is this set up? Mine or theirs? | [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md) |
 | Keep a fork current | [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md) |
+| Sign in with an SSH key | [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md), [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
+| Clean up branches on the server | [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md) |
 | Track a task | `git.issue_new("title")` |
 | Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |

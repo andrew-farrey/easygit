@@ -81,6 +81,9 @@ Work on ideas separately, then combine them.
 - [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   : Finish or abandon a merge or rebase that stopped on conflicts
+- [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md)
+  [`git.project_default_branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md)
+  : Branches on the server
 
 ## Undo
 
@@ -148,6 +151,10 @@ vocabulary. The provider is detected from the project’s remote.
   : Create, find, fork and delete projects on GitHub or GitLab
 - [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
   : A status report on how this repository is set up
+- [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)
+  [`git.ssh_key_add()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)
+  [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)
+  : SSH keys: create one, register it, test it
 - [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md)
   : Open the project in your web browser
 - [`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md)

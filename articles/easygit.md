@@ -71,7 +71,8 @@ git.help()
 #>   git.continue() / git.abort()                                            Finish, or back out of, a merge or rebase that hit conflicts
 #>   git.merge_abort()                                                       Back out of a conflicted merge (git.abort() does the same)
 #>   git.branch_delete("name")                                               Remove a branch (asks first)
-#>   git.branch_rename()                                                     Rename a branch (master to main)
+#>   git.branch_rename()                                                     Rename a branch (server = TRUE renames it on GitHub/GitLab too)
+#>   git.branch_delete_remote("name")                                        Delete a branch from the server (asks first)
 #> 
 #> CI/CD (GitLab CI, GitHub Actions)
 #>   git.ci.status()                                                         How is my branch's latest pipeline doing?
@@ -100,23 +101,25 @@ git.help()
 #>   git.project_delete()                                                    Permanently delete a project (asks twice, type its name)
 #>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()  Same commands, GitHub names
 #>   git.sitrep()                                                            Who am I, where do I push, is it mine/theirs/a fork? (tibble)
+#>   git.project_default_branch("main")                                      Show or change the project's default branch
 #> 
 #> Issues
 #>   git.issue()                                                             List issues (GitLab and GitHub)
 #>   git.issue_new("title")                                                  Open an issue (asks first)
 #>   git.issue_comment(id, "text") / git.issue_close(id)                     Comment on or close an issue (asks first)
 #> 
+#> Sign in
+#>   git.ssh_key_new() / git.ssh_key_add() / git.ssh_test()                  Create, register and test an SSH key
+#>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise
+#>   git.auth_check()                                                        Checklist of what is set up (changes nothing)
+#>   git.auth_status()                                                       Check what is connected
+#>   git.auth_remove()                                                       Sign out
+#> 
 #> Set up
 #>   git.default_branch("main")                                              Name the first branch of every new repository
 #>   git.identity("Name", "email")                                           Tell Git who you are (once)
 #>   git.init() / git.clone("url")                                           Start or download a repository
 #>   git.sandbox()                                                           A throwaway practice repository
-#> 
-#> Sign in
-#>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise
-#>   git.auth_check()                                                        Checklist of what is set up (changes nothing)
-#>   git.auth_status()                                                       Check what is connected
-#>   git.auth_remove()                                                       Sign out
 #> 
 #> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
 ```
@@ -152,7 +155,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpNSqFDo/easygit-sandbox-1d437ae1d360
+#> Repository: /tmp/RtmpI5Yhvh/easygit-sandbox-1daa16c74027
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -166,7 +169,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpNSqFDo/easygit-sandbox-1d437ae1d360
+#> Repository: /tmp/RtmpI5Yhvh/easygit-sandbox-1daa16c74027
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -224,7 +227,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed 3e8d84e on your computer: Add analysis script (2 files)
+#> ✔ Committed ca6395a on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -234,7 +237,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpNSqFDo/easygit-sandbox-1d437ae1d360
+#> Repository: /tmp/RtmpI5Yhvh/easygit-sandbox-1daa16c74027
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -247,7 +250,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 3e8d84e Add analysis script
+#> • ca6395a Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -258,8 +261,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> 3e8d84e  just now      Easy Git          Add analysis script
-#> 2cfe8bc  just now      Easy Git          Start the practice project
+#> ca6395a  just now      Easy Git          Add analysis script
+#> 50b6d48  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -308,7 +311,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed bfebfc7 on your computer: Add more (1 file)
+#> ✔ Committed 2aaca7b on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 

@@ -55,6 +55,21 @@ First development release.
 - `git.push(remote = )` to a second remote (for example a new server) is
   now treated as a first-time publish there.
 
+- **SSH keys from R:**
+  [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)
+  creates a key and registers it with your account,
+  [`git.ssh_key_add()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)
+  registers an existing one,
+  [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)
+  checks the sign-in, and `git.auth(method = "ssh")` now offers to do
+  all of it.
+
+- **Branches on the server:**
+  [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
+  [`git.project_default_branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
+  and `git.branch_rename(server = TRUE)`, which publishes the new name,
+  moves the default branch and deletes the old name.
+
 - New guides:
   [`vignette("github-gitlab")`](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md)
   and

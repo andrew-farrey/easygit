@@ -230,6 +230,21 @@ remote.</p>
 </td>
 </tr>
 <tr class="even">
+<td>Sign in with SSH instead of a token</td>
+<td>
+<code>git.ssh_key_new("github.com")</code>,
+<code><a href="../reference/git.ssh_key_new.html">git.ssh_test()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td>Tidy up branches on the server</td>
+<td>
+<code>git.branch_delete_remote("old")</code>,
+<code>git.project_default_branch("main")</code>,
+<code>git.branch_rename("main", "master", server = TRUE)</code>
+</td>
+</tr>
+<tr class="even">
 <td>Open the web page</td>
 <td>
 <code><a href="../reference/git.browse.html">git.browse()</a></code>, <code>git.browse("issues")</code>
@@ -380,8 +395,8 @@ another token), which is why <code><a href="../reference/git.auth.html">git.auth
 page and guides you;</li>
 <li>approving a request someone else made, protecting branches, and
 other settings that need administrator rights;</li>
-<li>renaming or deleting a <em>branch on the server</em>, and changing a
-project’s default branch (do these in the project’s settings).</li>
+<li>protecting branches, and removing protection that stops a branch
+being deleted (do these in the project’s settings).</li>
 </ul>
 <p><code><a href="../articles/happy-git-coverage.html">vignette("happy-git-coverage")</a></code> lists these and other
 known limitations in full.</p>

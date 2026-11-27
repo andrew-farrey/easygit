@@ -18,6 +18,7 @@
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.amend.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.auth.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.branch.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.browse.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.ci.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.ci.run.html</loc></url>
@@ -43,6 +44,7 @@
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.remote_use.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.sandbox.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.sitrep.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.stash.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.status.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.tag.html</loc></url>

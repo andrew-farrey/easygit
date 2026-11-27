@@ -53,6 +53,8 @@ remote.
 | Review someone’s request locally | `git.mr_checkout(12)` |
 | Merge or close a request | `git.mr_merge(12)`, `git.mr_close(12)` |
 | Track a task | `git.issue_new("Fix axis")`, [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md), `git.issue_close(7)` |
+| Sign in with SSH instead of a token | `git.ssh_key_new("github.com")`, [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
+| Tidy up branches on the server | `git.branch_delete_remote("old")`, `git.project_default_branch("main")`, `git.branch_rename("main", "master", server = TRUE)` |
 | Open the web page | [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md), `git.browse("issues")` |
 
 The commands return tibbles, so they pipe:
@@ -149,8 +151,8 @@ access token, so a few things stay in the web page by design:
   opens the right page and guides you;
 - approving a request someone else made, protecting branches, and other
   settings that need administrator rights;
-- renaming or deleting a *branch on the server*, and changing a
-  project’s default branch (do these in the project’s settings).
+- protecting branches, and removing protection that stops a branch being
+  deleted (do these in the project’s settings).
 
 [`vignette("happy-git-coverage")`](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md)
 lists these and other known limitations in full.

@@ -75,7 +75,8 @@ git.help()
 #>   git.continue() / git.abort()                                            Finish, or back out of, a merge or rebase that hit conflicts
 #>   git.merge_abort()                                                       Back out of a conflicted merge (git.abort() does the same)
 #>   git.branch_delete("name")                                               Remove a branch (asks first)
-#>   git.branch_rename()                                                     Rename a branch (master to main)
+#>   git.branch_rename()                                                     Rename a branch (server = TRUE renames it on GitHub/GitLab too)
+#>   git.branch_delete_remote("name")                                        Delete a branch from the server (asks first)
 #> 
 #> CI/CD (GitLab CI, GitHub Actions)
 #>   git.ci.status()                                                         How is my branch's latest pipeline doing?
@@ -104,23 +105,25 @@ git.help()
 #>   git.project_delete()                                                    Permanently delete a project (asks twice, type its name)
 #>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()  Same commands, GitHub names
 #>   git.sitrep()                                                            Who am I, where do I push, is it mine/theirs/a fork? (tibble)
+#>   git.project_default_branch("main")                                      Show or change the project's default branch
 #> 
 #> Issues
 #>   git.issue()                                                             List issues (GitLab and GitHub)
 #>   git.issue_new("title")                                                  Open an issue (asks first)
 #>   git.issue_comment(id, "text") / git.issue_close(id)                     Comment on or close an issue (asks first)
 #> 
+#> Sign in
+#>   git.ssh_key_new() / git.ssh_key_add() / git.ssh_test()                  Create, register and test an SSH key
+#>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise
+#>   git.auth_check()                                                        Checklist of what is set up (changes nothing)
+#>   git.auth_status()                                                       Check what is connected
+#>   git.auth_remove()                                                       Sign out
+#> 
 #> Set up
 #>   git.default_branch("main")                                              Name the first branch of every new repository
 #>   git.identity("Name", "email")                                           Tell Git who you are (once)
 #>   git.init() / git.clone("url")                                           Start or download a repository
 #>   git.sandbox()                                                           A throwaway practice repository
-#> 
-#> Sign in
-#>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise
-#>   git.auth_check()                                                        Checklist of what is set up (changes nothing)
-#>   git.auth_status()                                                       Check what is connected
-#>   git.auth_remove()                                                       Sign out
 #> 
 #> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
 git.help("branch")
@@ -142,7 +145,8 @@ git.help("branch")
 #>   git.continue() / git.abort()               Finish, or back out of, a merge or rebase that hit conflicts
 #>   git.merge_abort()                          Back out of a conflicted merge (git.abort() does the same)
 #>   git.branch_delete("name")                  Remove a branch (asks first)
-#>   git.branch_rename()                        Rename a branch (master to main)
+#>   git.branch_rename()                        Rename a branch (server = TRUE renames it on GitHub/GitLab too)
+#>   git.branch_delete_remote("name")           Delete a branch from the server (asks first)
 #> 
 #> CI/CD (GitLab CI, GitHub Actions)
 #>   git.ci.status()                            How is my branch's latest pipeline doing?
@@ -153,6 +157,7 @@ git.help("branch")
 #> 
 #> Project on the server
 #>   git.project()                              Default branch, visibility, URL
+#>   git.project_default_branch("main")         Show or change the project's default branch
 #> 
 #> Share
 #>   git.upstream()                             Which remote branch does each branch follow? (set with to =)

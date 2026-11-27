@@ -128,7 +128,8 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.continue() / git.abort()                                            Finish, or back out of, a merge or rebase that hit conflicts</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort()                                                       Back out of a conflicted merge (git.abort() does the same)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")                                               Remove a branch (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_rename()                                                     Rename a branch (master to main)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_rename()                                                     Rename a branch (server = TRUE renames it on GitHub/GitLab too)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete_remote("name")                                        Delete a branch from the server (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">CI/CD (GitLab CI, GitHub Actions)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.status()                                                         How is my branch's latest pipeline doing?</span>
@@ -157,23 +158,25 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_delete()                                                    Permanently delete a project (asks twice, type its name)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()  Same commands, GitHub names</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.sitrep()                                                            Who am I, where do I push, is it mine/theirs/a fork? (tibble)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_default_branch("main")                                      Show or change the project's default branch</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Issues</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue()                                                             List issues (GitLab and GitHub)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue_new("title")                                                  Open an issue (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue_comment(id, "text") / git.issue_close(id)                     Comment on or close an issue (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Sign in</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ssh_key_new() / git.ssh_key_add() / git.ssh_test()                  Create, register and test an SSH key</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_check()                                                        Checklist of what is set up (changes nothing)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_status()                                                       Check what is connected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_remove()                                                       Sign out</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Set up</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.default_branch("main")                                              Name the first branch of every new repository</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.identity("Name", "email")                                           Tell Git who you are (once)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.init() / git.clone("url")                                           Start or download a repository</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.sandbox()                                                           A throwaway practice repository</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Sign in</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_check()                                                        Checklist of what is set up (changes nothing)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_status()                                                       Check what is connected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_remove()                                                       Sign out</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Details for any command: `?git.commit`. Guides: `vignette("easygit")`</span>
 <span class="r-in"><span><span class="fu">git.help</span><span class="op">(</span><span class="st">"branch"</span><span class="op">)</span></span></span>
@@ -195,7 +198,8 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.continue() / git.abort()               Finish, or back out of, a merge or rebase that hit conflicts</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort()                          Back out of a conflicted merge (git.abort() does the same)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")                  Remove a branch (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_rename()                        Rename a branch (master to main)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_rename()                        Rename a branch (server = TRUE renames it on GitHub/GitLab too)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete_remote("name")           Delete a branch from the server (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">CI/CD (GitLab CI, GitHub Actions)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.status()                            How is my branch's latest pipeline doing?</span>
@@ -206,6 +210,7 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Project on the server</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.project()                              Default branch, visibility, URL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_default_branch("main")         Show or change the project's default branch</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Share</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.upstream()                             Which remote branch does each branch follow? (set with to =)</span>

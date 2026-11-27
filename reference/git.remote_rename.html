@@ -60,7 +60,7 @@
 <span></span>
 <span><span class="fu">git.upstream</span><span class="op">(</span>branch <span class="op">=</span> <span class="cn">NULL</span>, to <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">git.branch_rename</span><span class="op">(</span><span class="va">new</span>, old <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
+<span><span class="fu">git.branch_rename</span><span class="op">(</span><span class="va">new</span>, old <span class="op">=</span> <span class="cn">NULL</span>, server <span class="op">=</span> <span class="cn">FALSE</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">git.default_branch</span><span class="op">(</span>name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -98,6 +98,10 @@
 <dd><p>The upstream, written <code>"remote/branch"</code> such as
 <code>"origin/main"</code>. <code>NULL</code> just looks.</p></dd>
 
+
+<dt id="arg-server">server<a class="anchor" aria-label="anchor" href="#arg-server"></a></dt>
+<dd><p>For <code>git.branch_rename()</code>: rename on the server as well.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -125,13 +129,14 @@ of every <em>new</em> repository on this computer (the modern default is
 <code>"main"</code>).</p></li>
 </ul></div>
     <div class="section level2">
-    <h2 id="not-covered">Not covered<a class="anchor" aria-label="anchor" href="#not-covered"></a></h2>
+    <h2 id="renaming-on-the-server">Renaming on the server<a class="anchor" aria-label="anchor" href="#renaming-on-the-server"></a></h2>
 
 
-<p>Renaming a branch here renames it on your computer only. If it exists on
-GitHub or GitLab, publish the new name with <code><a href="git.push.html">git.push()</a></code> and change the
-project's default branch in its web settings; easygit cannot delete or
-rename branches on the server.</p>
+<p><code>git.branch_rename()</code> renames on your computer only, unless you give
+<code>server = TRUE</code>: then it also publishes the new name, moves the project's
+default branch if the old name was the default, and deletes the old name from
+the server. People who cloned the project must update their copies. See also
+<code><a href="git.branch_delete_remote.html">git.branch_delete_remote()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -148,7 +153,7 @@ rename branches on the server.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Renamed remote <span style="color: #00BB00;">origin</span> to <span style="color: #00BB00;">upstream</span>.</span>
 <span class="r-in"><span><span class="fu">git.remote_protocol</span><span class="op">(</span><span class="st">"upstream"</span>, <span class="st">"ssh"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span> <span class="co"># only if you use SSH keys</span></span></span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in git.remote_protocol("upstream", "ssh", repo = repo):</span> Could not make sense of the address</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"/tmp/RtmpwxVTBp/easygit-remote-18c12246b71f"</span>.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"/tmp/RtmpEPeQcv/easygit-remote-190f68fa7274"</span>.</span>
 <span class="r-in"><span><span class="fu">git.upstream</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   branch upstream      ahead behind</span>
