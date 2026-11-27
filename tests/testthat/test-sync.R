@@ -31,23 +31,37 @@ test_that("git.push(if_behind = 'rebase') replays your commits and keeps history
   quiet(git.push(if_behind = "rebase", confirm = FALSE, repo = d$repo))
   expect_false(identical(head_id(d$repo), old_id))
   expect_equal(n_parents(d$repo), 1L)
-  expect_equal(git.history(n = 3, repo = d$repo)$message[1:2], c("My work", "Their work"))
+  expect_equal(
+    git.history(n = 3, repo = d$repo)$message[1:2],
+    c("My work", "Their work")
+  )
   expect_equal(unname(ahead_behind(d$repo)), c(0L, 0L))
-  expect_equal(gert::git_commit_id("origin/main", repo = d$repo), head_id(d$repo))
+  expect_equal(
+    gert::git_commit_id("origin/main", repo = d$repo),
+    head_id(d$repo)
+  )
 })
 
 test_that("a rebase before pushing still asks first", {
   d <- local_diverged()
   withr::local_options(easygit.interactive = FALSE)
-  expect_error(quiet(git.push(if_behind = "rebase", repo = d$repo)), "needs a human")
+  expect_error(
+    quiet(git.push(if_behind = "rebase", repo = d$repo)),
+    "needs a human"
+  )
 })
 
 test_that("interactively, git.push() shows both sides and asks how to combine them", {
   d <- local_diverged()
   local_answers("2", "y")
-  out <- utils::capture.output(msgs <- all_messages(res <- git.push(repo = d$repo)))
-  out <- paste(c(out, msgs), collapse = "
-")
+  out <- utils::capture.output(
+    msgs <- all_messages(res <- git.push(repo = d$repo))
+  )
+  out <- paste(
+    c(out, msgs),
+    collapse = "
+"
+  )
   expect_true(res)
   expect_match(out, "New on origin/main")
   expect_match(out, "Their work")
@@ -80,7 +94,10 @@ test_that("git.push() says so when you are only behind", {
 test_that("combining needs a tidy working folder", {
   d <- local_diverged()
   write_file(d$repo, "mine.R", "edited again, not committed")
-  expect_error(quiet(git.push(if_behind = "merge", repo = d$repo)), "uncommitted changes")
+  expect_error(
+    quiet(git.push(if_behind = "merge", repo = d$repo)),
+    "uncommitted changes"
+  )
 })
 
 test_that("git.commit_push() hands the choice through", {
@@ -101,10 +118,18 @@ test_that("a conflict while pushing pauses, then continue and push finish the jo
   expect_output(print(git.status(repo = d$repo)), "merge is in progress")
 
   # still conflicted: continue refuses and lists the file
-  out <- utils::capture.output(msgs <- all_messages(res <- git.continue(repo = d$repo)))
+  out <- utils::capture.output(
+    msgs <- all_messages(res <- git.continue(repo = d$repo))
+  )
   expect_false(res)
-  expect_match(paste(c(out, msgs), collapse = "
-"), "README.md")
+  expect_match(
+    paste(
+      c(out, msgs),
+      collapse = "
+"
+    ),
+    "README.md"
+  )
   expect_match(msgs, "unresolved conflicts")
   expect_equal(operation_in_progress(d$repo), "merge")
 
@@ -113,7 +138,10 @@ test_that("a conflict while pushing pauses, then continue and push finish the jo
   expect_true(quiet(git.continue(repo = d$repo)))
   expect_true(is.na(operation_in_progress(d$repo)))
   expect_equal(n_parents(d$repo), 2L)
-  expect_equal(git.history(n = 1, repo = d$repo)$message, "Merged origin/main into main")
+  expect_equal(
+    git.history(n = 1, repo = d$repo)$message,
+    "Merged origin/main into main"
+  )
   expect_equal(readLines(file.path(d$repo, "README.md")), "combined version")
 
   expect_true(quiet(git.push(repo = d$repo)))
@@ -124,7 +152,9 @@ test_that("a conflict during a rebase can be fixed step by step", {
   skip_if_not(git_available())
   d <- local_diverged(conflict = TRUE)
   before <- head_id(d$repo)
-  msgs <- all_messages(res <- git.push(if_behind = "rebase", confirm = FALSE, repo = d$repo))
+  msgs <- all_messages(
+    res <- git.push(if_behind = "rebase", confirm = FALSE, repo = d$repo)
+  )
   expect_false(res)
   expect_match(msgs, "same lines")
   expect_match(msgs, "git.continue")
@@ -134,7 +164,9 @@ test_that("a conflict during a rebase can be fixed step by step", {
 
   # marking a file "fixed" while it still has the marker lines is caught
   quiet(git.add("README.md", repo = d$repo))
-  out <- utils::capture.output(msgs <- all_messages(res <- git.continue(repo = d$repo)))
+  out <- utils::capture.output(
+    msgs <- all_messages(res <- git.continue(repo = d$repo))
+  )
   expect_false(res)
   expect_match(msgs, "conflict markers")
   expect_equal(operation_in_progress(d$repo), "rebase")
@@ -144,7 +176,10 @@ test_that("a conflict during a rebase can be fixed step by step", {
   expect_true(quiet(git.continue(repo = d$repo)))
   expect_true(is.na(operation_in_progress(d$repo)))
   expect_equal(n_parents(d$repo), 1L)
-  expect_equal(git.history(n = 2, repo = d$repo)$message, c("My work", "Their work"))
+  expect_equal(
+    git.history(n = 2, repo = d$repo)$message,
+    c("My work", "Their work")
+  )
   expect_equal(readLines(file.path(d$repo, "README.md")), "combined version")
   expect_true(quiet(git.push(repo = d$repo)))
   expect_false(identical(head_id(d$repo), before))
@@ -168,7 +203,10 @@ test_that("git.abort() puts a conflicted merge or rebase back exactly as it was"
   skip_if_not(git_available())
   quiet(git.push(if_behind = "rebase", confirm = FALSE, repo = d$repo))
   expect_equal(operation_in_progress(d$repo), "rebase")
-  expect_error(quiet(git.rebase("origin/main", repo = d$repo)), "already in progress")
+  expect_error(
+    quiet(git.rebase("origin/main", repo = d$repo)),
+    "already in progress"
+  )
   expect_true(quiet(git.abort(confirm = FALSE, repo = d$repo)))
   expect_equal(head_id(d$repo), before)
   expect_equal(readLines(file.path(d$repo, "README.md")), "my version")
@@ -178,7 +216,10 @@ test_that("git.abort() puts a conflicted merge or rebase back exactly as it was"
 test_that("git.pull() asks how to combine diverged work, and takes merge or rebase", {
   d <- local_diverged()
   withr::local_options(easygit.interactive = FALSE)
-  expect_error(git.pull(merge = TRUE, rebase = TRUE, repo = d$repo), "Choose one")
+  expect_error(
+    git.pull(merge = TRUE, rebase = TRUE, repo = d$repo),
+    "Choose one"
+  )
   msgs <- all_messages(res <- git.pull(repo = d$repo))
   expect_false(res)
   expect_match(msgs, "rebase = TRUE")
@@ -192,7 +233,10 @@ test_that("git.pull() asks how to combine diverged work, and takes merge or reba
   d2 <- local_diverged()
   expect_true(quiet(git.pull(rebase = TRUE, confirm = FALSE, repo = d2$repo)))
   expect_equal(n_parents(d2$repo), 1L)
-  expect_equal(git.history(n = 2, repo = d2$repo)$message, c("My work", "Their work"))
+  expect_equal(
+    git.history(n = 2, repo = d2$repo)$message,
+    c("My work", "Their work")
+  )
 })
 
 test_that("git.pull(rebase = TRUE) behaves like a plain pull when you have nothing to replay", {
@@ -221,7 +265,10 @@ test_that("git.rebase() with a conflict leaves it for you to fix instead of fail
   write_file(repo, "README.md", "both")
   quiet(git.add("README.md", repo = repo))
   quiet(git.continue(repo = repo))
-  expect_equal(git.history(n = 2, repo = repo)$message, c("Feature edit", "Main edit"))
+  expect_equal(
+    git.history(n = 2, repo = repo)$message,
+    c("Feature edit", "Main edit")
+  )
 })
 
 test_that("a file edited after staging is re-staged by git.add() and flagged by git.commit()", {
@@ -229,7 +276,9 @@ test_that("a file edited after staging is re-staged by git.add() and flagged by 
   write_file(repo, "notes.txt", "first")
   quiet(git.add("notes.txt", repo = repo))
   write_file(repo, "notes.txt", "first and then some")
-  expect_true("notes.txt" %in% full_status(repo)$file[!full_status(repo)$staged])
+  expect_true(
+    "notes.txt" %in% full_status(repo)$file[!full_status(repo)$staged]
+  )
 
   msgs <- all_messages(git.commit("Notes", repo = repo))
   expect_match(msgs, "changed again after you staged")
@@ -257,7 +306,10 @@ test_that("git.merge(ff =) controls fast-forwarding", {
   quiet(git.switch("main", repo = repo))
   write_file(repo, "m.R")
   quiet(git.commit("Main work", repo = repo))
-  err <- expect_error(quiet(git.merge("second", ff = "only", repo = repo)), "cannot be fast-forwarded")
+  err <- expect_error(
+    quiet(git.merge("second", ff = "only", repo = repo)),
+    "cannot be fast-forwarded"
+  )
   expect_match(conditionMessage(err), "git.rebase")
   expect_error(git.merge("second", ff = "sometimes", repo = repo))
 
@@ -282,7 +334,9 @@ test_that("a file deleted on one side and edited on the other is reported, not a
   unlink(file.path(repo, "data.R"))
   quiet(git.commit("Remove data", repo = repo))
 
-  out <- utils::capture.output(msgs <- all_messages(res <- git.merge("feature", repo = repo)))
+  out <- utils::capture.output(
+    msgs <- all_messages(res <- git.merge("feature", repo = repo))
+  )
   expect_false(res)
   expect_match(paste(c(out, msgs), collapse = " "), "data.R")
   conflicts <- quiet(git.conflicts(repo = repo))

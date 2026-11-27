@@ -62,7 +62,9 @@ print.easygit_status <- function(x, ...) {
   } else {
     cli::cat_line(cli::format_inline("{.strong Branch:} {.field {branch}}"))
     if (identical(branch, "HEAD") && !is.na(operation)) {
-      cli::cat_line(cli::format_inline("{cli::symbol$info} The branch is set aside while the {operation} runs."))
+      cli::cat_line(cli::format_inline(
+        "{cli::symbol$info} The branch is set aside while the {operation} runs."
+      ))
     } else if (is.na(upstream)) {
       cli::cat_line(cli::format_inline(
         "{cli::symbol$info} Local only: this branch has not been pushed. Run {.code git.push()} to publish it."
@@ -80,32 +82,55 @@ print.easygit_status <- function(x, ...) {
         "{cli::symbol$arrow_down} {behind} new commit{?s} on {.field {upstream}}. Run {.code git.pull()}."
       ))
     } else {
-      cli::cat_line(cli::format_inline("{cli::symbol$tick} Up to date with {.field {upstream}}."))
+      cli::cat_line(cli::format_inline(
+        "{cli::symbol$tick} Up to date with {.field {upstream}}."
+      ))
     }
   }
   cli::cat_line()
 
   if (nrow(x) == 0) {
-    cli::cat_line(cli::format_inline("{cli::symbol$tick} Nothing to commit. Your working folder is clean."))
+    cli::cat_line(cli::format_inline(
+      "{cli::symbol$tick} Nothing to commit. Your working folder is clean."
+    ))
     return(invisible(x))
   }
 
   print_group <- function(rows, title, colour) {
-    if (nrow(rows) == 0) return(invisible())
+    if (nrow(rows) == 0) {
+      return(invisible())
+    }
     cli::cat_line(cli::style_bold(title))
     for (i in seq_len(nrow(rows))) {
-      cli::cat_line("  ", colour(format(rows$status[i], width = 9)), " ", rows$file[i])
+      cli::cat_line(
+        "  ",
+        colour(format(rows$status[i], width = 9)),
+        " ",
+        rows$file[i]
+      )
     }
     cli::cat_line()
   }
   print_group(x[x$staged, ], "Ready to commit (staged):", cli::col_green)
-  print_group(x[!x$staged & x$status != "new", ], "Changed, not staged:", cli::col_yellow)
-  print_group(x[!x$staged & x$status == "new", ], "New files (not tracked yet):", cli::col_red)
+  print_group(
+    x[!x$staged & x$status != "new", ],
+    "Changed, not staged:",
+    cli::col_yellow
+  )
+  print_group(
+    x[!x$staged & x$status == "new", ],
+    "New files (not tracked yet):",
+    cli::col_red
+  )
 
   if (!is.null(operation) && !is.na(operation)) {
-    cli::cat_line(cli::format_inline("Next: fix each conflicted file, {.code git.add()} it, then {.code git.continue()}"))
+    cli::cat_line(cli::format_inline(
+      "Next: fix each conflicted file, {.code git.add()} it, then {.code git.continue()}"
+    ))
   } else {
-    cli::cat_line(cli::format_inline("Next: {.code git.commit(\"describe what you did\")}"))
+    cli::cat_line(cli::format_inline(
+      "Next: {.code git.commit(\"describe what you did\")}"
+    ))
   }
   invisible(x)
 }

@@ -10,7 +10,10 @@ test_that("git.branch() lists branches and marks the current one", {
 
 test_that("git.branch_new() validates names and refuses duplicates", {
   repo <- local_repo()
-  expect_error(git.branch_new("has space", repo = repo), "not a valid branch name")
+  expect_error(
+    git.branch_new("has space", repo = repo),
+    "not a valid branch name"
+  )
   expect_error(git.branch_new("", repo = repo), "Give the branch a name")
   expect_error(git.branch_new("main", repo = repo), "already exists")
   quiet(git.branch_new("ok/name-1", switch = FALSE, repo = repo))
@@ -48,17 +51,29 @@ test_that("git.branch_delete() protects the current branch and unmerged work", {
   quiet(git.branch_new("feature", repo = repo))
   write_file(repo, "f.R")
   quiet(git.commit("Feature work", repo = repo))
-  expect_error(git.branch_delete("feature", confirm = FALSE, repo = repo), "standing on")
+  expect_error(
+    git.branch_delete("feature", confirm = FALSE, repo = repo),
+    "standing on"
+  )
   quiet(git.switch("main", repo = repo))
 
   # Unmerged: refuse, then require force plus a double confirmation
-  expect_error(git.branch_delete("feature", confirm = FALSE, repo = repo), "not merged")
+  expect_error(
+    git.branch_delete("feature", confirm = FALSE, repo = repo),
+    "not merged"
+  )
   withr::local_options(easygit.interactive = FALSE)
-  expect_error(quiet(git.branch_delete("feature", force = TRUE, repo = repo)), "needs a human")
+  expect_error(
+    quiet(git.branch_delete("feature", force = TRUE, repo = repo)),
+    "needs a human"
+  )
   local_answers("y", "I understand")
   quiet(git.branch_delete("feature", force = TRUE, repo = repo))
   expect_false("feature" %in% git.branch(repo = repo)$name)
-  expect_error(git.branch_delete("feature", confirm = FALSE, repo = repo), "no local branch")
+  expect_error(
+    git.branch_delete("feature", confirm = FALSE, repo = repo),
+    "no local branch"
+  )
 })
 
 test_that("deleting a merged branch needs a single yes", {
@@ -88,7 +103,10 @@ test_that("git.merge() fast-forwards and previews incoming commits", {
   expect_match(msgs, "1 new commit")
   expect_match(msgs, "fast-forward")
   expect_true(file.exists(file.path(repo, "f.R")))
-  expect_match(all_messages(git.merge("feature", repo = repo)), "Already up to date")
+  expect_match(
+    all_messages(git.merge("feature", repo = repo)),
+    "Already up to date"
+  )
 })
 
 test_that("git.merge() makes a merge commit when histories diverge", {
@@ -100,7 +118,10 @@ test_that("git.merge() makes a merge commit when histories diverge", {
   write_file(repo, "m.R")
   quiet(git.commit("Add m", repo = repo))
 
-  expect_match(all_messages(res <- git.merge("feature", repo = repo)), "merge commit")
+  expect_match(
+    all_messages(res <- git.merge("feature", repo = repo)),
+    "merge commit"
+  )
   expect_true(res)
   expect_true(all(file.exists(file.path(repo, c("f.R", "m.R")))))
   expect_true(git.history(n = 1, repo = repo)$merge)
@@ -138,7 +159,10 @@ test_that("conflicts are reported, never resolved, and can be aborted", {
   quiet(git.merge_abort(confirm = FALSE, repo = repo))
   expect_equal(nrow(quiet(git.conflicts(repo = repo))), 0)
   expect_equal(readLines(file.path(repo, "README.md")), "main version")
-  expect_match(all_messages(git.merge_abort(repo = repo)), "No merge is in progress")
+  expect_match(
+    all_messages(git.merge_abort(repo = repo)),
+    "No merge is in progress"
+  )
 })
 
 test_that("git.rebase() replays local commits and asks first", {
@@ -160,7 +184,10 @@ test_that("git.rebase() replays local commits and asks first", {
   local_answers("y")
   n <- quiet(git.rebase("main", repo = repo))
   expect_equal(n, 1L)
-  expect_equal(git.history(n = 2, repo = repo)$message, c("Feature work", "Main work"))
+  expect_equal(
+    git.history(n = 2, repo = repo)$message,
+    c("Feature work", "Main work")
+  )
   expect_equal(quiet(git.rebase("main", confirm = FALSE, repo = repo)), 0L)
 })
 
@@ -180,7 +207,10 @@ test_that("git.stash() shelves and restores uncommitted work", {
   expect_equal(nrow(s), 1)
   expect_match(s$message, "wip")
 
-  expect_match(all_messages(git.stash_pop(repo = repo)), "Brought your stashed changes back")
+  expect_match(
+    all_messages(git.stash_pop(repo = repo)),
+    "Brought your stashed changes back"
+  )
   expect_equal(readLines(file.path(repo, "README.md")), "unfinished")
   expect_equal(nrow(quiet(git.stash_list(repo = repo))), 0)
 })

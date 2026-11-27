@@ -23,15 +23,24 @@ git.init <- function(path = ".", branch = "main") {
     dir.create(path, recursive = TRUE)
   }
   found <- tryCatch(gert::git_find(path), error = function(e) NULL)
-  if (!is.null(found) &&
-      identical(normalizePath(found, winslash = "/"), normalizePath(path, winslash = "/"))) {
+  if (
+    !is.null(found) &&
+      identical(
+        normalizePath(found, winslash = "/"),
+        normalizePath(path, winslash = "/")
+      )
+  ) {
     cli::cli_alert_info("{.path {path}} is already a Git repository.")
     return(invisible(path))
   }
   gert::git_init(path)
   root <- normalizePath(path, winslash = "/")
   if (git_available() && !is.null(branch)) {
-    git_cli(c("symbolic-ref", "HEAD", paste0("refs/heads/", branch)), root, ok_fail = TRUE)
+    git_cli(
+      c("symbolic-ref", "HEAD", paste0("refs/heads/", branch)),
+      root,
+      ok_fail = TRUE
+    )
   }
   cli::cli_alert_success("Started a new Git repository in {.path {root}}")
   cli::cli_bullets(c(
@@ -44,14 +53,21 @@ git.init <- function(path = ".", branch = "main") {
 #' @rdname git.init
 #' @export
 git.clone <- function(url, path = NULL, branch = NULL) {
-  if (missing(url)) url <- NULL
+  if (missing(url)) {
+    url <- NULL
+  }
   if (!is.character(url) || length(url) != 1 || !nzchar(url)) {
-    cli::cli_abort("{.arg url} must be the address of the repository, e.g. {.val https://github.com/user/repo.git}.")
+    cli::cli_abort(
+      "{.arg url} must be the address of the repository, e.g. {.val https://github.com/user/repo.git}."
+    )
   }
   if (is.null(path)) {
     path <- sub("\\.git$", "", basename(sub("/+$", "", url)))
   }
-  if (dir.exists(path) && length(list.files(path, all.files = TRUE, no.. = TRUE)) > 0) {
+  if (
+    dir.exists(path) &&
+      length(list.files(path, all.files = TRUE, no.. = TRUE)) > 0
+  ) {
     cli::cli_abort(c(
       "The folder {.path {path}} already exists and is not empty.",
       "i" = "Choose another folder with {.arg path}."
@@ -97,15 +113,21 @@ git.identity <- function(name = NULL, email = NULL, global = TRUE, repo = ".") {
     get <- function(key) {
       rows <- cfg[cfg$name == key, , drop = FALSE]
       # Repository-level settings win over global ones
-      if ("level" %in% names(rows)) rows <- rows[order(rows$level != "local"), , drop = FALSE]
+      if ("level" %in% names(rows)) {
+        rows <- rows[order(rows$level != "local"), , drop = FALSE]
+      }
       if (nrow(rows)) rows$value[[1]] else NA_character_
     }
     out <- list(name = get("user.name"), email = get("user.email"))
     if (is.na(out$name) || is.na(out$email)) {
       cli::cli_alert_warning("Git does not have your name and email yet.")
-      cli::cli_alert_info("Set them with {.code git.identity(\"Your Name\", \"you@example.com\")}.")
+      cli::cli_alert_info(
+        "Set them with {.code git.identity(\"Your Name\", \"you@example.com\")}."
+      )
     } else {
-      cli::cli_alert_info("Commits are signed as {.strong {out$name}} <{out$email}>.")
+      cli::cli_alert_info(
+        "Commits are signed as {.strong {out$name}} <{out$email}>."
+      )
     }
     return(invisible(out))
   }
@@ -122,7 +144,9 @@ git.identity <- function(name = NULL, email = NULL, global = TRUE, repo = ".") {
     gert::git_config_set("user.email", email, repo = root)
     where <- "for this repository only"
   }
-  cli::cli_alert_success("Commits will be signed as {.strong {name}} <{email}> {where}.")
+  cli::cli_alert_success(
+    "Commits will be signed as {.strong {name}} <{email}> {where}."
+  )
   invisible(list(name = name, email = email))
 }
 
@@ -150,7 +174,10 @@ git.sandbox <- function(remote = FALSE) {
   quiet(git.init(root))
   gert::git_config_set("user.name", "Easy Git", repo = root)
   gert::git_config_set("user.email", "easygit@example.com", repo = root)
-  writeLines(c("# Practice project", "", "A sandbox created by easygit."), file.path(root, "README.md"))
+  writeLines(
+    c("# Practice project", "", "A sandbox created by easygit."),
+    file.path(root, "README.md")
+  )
   gert::git_add("README.md", repo = root)
   gert::git_commit("Start the practice project", repo = root)
   if (isTRUE(remote)) {
@@ -158,8 +185,17 @@ git.sandbox <- function(remote = FALSE) {
     gert::git_init(bare, bare = TRUE)
     # Point the bare repo's default branch at "main" so clones check it out.
     git_cli(c("symbolic-ref", "HEAD", "refs/heads/main"), bare, ok_fail = TRUE)
-    gert::git_remote_add(url = normalizePath(bare, winslash = "/"), name = "origin", repo = root)
-    gert::git_push(remote = "origin", set_upstream = TRUE, verbose = FALSE, repo = root)
+    gert::git_remote_add(
+      url = normalizePath(bare, winslash = "/"),
+      name = "origin",
+      repo = root
+    )
+    gert::git_push(
+      remote = "origin",
+      set_upstream = TRUE,
+      verbose = FALSE,
+      repo = root
+    )
   }
   root
 }

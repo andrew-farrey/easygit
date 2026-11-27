@@ -53,13 +53,17 @@ git.continue <- function(repo = ".") {
   root <- repo_root(repo)
   op <- operation_in_progress(root)
   if (is.na(op)) {
-    cli::cli_alert_info("Nothing is in progress, so there is nothing to continue.")
+    cli::cli_alert_info(
+      "Nothing is in progress, so there is nothing to continue."
+    )
     return(invisible(FALSE))
   }
   conflicts <- conflict_table(root)
   if (nrow(conflicts) > 0) {
     files <- conflict_paths(conflicts)
-    cli::cli_alert_danger("{length(files)} file{?s} still {?has/have} unresolved conflicts.")
+    cli::cli_alert_danger(
+      "{length(files)} file{?s} still {?has/have} unresolved conflicts."
+    )
     cli::cat_bullet(files, bullet = "cross")
     cli::cli_bullets(c(
       "i" = "Fix each file, then tell Git with {.code git.add()}, then run {.code git.continue()} again.",
@@ -70,7 +74,9 @@ git.continue <- function(repo = ".") {
   marked <- files_with_markers(root)
   if (length(marked)) {
     marker <- strrep("<", 7)
-    cli::cli_alert_danger("{length(marked)} file{?s} still contain{?s/} conflict markers ({.code {marker}}).")
+    cli::cli_alert_danger(
+      "{length(marked)} file{?s} still contain{?s/} conflict markers ({.code {marker}})."
+    )
     cli::cat_bullet(marked, bullet = "cross")
     cli::cli_bullets(c(
       "i" = "{cli::qty(length(marked))}Edit {?it/them} so only the text you want remains, then run {.code git.add()} and {.code git.continue()}.",
@@ -91,14 +97,17 @@ git.continue <- function(repo = ".") {
     res <- git_cli(c(op, "--continue"), root, ok_fail = TRUE)
     again <- conflict_table(root)
     if (nrow(again) > 0) {
-      cli::cli_alert_info("That step is done, and the next one has conflicts too.")
+      cli::cli_alert_info(
+        "That step is done, and the next one has conflicts too."
+      )
       report_conflicts(again, kind = op)
       return(invisible(FALSE))
     }
     if (res$status != 0) {
       err <- trimws(paste(res$stderr, res$stdout))
       cli::cli_abort(c(
-        "The {op} could not continue.", "x" = "{err}",
+        "The {op} could not continue.",
+        "x" = "{err}",
         "i" = "Check {.code git.status()}, or go back with {.code git.abort()}."
       ))
     }
@@ -106,7 +115,9 @@ git.continue <- function(repo = ".") {
   }
   info <- repo_info(root)
   if (!is.na(info$upstream)) {
-    cli::cli_alert_info("This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}.")
+    cli::cli_alert_info(
+      "This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}."
+    )
   }
   invisible(TRUE)
 }
@@ -121,7 +132,11 @@ git.abort <- function(confirm = TRUE, repo = ".") {
     return(invisible(FALSE))
   }
   confirm_action(
-    what = paste0("abandon the ", op, " in progress and discard any conflict fixes you have made so far"),
+    what = paste0(
+      "abandon the ",
+      op,
+      " in progress and discard any conflict fixes you have made so far"
+    ),
     confirm = confirm
   )
   if (op == "merge") {
@@ -132,7 +147,9 @@ git.abort <- function(confirm = TRUE, repo = ".") {
   } else {
     git_cli(c(op, "--abort"), root)
   }
-  cli::cli_alert_success("The {op} was abandoned. Everything is back to how it was before you started.")
+  cli::cli_alert_success(
+    "The {op} was abandoned. Everything is back to how it was before you started."
+  )
   invisible(TRUE)
 }
 
@@ -144,8 +161,13 @@ files_with_markers <- function(root) {
   hits <- character()
   for (f in files) {
     path <- file.path(root, f)
-    if (!file.exists(path) || isTRUE(file.size(path) > 2e6)) next
-    lines <- tryCatch(suppressWarnings(readLines(path, warn = FALSE)), error = function(e) character())
+    if (!file.exists(path) || isTRUE(file.size(path) > 2e6)) {
+      next
+    }
+    lines <- tryCatch(
+      suppressWarnings(readLines(path, warn = FALSE)),
+      error = function(e) character()
+    )
     if (any(grepl("^<{7}( |$)", lines)) && any(grepl("^>{7}( |$)", lines))) {
       hits <- c(hits, f)
     }
@@ -158,11 +180,18 @@ files_with_markers <- function(root) {
 merge_message <- function(root) {
   gd <- git_dir(root)
   head_file <- file.path(gd, "MERGE_HEAD")
-  other <- if (file.exists(head_file)) trimws(readLines(head_file, n = 1L, warn = FALSE)) else NA_character_
+  other <- if (file.exists(head_file)) {
+    trimws(readLines(head_file, n = 1L, warn = FALSE))
+  } else {
+    NA_character_
+  }
   info <- repo_info(root)
   name <- NA_character_
   if (!is.na(other)) {
-    branches <- tryCatch(gert::git_branch_list(local = NULL, repo = root), error = function(e) NULL)
+    branches <- tryCatch(
+      gert::git_branch_list(local = NULL, repo = root),
+      error = function(e) NULL
+    )
     if (!is.null(branches)) {
       hits <- branches$name[branches$commit == other]
       hits <- hits[hits != info$branch]
@@ -173,6 +202,10 @@ merge_message <- function(root) {
     return(paste0("Merged ", name, " into ", info$branch))
   }
   msg_file <- file.path(gd, "MERGE_MSG")
-  msg <- if (file.exists(msg_file)) first_line(readLines(msg_file, n = 1L, warn = FALSE)) else ""
+  msg <- if (file.exists(msg_file)) {
+    first_line(readLines(msg_file, n = 1L, warn = FALSE))
+  } else {
+    ""
+  }
   if (nzchar(msg)) msg else "Merge"
 }

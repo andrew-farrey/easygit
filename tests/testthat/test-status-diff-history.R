@@ -81,7 +81,10 @@ test_that("git.diff() separates staged from unstaged changes", {
   expect_equal(nrow(git.diff(what = "staged", repo = repo)), 0)
   expect_equal(nrow(git.diff(what = "unstaged", repo = repo)), 1)
   expect_equal(nrow(git.diff(file = "nothing-here.R", repo = repo)), 0)
-  expect_output(print(git.diff(file = "nothing-here.R", repo = repo)), "No differences")
+  expect_output(
+    print(git.diff(file = "nothing-here.R", repo = repo)),
+    "No differences"
+  )
 })
 
 test_that("git.diff() rejects an unknown `what`", {

@@ -25,12 +25,19 @@
 git.history <- function(n = 20, file = NULL, branch = "HEAD", repo = ".") {
   root <- repo_root(repo)
   empty <- tibble::tibble(
-    commit = character(), author = character(), time = as.POSIXct(character()),
-    message = character(), merge = logical(), files = integer(),
-    pushed = logical(), id = character()
+    commit = character(),
+    author = character(),
+    time = as.POSIXct(character()),
+    message = character(),
+    merge = logical(),
+    files = integer(),
+    pushed = logical(),
+    id = character()
   )
   if (is.na(repo_info(root)$commit)) {
-    cli::cli_alert_info("No commits yet. Make your first with {.code git.commit(\"First commit\")}.")
+    cli::cli_alert_info(
+      "No commits yet. Make your first with {.code git.commit(\"First commit\")}."
+    )
     return(structure(empty, class = c("easygit_history", class(empty))))
   }
 
@@ -73,15 +80,21 @@ print.easygit_history <- function(x, ...) {
   for (i in seq_len(nrow(x))) {
     tag <- if (isFALSE(x$pushed[i])) cli::col_yellow("  [local only]") else ""
     cli::cat_line(
-      cli::col_yellow(x$commit[i]), "  ",
-      cli::col_silver(format(ago[i], width = 12)), "  ",
-      format(x$author[i], width = 16), "  ",
-      x$message[i], tag
+      cli::col_yellow(x$commit[i]),
+      "  ",
+      cli::col_silver(format(ago[i], width = 12)),
+      "  ",
+      format(x$author[i], width = 16),
+      "  ",
+      x$message[i],
+      tag
     )
   }
   if (any(isFALSE(x$pushed))) {
     cli::cat_line()
-    cli::cat_line(cli::format_inline("{cli::symbol$info} Commits marked {.emph local only} are saved on your computer. Run {.code git.push()} to share them."))
+    cli::cat_line(cli::format_inline(
+      "{cli::symbol$info} Commits marked {.emph local only} are saved on your computer. Run {.code git.push()} to share them."
+    ))
   }
   invisible(x)
 }

@@ -39,7 +39,10 @@ test_that("after undoing a commit, committing again puts it back", {
   quiet(git.commit("Add a", repo = repo))
   quiet(git.undo(confirm = FALSE, repo = repo))
   quiet(git.commit("Add a, take two", repo = repo))
-  expect_equal(git.history(n = 2, repo = repo)$message, c("Add a, take two", "Start the practice project"))
+  expect_equal(
+    git.history(n = 2, repo = repo)$message,
+    c("Add a, take two", "Start the practice project")
+  )
 })
 
 test_that("git.undo() has nothing to undo at the very start, and explains a branch switch", {
@@ -59,7 +62,10 @@ test_that("git.undo() will not take back a commit that is already pushed", {
   write_file(repo, "shared.R")
   quiet(git.commit_push("Shared work", repo = repo))
   before <- head_id(repo)
-  err <- expect_error(quiet(git.undo(confirm = FALSE, repo = repo)), "already on the remote")
+  err <- expect_error(
+    quiet(git.undo(confirm = FALSE, repo = repo)),
+    "already on the remote"
+  )
   expect_match(conditionMessage(err), "git.revert")
   expect_equal(head_id(repo), before)
 })
@@ -120,7 +126,10 @@ test_that("git.undo() protects uncommitted edits and half-finished merges", {
   d <- local_diverged()
   quiet(git.pull(merge = TRUE, repo = d$repo))
   write_file(d$repo, "mine.R", "unsaved edits")
-  err <- expect_error(quiet(git.undo(confirm = FALSE, repo = d$repo)), "uncommitted changes")
+  err <- expect_error(
+    quiet(git.undo(confirm = FALSE, repo = d$repo)),
+    "uncommitted changes"
+  )
   expect_equal(readLines(file.path(d$repo, "mine.R")), "unsaved edits")
 
   d2 <- local_diverged(conflict = TRUE)
@@ -150,15 +159,27 @@ test_that("git.revert() adds a commit that cancels an earlier one", {
 
 test_that("git.revert() validates its input", {
   repo <- local_repo()
-  expect_error(git.revert("not-a-commit", confirm = FALSE, repo = repo), "not a commit")
+  expect_error(
+    git.revert("not-a-commit", confirm = FALSE, repo = repo),
+    "not a commit"
+  )
   first <- git.history(n = 1, repo = repo)$commit
-  expect_error(git.revert(first, confirm = FALSE, repo = repo), "very first commit")
+  expect_error(
+    git.revert(first, confirm = FALSE, repo = repo),
+    "very first commit"
+  )
 
   d <- local_diverged()
   quiet(git.pull(merge = TRUE, repo = d$repo))
-  expect_error(git.revert("HEAD", confirm = FALSE, repo = d$repo), "merge commit")
+  expect_error(
+    git.revert("HEAD", confirm = FALSE, repo = d$repo),
+    "merge commit"
+  )
   write_file(d$repo, "mine.R", "dirty")
-  expect_error(git.revert("HEAD~1", confirm = FALSE, repo = d$repo), "uncommitted changes")
+  expect_error(
+    git.revert("HEAD~1", confirm = FALSE, repo = d$repo),
+    "uncommitted changes"
+  )
 })
 
 test_that("git.revert() hands over to you when later work touches the same lines", {
@@ -184,7 +205,10 @@ test_that("git.reset() moves the branch back, in three strengths", {
   write_file(repo, "b.R", "b")
   quiet(git.commit("Add b", repo = repo))
   expect_error(git.reset(repo = repo), "where to move")
-  expect_error(git.reset("nowhere", confirm = FALSE, repo = repo), "not a commit")
+  expect_error(
+    git.reset("nowhere", confirm = FALSE, repo = repo),
+    "not a commit"
+  )
 
   quiet(git.reset("HEAD~1", confirm = FALSE, repo = repo))
   expect_equal(git.history(n = 1, repo = repo)$message, "Add a")
@@ -203,7 +227,10 @@ test_that("git.reset() moves the branch back, in three strengths", {
   quiet(git.reset("HEAD~1", mode = "hard", confirm = FALSE, repo = repo))
   expect_false(file.exists(file.path(repo, "b.R")))
   expect_equal(nrow(gert::git_status(repo = repo)), 0L)
-  expect_match(all_messages(git.reset("HEAD", confirm = FALSE, repo = repo)), "already there")
+  expect_match(
+    all_messages(git.reset("HEAD", confirm = FALSE, repo = repo)),
+    "already there"
+  )
 })
 
 test_that("a hard reset asks twice and says what it will lose", {
@@ -213,14 +240,22 @@ test_that("a hard reset asks twice and says what it will lose", {
   before <- head_id(repo)
 
   withr::local_options(easygit.interactive = FALSE)
-  expect_error(quiet(git.reset("HEAD~1", mode = "hard", repo = repo)), "needs a human")
+  expect_error(
+    quiet(git.reset("HEAD~1", mode = "hard", repo = repo)),
+    "needs a human"
+  )
 
   local_answers("y", "nope")
-  expect_error(quiet(git.reset("HEAD~1", mode = "hard", repo = repo)), "Canceled")
+  expect_error(
+    quiet(git.reset("HEAD~1", mode = "hard", repo = repo)),
+    "Canceled"
+  )
   expect_equal(head_id(repo), before)
 
   local_answers("y", "I understand")
-  out <- utils::capture.output(msgs <- all_messages(git.reset("HEAD~1", mode = "hard", repo = repo)))
+  out <- utils::capture.output(
+    msgs <- all_messages(git.reset("HEAD~1", mode = "hard", repo = repo))
+  )
   expect_match(paste(out, collapse = " "), "Add a")
   expect_false(identical(head_id(repo), before))
   expect_false(file.exists(file.path(repo, "a.R")))
@@ -235,7 +270,11 @@ test_that("git.reset() flags commits that are already on the remote", {
   write_file(repo, "shared.R")
   quiet(git.commit_push("Shared work", repo = repo))
   local_answers("y")
-  out <- utils::capture.output(quiet(git.reset("HEAD~1", confirm = TRUE, repo = repo)))
+  out <- utils::capture.output(quiet(git.reset(
+    "HEAD~1",
+    confirm = TRUE,
+    repo = repo
+  )))
   expect_match(paste(out, collapse = " "), "already on the remote")
 })
 

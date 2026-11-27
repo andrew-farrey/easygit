@@ -33,7 +33,13 @@ repo_info <- function(root) {
   info <- tryCatch(gert::git_info(root), error = function(e) NULL)
   na <- NA_character_
   if (is.null(info)) {
-    return(list(branch = na, upstream = na, upstream_ref = na, remote = na, commit = na))
+    return(list(
+      branch = na,
+      upstream = na,
+      upstream_ref = na,
+      remote = na,
+      commit = na
+    ))
   }
   up_ref <- info$upstream
   list(
@@ -61,7 +67,10 @@ git_dir <- function(root) {
   if (dir.exists(dot_git)) {
     return(dot_git)
   }
-  pointer <- tryCatch(readLines(dot_git, n = 1L, warn = FALSE), error = function(e) character())
+  pointer <- tryCatch(
+    readLines(dot_git, n = 1L, warn = FALSE),
+    error = function(e) character()
+  )
   if (length(pointer) == 1 && startsWith(pointer, "gitdir: ")) {
     path <- sub("^gitdir: ", "", pointer)
     return(if (grepl("^([A-Za-z]:|/)", path)) path else file.path(root, path))
@@ -73,7 +82,10 @@ git_dir <- function(root) {
 # "rebase", "revert", "cherry-pick", or NA.
 operation_in_progress <- function(root) {
   gd <- git_dir(root)
-  if (dir.exists(file.path(gd, "rebase-merge")) || dir.exists(file.path(gd, "rebase-apply"))) {
+  if (
+    dir.exists(file.path(gd, "rebase-merge")) ||
+      dir.exists(file.path(gd, "rebase-apply"))
+  ) {
     return("rebase")
   }
   if (file.exists(file.path(gd, "MERGE_HEAD"))) {
@@ -96,7 +108,10 @@ operation_in_progress <- function(root) {
 # the whole R session crashes. Falls back to gert only when git is not found.
 conflict_table <- function(root) {
   if (git_available()) {
-    res <- tryCatch(git_cli(c("ls-files", "--unmerged"), root, ok_fail = TRUE), error = function(e) NULL)
+    res <- tryCatch(
+      git_cli(c("ls-files", "--unmerged"), root, ok_fail = TRUE),
+      error = function(e) NULL
+    )
     if (!is.null(res) && res$status == 0) {
       return(parse_unmerged(res$stdout))
     }
@@ -110,7 +125,11 @@ parse_unmerged <- function(text) {
   lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
   lines <- lines[nzchar(lines)]
   if (!length(lines)) {
-    return(tibble::tibble(ancestor = character(), our = character(), their = character()))
+    return(tibble::tibble(
+      ancestor = character(),
+      our = character(),
+      their = character()
+    ))
   }
   path <- sub("^[^\t]*\t", "", lines)
   stage <- as.integer(sub("^.* ([0-9])\t.*$", "\\1", lines))
@@ -142,9 +161,15 @@ full_status <- function(root) {
   if (!any(st$staged) || !git_available()) {
     return(st)
   }
-  out <- tryCatch(git_cli(c("diff", "--name-only"), root, ok_fail = TRUE)$stdout, error = function(e) "")
+  out <- tryCatch(
+    git_cli(c("diff", "--name-only"), root, ok_fail = TRUE)$stdout,
+    error = function(e) ""
+  )
   edited <- trimws(strsplit(out, "\n", fixed = TRUE)[[1]])
-  both <- setdiff(intersect(edited[nzchar(edited)], st$file[st$staged]), st$file[!st$staged])
+  both <- setdiff(
+    intersect(edited[nzchar(edited)], st$file[st$staged]),
+    st$file[!st$staged]
+  )
   if (!length(both)) {
     return(st)
   }
@@ -203,31 +228,73 @@ git_cli <- function(args, root, ok_fail = FALSE, call = rlang::caller_env()) {
 explain_error <- function(e, action, call = rlang::caller_env()) {
   msg <- conditionMessage(e)
   hints <- character()
-  if (grepl("authenticat|credential|\\b40[13]\\b|permission denied|access denied|could not read (Username|Password)|too many redirects", msg, ignore.case = TRUE)) {
+  if (
+    grepl(
+      "authenticat|credential|\\b40[13]\\b|permission denied|access denied|could not read (Username|Password)|too many redirects",
+      msg,
+      ignore.case = TRUE
+    )
+  ) {
     hints <- c(
       "i" = "This looks like a sign-in problem. Run {.code git.auth()} to set up or refresh your credentials.",
       "i" = "Check what easygit can see with {.code git.auth_status()}."
     )
-  } else if (grepl("resolve host|could not connect|timed out|timeout|network|unreachable|SSL", msg, ignore.case = TRUE)) {
-    hints <- c("i" = "This looks like a connection problem. Check your internet or VPN and try again.")
-  } else if (grepl("non-fast-forward|rejected|fetch first|not present locally|behind", msg, ignore.case = TRUE)) {
-    hints <- c("i" = "The remote has work you don't have yet. Run {.code git.pull()} first, then try again.")
+  } else if (
+    grepl(
+      "resolve host|could not connect|timed out|timeout|network|unreachable|SSL",
+      msg,
+      ignore.case = TRUE
+    )
+  ) {
+    hints <- c(
+      "i" = "This looks like a connection problem. Check your internet or VPN and try again."
+    )
+  } else if (
+    grepl(
+      "non-fast-forward|rejected|fetch first|not present locally|behind",
+      msg,
+      ignore.case = TRUE
+    )
+  ) {
+    hints <- c(
+      "i" = "The remote has work you don't have yet. Run {.code git.pull()} first, then try again."
+    )
   } else if (grepl("conflict", msg, ignore.case = TRUE)) {
-    hints <- c("i" = "Local changes would be overwritten. Commit them with {.code git.commit()} or park them with {.code git.stash()} first.")
+    hints <- c(
+      "i" = "Local changes would be overwritten. Commit them with {.code git.commit()} or park them with {.code git.stash()} first."
+    )
   }
-  cli::cli_abort(c("Could not {action}.", "x" = "{msg}", hints), call = call, parent = NA)
+  cli::cli_abort(
+    c("Could not {action}.", "x" = "{msg}", hints),
+    call = call,
+    parent = NA
+  )
 }
 
 # Files that should never be committed by accident. Matches on the basename.
 risky_files <- function(paths) {
   base <- basename(paths)
   patterns <- c(
-    "^\\.Renviron", "^\\.Rprofile$", "^\\.Rhistory$", "^\\.RData$", "^\\.httr-oauth$",
-    "^\\.env($|\\.)", "^\\.netrc$", "^_netrc$", "^id_(rsa|dsa|ecdsa|ed25519)",
-    "\\.(pem|key|p12|pfx|jks|kdbx)$", "(secret|credential|password|token)",
+    "^\\.Renviron",
+    "^\\.Rprofile$",
+    "^\\.Rhistory$",
+    "^\\.RData$",
+    "^\\.httr-oauth$",
+    "^\\.env($|\\.)",
+    "^\\.netrc$",
+    "^_netrc$",
+    "^id_(rsa|dsa|ecdsa|ed25519)",
+    "\\.(pem|key|p12|pfx|jks|kdbx)$",
+    "(secret|credential|password|token)",
     "^\\.git-credentials$"
   )
-  hit <- vapply(base, function(b) any(vapply(patterns, grepl, logical(1), x = b, ignore.case = TRUE)), logical(1))
+  hit <- vapply(
+    base,
+    function(b) {
+      any(vapply(patterns, grepl, logical(1), x = b, ignore.case = TRUE))
+    },
+    logical(1)
+  )
   unname(paths[hit])
 }
 
@@ -248,8 +315,12 @@ pick_quip <- function() {
 ask_yes_no <- function(question) {
   repeat {
     ans <- tolower(trimws(read_answer(paste0(question, " [y/N] "))))
-    if (ans %in% c("y", "yes")) return(TRUE)
-    if (ans %in% c("", "n", "no")) return(FALSE)
+    if (ans %in% c("y", "yes")) {
+      return(TRUE)
+    }
+    if (ans %in% c("", "n", "no")) {
+      return(FALSE)
+    }
     cli::cli_alert_info("Please answer {.val y} or {.val n}.")
   }
 }
@@ -285,8 +356,13 @@ choose_option <- function(question, options, call = rlang::caller_env()) {
 #   level 2: yes/no, then type a phrase (for history rewrites and mass discards).
 # `confirm = FALSE` means the caller explicitly accepted the risk; in a
 # non-interactive session nobody can answer, so we refuse unless `confirm = FALSE`.
-confirm_action <- function(what, details = NULL, level = 1L, confirm = TRUE,
-                           call = rlang::caller_env()) {
+confirm_action <- function(
+  what,
+  details = NULL,
+  level = 1L,
+  confirm = TRUE,
+  call = rlang::caller_env()
+) {
   if (isFALSE(confirm)) {
     return(invisible(TRUE))
   }
@@ -327,14 +403,28 @@ confirm_action <- function(what, details = NULL, level = 1L, confirm = TRUE,
 
 fmt_ago <- function(time, now = Sys.time()) {
   secs <- as.numeric(difftime(now, time, units = "secs"))
-  vapply(secs, function(s) {
-    if (is.na(s)) return(NA_character_)
-    if (s < 60) return("just now")
-    if (s < 3600) return(paste0(floor(s / 60), " min ago"))
-    if (s < 86400) return(paste0(floor(s / 3600), " hr ago"))
-    if (s < 86400 * 14) return(paste0(floor(s / 86400), " days ago"))
-    format(as.Date(now - s), "%Y-%m-%d")
-  }, character(1))
+  vapply(
+    secs,
+    function(s) {
+      if (is.na(s)) {
+        return(NA_character_)
+      }
+      if (s < 60) {
+        return("just now")
+      }
+      if (s < 3600) {
+        return(paste0(floor(s / 60), " min ago"))
+      }
+      if (s < 86400) {
+        return(paste0(floor(s / 3600), " hr ago"))
+      }
+      if (s < 86400 * 14) {
+        return(paste0(floor(s / 86400), " days ago"))
+      }
+      format(as.Date(now - s), "%Y-%m-%d")
+    },
+    character(1)
+  )
 }
 
 short_id <- function(id) substr(id, 1, 7)

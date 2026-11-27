@@ -78,7 +78,11 @@ test_that("secrets hidden inside a brand-new folder are caught too", {
   write_file(repo2, "config/settings.yml", "ok: true")
   write_file(repo2, "config/.env", "TOKEN=abc")
   expect_warning(
-    res2 <- suppressMessages(git.commit("Add config", files = "config", repo = repo2)),
+    res2 <- suppressMessages(git.commit(
+      "Add config",
+      files = "config",
+      repo = repo2
+    )),
     "like secrets"
   )
   expect_equal(res2$files, "config/settings.yml")
@@ -103,7 +107,12 @@ test_that("naming a secret explicitly is refused unless allow_risky = TRUE", {
   expect_error(git.add(".Renviron", repo = repo), "look like secrets")
   expect_equal(nrow(gert::git_status(staged = TRUE, repo = repo)), 0)
 
-  res <- quiet(git.commit("On purpose", files = ".Renviron", allow_risky = TRUE, repo = repo))
+  res <- quiet(git.commit(
+    "On purpose",
+    files = ".Renviron",
+    allow_risky = TRUE,
+    repo = repo
+  ))
   expect_equal(res$files, ".Renviron")
 })
 
@@ -112,7 +121,11 @@ test_that("git.commit() with `files` commits only those files", {
   write_file(repo, "a.R")
   write_file(repo, "b.R")
   write_file(repo, "dir/c.R")
-  res <- quiet(git.commit("Just a and dir", files = c("a.R", "dir"), repo = repo))
+  res <- quiet(git.commit(
+    "Just a and dir",
+    files = c("a.R", "dir"),
+    repo = repo
+  ))
   expect_setequal(res$files, c("a.R", "dir/c.R"))
   expect_equal(git.status(repo = repo)$file, "b.R")
   expect_warning(
@@ -162,7 +175,12 @@ test_that("git.commit() explains a missing identity", {
 
 test_that("git.identity() reads and writes repository-level settings", {
   repo <- local_repo()
-  who <- quiet(git.identity("Ada Lovelace", "ada@example.com", global = FALSE, repo = repo))
+  who <- quiet(git.identity(
+    "Ada Lovelace",
+    "ada@example.com",
+    global = FALSE,
+    repo = repo
+  ))
   expect_equal(who$name, "Ada Lovelace")
   looked <- quiet(git.identity(repo = repo))
   expect_equal(looked$email, "ada@example.com")
@@ -170,7 +188,10 @@ test_that("git.identity() reads and writes repository-level settings", {
 
   write_file(repo, "a.R")
   res <- quiet(git.commit("Signed", repo = repo))
-  expect_equal(gert::git_log(max = 1, repo = repo)$author, "Ada Lovelace <ada@example.com>")
+  expect_equal(
+    gert::git_log(max = 1, repo = repo)$author,
+    "Ada Lovelace <ada@example.com>"
+  )
   expect_s3_class(res, "easygit_commit")
 })
 
@@ -221,7 +242,10 @@ test_that("git.discard() also restores staged edits and deleted files", {
   quiet(git.discard("README.md", confirm = FALSE, repo = repo))
   expect_true(file.exists(file.path(repo, "README.md")))
 
-  expect_match(all_messages(git.discard(confirm = FALSE, repo = repo)), "No tracked changes")
+  expect_match(
+    all_messages(git.discard(confirm = FALSE, repo = repo)),
+    "No tracked changes"
+  )
 })
 
 test_that("git.commit_push() commits and pushes", {
@@ -234,8 +258,11 @@ test_that("git.commit_push() commits and pushes", {
 })
 
 test_that("git.commit_push() keeps the commit when the push fails", {
-  repo <- local_repo()  # no remote
+  repo <- local_repo() # no remote
   write_file(repo, "a.R")
-  expect_error(suppressMessages(git.commit_push("Add a", repo = repo)), "no remote")
+  expect_error(
+    suppressMessages(git.commit_push("Add a", repo = repo)),
+    "no remote"
+  )
   expect_equal(git.history(n = 1, repo = repo)$message, "Add a")
 })

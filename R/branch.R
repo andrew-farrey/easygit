@@ -42,7 +42,11 @@ git.branch <- function(remote = FALSE, repo = ".") {
     name = br$name,
     current = !is.na(info$branch) & br$name == info$branch,
     local = br$local,
-    upstream = ifelse(is.na(br$upstream), NA_character_, sub("^refs/remotes/", "", br$upstream)),
+    upstream = ifelse(
+      is.na(br$upstream),
+      NA_character_,
+      sub("^refs/remotes/", "", br$upstream)
+    ),
     updated = br$updated,
     commit = short_id(br$commit)
   )
@@ -53,13 +57,19 @@ git.branch <- function(remote = FALSE, repo = ".") {
 #' @export
 print.easygit_branches <- function(x, ...) {
   if (nrow(x) == 0) {
-    cli::cat_line(cli::format_inline("No branches yet. Make a first commit with {.code git.commit()}."))
+    cli::cat_line(cli::format_inline(
+      "No branches yet. Make a first commit with {.code git.commit()}."
+    ))
     return(invisible(x))
   }
   for (i in seq_len(nrow(x))) {
     marker <- if (x$current[i]) cli::col_green("*") else " "
     nm <- if (x$current[i]) cli::style_bold(x$name[i]) else x$name[i]
-    up <- if (is.na(x$upstream[i])) cli::col_silver("(local only)") else cli::col_silver(paste0("-> ", x$upstream[i]))
+    up <- if (is.na(x$upstream[i])) {
+      cli::col_silver("(local only)")
+    } else {
+      cli::col_silver(paste0("-> ", x$upstream[i]))
+    }
     cli::cat_line(marker, " ", format(nm, width = 24), " ", up)
   }
   invisible(x)
@@ -67,7 +77,10 @@ print.easygit_branches <- function(x, ...) {
 
 check_branch_name <- function(name, call = rlang::caller_env()) {
   if (!is.character(name) || length(name) != 1 || !nzchar(name)) {
-    cli::cli_abort("Give the branch a name, e.g. {.val new-analysis}.", call = call)
+    cli::cli_abort(
+      "Give the branch a name, e.g. {.val new-analysis}.",
+      call = call
+    )
   }
   if (grepl("[[:space:]~^:?*\\[\\\\]|\\.\\.|^[-/.]|[/.]$|@\\{", name)) {
     cli::cli_abort(
@@ -85,7 +98,9 @@ check_branch_name <- function(name, call = rlang::caller_env()) {
 #' @export
 git.branch_new <- function(name, from = "HEAD", switch = TRUE, repo = ".") {
   root <- repo_root(repo)
-  if (missing(name)) name <- NULL
+  if (missing(name)) {
+    name <- NULL
+  }
   check_branch_name(name)
   if (is.na(repo_info(root)$commit)) {
     cli::cli_abort(c(
@@ -107,7 +122,9 @@ git.branch_new <- function(name, from = "HEAD", switch = TRUE, repo = ".") {
   if (switch) {
     cli::cli_alert_success("Created and switched to {.field {name}}.")
   } else {
-    cli::cli_alert_success("Created {.field {name}}. You are still on your previous branch.")
+    cli::cli_alert_success(
+      "Created {.field {name}}. You are still on your previous branch."
+    )
   }
   invisible(name)
 }
@@ -116,7 +133,9 @@ git.branch_new <- function(name, from = "HEAD", switch = TRUE, repo = ".") {
 #' @export
 git.switch <- function(name, repo = ".") {
   root <- repo_root(repo)
-  if (missing(name)) name <- NULL
+  if (missing(name)) {
+    name <- NULL
+  }
   check_branch_name(name)
   info <- repo_info(root)
   if (identical(info$branch, name)) {
@@ -131,16 +150,27 @@ git.switch <- function(name, repo = ".") {
       error = function(e) explain_error(e, paste0("switch to ", name))
     )
   } else {
-    remote_name <- paste0(if (is.na(info$remote)) "origin" else info$remote, "/", name)
+    remote_name <- paste0(
+      if (is.na(info$remote)) "origin" else info$remote,
+      "/",
+      name
+    )
     if (remote_name %in% br$name[!br$local]) {
       tryCatch(
         {
-          gert::git_branch_create(name, ref = remote_name, checkout = TRUE, repo = root)
+          gert::git_branch_create(
+            name,
+            ref = remote_name,
+            checkout = TRUE,
+            repo = root
+          )
           gert::git_branch_set_upstream(remote_name, branch = name, repo = root)
         },
         error = function(e) explain_error(e, paste0("switch to ", name))
       )
-      cli::cli_alert_info("Downloaded {.field {name}} from {.field {remote_name}} and linked them.")
+      cli::cli_alert_info(
+        "Downloaded {.field {name}} from {.field {remote_name}} and linked them."
+      )
     } else {
       cli::cli_abort(c(
         "There is no branch called {.val {name}}.",
@@ -175,7 +205,8 @@ git.branch_delete <- function(name, force = FALSE, confirm = TRUE, repo = ".") {
   merged <- isTRUE(tryCatch(
     gert::git_commit_descendant_of(ancestor = tip, ref = "HEAD", repo = root),
     error = function(e) FALSE
-  )) || identical(tip, info$commit)
+  )) ||
+    identical(tip, info$commit)
   if (!merged && !force) {
     cli::cli_abort(c(
       "Branch {.val {name}} has commits that are not merged into {.field {info$branch}}. Deleting it would lose them.",
@@ -183,12 +214,17 @@ git.branch_delete <- function(name, force = FALSE, confirm = TRUE, repo = ".") {
     ))
   }
   confirm_action(
-    what = if (merged) paste0("delete the branch '", name, "' (its work is already merged)")
-    else paste0("delete the branch '", name, "' and LOSE its unmerged commits"),
+    what = if (merged) {
+      paste0("delete the branch '", name, "' (its work is already merged)")
+    } else {
+      paste0("delete the branch '", name, "' and LOSE its unmerged commits")
+    },
     level = if (merged) 1L else 2L,
     confirm = confirm
   )
   gert::git_branch_delete(name, repo = root)
-  cli::cli_alert_success("Deleted branch {.field {name}}. It was at {.field {short_id(tip)}} if you need to find it again.")
+  cli::cli_alert_success(
+    "Deleted branch {.field {name}}. It was at {.field {short_id(tip)}} if you need to find it again."
+  )
   invisible(name)
 }

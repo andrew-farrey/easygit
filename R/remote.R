@@ -65,8 +65,13 @@
 #' git.commit("Add analysis", repo = repo)
 #' git.push(repo = repo)
 #' git.pull(repo = repo)
-git.push <- function(remote = NULL, force = FALSE, confirm = TRUE,
-                     if_behind = c("ask", "merge", "rebase", "stop"), repo = ".") {
+git.push <- function(
+  remote = NULL,
+  force = FALSE,
+  confirm = TRUE,
+  if_behind = c("ask", "merge", "rebase", "stop"),
+  repo = "."
+) {
   if_behind <- rlang::arg_match(if_behind)
   root <- repo_root(repo)
   info <- repo_info(root)
@@ -113,45 +118,70 @@ git.push <- function(remote = NULL, force = FALSE, confirm = TRUE,
         ))
       }
       if (how == "wait") {
-        cli::cli_alert_info("Nothing was changed. Look first with {.code git.history()}, then run {.code git.push()} again.")
+        cli::cli_alert_info(
+          "Nothing was changed. Look first with {.code git.history()}, then run {.code git.push()} again."
+        )
         return(invisible(FALSE))
       }
       outcome <- integrate_upstream(root, info, how, confirm)
       if (outcome == "conflict") {
-        cli::cli_alert_info("Your push is waiting. Once the conflicts are sorted out and {.code git.continue()} has finished, run {.code git.push()}.")
+        cli::cli_alert_info(
+          "Your push is waiting. Once the conflicts are sorted out and {.code git.continue()} has finished, run {.code git.push()}."
+        )
         return(invisible(FALSE))
       }
       info <- repo_info(root)
       ab <- ahead_behind(root)
     }
     if (!is.na(ab[["ahead"]]) && ab[["ahead"]] == 0 && !force) {
-      cli::cli_alert_success("Nothing to push. The remote already has all your commits.")
+      cli::cli_alert_success(
+        "Nothing to push. The remote already has all your commits."
+      )
       return(invisible(FALSE))
     }
     n_ahead <- ab[["ahead"]]
     pending <- gert::git_log(max = max(n_ahead, 1L), repo = root)
-    cli::cli_alert_info("Pushing {n_ahead} commit{?s} to {.field {target}/{info$branch}}:")
-    cli::cat_bullet(paste(short_id(pending$commit), first_line(pending$message))[seq_len(min(n_ahead, 10L))])
+    cli::cli_alert_info(
+      "Pushing {n_ahead} commit{?s} to {.field {target}/{info$branch}}:"
+    )
+    cli::cat_bullet(paste(
+      short_id(pending$commit),
+      first_line(pending$message)
+    )[seq_len(min(n_ahead, 10L))])
   } else {
-    cli::cli_alert_info("Publishing branch {.field {info$branch}} to {.field {target}} for the first time.")
+    cli::cli_alert_info(
+      "Publishing branch {.field {info$branch}} to {.field {target}} for the first time."
+    )
   }
 
   if (isTRUE(force)) {
     confirm_action(
-      what = paste0("overwrite the history of ", target, "/", info$branch, " (a force push)"),
+      what = paste0(
+        "overwrite the history of ",
+        target,
+        "/",
+        info$branch,
+        " (a force push)"
+      ),
       details = "Anyone else working on this branch may lose commits or hit confusing errors.",
-      level = 2L, confirm = confirm
+      level = 2L,
+      confirm = confirm
     )
   }
 
   tryCatch(
     gert::git_push(
-      remote = target, force = force, verbose = FALSE, repo = root,
+      remote = target,
+      force = force,
+      verbose = FALSE,
+      repo = root,
       set_upstream = if (has_upstream) NULL else TRUE
     ),
     error = function(e) explain_error(e, "push to the remote")
   )
-  cli::cli_alert_success("Pushed to {.field {target}/{info$branch}}. Your commits are now shared.")
+  cli::cli_alert_success(
+    "Pushed to {.field {target}/{info$branch}}. Your commits are now shared."
+  )
   invisible(TRUE)
 }
 
@@ -174,24 +204,38 @@ git.fetch <- function(remote = NULL, repo = ".") {
   )
   behind <- ahead_behind(root)[["behind"]]
   if (is.na(behind) || behind == 0) {
-    cli::cli_alert_success("Checked {.field {target}}. Nothing new for this branch.")
+    cli::cli_alert_success(
+      "Checked {.field {target}}. Nothing new for this branch."
+    )
     behind <- 0L
   } else {
-    cli::cli_alert_info("{behind} new commit{?s} waiting on {.field {target}}. Run {.code git.pull()} to bring {?it/them} in.")
+    cli::cli_alert_info(
+      "{behind} new commit{?s} waiting on {.field {target}}. Run {.code git.pull()} to bring {?it/them} in."
+    )
   }
   invisible(behind)
 }
 
 #' @rdname git.push
 #' @export
-git.pull <- function(merge = FALSE, rebase = FALSE, remote = NULL, confirm = TRUE, repo = ".") {
+git.pull <- function(
+  merge = FALSE,
+  rebase = FALSE,
+  remote = NULL,
+  confirm = TRUE,
+  repo = "."
+) {
   if (isTRUE(merge) && isTRUE(rebase)) {
-    cli::cli_abort("Choose one: {.code merge = TRUE} or {.code rebase = TRUE}, not both.")
+    cli::cli_abort(
+      "Choose one: {.code merge = TRUE} or {.code rebase = TRUE}, not both."
+    )
   }
   root <- repo_root(repo)
   info <- repo_info(root)
   if (is.na(info$branch)) {
-    cli::cli_abort("There are no commits here yet, so there is nothing to pull into.")
+    cli::cli_abort(
+      "There are no commits here yet, so there is nothing to pull into."
+    )
   }
   if (is.na(info$upstream)) {
     cli::cli_abort(c(
@@ -211,7 +255,9 @@ git.pull <- function(merge = FALSE, rebase = FALSE, remote = NULL, confirm = TRU
   if (is.na(behind) || behind == 0) {
     cli::cli_alert_success("Already up to date.")
     if (!is.na(ahead) && ahead > 0) {
-      cli::cli_alert_info("You have {ahead} local commit{?s} not pushed yet. Run {.code git.push()}.")
+      cli::cli_alert_info(
+        "You have {ahead} local commit{?s} not pushed yet. Run {.code git.push()}."
+      )
     }
     return(invisible(FALSE))
   }
@@ -254,12 +300,20 @@ git.pull <- function(merge = FALSE, rebase = FALSE, remote = NULL, confirm = TRU
     return(invisible(FALSE))
   }
   if (how == "rebase") {
-    cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}} and put your {ahead} on top.")
+    cli::cli_alert_success(
+      "Pulled {behind} new commit{?s} from {.field {info$upstream}} and put your {ahead} on top."
+    )
   } else if (ahead > 0) {
-    cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}} and merged them with your {ahead}.")
-    cli::cli_alert_info("The merge is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}.")
+    cli::cli_alert_success(
+      "Pulled {behind} new commit{?s} from {.field {info$upstream}} and merged them with your {ahead}."
+    )
+    cli::cli_alert_info(
+      "The merge is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}."
+    )
   } else {
-    cli::cli_alert_success("Pulled {behind} new commit{?s} from {.field {info$upstream}}.")
+    cli::cli_alert_success(
+      "Pulled {behind} new commit{?s} from {.field {info$upstream}}."
+    )
   }
   invisible(TRUE)
 }
@@ -267,10 +321,22 @@ git.pull <- function(merge = FALSE, rebase = FALSE, remote = NULL, confirm = TRU
 # Bring the upstream branch's new commits into the current branch by merging or
 # rebasing. Returns "done", "conflict" (stopped for the person to resolve) or
 # "nothing".
-integrate_upstream <- function(root, info, how, confirm = TRUE, call = rlang::caller_env()) {
+integrate_upstream <- function(
+  root,
+  info,
+  how,
+  confirm = TRUE,
+  call = rlang::caller_env()
+) {
   check_nothing_pending(root, "merge or rebase", call = call)
   if (how == "rebase") {
-    res <- rebase_onto(root, info, info$upstream, confirm = confirm, call = call)
+    res <- rebase_onto(
+      root,
+      info,
+      info$upstream,
+      confirm = confirm,
+      call = call
+    )
     return(res$status)
   }
   tryCatch(
@@ -288,23 +354,52 @@ integrate_upstream <- function(root, info, how, confirm = TRUE, call = rlang::ca
 # Show both sides of a divergence: what is new on the remote and what is only
 # on this computer.
 show_divergence <- function(root, info, ab) {
-  cli::cli_alert_warning("Your copy and {.field {info$upstream}} have both changed since you last synced.")
+  cli::cli_alert_warning(
+    "Your copy and {.field {info$upstream}} have both changed since you last synced."
+  )
   show <- function(title, commits, n) {
     cli::cat_line(cli::style_bold(title))
     shown <- utils::head(commits, 6)
-    who <- if ("author" %in% names(shown)) paste0(" (", sub(" <.*$", "", shown$author), ")") else ""
-    cli::cat_bullet(paste0(short_id(shown$commit), " ", first_line(shown$message), who))
+    who <- if ("author" %in% names(shown)) {
+      paste0(" (", sub(" <.*$", "", shown$author), ")")
+    } else {
+      ""
+    }
+    cli::cat_bullet(paste0(
+      short_id(shown$commit),
+      " ",
+      first_line(shown$message),
+      who
+    ))
     if (n > nrow(shown)) {
       cli::cat_line("  ... and ", n - nrow(shown), " more")
     }
   }
-  theirs <- tryCatch(gert::git_log(ref = info$upstream_ref, max = max(ab[["behind"]], 1L), repo = root), error = function(e) NULL)
-  mine <- tryCatch(gert::git_log(max = max(ab[["ahead"]], 1L), repo = root), error = function(e) NULL)
+  theirs <- tryCatch(
+    gert::git_log(
+      ref = info$upstream_ref,
+      max = max(ab[["behind"]], 1L),
+      repo = root
+    ),
+    error = function(e) NULL
+  )
+  mine <- tryCatch(
+    gert::git_log(max = max(ab[["ahead"]], 1L), repo = root),
+    error = function(e) NULL
+  )
   if (!is.null(theirs)) {
-    show(paste0("New on ", info$upstream, " (", ab[["behind"]], "):"), theirs, ab[["behind"]])
+    show(
+      paste0("New on ", info$upstream, " (", ab[["behind"]], "):"),
+      theirs,
+      ab[["behind"]]
+    )
   }
   if (!is.null(mine)) {
-    show(paste0("Only on your computer (", ab[["ahead"]], "):"), mine, ab[["ahead"]])
+    show(
+      paste0("Only on your computer (", ab[["ahead"]], "):"),
+      mine,
+      ab[["ahead"]]
+    )
   }
   invisible()
 }
@@ -314,12 +409,19 @@ choose_how_to_combine <- function(ab, call = rlang::caller_env()) {
   options <- c(
     "Merge: keep both histories and add one merge commit. The safest choice; nothing is rewritten.",
     paste0(
-      "Rebase: replay your ", ab[["ahead"]], " unpushed commit", if (ab[["ahead"]] != 1) "s",
+      "Rebase: replay your ",
+      ab[["ahead"]],
+      " unpushed commit",
+      if (ab[["ahead"]] != 1) "s",
       " on top of theirs. A tidier, straight-line history; your commits get new ids (fine, nobody has them yet)."
     ),
     "Wait: change nothing for now, so I can look first."
   )
-  i <- choose_option("How should your work and theirs be combined?", options, call = call)
+  i <- choose_option(
+    "How should your work and theirs be combined?",
+    options,
+    call = call
+  )
   c("merge", "rebase", "wait")[i]
 }
 
@@ -347,7 +449,9 @@ fetch_quietly <- function(root, remote) {
 
 report_conflicts <- function(conflicts, kind = "merge") {
   files <- conflict_paths(conflicts)
-  cli::cli_alert_danger("Git found conflicts in {length(files)} file{?s}. Nothing was resolved for you.")
+  cli::cli_alert_danger(
+    "Git found conflicts in {length(files)} file{?s}. Nothing was resolved for you."
+  )
   cli::cat_bullet(files, bullet = "cross")
   marker <- strrep("<", 7)
   what <- switch(kind, rebase = "rebase", revert = "revert", "merge")
@@ -388,9 +492,13 @@ git.remote <- function(repo = ".") {
 #' @export
 git.remote_add <- function(url, name = "origin", repo = ".") {
   root <- repo_root(repo)
-  if (missing(url)) url <- NULL
+  if (missing(url)) {
+    url <- NULL
+  }
   if (!is.character(url) || length(url) != 1 || !nzchar(url)) {
-    cli::cli_abort("{.arg url} must be the web address of the remote repository.")
+    cli::cli_abort(
+      "{.arg url} must be the web address of the remote repository."
+    )
   }
   existing <- gert::git_remote_list(repo = root)
   if (name %in% existing$name) {

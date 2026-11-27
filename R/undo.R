@@ -74,22 +74,29 @@ git.undo <- function(confirm = TRUE, repo = ".") {
   }
   plan <- undo_plan(root)
   if (plan$kind == "none" || plan$kind == "initial") {
-    cli::cli_alert_info("Nothing to undo: there is no earlier state of this branch to go back to.")
+    cli::cli_alert_info(
+      "Nothing to undo: there is no earlier state of this branch to go back to."
+    )
     return(invisible(FALSE))
   }
   if (plan$kind == "switch") {
     previous <- sub("^checkout: moving from (.*) to .*$", "\\1", plan$message)
-    cli::cli_alert_info("Your last step was switching branches, which {.code git.undo()} does not take back.")
+    cli::cli_alert_info(
+      "Your last step was switching branches, which {.code git.undo()} does not take back."
+    )
     cli::cli_alert_info("To go back, run {.code git.switch(\"{previous}\")}.")
     return(invisible(FALSE))
   }
   current <- gert::git_commit_id("HEAD", repo = root)
   if (identical(plan$to, current)) {
-    cli::cli_alert_info("Your last step did not change anything, so there is nothing to undo.")
+    cli::cli_alert_info(
+      "Your last step did not change anything, so there is nothing to undo."
+    )
     return(invisible(FALSE))
   }
 
-  rewrites_own_work <- plan$kind %in% c("commit", "amend", "merge", "rebase", "rewrite", "revert", "cherry-pick")
+  rewrites_own_work <- plan$kind %in%
+    c("commit", "amend", "merge", "rebase", "rewrite", "revert", "cherry-pick")
   if (rewrites_own_work && is_pushed(root, info, current)) {
     cli::cli_abort(c(
       "That step is already on the remote ({.field {info$upstream}}), so undoing it here would leave your copy disagreeing with everyone else's.",
@@ -106,23 +113,47 @@ git.undo <- function(confirm = TRUE, repo = ".") {
   }
 
   lost <- commits_after(root, plan$to)
-  target_msg <- tryCatch(first_line(gert::git_commit_info(plan$to, repo = root)$message), error = function(e) "")
+  target_msg <- tryCatch(
+    first_line(gert::git_commit_info(plan$to, repo = root)$message),
+    error = function(e) ""
+  )
   what <- paste0(
-    "undo your last step (you ", step_label(plan$kind), ", ", fmt_ago(plan$time), "): move ",
+    "undo your last step (you ",
+    step_label(plan$kind),
+    ", ",
+    fmt_ago(plan$time),
+    "): move ",
     if (is.na(info$branch)) "this branch" else info$branch,
-    " back to ", short_id(plan$to), if (nzchar(target_msg)) paste0(" \"", target_msg, "\"")
+    " back to ",
+    short_id(plan$to),
+    if (nzchar(target_msg)) paste0(" \"", target_msg, "\"")
   )
   details <- c(
-    if (nrow(lost)) paste0(short_id(lost$commit), " ", first_line(lost$message), " (leaves this branch)"),
-    if (soft) "Its changes stay in your working folder, staged, ready to commit again."
+    if (nrow(lost)) {
+      paste0(
+        short_id(lost$commit),
+        " ",
+        first_line(lost$message),
+        " (leaves this branch)"
+      )
+    },
+    if (soft) {
+      "Its changes stay in your working folder, staged, ready to commit again."
+    }
   )
   confirm_action(what = what, details = details, confirm = confirm)
 
   tryCatch(
-    if (soft) gert::git_reset_soft(plan$to, repo = root) else gert::git_reset_hard(plan$to, repo = root),
+    if (soft) {
+      gert::git_reset_soft(plan$to, repo = root)
+    } else {
+      gert::git_reset_hard(plan$to, repo = root)
+    },
     error = function(e) explain_error(e, "undo the last step")
   )
-  cli::cli_alert_success("Undone. {.field {info$branch}} is back at {.code {short_id(plan$to)}}.")
+  cli::cli_alert_success(
+    "Undone. {.field {info$branch}} is back at {.code {short_id(plan$to)}}."
+  )
   if (soft) {
     cli::cli_alert_info(paste(
       "The changes from that commit are staged in your working folder.",
@@ -130,7 +161,9 @@ git.undo <- function(confirm = TRUE, repo = ".") {
     ))
   }
   if (!soft) {
-    cli::cli_alert_info("Changed your mind? Run {.code git.undo()} again to redo it. {.code git.reflog()} shows where the branch has been.")
+    cli::cli_alert_info(
+      "Changed your mind? Run {.code git.undo()} again to redo it. {.code git.reflog()} shows where the branch has been."
+    )
   }
   invisible(TRUE)
 }
@@ -157,22 +190,32 @@ git.revert <- function(commit = "HEAD", confirm = TRUE, repo = ".") {
     ))
   }
   if (length(ci$parents) == 0) {
-    cli::cli_abort("{.code {short_id(id)}} is the very first commit, so there is nothing before it to go back to.")
+    cli::cli_abort(
+      "{.code {short_id(id)}} is the very first commit, so there is nothing before it to go back to."
+    )
   }
   check_identity(root)
   confirm_action(
     what = paste0(
-      "add a new commit that cancels out ", short_id(id), " \"", first_line(ci$message),
+      "add a new commit that cancels out ",
+      short_id(id),
+      " \"",
+      first_line(ci$message),
       "\". The original stays in the history, so this is safe to share"
     ),
     confirm = confirm
   )
-  res <- tryCatch(gert::git_revert(id, commit = TRUE, repo = root), error = function(e) e)
+  res <- tryCatch(
+    gert::git_revert(id, commit = TRUE, repo = root),
+    error = function(e) e
+  )
   if (inherits(res, "error")) {
     if (!grepl("conflict", conditionMessage(res), ignore.case = TRUE)) {
       explain_error(res, "revert that commit")
     }
-    cli::cli_alert_warning("Later commits changed the same lines, so the revert needs your help.")
+    cli::cli_alert_warning(
+      "Later commits changed the same lines, so the revert needs your help."
+    )
     if (!git_available()) {
       cli::cli_abort(c(
         "Stepping through the conflicts needs the {.code git} program, which was not found.",
@@ -186,18 +229,29 @@ git.revert <- function(commit = "HEAD", confirm = TRUE, repo = ".") {
       return(invisible(FALSE))
     }
   }
-  cli::cli_alert_success("Added a commit that cancels out {.code {short_id(id)}}.")
-  cli::cli_alert_info("It is saved on your computer only. Run {.code git.push()} to share it.")
+  cli::cli_alert_success(
+    "Added a commit that cancels out {.code {short_id(id)}}."
+  )
+  cli::cli_alert_info(
+    "It is saved on your computer only. Run {.code git.push()} to share it."
+  )
   invisible(TRUE)
 }
 
 #' @rdname git.undo
 #' @export
-git.reset <- function(to, mode = c("soft", "mixed", "hard"), confirm = TRUE, repo = ".") {
+git.reset <- function(
+  to,
+  mode = c("soft", "mixed", "hard"),
+  confirm = TRUE,
+  repo = "."
+) {
   mode <- rlang::arg_match(mode)
   root <- repo_root(repo)
   info <- repo_info(root)
-  if (missing(to)) to <- NULL
+  if (missing(to)) {
+    to <- NULL
+  }
   if (!is.character(to) || length(to) != 1 || !nzchar(to)) {
     cli::cli_abort(c(
       "Say where to move the branch, e.g. {.code git.reset(\"HEAD~1\")}.",
@@ -221,7 +275,11 @@ git.reset <- function(to, mode = c("soft", "mixed", "hard"), confirm = TRUE, rep
   )
   current <- gert::git_commit_id("HEAD", repo = root)
   lost <- commits_after(root, target)
-  published <- if (nrow(lost)) vapply(lost$commit, function(id) is_pushed(root, info, id), logical(1)) else logical()
+  published <- if (nrow(lost)) {
+    vapply(lost$commit, function(id) is_pushed(root, info, id), logical(1))
+  } else {
+    logical()
+  }
   dirty <- has_tracked_changes(root)
 
   if (identical(target, current) && mode != "hard") {
@@ -229,8 +287,12 @@ git.reset <- function(to, mode = c("soft", "mixed", "hard"), confirm = TRUE, rep
     return(invisible(FALSE))
   }
   what <- paste0(
-    "move ", if (is.na(info$branch)) "this branch" else info$branch, " back to ", short_id(target),
-    switch(mode,
+    "move ",
+    if (is.na(info$branch)) "this branch" else info$branch,
+    " back to ",
+    short_id(target),
+    switch(
+      mode,
       soft = ". The changes in the commits you move past stay staged",
       mixed = ". The changes in the commits you move past stay in your files but are unstaged",
       hard = ", and THROW AWAY the file changes in the commits you move past"
@@ -238,12 +300,27 @@ git.reset <- function(to, mode = c("soft", "mixed", "hard"), confirm = TRUE, rep
     if (mode == "hard" && dirty) ", along with your uncommitted edits"
   )
   details <- c(
-    if (nrow(lost)) paste0(short_id(lost$commit), " ", first_line(lost$message), ifelse(published, " (already on the remote)", "")),
-    if (any(published)) "The remote keeps the commits marked above, so you would have to force-push to make it match."
+    if (nrow(lost)) {
+      paste0(
+        short_id(lost$commit),
+        " ",
+        first_line(lost$message),
+        ifelse(published, " (already on the remote)", "")
+      )
+    },
+    if (any(published)) {
+      "The remote keeps the commits marked above, so you would have to force-push to make it match."
+    }
   )
-  confirm_action(what = what, details = details, level = if (mode == "hard") 2L else 1L, confirm = confirm)
+  confirm_action(
+    what = what,
+    details = details,
+    level = if (mode == "hard") 2L else 1L,
+    confirm = confirm
+  )
   tryCatch(
-    switch(mode,
+    switch(
+      mode,
       soft = gert::git_reset_soft(target, repo = root),
       mixed = gert::git_reset_mixed(target, repo = root),
       hard = gert::git_reset_hard(target, repo = root)
@@ -251,7 +328,9 @@ git.reset <- function(to, mode = c("soft", "mixed", "hard"), confirm = TRUE, rep
     error = function(e) explain_error(e, "move the branch")
   )
   cli::cli_alert_success("The branch is now at {.code {short_id(target)}}.")
-  cli::cli_alert_info("The commits you moved past are not deleted. {.code git.undo()} puts things back; {.code git.reflog()} lists them.")
+  cli::cli_alert_info(
+    "The commits you moved past are not deleted. {.code git.undo()} puts things back; {.code git.reflog()} lists them."
+  )
   invisible(TRUE)
 }
 
@@ -263,23 +342,35 @@ git.reflog <- function(n = 15, repo = ".") {
   if (nrow(e) == 0) {
     cli::cli_alert_info("No history of branch movements yet.")
     return(invisible(tibble::tibble(
-      step = integer(), commit = character(), when = as.POSIXct(character()),
-      action = character(), detail = character()
+      step = integer(),
+      commit = character(),
+      when = as.POSIXct(character()),
+      action = character(),
+      detail = character()
     )))
   }
   e <- e[rev(seq_len(nrow(e))), , drop = FALSE]
   e <- utils::head(e, n)
-  kinds <- vapply(seq_len(nrow(e)), function(i) step_kind(root, e$old[i], e$new[i], e$message[i]), character(1))
+  kinds <- vapply(
+    seq_len(nrow(e)),
+    function(i) step_kind(root, e$old[i], e$new[i], e$message[i]),
+    character(1)
+  )
   out <- tibble::tibble(
     step = seq_len(nrow(e)) - 1L,
     commit = e$new,
     when = e$time,
     action = unname(step_label(kinds)),
-    detail = gsub("([0-9a-f]{7})[0-9a-f]{33}", "\\1", sub("^[^:]*: ?", "", e$message))
+    detail = gsub(
+      "([0-9a-f]{7})[0-9a-f]{33}",
+      "\\1",
+      sub("^[^:]*: ?", "", e$message)
+    )
   )
   # A rebase writes a line per commit it replays; show the whole run once (the
   # newest line). `step` keeps the true HEAD@{n} number.
-  run_continues <- kinds == "rebase" & c(FALSE, utils::head(kinds == "rebase", -1))
+  run_continues <- kinds == "rebase" &
+    c(FALSE, utils::head(kinds == "rebase", -1))
   out <- out[!run_continues, , drop = FALSE]
   structure(out, class = c("easygit_reflog", class(out)))
 }
@@ -289,14 +380,19 @@ print.easygit_reflog <- function(x, ...) {
   cli::cat_line(cli::style_bold("Where your branch has been (newest first):"))
   for (i in seq_len(nrow(x))) {
     cli::cat_line(
-      format(paste0("HEAD@{", x$step[i], "}"), width = 9), " ",
-      cli::col_silver(short_id(x$commit[i])), " ",
-      format(fmt_ago(x$when[i]), width = 11), " ",
+      format(paste0("HEAD@{", x$step[i], "}"), width = 9),
+      " ",
+      cli::col_silver(short_id(x$commit[i])),
+      " ",
+      format(fmt_ago(x$when[i]), width = 11),
+      " ",
       x$action[i],
       if (nzchar(x$detail[i])) cli::col_silver(paste0(": ", x$detail[i]))
     )
   }
-  cli::cat_line(cli::col_silver("Move back to any of these with git.reset(\"HEAD@{n}\"). git.undo() steps back one."))
+  cli::cat_line(cli::col_silver(
+    "Move back to any of these with git.reset(\"HEAD@{n}\"). git.undo() steps back one."
+  ))
   invisible(x)
 }
 
@@ -307,7 +403,12 @@ print.easygit_reflog <- function(x, ...) {
 # libgit2 sometimes writes no message, so the message may be empty.
 reflog_entries <- function(root) {
   path <- file.path(git_dir(root), "logs", "HEAD")
-  empty <- tibble::tibble(old = character(), new = character(), time = as.POSIXct(character()), message = character())
+  empty <- tibble::tibble(
+    old = character(),
+    new = character(),
+    time = as.POSIXct(character()),
+    message = character()
+  )
   if (!file.exists(path)) {
     return(empty)
   }
@@ -318,8 +419,16 @@ reflog_entries <- function(root) {
   }
   parts <- strsplit(lines, "\t", fixed = TRUE)
   head <- vapply(parts, function(p) p[1], character(1))
-  msg <- vapply(parts, function(p) if (length(p) > 1) paste(p[-1], collapse = "\t") else "", character(1))
-  stamp <- suppressWarnings(as.numeric(sub("^.* ([0-9]+) [+-][0-9]{4}$", "\\1", head)))
+  msg <- vapply(
+    parts,
+    function(p) if (length(p) > 1) paste(p[-1], collapse = "\t") else "",
+    character(1)
+  )
+  stamp <- suppressWarnings(as.numeric(sub(
+    "^.* ([0-9]+) [+-][0-9]{4}$",
+    "\\1",
+    head
+  )))
   tibble::tibble(
     old = substr(head, 1, 40),
     new = substr(head, 42, 81),
@@ -330,32 +439,64 @@ reflog_entries <- function(root) {
 
 # What kind of step produced this reflog entry?
 step_kind <- function(root, old, new, message) {
-  if (startsWith(message, "checkout")) return("switch")
-  if (startsWith(message, "commit (initial)") || identical(old, strrep("0", 40))) return("initial")
-  if (startsWith(message, "commit (amend)")) return("amend")
-  if (startsWith(message, "commit (merge)")) return("merge")
-  if (startsWith(message, "commit")) return("commit")
-  if (startsWith(message, "rebase")) return("rebase")
-  if (startsWith(message, "reset")) return("reset")
-  if (startsWith(message, "revert")) return("revert")
-  if (startsWith(message, "cherry-pick")) return("cherry-pick")
+  if (startsWith(message, "checkout")) {
+    return("switch")
+  }
+  if (
+    startsWith(message, "commit (initial)") || identical(old, strrep("0", 40))
+  ) {
+    return("initial")
+  }
+  if (startsWith(message, "commit (amend)")) {
+    return("amend")
+  }
+  if (startsWith(message, "commit (merge)")) {
+    return("merge")
+  }
+  if (startsWith(message, "commit")) {
+    return("commit")
+  }
+  if (startsWith(message, "rebase")) {
+    return("rebase")
+  }
+  if (startsWith(message, "reset")) {
+    return("reset")
+  }
+  if (startsWith(message, "revert")) {
+    return("revert")
+  }
+  if (startsWith(message, "cherry-pick")) {
+    return("cherry-pick")
+  }
   # "merge ...", "pull ..." or no message at all (libgit2): decide from the shape
   forward <- isTRUE(tryCatch(
     gert::git_commit_descendant_of(ancestor = old, ref = new, repo = root),
     error = function(e) FALSE
   ))
-  if (forward) return("forward")
-  parents <- tryCatch(gert::git_commit_info(new, repo = root)$parents, error = function(e) character())
+  if (forward) {
+    return("forward")
+  }
+  parents <- tryCatch(
+    gert::git_commit_info(new, repo = root)$parents,
+    error = function(e) character()
+  )
   if (length(parents) > 1) "merge" else "rewrite"
 }
 
 step_label <- function(kind) {
   labels <- c(
-    commit = "saved a commit", amend = "amended a commit", merge = "merged two lines of work",
-    forward = "brought in new commits (fast-forward)", rebase = "replayed commits (rebase)",
-    rewrite = "replayed commits (rebase)", reset = "moved the branch (reset)",
-    revert = "reverted a commit", `cherry-pick` = "copied a commit", switch = "switched branches",
-    initial = "made the first commit", none = "did nothing"
+    commit = "saved a commit",
+    amend = "amended a commit",
+    merge = "merged two lines of work",
+    forward = "brought in new commits (fast-forward)",
+    rebase = "replayed commits (rebase)",
+    rewrite = "replayed commits (rebase)",
+    reset = "moved the branch (reset)",
+    revert = "reverted a commit",
+    `cherry-pick` = "copied a commit",
+    switch = "switched branches",
+    initial = "made the first commit",
+    none = "did nothing"
   )
   out <- labels[kind]
   out[is.na(out)] <- kind[is.na(out)]
@@ -378,16 +519,27 @@ undo_plan <- function(root) {
       start <- start - 1
     }
   }
-  list(kind = kind, to = e$old[start], from = e$new[i], message = e$message[i], time = e$time[start])
+  list(
+    kind = kind,
+    to = e$old[start],
+    from = e$new[i],
+    message = e$message[i],
+    time = e$time[start]
+  )
 }
 
 # Commits on the current branch that are not reachable from `id`.
 commits_after <- function(root, id, cap = 200L) {
-  mine <- tryCatch(gert::git_log(max = cap, repo = root), error = function(e) NULL)
+  mine <- tryCatch(gert::git_log(max = cap, repo = root), error = function(e) {
+    NULL
+  })
   if (is.null(mine)) {
     return(tibble::tibble(commit = character(), message = character()))
   }
-  keep <- tryCatch(gert::git_log(ref = id, max = cap * 2L, repo = root)$commit, error = function(e) character())
+  keep <- tryCatch(
+    gert::git_log(ref = id, max = cap * 2L, repo = root)$commit,
+    error = function(e) character()
+  )
   mine[!mine$commit %in% keep, , drop = FALSE]
 }
 
@@ -396,12 +548,16 @@ is_pushed <- function(root, info, id) {
   if (is.na(info$upstream)) {
     return(FALSE)
   }
-  up <- tryCatch(gert::git_commit_id(info$upstream, repo = root), error = function(e) NA_character_)
+  up <- tryCatch(
+    gert::git_commit_id(info$upstream, repo = root),
+    error = function(e) NA_character_
+  )
   if (is.na(up)) {
     return(FALSE)
   }
-  identical(up, id) || isTRUE(tryCatch(
-    gert::git_commit_descendant_of(ancestor = id, ref = up, repo = root),
-    error = function(e) FALSE
-  ))
+  identical(up, id) ||
+    isTRUE(tryCatch(
+      gert::git_commit_descendant_of(ancestor = id, ref = up, repo = root),
+      error = function(e) FALSE
+    ))
 }

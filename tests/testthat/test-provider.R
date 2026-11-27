@@ -9,7 +9,7 @@ test_that("remote addresses are parsed in every common shape", {
 
   p <- parse_remote_url("ssh://git@git.corp.com:2222/group/proj")
   expect_equal(c(p$host, p$path), c("git.corp.com", "group/proj"))
-  expect_true(is.na(p$port))  # an SSH port is not an API port
+  expect_true(is.na(p$port)) # an SSH port is not an API port
 
   p <- parse_remote_url("https://user@git.corp.com:8443/a/b/")
   expect_equal(c(p$host, p$port, p$path), c("git.corp.com", "8443", "a/b"))
@@ -32,11 +32,14 @@ test_that("unknown hosts are probed once and remembered", {
   withr::local_options(easygit.providers = NULL)
   rm(list = ls(.provider_cache), envir = .provider_cache)
   seen <- mock_api(list(
-    "GET /api/v4/version" = json(list(message = "401 Unauthorized"), status = 401)
+    "GET /api/v4/version" = json(
+      list(message = "401 Unauthorized"),
+      status = 401
+    )
   ))
   expect_equal(resolve_provider("internal-a.example.com"), "gitlab")
   expect_equal(resolve_provider("internal-a.example.com"), "gitlab")
-  expect_length(seen$log, 1)  # second answer came from the cache
+  expect_length(seen$log, 1) # second answer came from the cache
 
   mock_api(list(
     "GET /api/v4/version" = json(list(), status = 404),
@@ -78,8 +81,13 @@ test_that("provider_context() reads the project from the remote and explains pro
 
 test_that("a project can be named directly without cloning it", {
   withr::local_options(easygit.providers = c("git.corp.com" = "gitlab"))
-  testthat::local_mocked_bindings(auth_token = function(host) list(token = "t", source = "x"))
-  ctx <- provider_context(tempfile(), remote = "https://git.corp.com:8443/team/proj.git")
+  testthat::local_mocked_bindings(auth_token = function(host) {
+    list(token = "t", source = "x")
+  })
+  ctx <- provider_context(
+    tempfile(),
+    remote = "https://git.corp.com:8443/team/proj.git"
+  )
   expect_equal(ctx$authority, "git.corp.com:8443")
   expect_equal(ctx$api, "https://git.corp.com:8443/api/v4")
   expect_true(is.na(ctx$branch))
@@ -87,8 +95,16 @@ test_that("a project can be named directly without cloning it", {
 
 test_that("with remotes on several servers easygit asks once, then remembers", {
   repo <- local_repo()
-  quiet(git.remote_add("https://gitlab.example.com/team/proj.git", name = "origin", repo = repo))
-  quiet(git.remote_add("https://github.com/me/proj.git", name = "github", repo = repo))
+  quiet(git.remote_add(
+    "https://gitlab.example.com/team/proj.git",
+    name = "origin",
+    repo = repo
+  ))
+  quiet(git.remote_add(
+    "https://github.com/me/proj.git",
+    name = "github",
+    repo = repo
+  ))
   rm(list = ls(.remote_choice), envir = .remote_choice)
 
   # Unattended: fall back to the default remote and say so
@@ -104,14 +120,25 @@ test_that("with remotes on several servers easygit asks once, then remembers", {
   expect_equal(remote_source(repo)$host, "github.com")
 
   # An explicit `remote` always wins
-  expect_equal(remote_source(repo, remote = "origin")$host, "gitlab.example.com")
+  expect_equal(
+    remote_source(repo, remote = "origin")$host,
+    "gitlab.example.com"
+  )
   expect_error(remote_source(repo, remote = "nope"), "No remote called")
 })
 
 test_that("git.remote_use() sets the remote and rejects unknown names", {
   repo <- local_repo()
-  quiet(git.remote_add("https://gitlab.example.com/team/proj.git", name = "origin", repo = repo))
-  quiet(git.remote_add("https://github.com/me/proj.git", name = "github", repo = repo))
+  quiet(git.remote_add(
+    "https://gitlab.example.com/team/proj.git",
+    name = "origin",
+    repo = repo
+  ))
+  quiet(git.remote_add(
+    "https://github.com/me/proj.git",
+    name = "github",
+    repo = repo
+  ))
   rm(list = ls(.remote_choice), envir = .remote_choice)
   withr::local_options(easygit.interactive = FALSE)
 
@@ -119,7 +146,7 @@ test_that("git.remote_use() sets the remote and rejects unknown names", {
   expect_equal(remote_source(repo)$host, "github.com")
   expect_error(git.remote_use("nope", repo = repo), "No remote called")
 
-  local_answers("2")  # "origin", the GitLab one
+  local_answers("2") # "origin", the GitLab one
   quiet(git.remote_use(repo = repo))
   expect_equal(remote_source(repo)$host, "gitlab.example.com")
   expect_error(git.remote_use(repo = local_repo()), "no remotes")
@@ -138,7 +165,13 @@ test_that("choose_option() validates input and refuses unattended", {
 test_that("git.auth_remove() with no host chooses among signed-in servers", {
   removed <- NULL
   testthat::local_mocked_bindings(
-    auth_token = function(host) if (host %in% c("github.com", "gitlab.com")) list(token = "t", source = "Git credential manager") else NULL,
+    auth_token = function(host) {
+      if (host %in% c("github.com", "gitlab.com")) {
+        list(token = "t", source = "Git credential manager")
+      } else {
+        NULL
+      }
+    },
     remove_credential = function(host) {
       removed <<- host
       invisible(TRUE)
@@ -156,7 +189,9 @@ test_that("git.auth_remove() with no host chooses among signed-in servers", {
 test_that("api_call() turns HTTP failures into explanations", {
   repo <- local_provider_repo()
   ctx <- provider_context(repo)
-  mock_api(list("GET /x" = json(list(message = "401 Unauthorized"), status = 401)))
+  mock_api(list(
+    "GET /x" = json(list(message = "401 Unauthorized"), status = 401)
+  ))
   expect_error(api_call(ctx, "/x"), "git.auth")
   mock_api(list("GET /x" = json(list(message = "403 Forbidden"), status = 403)))
   expect_error(api_call(ctx, "/x"), "lacks permission")
@@ -186,7 +221,9 @@ test_that("api_list() pages through results up to n", {
   # The server holds 160 records, served 100 per page
   page <- function(req) {
     p <- as.integer(sub(".*page=([0-9]+).*", "\\1", req$url))
-    json(lapply(seq_len(if (p == 1) 100 else 60), function(i) list(id = (p - 1) * 100 + i)))
+    json(lapply(seq_len(if (p == 1) 100 else 60), function(i) {
+      list(id = (p - 1) * 100 + i)
+    }))
   }
   seen <- mock_api(list("GET /things" = page))
   items <- api_list(ctx, "/things", n = 150)
@@ -203,28 +240,72 @@ test_that("api_list() pages through results up to n", {
 
 test_that("status vocabularies are normalized across providers", {
   expect_equal(
-    norm_status("gitlab", c("success", "failed", "running", "created", "canceled", "skipped", "manual", "weird")),
-    c("success", "failed", "running", "pending", "canceled", "skipped", "manual", "other")
+    norm_status(
+      "gitlab",
+      c(
+        "success",
+        "failed",
+        "running",
+        "created",
+        "canceled",
+        "skipped",
+        "manual",
+        "weird"
+      )
+    ),
+    c(
+      "success",
+      "failed",
+      "running",
+      "pending",
+      "canceled",
+      "skipped",
+      "manual",
+      "other"
+    )
   )
   expect_equal(
-    norm_status("github", c("completed", "completed", "completed", "in_progress", "queued", "completed"),
-      c("success", "failure", "cancelled", NA, NA, "timed_out")),
+    norm_status(
+      "github",
+      c(
+        "completed",
+        "completed",
+        "completed",
+        "in_progress",
+        "queued",
+        "completed"
+      ),
+      c("success", "failure", "cancelled", NA, NA, "timed_out")
+    ),
     c("success", "failed", "canceled", "running", "pending", "failed")
   )
 })
 
 test_that("timestamps parse in the formats providers use", {
-  expect_equal(as_time("2026-11-20T10:00:00Z"), as.POSIXct("2026-11-20 10:00:00", tz = "UTC"))
-  expect_equal(as_time("2026-11-20T10:00:00.123Z"), as.POSIXct("2026-11-20 10:00:00", tz = "UTC"))
-  expect_equal(as_time("2026-11-20T11:00:00.000+01:00"), as.POSIXct("2026-11-20 10:00:00", tz = "UTC"))
+  expect_equal(
+    as_time("2026-11-20T10:00:00Z"),
+    as.POSIXct("2026-11-20 10:00:00", tz = "UTC")
+  )
+  expect_equal(
+    as_time("2026-11-20T10:00:00.123Z"),
+    as.POSIXct("2026-11-20 10:00:00", tz = "UTC")
+  )
+  expect_equal(
+    as_time("2026-11-20T11:00:00.000+01:00"),
+    as.POSIXct("2026-11-20 10:00:00", tz = "UTC")
+  )
   expect_true(is.na(as_time(NA_character_)))
 })
 
 test_that("git.project() and git.browse() work for GitLab and GitHub", {
   repo <- local_provider_repo()
-  mock_api(list("GET /projects/team%2Fsub%2Fproject" = json(list(
-    default_branch = "develop", visibility = "internal", web_url = "https://gitlab.example.com/team/sub/project"
-  ))))
+  mock_api(list(
+    "GET /projects/team%2Fsub%2Fproject" = json(list(
+      default_branch = "develop",
+      visibility = "internal",
+      web_url = "https://gitlab.example.com/team/sub/project"
+    ))
+  ))
   p <- git.project()
   expect_equal(p$default_branch, "develop")
   expect_equal(p$visibility, "internal")
@@ -233,17 +314,32 @@ test_that("git.project() and git.browse() work for GitLab and GitHub", {
   opened <- NULL
   testthat::local_mocked_bindings(browse_url = function(url) opened <<- url)
   quiet(git.browse("pipelines"))
-  expect_equal(opened, "https://gitlab.example.com/team/sub/project/-/pipelines")
+  expect_equal(
+    opened,
+    "https://gitlab.example.com/team/sub/project/-/pipelines"
+  )
   quiet(git.browse("mrs"))
-  expect_equal(opened, "https://gitlab.example.com/team/sub/project/-/merge_requests")
+  expect_equal(
+    opened,
+    "https://gitlab.example.com/team/sub/project/-/merge_requests"
+  )
   quiet(git.browse("branch"))
-  expect_equal(opened, "https://gitlab.example.com/team/sub/project/-/tree/main")
+  expect_equal(
+    opened,
+    "https://gitlab.example.com/team/sub/project/-/tree/main"
+  )
   quiet(git.browse())
   expect_equal(opened, "https://gitlab.example.com/team/sub/project")
 
   gh <- local_provider_repo("git@github.com:acme/widgets.git")
   withr::local_dir(gh)
-  mock_api(list("GET /repos/acme/widgets" = json(list(default_branch = "main", private = TRUE, html_url = "https://github.com/acme/widgets"))))
+  mock_api(list(
+    "GET /repos/acme/widgets" = json(list(
+      default_branch = "main",
+      private = TRUE,
+      html_url = "https://github.com/acme/widgets"
+    ))
+  ))
   p <- git.project()
   expect_equal(p$visibility, "private")
   quiet(git.browse("pipelines"))
@@ -287,10 +383,10 @@ test_that("a session setting overrides a saved one, and 'forget' removes both", 
   msgs <- all_messages(git.provider("a.example.edu", "forget"))
   expect_match(msgs, "forgotten")
   expect_equal(resolve_provider("a.example.edu", probe = FALSE), "other")
-  expect_equal(resolve_provider("b.example.edu", probe = FALSE), "gitlab")  # others untouched
+  expect_equal(resolve_provider("b.example.edu", probe = FALSE), "gitlab") # others untouched
 
   quiet(git.provider("b.example.edu", "forget"))
-  expect_false(file.exists(registry_file()))  # nothing left, so the file goes too
+  expect_false(file.exists(registry_file())) # nothing left, so the file goes too
 })
 
 test_that("a damaged registry file is ignored, not fatal", {
@@ -308,7 +404,8 @@ test_that("a server that answers only its sign-in page is still recognized as Gi
   mock_api(list(
     "GET /api/v4/version" = text_response("<html>Login via campus SSO</html>"),
     "GET /users/sign_in" = httr2::response(
-      status_code = 200, headers = list(`Content-Type` = "text/html"),
+      status_code = 200,
+      headers = list(`Content-Type` = "text/html"),
       body = charToRaw("<html><title>Sign in &middot; GitLab</title></html>")
     )
   ))
@@ -317,7 +414,9 @@ test_that("a server that answers only its sign-in page is still recognized as Gi
   # A generic corporate login page that never mentions GitLab is not enough
   mock_api(list(
     "GET /api/v4/version" = text_response("<html>Login</html>"),
-    "GET /users/sign_in" = text_response("<html>Welcome to Example University</html>"),
+    "GET /users/sign_in" = text_response(
+      "<html>Welcome to Example University</html>"
+    ),
     "GET /api/v3/" = json(list(), status = 404)
   ))
   expect_equal(resolve_provider("plain.example.edu"), "other")
@@ -328,7 +427,7 @@ test_that("when a person is present and the server is unknown, easygit asks", {
   httr2::local_mocked_responses(function(req) stop("offline"))
   withr::local_options(easygit.interactive = TRUE)
 
-  local_answers("1")  # GitLab
+  local_answers("1") # GitLab
   msgs <- all_messages(res <- resolve_or_ask("offline.example.edu"))
   expect_equal(res, "gitlab")
   expect_match(msgs, "Saved in")
@@ -336,15 +435,15 @@ test_that("when a person is present and the server is unknown, easygit asks", {
   local_answers(NA_character_)
   expect_equal(resolve_or_ask("offline.example.edu"), "gitlab")
 
-  local_answers("2")  # GitHub Enterprise
+  local_answers("2") # GitHub Enterprise
   quiet(res <- resolve_or_ask("ghe-offline.example.edu"))
   expect_equal(res, "github")
 
-  local_answers("3")  # something else: nothing is saved
+  local_answers("3") # something else: nothing is saved
   expect_equal(quiet(resolve_or_ask("mystery.example.edu")), "other")
   expect_equal(resolve_provider("mystery.example.edu", probe = FALSE), "other")
 
-  local_answers("")   # cancelled
+  local_answers("") # cancelled
   expect_error(quiet(resolve_or_ask("cancel.example.edu")), "Canceled")
 })
 
@@ -355,7 +454,9 @@ test_that("unattended, an unknown server is reported rather than guessed", {
   expect_equal(resolve_or_ask("offline.example.edu"), "other")
 
   repo <- local_provider_repo("https://offline.example.edu/team/proj.git")
-  err <- tryCatch(provider_context(repo), error = function(e) conditionMessage(e))
+  err <- tryCatch(provider_context(repo), error = function(e) {
+    conditionMessage(e)
+  })
   expect_match(err, "VPN")
   expect_match(err, "git.provider")
 })
@@ -370,5 +471,8 @@ test_that("an internal GitLab with an unrelated name works end to end once recog
   expect_equal(ctx$api, "https://cphgit.example.edu/api/v4")
   expect_equal(ctx$project_id, "team%2Fsub%2Fproject")
   expect_equal(ctx$web, "https://cphgit.example.edu/team/sub/project")
-  expect_match(token_page("cphgit.example.edu", "gitlab"), "^https://cphgit.example.edu/-/user_settings/personal_access_tokens")
+  expect_match(
+    token_page("cphgit.example.edu", "gitlab"),
+    "^https://cphgit.example.edu/-/user_settings/personal_access_tokens"
+  )
 })

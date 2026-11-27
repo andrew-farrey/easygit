@@ -32,7 +32,12 @@ token_env_var_name <- function(host, provider) {
   if (host == "gitlab.com") {
     return("GITLAB_PAT")
   }
-  prefix <- switch(provider, github = "GITHUB_PAT", gitlab = "GITLAB_PAT", "GIT_PAT")
+  prefix <- switch(
+    provider,
+    github = "GITHUB_PAT",
+    gitlab = "GITLAB_PAT",
+    "GIT_PAT"
+  )
   paste0(prefix, "_", host_slug(host))
 }
 
@@ -57,8 +62,14 @@ renviron_has <- function(var) {
 # A project-level .Renviron that R reads instead of the user-level one.
 renviron_shadowed_by <- function() {
   project <- file.path(getwd(), ".Renviron")
-  if (!nzchar(Sys.getenv("R_ENVIRON_USER", "")) && file.exists(project) &&
-      !identical(normalizePath(project, winslash = "/"), normalizePath(renviron_path(), winslash = "/", mustWork = FALSE))) {
+  if (
+    !nzchar(Sys.getenv("R_ENVIRON_USER", "")) &&
+      file.exists(project) &&
+      !identical(
+        normalizePath(project, winslash = "/"),
+        normalizePath(renviron_path(), winslash = "/", mustWork = FALSE)
+      )
+  ) {
     project
   } else {
     NULL
@@ -79,17 +90,24 @@ renviron_set <- function(var, value, host = NULL) {
     if (length(hit) > 1) lines <- lines[-hit[-1]]
   } else {
     note <- paste0(
-      "# easygit: sign-in token", if (!is.null(host)) paste0(" for ", host), ", added ", format(Sys.Date()),
+      "# easygit: sign-in token",
+      if (!is.null(host)) paste0(" for ", host),
+      ", added ",
+      format(Sys.Date()),
       ". Permanent until you change or delete the line below."
     )
-    if (length(lines) && nzchar(lines[length(lines)])) lines <- c(lines, "")
+    if (length(lines) && nzchar(lines[length(lines)])) {
+      lines <- c(lines, "")
+    }
     lines <- c(lines, note, entry)
   }
 
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   writeLines(lines, path)
   # Others on a shared server should not be able to read it
-  if (.Platform$OS.type == "unix") Sys.chmod(path, "600")
+  if (.Platform$OS.type == "unix") {
+    Sys.chmod(path, "600")
+  }
   length(hit) > 0
 }
 
@@ -103,7 +121,9 @@ renviron_unset <- function(var) {
   }
   drop <- hit
   above <- hit - 1L
-  note <- above[above >= 1L & grepl("^# easygit: sign-in token", lines[pmax(above, 1L)])]
+  note <- above[
+    above >= 1L & grepl("^# easygit: sign-in token", lines[pmax(above, 1L)])
+  ]
   drop <- c(drop, note)
   writeLines(lines[-drop], renviron_path())
   TRUE
@@ -116,19 +136,27 @@ renviron_save <- function(var, token, host, also_git_store = FALSE) {
   do.call(Sys.setenv, stats::setNames(list(token), var))
   path <- renviron_path()
   cli::cli_alert_success(
-    if (replaced) "Replaced {.field {var}} in {.file {path}}." else "Saved {.field {var}} in {.file {path}}."
+    if (replaced) {
+      "Replaced {.field {var}} in {.file {path}}."
+    } else {
+      "Saved {.field {var}} in {.file {path}}."
+    }
   )
   cli::cli_bullets(c(
     "i" = "It {.strong stays there} and loads in every R session you start, until you overwrite it or delete the line. {.code git.auth_remove(\"{host}\")} deletes it for you.",
     "i" = "It works in this session now. No restart needed.",
     "!" = "{.file .Renviron} is a plain text file. Anyone who can read your files can read the token, so keep it out of shared folders and backups.",
     if (!also_git_store) {
-      c("i" = "This covers the CI and merge request commands. {.code git.push()} and {.code git.pull()} over HTTPS need the token in Git's credential store too: run {.code git.auth(\"{host}\", keep = \"both\")}, or use SSH.")
+      c(
+        "i" = "This covers the CI and merge request commands. {.code git.push()} and {.code git.pull()} over HTTPS need the token in Git's credential store too: run {.code git.auth(\"{host}\", keep = \"both\")}, or use SSH."
+      )
     }
   ))
   shadow <- renviron_shadowed_by()
   if (!is.null(shadow)) {
-    cli::cli_alert_warning("This folder has its own {.file {shadow}}, which R reads {.emph instead} of the file above. Sessions started from here will not see the token.")
+    cli::cli_alert_warning(
+      "This folder has its own {.file {shadow}}, which R reads {.emph instead} of the file above. Sessions started from here will not see the token."
+    )
   }
   invisible(replaced)
 }

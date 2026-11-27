@@ -36,7 +36,9 @@ local_answers <- function(..., env = parent.frame()) {
     read_answer = function(prompt) {
       answer <- queue[1]
       queue <<- queue[-1]
-      if (is.na(answer)) stop("easygit asked a question the test did not expect: ", prompt)
+      if (is.na(answer)) {
+        stop("easygit asked a question the test did not expect: ", prompt)
+      }
       answer
     },
     .env = env
@@ -72,5 +74,10 @@ local_diverged <- function(conflict = FALSE, env = parent.frame()) {
 head_id <- function(repo) gert::git_commit_id("HEAD", repo = repo)
 
 n_parents <- function(repo, ref = "HEAD") {
-  length(gert::git_commit_info(gert::git_commit_id(ref, repo = repo), repo = repo)$parents)
+  length(
+    gert::git_commit_info(
+      gert::git_commit_id(ref, repo = repo),
+      repo = repo
+    )$parents
+  )
 }

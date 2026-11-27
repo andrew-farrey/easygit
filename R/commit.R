@@ -41,10 +41,20 @@
 #' writeLines("x <- 1", file.path(repo, "analysis.R"))
 #' git.commit("Add analysis script", repo = repo)
 #' git.history(repo = repo)
-git.commit <- function(message, files = NULL, all = FALSE, allow_risky = FALSE,
-                       repo = ".") {
-  if (missing(message) || !is.character(message) || length(message) != 1 ||
-      is.na(message) || !nzchar(trimws(message))) {
+git.commit <- function(
+  message,
+  files = NULL,
+  all = FALSE,
+  allow_risky = FALSE,
+  repo = "."
+) {
+  if (
+    missing(message) ||
+      !is.character(message) ||
+      length(message) != 1 ||
+      is.na(message) ||
+      !nzchar(trimws(message))
+  ) {
     cli::cli_abort(c(
       "A commit needs a message that says what you changed.",
       "i" = "Try {.code git.commit(\"Updated analysis\")}."
@@ -60,14 +70,19 @@ git.commit <- function(message, files = NULL, all = FALSE, allow_risky = FALSE,
   if (keep_staged_only) {
     all_pending <- full_status(root)
     skipped <- setdiff(all_pending$file[!all_pending$staged], staged_now$file)
-    edited_since <- intersect(all_pending$file[!all_pending$staged], staged_now$file)
+    edited_since <- intersect(
+      all_pending$file[!all_pending$staged],
+      staged_now$file
+    )
   } else {
     stage_files(root, files, allow_risky = allow_risky)
   }
 
   staged <- gert::git_status(staged = TRUE, repo = root)
   if (nrow(staged) == 0) {
-    cli::cli_alert_info("Nothing to commit. Your working folder matches the last commit.")
+    cli::cli_alert_info(
+      "Nothing to commit. Your working folder matches the last commit."
+    )
     return(invisible(NULL))
   }
 
@@ -92,14 +107,22 @@ git.commit <- function(message, files = NULL, all = FALSE, allow_risky = FALSE,
   info <- repo_info(root)
   remotes <- gert::git_remote_list(repo = root)
   if (nrow(remotes) == 0) {
-    cli::cli_alert_info("This repository has no remote yet, so it only exists on this computer.")
+    cli::cli_alert_info(
+      "This repository has no remote yet, so it only exists on this computer."
+    )
   } else {
     cli::cli_alert_info(
       "Saved locally only. Nothing has been sent to the remote yet. Run {.code git.push()} to share it."
     )
   }
   invisible(structure(
-    list(id = id, message = message, files = staged$file, repo = root, branch = info$branch),
+    list(
+      id = id,
+      message = message,
+      files = staged$file,
+      repo = root,
+      branch = info$branch
+    ),
     class = "easygit_commit"
   ))
 }
@@ -115,11 +138,23 @@ print.easygit_commit <- function(x, ...) {
 
 #' @rdname git.commit
 #' @export
-git.commit_push <- function(message, files = NULL, all = FALSE,
-                            allow_risky = FALSE, remote = NULL,
-                            if_behind = c("ask", "merge", "rebase", "stop"), repo = ".") {
+git.commit_push <- function(
+  message,
+  files = NULL,
+  all = FALSE,
+  allow_risky = FALSE,
+  remote = NULL,
+  if_behind = c("ask", "merge", "rebase", "stop"),
+  repo = "."
+) {
   if_behind <- rlang::arg_match(if_behind)
-  res <- git.commit(message, files = files, all = all, allow_risky = allow_risky, repo = repo)
+  res <- git.commit(
+    message,
+    files = files,
+    all = all,
+    allow_risky = allow_risky,
+    repo = repo
+  )
   tryCatch(
     git.push(remote = remote, if_behind = if_behind, repo = repo),
     error = function(e) {
@@ -138,7 +173,9 @@ git.add <- function(files = NULL, allow_risky = FALSE, repo = ".") {
   root <- repo_root(repo)
   staged <- stage_files(root, files, allow_risky = allow_risky)
   if (length(staged)) {
-    cli::cli_alert_success("Staged {length(staged)} file{?s} for the next commit.")
+    cli::cli_alert_success(
+      "Staged {length(staged)} file{?s} for the next commit."
+    )
   }
   invisible(staged)
 }
@@ -148,7 +185,11 @@ git.add <- function(files = NULL, allow_risky = FALSE, repo = ".") {
 git.unstage <- function(files = NULL, repo = ".") {
   root <- repo_root(repo)
   st <- gert::git_status(staged = TRUE, repo = root)
-  targets <- if (is.null(files)) st$file else intersect(rel_to_root(files, root), st$file)
+  targets <- if (is.null(files)) {
+    st$file
+  } else {
+    intersect(rel_to_root(files, root), st$file)
+  }
   if (length(targets) == 0) {
     cli::cli_alert_info("Nothing staged to unstage.")
     return(invisible(character()))
@@ -158,13 +199,19 @@ git.unstage <- function(files = NULL, repo = ".") {
   } else {
     git_cli(c("reset", "-q", "--", targets), root)
   }
-  cli::cli_alert_success("Unstaged {length(targets)} file{?s}. Your edits are untouched.")
+  cli::cli_alert_success(
+    "Unstaged {length(targets)} file{?s}. Your edits are untouched."
+  )
   invisible(targets)
 }
 
 # Stage files, protecting secrets. Returns the files that were staged.
-stage_files <- function(root, files = NULL, allow_risky = FALSE,
-                        call = rlang::caller_env()) {
+stage_files <- function(
+  root,
+  files = NULL,
+  allow_risky = FALSE,
+  call = rlang::caller_env()
+) {
   st <- full_status(root)
   pending <- st[!st$staged, , drop = FALSE]
   # Git reports a brand-new folder as one entry ("config/"). Look inside it so
@@ -180,12 +227,20 @@ stage_files <- function(root, files = NULL, allow_risky = FALSE,
       pending$file[pending$file == f | startsWith(pending$file, paste0(f, "/"))]
     })))
     targets <- as.character(targets)
-    unmatched <- rel[!vapply(rel, function(f) {
-      f <- sub("/+$", "", f)
-      any(pending$file == f | startsWith(pending$file, paste0(f, "/")))
-    }, logical(1))]
+    unmatched <- rel[
+      !vapply(
+        rel,
+        function(f) {
+          f <- sub("/+$", "", f)
+          any(pending$file == f | startsWith(pending$file, paste0(f, "/")))
+        },
+        logical(1)
+      )
+    ]
     if (length(unmatched)) {
-      cli::cli_warn("Nothing to stage for: {.file {unmatched}} (unchanged, ignored, or not found).")
+      cli::cli_warn(
+        "Nothing to stage for: {.file {unmatched}} (unchanged, ignored, or not found)."
+      )
     }
   } else {
     targets <- unique(pending$file)
@@ -217,8 +272,12 @@ stage_files <- function(root, files = NULL, allow_risky = FALSE,
   }
   deleted <- targets[targets %in% pending$file[pending$status == "deleted"]]
   present <- setdiff(targets, deleted)
-  if (length(present)) gert::git_add(present, repo = root)
-  if (length(deleted)) gert::git_rm(deleted, repo = root)
+  if (length(present)) {
+    gert::git_add(present, repo = root)
+  }
+  if (length(deleted)) {
+    gert::git_rm(deleted, repo = root)
+  }
   invisible(targets)
 }
 
@@ -230,15 +289,23 @@ expand_untracked_dirs <- function(root, pending) {
     return(pending)
   }
   inside <- unlist(lapply(pending$file[is_dir], function(d) {
-    inner <- list.files(file.path(root, d), recursive = TRUE, all.files = TRUE, no.. = TRUE)
+    inner <- list.files(
+      file.path(root, d),
+      recursive = TRUE,
+      all.files = TRUE,
+      no.. = TRUE
+    )
     paste0(d, inner)
   }))
   inside <- as.character(inside)
   if (length(inside)) {
     inside <- inside[!gert::git_ignore_path_is_ignored(inside, repo = root)]
   }
-  expanded <- tibble::tibble(file = inside, status = rep("new", length(inside)),
-                             staged = rep(FALSE, length(inside)))
+  expanded <- tibble::tibble(
+    file = inside,
+    status = rep("new", length(inside)),
+    staged = rep(FALSE, length(inside))
+  )
   rbind(tibble::as_tibble(pending[!is_dir, , drop = FALSE]), expanded)
 }
 
@@ -246,13 +313,22 @@ expand_untracked_dirs <- function(root, pending) {
 rel_to_root <- function(paths, root) {
   root <- normalizePath(root, winslash = "/", mustWork = FALSE)
   root <- sub("/+$", "", root)
-  vapply(paths, function(p) {
-    if (file.exists(file.path(root, p)) || !file.exists(p)) {
-      return(sub("^\\./", "", p))
-    }
-    full <- normalizePath(p, winslash = "/", mustWork = FALSE)
-    if (startsWith(full, paste0(root, "/"))) substring(full, nchar(root) + 2L) else p
-  }, character(1), USE.NAMES = FALSE)
+  vapply(
+    paths,
+    function(p) {
+      if (file.exists(file.path(root, p)) || !file.exists(p)) {
+        return(sub("^\\./", "", p))
+      }
+      full <- normalizePath(p, winslash = "/", mustWork = FALSE)
+      if (startsWith(full, paste0(root, "/"))) {
+        substring(full, nchar(root) + 2L)
+      } else {
+        p
+      }
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
 }
 
 check_identity <- function(root, call = rlang::caller_env()) {
@@ -290,7 +366,11 @@ git.discard <- function(files = NULL, confirm = TRUE, repo = ".") {
   root <- repo_root(repo)
   st <- gert::git_status(repo = root)
   tracked <- unique(st$file[st$status != "new"])
-  targets <- if (is.null(files)) tracked else intersect(rel_to_root(files, root), tracked)
+  targets <- if (is.null(files)) {
+    tracked
+  } else {
+    intersect(rel_to_root(files, root), tracked)
+  }
   if (length(targets) == 0) {
     cli::cli_alert_info("No tracked changes to discard.")
     return(invisible(character()))
@@ -305,7 +385,11 @@ git.discard <- function(files = NULL, confirm = TRUE, repo = ".") {
   if (length(staged_targets) && !is.na(repo_info(root)$commit)) {
     git_cli(c("reset", "-q", "--", staged_targets), root)
   }
-  for (f in targets) gert::git_restore(f, ref = "HEAD", repo = root)
-  cli::cli_alert_success("Restored {length(targets)} file{?s} to the last commit.")
+  for (f in targets) {
+    gert::git_restore(f, ref = "HEAD", repo = root)
+  }
+  cli::cli_alert_success(
+    "Restored {length(targets)} file{?s} to the last commit."
+  )
   invisible(targets)
 }

@@ -1,9 +1,23 @@
 test_that("risky_files flags likely secrets but not ordinary files", {
   risky <- c(
-    ".Renviron", ".env", ".env.local", "id_rsa", "keys/server.pem",
-    "my_token.txt", ".RData", ".Rhistory", "config/credentials.json", ".httr-oauth"
+    ".Renviron",
+    ".env",
+    ".env.local",
+    "id_rsa",
+    "keys/server.pem",
+    "my_token.txt",
+    ".RData",
+    ".Rhistory",
+    "config/credentials.json",
+    ".httr-oauth"
   )
-  ok <- c("analysis.R", "README.md", "data/cohort.csv", "R/utils.R", "environment.yml")
+  ok <- c(
+    "analysis.R",
+    "README.md",
+    "data/cohort.csv",
+    "R/utils.R",
+    "environment.yml"
+  )
   expect_setequal(risky_files(c(risky, ok)), risky)
   expect_length(risky_files(character()), 0)
 })
@@ -45,12 +59,18 @@ test_that("fmt_ago gives friendly relative times", {
   expect_equal(fmt_ago(now - 300, now), "5 min ago")
   expect_equal(fmt_ago(now - 3 * 3600, now), "3 hr ago")
   expect_equal(fmt_ago(now - 2 * 86400, now), "2 days ago")
-  expect_equal(fmt_ago(as.POSIXct("2020-01-02 00:00:00", tz = "UTC"), now), "2020-01-02")
+  expect_equal(
+    fmt_ago(as.POSIXct("2020-01-02 00:00:00", tz = "UTC"), now),
+    "2020-01-02"
+  )
 })
 
 test_that("explain_error adds a next step that fits the failure", {
   expect_error(
-    explain_error(simpleError("remote: Invalid username or password (401)"), "push"),
+    explain_error(
+      simpleError("remote: Invalid username or password (401)"),
+      "push"
+    ),
     "sign-in problem"
   )
   expect_error(
@@ -73,6 +93,12 @@ test_that("repo_root explains how to start a repository", {
 
 test_that("git_cli reports failures readably", {
   repo <- local_repo()
-  expect_error(git_cli(c("definitely-not-a-command"), repo), "Git reported a problem")
-  expect_equal(git_cli(c("definitely-not-a-command"), repo, ok_fail = TRUE)$status != 0, TRUE)
+  expect_error(
+    git_cli(c("definitely-not-a-command"), repo),
+    "Git reported a problem"
+  )
+  expect_equal(
+    git_cli(c("definitely-not-a-command"), repo, ok_fail = TRUE)$status != 0,
+    TRUE
+  )
 })

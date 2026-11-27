@@ -25,12 +25,17 @@
 #' # The tibble is handy for summaries
 #' d <- git.diff(repo = repo)
 #' sum(d$additions)
-git.diff <- function(file = NULL, what = c("all", "unstaged", "staged"), repo = ".") {
+git.diff <- function(
+  file = NULL,
+  what = c("all", "unstaged", "staged"),
+  repo = "."
+) {
   what <- rlang::arg_match(what)
   root <- repo_root(repo)
 
   head_exists <- !is.na(repo_info(root)$commit)
-  base <- switch(what,
+  base <- switch(
+    what,
     all = if (head_exists) "HEAD" else NULL,
     unstaged = NULL,
     staged = "--cached"
@@ -65,7 +70,9 @@ git.diff <- function(file = NULL, what = c("all", "unstaged", "staged"), repo = 
 print.easygit_diff <- function(x, ...) {
   patch <- attr(x, "patch")
   if (nrow(x) == 0) {
-    cli::cat_line(cli::format_inline("{cli::symbol$tick} No differences ({attr(x, 'what')})."))
+    cli::cat_line(cli::format_inline(
+      "{cli::symbol$tick} No differences ({attr(x, 'what')})."
+    ))
     return(invisible(x))
   }
   n <- nrow(x)
@@ -76,19 +83,28 @@ print.easygit_diff <- function(x, ...) {
   ))
   cli::cat_line()
   lines <- strsplit(patch, "\n", fixed = TRUE)[[1]]
-  coloured <- vapply(lines, function(l) {
-    if (startsWith(l, "+++") || startsWith(l, "---") || startsWith(l, "diff --git")) {
-      cli::style_bold(l)
-    } else if (startsWith(l, "@@")) {
-      cli::col_cyan(l)
-    } else if (startsWith(l, "+")) {
-      cli::col_green(l)
-    } else if (startsWith(l, "-")) {
-      cli::col_red(l)
-    } else {
-      l
-    }
-  }, character(1), USE.NAMES = FALSE)
+  coloured <- vapply(
+    lines,
+    function(l) {
+      if (
+        startsWith(l, "+++") ||
+          startsWith(l, "---") ||
+          startsWith(l, "diff --git")
+      ) {
+        cli::style_bold(l)
+      } else if (startsWith(l, "@@")) {
+        cli::col_cyan(l)
+      } else if (startsWith(l, "+")) {
+        cli::col_green(l)
+      } else if (startsWith(l, "-")) {
+        cli::col_red(l)
+      } else {
+        l
+      }
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
   cli::cat_line(coloured)
   invisible(x)
 }

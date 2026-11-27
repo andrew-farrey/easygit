@@ -142,7 +142,10 @@ test_that("git.remote() and git.remote_add() manage remotes", {
   r <- git.remote(repo = repo)
   expect_equal(r$name, "origin")
   expect_equal(r$url, "https://example.com/a/b.git")
-  expect_error(git.remote_add("https://example.com/c.git", repo = repo), "already exists")
+  expect_error(
+    git.remote_add("https://example.com/c.git", repo = repo),
+    "already exists"
+  )
   expect_error(git.remote_add("", name = "up", repo = repo), "web address")
 })
 

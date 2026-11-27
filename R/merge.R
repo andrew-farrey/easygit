@@ -53,13 +53,22 @@
 #' git.commit("Add an idea", repo = repo)
 #' git.switch("main", repo = repo)
 #' git.merge("feature", repo = repo)
-git.merge <- function(branch, squash = FALSE, ff = c("auto", "only", "never"), repo = ".") {
+git.merge <- function(
+  branch,
+  squash = FALSE,
+  ff = c("auto", "only", "never"),
+  repo = "."
+) {
   ff <- rlang::arg_match(ff)
   root <- repo_root(repo)
   info <- repo_info(root)
-  if (missing(branch)) branch <- NULL
+  if (missing(branch)) {
+    branch <- NULL
+  }
   if (!is.character(branch) || length(branch) != 1 || !nzchar(branch)) {
-    cli::cli_abort("Say which branch to merge, e.g. {.code git.merge(\"feature\")}.")
+    cli::cli_abort(
+      "Say which branch to merge, e.g. {.code git.merge(\"feature\")}."
+    )
   }
   if (identical(branch, info$branch)) {
     cli::cli_abort("You can't merge a branch into itself.")
@@ -75,7 +84,9 @@ git.merge <- function(branch, squash = FALSE, ff = c("auto", "only", "never"), r
     error = function(e) explain_error(e, paste0("look up branch ", branch))
   )
   if ("up_to_date" %in% analysis) {
-    cli::cli_alert_success("Already up to date. {.field {branch}} has nothing new for {.field {info$branch}}.")
+    cli::cli_alert_success(
+      "Already up to date. {.field {branch}} has nothing new for {.field {info$branch}}."
+    )
     return(invisible(TRUE))
   }
   can_fast_forward <- "fastforward" %in% analysis
@@ -86,14 +97,26 @@ git.merge <- function(branch, squash = FALSE, ff = c("auto", "only", "never"), r
       "i" = "Or replay your commits on top of it first: {.code git.rebase(\"{branch}\")}."
     ))
   }
-  incoming <- tryCatch(gert::git_log(ref = branch, max = 50, repo = root), error = function(e) NULL)
+  incoming <- tryCatch(
+    gert::git_log(ref = branch, max = 50, repo = root),
+    error = function(e) NULL
+  )
   if (!is.null(incoming)) {
     mine <- gert::git_log(max = 500, repo = root)$commit
     new <- incoming[!incoming$commit %in% mine, , drop = FALSE]
     n_new <- nrow(new)
-    kind <- if (can_fast_forward && ff != "never") "a simple fast-forward" else "a merge commit"
-    cli::cli_alert_info("Merging {.field {branch}} into {.field {info$branch}}: {n_new} new commit{?s}, as {kind}.")
-    cli::cat_bullet(paste(short_id(new$commit), first_line(new$message))[seq_len(min(n_new, 10L))])
+    kind <- if (can_fast_forward && ff != "never") {
+      "a simple fast-forward"
+    } else {
+      "a merge commit"
+    }
+    cli::cli_alert_info(
+      "Merging {.field {branch}} into {.field {info$branch}}: {n_new} new commit{?s}, as {kind}."
+    )
+    cli::cat_bullet(paste(
+      short_id(new$commit),
+      first_line(new$message)
+    )[seq_len(min(n_new, 10L))])
   }
 
   if (ff == "never" && can_fast_forward && !squash) {
@@ -112,10 +135,16 @@ git.merge <- function(branch, squash = FALSE, ff = c("auto", "only", "never"), r
     return(invisible(FALSE))
   }
   if (squash) {
-    cli::cli_alert_success("Squashed {.field {branch}} into your working folder. Review it, then run {.code git.commit()}.")
+    cli::cli_alert_success(
+      "Squashed {.field {branch}} into your working folder. Review it, then run {.code git.commit()}."
+    )
   } else {
-    cli::cli_alert_success("Merged {.field {branch}} into {.field {info$branch}}.")
-    cli::cli_alert_info("This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}.")
+    cli::cli_alert_success(
+      "Merged {.field {branch}} into {.field {info$branch}}."
+    )
+    cli::cli_alert_info(
+      "This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}."
+    )
   }
   invisible(TRUE)
 }
@@ -138,7 +167,9 @@ git.merge_abort <- function(confirm = TRUE, repo = ".") {
     gert::git_merge_abort(repo = root),
     error = function(e) explain_error(e, "abort the merge")
   )
-  cli::cli_alert_success("Merge abandoned. Your branch is back to how it was before.")
+  cli::cli_alert_success(
+    "Merge abandoned. Your branch is back to how it was before."
+  )
   invisible(TRUE)
 }
 
@@ -177,7 +208,13 @@ git.rebase <- function(onto = NULL, confirm = TRUE, repo = ".") {
 # backs out and leaves the branch exactly as it was. When that happens we hand
 # over to the git program, which stops at the conflict and lets the person fix
 # it, then git.continue() or git.abort().
-rebase_onto <- function(root, info, target, confirm = TRUE, call = rlang::caller_env()) {
+rebase_onto <- function(
+  root,
+  info,
+  target,
+  confirm = TRUE,
+  call = rlang::caller_env()
+) {
   plan <- tryCatch(
     gert::git_rebase_list(upstream = target, repo = root),
     error = function(e) explain_error(e, paste0("plan a rebase onto ", target))
@@ -187,17 +224,31 @@ rebase_onto <- function(root, info, target, confirm = TRUE, call = rlang::caller
     error = function(e) explain_error(e, paste0("look up ", target))
   )
   already_on_top <- identical(target_id, info$commit) ||
-    isTRUE(gert::git_commit_descendant_of(ancestor = target_id, ref = "HEAD", repo = root))
+    isTRUE(gert::git_commit_descendant_of(
+      ancestor = target_id,
+      ref = "HEAD",
+      repo = root
+    ))
   if (nrow(plan) == 0 || already_on_top) {
-    cli::cli_alert_success("Nothing to rebase: your commits already sit on top of {.field {target}}.")
+    cli::cli_alert_success(
+      "Nothing to rebase: your commits already sit on top of {.field {target}}."
+    )
     return(list(status = "nothing", replayed = 0L))
   }
   ab <- ahead_behind(root)
-  shared <- !is.na(info$upstream) && !is.na(ab[["ahead"]]) && ab[["ahead"]] < nrow(plan)
+  shared <- !is.na(info$upstream) &&
+    !is.na(ab[["ahead"]]) &&
+    ab[["ahead"]] < nrow(plan)
   what <- paste0(
-    "rewrite ", nrow(plan), " of your commit", if (nrow(plan) != 1) "s",
-    " so they sit on top of ", target,
-    if (shared) ". Some of them are already on the remote, so you would need a force push afterwards"
+    "rewrite ",
+    nrow(plan),
+    " of your commit",
+    if (nrow(plan) != 1) "s",
+    " so they sit on top of ",
+    target,
+    if (shared) {
+      ". Some of them are already on the remote, so you would need a force push afterwards"
+    }
   )
   confirm_action(
     what = what,
@@ -206,29 +257,53 @@ rebase_onto <- function(root, info, target, confirm = TRUE, call = rlang::caller
     confirm = confirm,
     call = call
   )
-  res <- tryCatch(gert::git_rebase_commit(upstream = target, repo = root), error = function(e) e)
+  res <- tryCatch(
+    gert::git_rebase_commit(upstream = target, repo = root),
+    error = function(e) e
+  )
   if (inherits(res, "error")) {
-    unchanged <- identical(tryCatch(gert::git_commit_id("HEAD", repo = root), error = function(e) NA), info$commit)
-    if (unchanged && grepl("conflict", conditionMessage(res), ignore.case = TRUE)) {
+    unchanged <- identical(
+      tryCatch(gert::git_commit_id("HEAD", repo = root), error = function(e) {
+        NA
+      }),
+      info$commit
+    )
+    if (
+      unchanged && grepl("conflict", conditionMessage(res), ignore.case = TRUE)
+    ) {
       return(rebase_with_conflicts(root, target, call))
     }
-    cli::cli_abort(c(
-      "The rebase stopped: {conditionMessage(res)}",
-      "i" = if (unchanged) "Nothing was changed." else "Check {.code git.status()}. You can go back with {.code git.undo()}."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "The rebase stopped: {conditionMessage(res)}",
+        "i" = if (unchanged) {
+          "Nothing was changed."
+        } else {
+          "Check {.code git.status()}. You can go back with {.code git.undo()}."
+        }
+      ),
+      call = call
+    )
   }
-  cli::cli_alert_success("Replayed {nrow(plan)} commit{?s} onto {.field {target}}.")
+  cli::cli_alert_success(
+    "Replayed {nrow(plan)} commit{?s} onto {.field {target}}."
+  )
   list(status = "done", replayed = nrow(plan))
 }
 
 rebase_with_conflicts <- function(root, target, call = rlang::caller_env()) {
-  cli::cli_alert_warning("Your commits and the new ones on {.field {target}} change some of the same lines.")
+  cli::cli_alert_warning(
+    "Your commits and the new ones on {.field {target}} change some of the same lines."
+  )
   if (!git_available()) {
-    cli::cli_abort(c(
-      "easygit cannot replay them automatically, and stepping through the conflicts needs the {.code git} program, which was not found.",
-      "i" = "Nothing was changed.",
-      "i" = "Combine them with a merge instead: {.code git.merge(\"{target}\")} (or {.code git.pull(merge = TRUE)})."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "easygit cannot replay them automatically, and stepping through the conflicts needs the {.code git} program, which was not found.",
+        "i" = "Nothing was changed.",
+        "i" = "Combine them with a merge instead: {.code git.merge(\"{target}\")} (or {.code git.pull(merge = TRUE)})."
+      ),
+      call = call
+    )
   }
   res <- git_cli(c("rebase", target), root, ok_fail = TRUE)
   conflicts <- conflict_table(root)
@@ -238,10 +313,14 @@ rebase_with_conflicts <- function(root, target, call = rlang::caller_env()) {
   }
   if (res$status != 0) {
     err <- trimws(res$stderr)
-    cli::cli_abort(c(
-      "The rebase stopped.", "x" = "{err}",
-      "i" = "Check {.code git.status()}. Run {.code git.abort()} to go back to how things were."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "The rebase stopped.",
+        "x" = "{err}",
+        "i" = "Check {.code git.status()}. Run {.code git.abort()} to go back to how things were."
+      ),
+      call = call
+    )
   }
   cli::cli_alert_success("Replayed your commits onto {.field {target}}.")
   list(status = "done", replayed = NA_integer_)
@@ -252,16 +331,22 @@ rebase_with_conflicts <- function(root, target, call = rlang::caller_env()) {
 check_nothing_pending <- function(root, what, call = rlang::caller_env()) {
   op <- operation_in_progress(root)
   if (!is.na(op)) {
-    cli::cli_abort(c(
-      "A {op} is already in progress, so a new {what} cannot start.",
-      "i" = "Fix any conflicts, then run {.code git.continue()}. Or go back with {.code git.abort()}."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "A {op} is already in progress, so a new {what} cannot start.",
+        "i" = "Fix any conflicts, then run {.code git.continue()}. Or go back with {.code git.abort()}."
+      ),
+      call = call
+    )
   }
   if (has_tracked_changes(root)) {
-    cli::cli_abort(c(
-      "You have uncommitted changes.",
-      "i" = "Save them with {.code git.commit()} or set them aside with {.code git.stash()} first."
-    ), call = call)
+    cli::cli_abort(
+      c(
+        "You have uncommitted changes.",
+        "i" = "Save them with {.code git.commit()} or set them aside with {.code git.stash()} first."
+      ),
+      call = call
+    )
   }
   invisible(TRUE)
 }

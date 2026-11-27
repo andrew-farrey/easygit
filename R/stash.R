@@ -34,10 +34,16 @@ git.stash <- function(message = "", untracked = FALSE, repo = ".") {
   }
   check_identity(root)
   tryCatch(
-    gert::git_stash_save(message = message, include_untracked = untracked, repo = root),
+    gert::git_stash_save(
+      message = message,
+      include_untracked = untracked,
+      repo = root
+    ),
     error = function(e) explain_error(e, "stash your changes")
   )
-  cli::cli_alert_success("Shelved your changes. Your folder now matches the last commit.")
+  cli::cli_alert_success(
+    "Shelved your changes. Your folder now matches the last commit."
+  )
   cli::cli_alert_info("Bring them back with {.code git.stash_pop()}.")
   invisible(TRUE)
 }
