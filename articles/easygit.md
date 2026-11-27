@@ -155,7 +155,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpI5Yhvh/easygit-sandbox-1daa16c74027
+#> Repository: /tmp/RtmpPananr/easygit-sandbox-1d9a7341ed57
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -169,7 +169,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpI5Yhvh/easygit-sandbox-1daa16c74027
+#> Repository: /tmp/RtmpPananr/easygit-sandbox-1d9a7341ed57
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -227,7 +227,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed ca6395a on your computer: Add analysis script (2 files)
+#> ✔ Committed 96b7797 on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -237,7 +237,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpI5Yhvh/easygit-sandbox-1daa16c74027
+#> Repository: /tmp/RtmpPananr/easygit-sandbox-1d9a7341ed57
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -250,7 +250,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • ca6395a Add analysis script
+#> • 96b7797 Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -261,8 +261,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> ca6395a  just now      Easy Git          Add analysis script
-#> 50b6d48  just now      Easy Git          Start the practice project
+#> 96b7797  just now      Easy Git          Add analysis script
+#> aa9b85c  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -311,7 +311,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 2aaca7b on your computer: Add more (1 file)
+#> ✔ Committed f1db09f on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
