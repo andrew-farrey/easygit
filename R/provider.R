@@ -702,7 +702,9 @@ status_symbol <- function(status) {
 #' specific part of it.
 #'
 #' @param what Which page: `"repo"`, `"pipelines"` (CI), `"mrs"` (merge /
-#'   pull requests) or `"branch"` (the branch you are on).
+#'   pull requests), `"issues"`, `"commits"` (the history of the branch you are
+#'   on, with each commit's changes one click away), `"tags"` or `"branch"`
+#'   (the files on the branch you are on).
 #' @param repo Path to the repository.
 #' @param remote Remote name or address. Defaults to the branch's remote.
 #'
@@ -715,7 +717,7 @@ status_symbol <- function(status) {
 #' git.browse("pipelines")
 #' }
 git.browse <- function(
-  what = c("repo", "pipelines", "mrs", "branch"),
+  what = c("repo", "pipelines", "mrs", "issues", "commits", "tags", "branch"),
   repo = ".",
   remote = NULL
 ) {
@@ -734,6 +736,13 @@ git.browse <- function(
     repo = base,
     pipelines = paste0(base, if (gitlab) "/-/pipelines" else "/actions"),
     mrs = paste0(base, if (gitlab) "/-/merge_requests" else "/pulls"),
+    issues = paste0(base, if (gitlab) "/-/issues" else "/issues"),
+    commits = paste0(
+      base,
+      if (gitlab) "/-/commits/" else "/commits/",
+      if (is.na(src$branch)) "" else src$branch
+    ),
+    tags = paste0(base, if (gitlab) "/-/tags" else "/tags"),
     branch = if (is.na(src$branch)) {
       base
     } else {
@@ -749,7 +758,8 @@ git.browse <- function(
 #'
 #' @inheritParams git.browse
 #'
-#' @return A one-row tibble: `provider`, `host`, `project`, `default_branch`,
+#' @return A one-row tibble: `provider`, `host`, `project`, `role` (`"ours"`,
+#'   `"theirs"` or `"fork"`), `can_push`, `fork_of`, `default_branch`,
 #'   `visibility`, `url`, plus the provider's full record in `raw`.
 #' @family provider
 #' @export
@@ -761,10 +771,14 @@ git.project <- function(repo = ".", remote = NULL) {
   ctx <- provider_context(repo, remote)
   endpoint <- if (ctx$provider == "github") "/repos/" else "/projects/"
   rec <- api_call(ctx, paste0(endpoint, ctx$project_id))
+  rl <- project_role(rec, ctx$provider)
   tibble::tibble(
     provider = ctx$provider,
     host = ctx$host,
     project = ctx$path,
+    role = rl$role,
+    can_push = rl$can_push,
+    fork_of = rl$fork_of,
     default_branch = pick(rec, "default_branch", .default = NA_character_),
     visibility = if (ctx$provider == "github") {
       if (isTRUE(pick(rec, "private"))) "private" else "public"

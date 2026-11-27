@@ -80,6 +80,7 @@ git.ci.cancel()
 \seealso{
 Other CI/CD:
 \code{\link{git.ci}},
+\code{\link[=git.issue]{git.issue()}},
 \code{\link[=git.mr]{git.mr()}}
 }
 \concept{CI/CD}

@@ -1,0 +1,145 @@
+---
+title: "GitHub and GitLab side by side"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GitHub and GitLab side by side}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+easygit gives GitHub and GitLab (including a company or university GitLab) one
+vocabulary. You type the same command; easygit looks at the project's remote,
+works out which server it is, and speaks that server's language for you. This
+guide lists the places where the two differ, so the differences are never a
+surprise.
+
+## The same idea, two names
+
+| Idea | GitHub calls it | GitLab calls it | easygit command |
+|---|---|---|---|
+| A project on the server | repository | project | `git.project_new()`, `git.repo_new()` |
+| Who owns it | user or organization | user or group (groups nest: `lab/team`) | `group =` |
+| Ask for a branch to be merged | pull request | merge request | `git.mr()`, `git.pr()` |
+| Automated builds | Actions workflow runs | pipelines | `git.ci.*()` |
+| Where the build is described | `.github/workflows/*.yml` | `.gitlab-ci.yml` | (your files) |
+| Tracked tasks | issues | issues | `git.issue()` |
+| Copy someone's project | fork | fork | `git.project_fork()` |
+| Marking a version | tag (and releases) | tag (and releases) | `git.tag()` |
+
+`git.pr()`, `git.pr_new()`, `git.pr_merge()`, `git.pr_close()` and
+`git.pr_checkout()` are the same commands as the `git.mr*()` ones, for people
+who think in GitHub terms. `git.repo_new()`, `git.repo_list()`, `git.repo_fork()`
+and `git.repo_delete()` are the same as the `git.project_*()` ones.
+
+## One command per task
+
+Every row below works on both servers. Nothing in this table needs you to say
+which server you mean: easygit reads it from the project's remote.
+
+| You want to... | Run |
+|---|---|
+| Sign in | `git.auth("github.com")`, `git.auth("git.mycompany.com")` |
+| See how this repository is set up | `git.sitrep()` |
+| Create a project, connect it, push | `git.project_new("name", group = "lab", host = "git.mycompany.com", push = TRUE)` |
+| Download a project | `git.clone("lab/name", host = "git.mycompany.com")` |
+| Copy someone's project, keep it current | `git.project_fork("lab/name", host = ...)`, then `git.fork_sync()` |
+| Find projects | `git.project_list(search = "analysis")` |
+| Is my branch green? | `git.ci.status()`, `git.ci.errors()`, `git.ci.logs()` |
+| Ask for a merge | `git.mr_new("Add trend figure")` |
+| Review someone's request locally | `git.mr_checkout(12)` |
+| Merge or close a request | `git.mr_merge(12)`, `git.mr_close(12)` |
+| Track a task | `git.issue_new("Fix axis")`, `git.issue()`, `git.issue_close(7)` |
+| Open the web page | `git.browse()`, `git.browse("issues")` |
+
+The commands return tibbles, so they pipe:
+
+```{r pipe}
+git.mr() |> dplyr::filter(draft) |> dplyr::pull(title)
+git.ci.history(n = 30) |> dplyr::count(status)
+git.project_list(host = "github.com") |> dplyr::filter(visibility == "public")
+```
+
+## Where they genuinely differ
+
+### Visibility
+
+Both have **private** (only people you invite) and **public** (anyone).
+**Internal**, meaning "anyone with an account on this server", exists on every
+GitLab server. On GitHub it exists only for organizations on GitHub Enterprise.
+`git.project_new(visibility = "internal")` on a personal GitHub account stops
+and says so.
+
+### Groups, subgroups and organizations
+
+GitLab projects live in a *namespace*: your user, a group, or a subgroup of a
+group, written `lab/team`. GitHub has users and organizations, one level deep.
+`group = "lab/team"` is looked up as a GitLab group path; on GitHub give just
+the organization's name.
+
+### Tokens
+
+| | GitHub | GitLab |
+|---|---|---|
+| Needed permissions | `repo` (and `workflow`, `read:org`) | `api` |
+| To delete projects | also `delete_repo` | `api` (and being an owner) |
+| Environment variable easygit reads | `GITHUB_PAT` for github.com | `GITLAB_PAT` for gitlab.com, `GITLAB_PAT_<HOST>` for any other GitLab |
+| Where you make one | `https://github.com/settings/tokens` | your server's *Preferences > Access tokens* |
+
+`git.auth()` walks you through making each, checks the permissions afterwards,
+and tells you what is missing. A GitHub token may also need *SSO
+authorization* for your organization; the error message says when that is the
+problem.
+
+### Merge requests and pull requests
+
+* **Drafts.** GitLab marks a draft by a `Draft:` prefix in the title; GitHub
+  has a draft flag. `git.mr_new(draft = TRUE)` does the right thing on each.
+* **Merged vs closed.** GitLab lists *merged* requests directly. GitHub treats
+  a merged pull request as a closed one that has a merge date, so easygit pages
+  through the closed list to find the merged ones.
+* **Downloading one.** GitHub keeps request code under `refs/pull/<n>/head`;
+  GitLab under `refs/merge-requests/<n>/head`. `git.mr_checkout(n)` fetches the
+  right one and names the branch `pr-<n>` or `mr-<n>`.
+
+### Issues
+
+GitHub counts pull requests as a kind of issue; `git.issue()` filters them out
+so you get issues only. GitLab keeps them apart.
+
+### Deleting a project
+
+GitHub deletes immediately. A GitLab server may keep a deleted project for a
+grace period first, depending on its settings. Either way
+`git.project_delete()` asks twice and makes you type the project's name.
+
+### Forks
+
+On both, a fork is your own copy that remembers where it came from.
+`git.sitrep()` reports it (`role` is `"fork"`, `fork_of` names the original) and
+`git.fork_sync()` keeps it current. GitHub creates forks in the background, so
+a fork can take a few seconds to appear.
+
+### Continuous integration
+
+`git.ci.status()` and friends return the same columns for both. Provider
+details that have no equivalent (for example GitLab's pipeline `source`, or a
+GitHub run's `event`) stay available in each row's `raw` column.
+
+## What neither side can do from R
+
+easygit works through each server's public interface and a personal access
+token, so a few things stay in the web page by design:
+
+* creating an account, or a token (servers do not allow either from another
+  token), which is why `git.auth()` opens the right page and guides you;
+* approving a request someone else made, protecting branches, and other
+  settings that need administrator rights;
+* renaming or deleting a *branch on the server*, and changing a project's
+  default branch (do these in the project's settings).
+
+`vignette("happy-git-coverage")` lists these and other known limitations in
+full.

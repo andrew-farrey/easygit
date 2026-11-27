@@ -9,7 +9,11 @@
 #' @param branch For `git.init()`: name of the first branch (default
 #'   `"main"`). For `git.clone()`: which branch to check out (`NULL` for the
 #'   remote's default).
-#' @param url Web address or SSH address of the repository to download.
+#' @param url Web address or SSH address of the repository to download, or just
+#'   `"owner/name"` (GitHub) or `"group/name"` (GitLab), completed using `host`.
+#' @param host Server for an `"owner/name"` shorthand, for example
+#'   `"github.com"` or `"git.mycompany.com"`. If you are signed in to only one
+#'   server, that one is used.
 #'
 #' @return The path to the repository, invisibly.
 #' @family setup
@@ -33,6 +37,12 @@ git.init <- function(path = ".", branch = "main") {
     cli::cli_alert_info("{.path {path}} is already a Git repository.")
     return(invisible(path))
   }
+  if (!is.null(found)) {
+    cli::cli_alert_warning(
+      "{.path {path}} is inside another Git repository ({.path {found}}). Nesting repositories causes confusing behaviour: the outer one will not track this folder's files."
+    )
+  }
+  warn_synced_folder(path)
   gert::git_init(path)
   root <- normalizePath(path, winslash = "/")
   if (git_available() && !is.null(branch)) {
@@ -45,14 +55,14 @@ git.init <- function(path = ".", branch = "main") {
   cli::cli_alert_success("Started a new Git repository in {.path {root}}")
   cli::cli_bullets(c(
     "i" = "Next: add some files, then run {.code git.commit(\"First commit\")}.",
-    "i" = "To put it on GitHub or GitLab later, use {.code git.remote_add(\"<url>\")} and {.code git.push()}."
+    "i" = "To put it on GitHub or GitLab, run {.code git.project_new(push = TRUE)}, or connect an existing project with {.code git.remote_add(\"<url>\")}."
   ))
   invisible(path)
 }
 
 #' @rdname git.init
 #' @export
-git.clone <- function(url, path = NULL, branch = NULL) {
+git.clone <- function(url, path = NULL, branch = NULL, host = NULL) {
   if (missing(url)) {
     url <- NULL
   }
@@ -61,9 +71,11 @@ git.clone <- function(url, path = NULL, branch = NULL) {
       "{.arg url} must be the address of the repository, e.g. {.val https://github.com/user/repo.git}."
     )
   }
+  url <- expand_shorthand(url, host)
   if (is.null(path)) {
     path <- sub("\\.git$", "", basename(sub("/+$", "", url)))
   }
+  warn_synced_folder(dirname(path))
   if (
     dir.exists(path) &&
       length(list.files(path, all.files = TRUE, no.. = TRUE)) > 0
@@ -198,4 +210,34 @@ git.sandbox <- function(remote = FALSE) {
     )
   }
   root
+}
+
+# "owner/name" (no scheme, not an existing local folder) becomes a full address
+# on `host`, or on the one server the person is signed in to.
+expand_shorthand <- function(url, host = NULL, call = rlang::caller_env()) {
+  not_shorthand <- grepl("://|@|^[A-Za-z]:|^[./~]", url) ||
+    dir.exists(url) ||
+    !grepl("^[^/ ]+(/[^/ ]+)+$", url)
+  if (not_shorthand) {
+    return(url)
+  }
+  host <- clean_host(
+    host %||% pick_auth_host(only_signed_in = TRUE, call = call)
+  )
+  paste0("https://", host, "/", sub("[.]git$", "", url), ".git")
+}
+
+# Cloud-synced folders (OneDrive, Dropbox, ...) fight with Git's own files.
+warn_synced_folder <- function(path) {
+  full <- normalizePath(path, winslash = "/", mustWork = FALSE)
+  synced <- "OneDrive|Dropbox|Google Drive|GoogleDrive|iCloud|Box Sync"
+  if (grepl(synced, full, ignore.case = TRUE)) {
+    cli::cli_alert_warning(paste(
+      "{.path {full}} looks like a cloud-synced folder.",
+      "Syncing tools and Git both rewrite the files inside {.file .git},",
+      "which can corrupt a repository. Keep repositories in a plain folder,",
+      "and let GitHub or GitLab be the backup."
+    ))
+  }
+  invisible()
 }

@@ -134,6 +134,7 @@ git.mr_merge(12, squash = TRUE)
 \seealso{
 Other CI/CD:
 \code{\link{git.ci}},
-\code{\link[=git.ci.run]{git.ci.run()}}
+\code{\link[=git.ci.run]{git.ci.run()}},
+\code{\link[=git.issue]{git.issue()}}
 }
 \concept{CI/CD}

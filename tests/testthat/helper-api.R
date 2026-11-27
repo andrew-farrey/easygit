@@ -193,3 +193,48 @@ token_after_first_ask <- function(source = "Git credential manager") {
 
 # Collapse the line wrapping cli adds, so a long message can be matched as one phrase
 flat <- function(x) gsub("[[:space:]]+", " ", x)
+
+# Pretend to be signed in to every server, with no project to talk about.
+local_signed_in <- function(token = "glpat-fake-token", env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    auth_token = function(host) list(token = token, source = "test"),
+    .env = env
+  )
+}
+
+# An empty bare repository to stand in for a freshly created server project.
+local_bare_remote <- function(env = parent.frame()) {
+  path <- tempfile("easygit-newproject-")
+  gert::git_init(path, bare = TRUE)
+  withr::defer(unlink(path, recursive = TRUE, force = TRUE), envir = env)
+  gsub("\\", "/", path, fixed = TRUE)
+}
+
+gl_new_project <- function(
+  path = "team/analysis",
+  clone = "https://gitlab.example.com/team/analysis.git",
+  visibility = "private"
+) {
+  list(
+    id = 42,
+    path_with_namespace = path,
+    web_url = paste0("https://gitlab.example.com/", path),
+    http_url_to_repo = clone,
+    visibility = visibility,
+    default_branch = NULL
+  )
+}
+
+gh_new_repo <- function(
+  full_name = "me/analysis",
+  clone = "https://github.com/me/analysis.git",
+  private = TRUE
+) {
+  list(
+    full_name = full_name,
+    html_url = paste0("https://github.com/", full_name),
+    clone_url = clone,
+    private = private,
+    default_branch = "main"
+  )
+}

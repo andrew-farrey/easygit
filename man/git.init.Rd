@@ -7,7 +7,7 @@
 \usage{
 git.init(path = ".", branch = "main")
 
-git.clone(url, path = NULL, branch = NULL)
+git.clone(url, path = NULL, branch = NULL, host = NULL)
 }
 \arguments{
 \item{path}{For \code{git.init()}: the folder to start tracking (created if
@@ -18,7 +18,12 @@ repository's name in the current folder.}
 \code{"main"}). For \code{git.clone()}: which branch to check out (\code{NULL} for the
 remote's default).}
 
-\item{url}{Web address or SSH address of the repository to download.}
+\item{url}{Web address or SSH address of the repository to download, or just
+\code{"owner/name"} (GitHub) or \code{"group/name"} (GitLab), completed using \code{host}.}
+
+\item{host}{Server for an \code{"owner/name"} shorthand, for example
+\code{"github.com"} or \code{"git.mycompany.com"}. If you are signed in to only one
+server, that one is used.}
 }
 \value{
 The path to the repository, invisibly.
@@ -37,6 +42,7 @@ git.status(repo = dir)
 \seealso{
 Other setup:
 \code{\link[=git.identity]{git.identity()}},
+\code{\link[=git.ignore]{git.ignore()}},
 \code{\link[=git.sandbox]{git.sandbox()}}
 }
 \concept{setup}

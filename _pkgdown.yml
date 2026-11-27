@@ -20,6 +20,8 @@ articles:
       - easygit
       - collaboration
       - undo
+      - github-gitlab
+      - happy-git-coverage
       - authentication
       - gitlab-ci
       - safety
@@ -38,6 +40,9 @@ reference:
     desc: Commit snapshots, choose files, set work aside, undo edits.
     contents:
       - git.commit
+      - git.amend
+      - git.tag
+      - git.ignore
       - git.discard
       - git.stash
   - title: Share and collaborate
@@ -45,6 +50,8 @@ reference:
     contents:
       - git.push
       - git.remote
+      - git.remote_rename
+      - git.fork_sync
   - title: Branches
     desc: Work on ideas separately, then combine them.
     contents:
@@ -67,9 +74,12 @@ reference:
       - git.ci
       - git.ci.run
       - git.mr
+      - git.issue
   - title: The server side of a project
     contents:
       - git.project
+      - git.project_new
+      - git.sitrep
       - git.browse
       - git.remote_use
       - git.provider

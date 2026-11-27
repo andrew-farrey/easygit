@@ -5,14 +5,16 @@
 \title{Open the project in your web browser}
 \usage{
 git.browse(
-  what = c("repo", "pipelines", "mrs", "branch"),
+  what = c("repo", "pipelines", "mrs", "issues", "commits", "tags", "branch"),
   repo = ".",
   remote = NULL
 )
 }
 \arguments{
 \item{what}{Which page: \code{"repo"}, \code{"pipelines"} (CI), \code{"mrs"} (merge /
-pull requests) or \code{"branch"} (the branch you are on).}
+pull requests), \code{"issues"}, \code{"commits"} (the history of the branch you are
+on, with each commit's changes one click away), \code{"tags"} or \code{"branch"}
+(the files on the branch you are on).}
 
 \item{repo}{Path to the repository.}
 
@@ -34,6 +36,8 @@ git.browse("pipelines")
 \seealso{
 Other provider:
 \code{\link[=git.project]{git.project()}},
-\code{\link[=git.remote_use]{git.remote_use()}}
+\code{\link[=git.project_new]{git.project_new()}},
+\code{\link[=git.remote_use]{git.remote_use()}},
+\code{\link[=git.sitrep]{git.sitrep()}}
 }
 \concept{provider}

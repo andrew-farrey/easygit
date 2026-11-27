@@ -33,6 +33,8 @@ git.remote(repo = repo)
 }
 \seealso{
 Other collaboration:
-\code{\link[=git.push]{git.push()}}
+\code{\link[=git.fork_sync]{git.fork_sync()}},
+\code{\link[=git.push]{git.push()}},
+\code{\link[=git.remote_rename]{git.remote_rename()}}
 }
 \concept{collaboration}

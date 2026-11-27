@@ -41,6 +41,9 @@
 #'   moved on, combine them with a merge commit.
 #' @param rebase For `git.pull()`: when your branch and the remote have both
 #'   moved on, replay your unpushed commits on top of the remote's instead.
+#' @param stash For `git.pull()`: if you have uncommitted edits, set them aside
+#'   first, pull, then put them back (see [git.stash()]). If they clash with the
+#'   new commits, easygit tells you and keeps them safe on the stash shelf.
 #' @param if_behind For `git.push()`: what to do when the remote has commits
 #'   you do not have. `"ask"` (the default) shows both sides and asks;
 #'   `"merge"` and `"rebase"` combine them without asking (a rebase still
@@ -90,7 +93,9 @@ git.push <- function(
   }
   target <- remote %||% default_remote(info, remotes)
 
-  has_upstream <- !is.na(info$upstream)
+  # Pushing to a remote other than the branch's own (say, a second server) is
+  # a first-time publish there, whatever the branch follows elsewhere.
+  has_upstream <- !is.na(info$upstream) && identical(info$remote, target)
   if (has_upstream) {
     fetch_quietly(root, target)
     ab <- ahead_behind(root)
@@ -175,7 +180,7 @@ git.push <- function(
       force = force,
       verbose = FALSE,
       repo = root,
-      set_upstream = if (has_upstream) NULL else TRUE
+      set_upstream = if (has_upstream) NULL else is.na(info$upstream)
     ),
     error = function(e) explain_error(e, "push to the remote")
   )
@@ -223,6 +228,7 @@ git.pull <- function(
   rebase = FALSE,
   remote = NULL,
   confirm = TRUE,
+  stash = FALSE,
   repo = "."
 ) {
   if (isTRUE(merge) && isTRUE(rebase)) {
@@ -263,10 +269,17 @@ git.pull <- function(
   }
 
   if (has_tracked_changes(root)) {
-    cli::cli_abort(c(
-      "You have uncommitted changes, and {behind} new commit{?s} {?is/are} waiting on the remote.",
-      "i" = "Save yours first with {.code git.commit()}, or set them aside with {.code git.stash()}, then pull again."
-    ))
+    if (!isTRUE(stash)) {
+      cli::cli_abort(c(
+        "You have uncommitted changes, and {behind} new commit{?s} {?is/are} waiting on the remote.",
+        "i" = "Save yours first with {.code git.commit()}, or set them aside with {.code git.stash()}, then pull again.",
+        "i" = "Or let easygit do the shelving for you: {.code git.pull(stash = TRUE)}."
+      ))
+    }
+    check_identity(root)
+    gert::git_stash_save(message = "easygit: before pull", repo = root)
+    cli::cli_alert_info("Set your uncommitted edits aside while pulling.")
+    on.exit(restore_stash(root), add = TRUE)
   }
 
   if (ahead > 0 && !merge && !rebase) {
@@ -510,4 +523,26 @@ git.remote_add <- function(url, name = "origin", repo = ".") {
   gert::git_remote_add(url = url, name = name, repo = root)
   cli::cli_alert_success("Added remote {.field {name}}: {.url {url}}")
   invisible(name)
+}
+
+# Bring back edits that git.pull(stash = TRUE) shelved, unless the pull itself
+# stopped half way (then they stay safely on the shelf).
+restore_stash <- function(root) {
+  if (!is.na(operation_in_progress(root))) {
+    cli::cli_alert_info(
+      "Your shelved edits are safe. Once the {operation_in_progress(root)} is finished, bring them back with {.code git.stash_pop()}."
+    )
+    return(invisible(FALSE))
+  }
+  # The git program keeps the shelf entry when popping it conflicts; libgit2
+  # may not.
+  res <- git_cli(c("stash", "pop"), root, ok_fail = TRUE)
+  if (res$status != 0 || nrow(conflict_table(root)) > 0) {
+    cli::cli_alert_warning(
+      "Your shelved edits clash with the new commits. They are still on the shelf ({.code git.stash_list()}); sort out the conflicts shown by {.code git.status()}."
+    )
+    return(invisible(FALSE))
+  }
+  cli::cli_alert_success("Put your uncommitted edits back.")
+  invisible(TRUE)
 }

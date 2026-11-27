@@ -117,6 +117,7 @@ git.ci.status(remote = "https://git.mycompany.com/team/project")
 \seealso{
 Other CI/CD:
 \code{\link[=git.ci.run]{git.ci.run()}},
+\code{\link[=git.issue]{git.issue()}},
 \code{\link[=git.mr]{git.mr()}}
 }
 \concept{CI/CD}

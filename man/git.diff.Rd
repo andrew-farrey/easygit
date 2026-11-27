@@ -4,7 +4,13 @@
 \alias{git.diff}
 \title{See exactly what changed in your files}
 \usage{
-git.diff(file = NULL, what = c("all", "unstaged", "staged"), repo = ".")
+git.diff(
+  file = NULL,
+  what = c("all", "unstaged", "staged"),
+  from = NULL,
+  to = NULL,
+  repo = "."
+)
 }
 \arguments{
 \item{file}{Optional file(s) to limit the comparison to.}
@@ -12,6 +18,10 @@ git.diff(file = NULL, what = c("all", "unstaged", "staged"), repo = ".")
 \item{what}{Which changes to show: \code{"all"} (everything since the last
 commit, the default), \code{"unstaged"} (not yet staged), or \code{"staged"} (queued
 for the next commit).}
+
+\item{from, to}{Compare two points in history instead: \code{git.diff(from = "HEAD~3")} shows what changed since three commits ago, and \code{git.diff(from = "v1.0", to = "v2.0")} what changed between two tags. Each can be a
+commit id, a branch or tag name, or \code{"HEAD~n"}. Leave \code{to} out to compare
+with your working folder. \code{what} is ignored when \code{from} is given.}
 
 \item{repo}{Path to the repository.}
 }

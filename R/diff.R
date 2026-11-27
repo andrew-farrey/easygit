@@ -5,6 +5,11 @@
 #' discarded your work.
 #'
 #' @param file Optional file(s) to limit the comparison to.
+#' @param from,to Compare two points in history instead: `git.diff(from =
+#'   "HEAD~3")` shows what changed since three commits ago, and `git.diff(from
+#'   = "v1.0", to = "v2.0")` what changed between two tags. Each can be a
+#'   commit id, a branch or tag name, or `"HEAD~n"`. Leave `to` out to compare
+#'   with your working folder. `what` is ignored when `from` is given.
 #' @param what Which changes to show: `"all"` (everything since the last
 #'   commit, the default), `"unstaged"` (not yet staged), or `"staged"` (queued
 #'   for the next commit).
@@ -28,10 +33,15 @@
 git.diff <- function(
   file = NULL,
   what = c("all", "unstaged", "staged"),
+  from = NULL,
+  to = NULL,
   repo = "."
 ) {
   what <- rlang::arg_match(what)
   root <- repo_root(repo)
+  if (!is.null(from)) {
+    return(diff_between(root, file, from, to))
+  }
 
   head_exists <- !is.na(repo_info(root)$commit)
   base <- switch(
@@ -107,4 +117,41 @@ print.easygit_diff <- function(x, ...) {
   )
   cli::cat_line(coloured)
   invisible(x)
+}
+
+# Differences between two commits (or one commit and the working folder).
+diff_between <- function(root, file, from, to) {
+  refs <- c(from, to)
+  for (r in refs) {
+    ok <- tryCatch(gert::git_commit_id(r, repo = root), error = function(e) {
+      NULL
+    })
+    if (is.null(ok)) {
+      cli::cli_abort(c(
+        "{.val {r}} is not a commit easygit can find.",
+        "i" = "Use an id from {.code git.history()}, a branch or tag name, or {.val HEAD~2}."
+      ))
+    }
+  }
+  paths <- if (length(file)) c("--", file) else character()
+  patch <- git_cli(c("diff", "--no-color", refs, paths), root)$stdout
+  numstat <- git_cli(c("diff", "--numstat", refs, paths), root)$stdout
+  rows <- strsplit(trimws(numstat), "\n", fixed = TRUE)[[1]]
+  rows <- rows[nzchar(rows)]
+  parts <- strsplit(rows, "\t", fixed = TRUE)
+  num <- function(v) suppressWarnings(as.integer(v))
+  out <- tibble::tibble(
+    file = vapply(parts, function(p) p[3], character(1)),
+    additions = vapply(parts, function(p) num(p[1]), integer(1)),
+    deletions = vapply(parts, function(p) num(p[2]), integer(1))
+  )
+  structure(
+    out,
+    class = c("easygit_diff", class(out)),
+    patch = patch,
+    what = paste0(
+      from,
+      if (!is.null(to)) paste0(" to ", to) else " to your working folder"
+    )
+  )
 }

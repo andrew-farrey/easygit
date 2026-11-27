@@ -2,6 +2,29 @@
 
 First development release.
 
+* **Projects on the server, GitHub and GitLab alike.** `git.project_new()`
+  creates a project (and connects and pushes your repository, so you can move
+  work onto an internal GitLab without leaving R); `git.project_list()`,
+  `git.project_fork()` and `git.project_delete()` (asks twice and makes you
+  type the name) complete the set. `git.repo_*()` are the GitHub-named aliases.
+* **Issues:** `git.issue()`, `git.issue_new()`, `git.issue_comment()`,
+  `git.issue_close()`.
+* **Everyday Git from Happy Git with R:** `git.tag*()`, `git.ignore()`,
+  `git.amend()`, `git.restore()`, `git.diff(from =, to =)`, `git.upstream()`,
+  `git.branch_rename()`, `git.default_branch()`, `git.remote_rename()`,
+  `git.remote_set_url()`, `git.remote_protocol()`, `git.remote_remove()`,
+  `git.fork_sync()`, `git.mr_checkout()` / `git.pr_checkout()`,
+  `git.pull(stash = TRUE)`, and `git.clone("owner/name", host = )`.
+* `git.sitrep()` reports who you are, where each branch pushes, and whether each
+  remote is yours, someone else's or your fork (`git.project()` gains `role`,
+  `can_push` and `fork_of`). `git.browse()` can open issues, commits and tags.
+* `git.init()` and `git.clone()` warn about cloud-synced folders and nested
+  repositories.
+* `git.push(remote = )` to a second remote (for example a new server) is now
+  treated as a first-time publish there.
+* New guides: `vignette("github-gitlab")` and `vignette("happy-git-coverage")`
+  (what is covered, and the known limitations).
+
 * **When the remote has moved on.** `git.push()` and `git.commit_push()` no
   longer just refuse when the remote has commits you lack. Interactively they
   show both sides (what is new on the remote, what is only on your computer),

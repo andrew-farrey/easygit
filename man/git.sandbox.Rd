@@ -26,6 +26,7 @@ git.status(repo = repo)
 \seealso{
 Other setup:
 \code{\link[=git.identity]{git.identity()}},
+\code{\link[=git.ignore]{git.ignore()}},
 \code{\link[=git.init]{git.init()}}
 }
 \concept{setup}

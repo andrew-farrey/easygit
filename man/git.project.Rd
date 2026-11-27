@@ -12,7 +12,8 @@ git.project(repo = ".", remote = NULL)
 \item{remote}{Remote name or address. Defaults to the branch's remote.}
 }
 \value{
-A one-row tibble: \code{provider}, \code{host}, \code{project}, \code{default_branch},
+A one-row tibble: \code{provider}, \code{host}, \code{project}, \code{role} (\code{"ours"},
+\code{"theirs"} or \code{"fork"}), \code{can_push}, \code{fork_of}, \code{default_branch},
 \code{visibility}, \code{url}, plus the provider's full record in \code{raw}.
 }
 \description{
@@ -26,6 +27,8 @@ git.project()
 \seealso{
 Other provider:
 \code{\link[=git.browse]{git.browse()}},
-\code{\link[=git.remote_use]{git.remote_use()}}
+\code{\link[=git.project_new]{git.project_new()}},
+\code{\link[=git.remote_use]{git.remote_use()}},
+\code{\link[=git.sitrep]{git.sitrep()}}
 }
 \concept{provider}

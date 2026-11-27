@@ -33,6 +33,7 @@ git.identity("Ada Lovelace", "ada@example.com", global = FALSE, repo = repo)
 }
 \seealso{
 Other setup:
+\code{\link[=git.ignore]{git.ignore()}},
 \code{\link[=git.init]{git.init()}},
 \code{\link[=git.sandbox]{git.sandbox()}}
 }

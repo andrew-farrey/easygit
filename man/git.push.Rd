@@ -21,6 +21,7 @@ git.pull(
   rebase = FALSE,
   remote = NULL,
   confirm = TRUE,
+  stash = FALSE,
   repo = "."
 )
 }
@@ -45,6 +46,10 @@ moved on, combine them with a merge commit.}
 
 \item{rebase}{For \code{git.pull()}: when your branch and the remote have both
 moved on, replay your unpushed commits on top of the remote's instead.}
+
+\item{stash}{For \code{git.pull()}: if you have uncommitted edits, set them aside
+first, pull, then put them back (see \code{\link[=git.stash]{git.stash()}}). If they clash with the
+new commits, easygit tells you and keeps them safe on the stash shelf.}
 }
 \value{
 \code{git.push()} and \code{git.pull()} invisibly return \code{TRUE} when something
@@ -107,6 +112,8 @@ git.pull(repo = repo)
 \code{\link[=git.undo]{git.undo()}} to take back a pull or push-time merge you regret.
 
 Other collaboration:
-\code{\link[=git.remote]{git.remote()}}
+\code{\link[=git.fork_sync]{git.fork_sync()}},
+\code{\link[=git.remote]{git.remote()}},
+\code{\link[=git.remote_rename]{git.remote_rename()}}
 }
 \concept{collaboration}

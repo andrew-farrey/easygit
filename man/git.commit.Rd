@@ -78,7 +78,9 @@ git.history(repo = repo)
 }
 \seealso{
 Other saving work:
+\code{\link[=git.amend]{git.amend()}},
 \code{\link[=git.discard]{git.discard()}},
-\code{\link[=git.stash]{git.stash()}}
+\code{\link[=git.stash]{git.stash()}},
+\code{\link[=git.tag]{git.tag()}}
 }
 \concept{saving work}

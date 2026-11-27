@@ -36,11 +36,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Andrew Farrey \email{69201632+andrew-farrey@users.noreply.github.com}
+\strong{Maintainer}: Andrew Farrey \email{afarrey11@outlook.com}
 
 Authors:
 \itemize{
-  \item Andrew Farrey \email{69201632+andrew-farrey@users.noreply.github.com}
+  \item Andrew Farrey \email{afarrey11@outlook.com}
 }
 
 Other contributors:

@@ -45,7 +45,9 @@ git.stash_pop(repo = repo)
 }
 \seealso{
 Other saving work:
+\code{\link[=git.amend]{git.amend()}},
 \code{\link[=git.commit]{git.commit()}},
-\code{\link[=git.discard]{git.discard()}}
+\code{\link[=git.discard]{git.discard()}},
+\code{\link[=git.tag]{git.tag()}}
 }
 \concept{saving work}

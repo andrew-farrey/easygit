@@ -81,3 +81,12 @@ n_parents <- function(repo, ref = "HEAD") {
     )$parents
   )
 }
+
+# Run code, throwing away anything it prints to the console (bullet lists and
+# the like) but keeping its messages and its value.
+quiet_out <- function(x) {
+  utils::capture.output(res <- x)
+  invisible(res)
+}
+
+n_commits <- function(repo) nrow(gert::git_log(max = 500, repo = repo))

@@ -239,6 +239,106 @@ command_catalog <- function() {
       "Choose a remote; declare a server GitLab or GitHub"
     ),
     c(
+      "Project on the server",
+      "git.project_new(\"name\")",
+      "Create a project on GitLab/GitHub and connect it (asks first)"
+    ),
+    c(
+      "Project on the server",
+      "git.project_list()",
+      "Projects you can reach (search = , group = )"
+    ),
+    c(
+      "Project on the server",
+      "git.project_fork()",
+      "Copy a project into your own space (asks first)"
+    ),
+    c(
+      "Project on the server",
+      "git.project_delete()",
+      "Permanently delete a project (asks twice, type its name)"
+    ),
+    c(
+      "Project on the server",
+      "git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()",
+      "Same commands, GitHub names"
+    ),
+    c(
+      "Issues",
+      "git.issue()",
+      "List issues (GitLab and GitHub)"
+    ),
+    c(
+      "Issues",
+      "git.issue_new(\"title\")",
+      "Open an issue (asks first)"
+    ),
+    c(
+      "Issues",
+      "git.issue_comment(id, \"text\") / git.issue_close(id)",
+      "Comment on or close an issue (asks first)"
+    ),
+    c(
+      "Project on the server",
+      "git.sitrep()",
+      "Who am I, where do I push, is it mine/theirs/a fork? (tibble)"
+    ),
+    c(
+      "Save your work",
+      "git.amend()",
+      "Fold new edits into your last unpushed commit"
+    ),
+    c(
+      "Save your work",
+      "git.restore(\"file\", from = \"HEAD~2\")",
+      "Bring back a file as it was in an earlier commit"
+    ),
+    c(
+      "Save your work",
+      "git.tag() / git.tag_new(\"v1.0\") / git.tag_delete()",
+      "Name a moment in history (release, submission)"
+    ),
+    c(
+      "Save your work",
+      "git.ignore(\"pattern\")",
+      "Add to .gitignore (global = TRUE for all projects)"
+    ),
+    c(
+      "Share",
+      "git.remote_rename() / git.remote_set_url() / git.remote_remove()",
+      "Tidy your remotes"
+    ),
+    c(
+      "Share",
+      "git.remote_protocol(\"origin\", \"ssh\")",
+      "Switch a remote between HTTPS and SSH"
+    ),
+    c(
+      "Share",
+      "git.upstream()",
+      "Which remote branch does each branch follow? (set with to =)"
+    ),
+    c(
+      "Share",
+      "git.fork_sync()",
+      "Bring the original project's new commits into your fork"
+    ),
+    c(
+      "Branches",
+      "git.branch_rename()",
+      "Rename a branch (master to main)"
+    ),
+    c(
+      "Merge / pull requests",
+      "git.mr_checkout(id) / git.pr_checkout(id)",
+      "Download a request's code as a local branch to review"
+    ),
+    c(
+      "Set up",
+      "git.default_branch(\"main\")",
+      "Name the first branch of every new repository"
+    ),
+    c(
       "Set up",
       "git.identity(\"Name\", \"email\")",
       "Tell Git who you are (once)"

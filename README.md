@@ -91,6 +91,12 @@ git.commit_push("Add analysis", repo = repo)
 | Combine work                         | `git.merge("idea")`, `git.rebase()`   |
 | Finish / abandon a conflicted merge  | `git.continue()`, `git.abort()`       |
 | Take something back                  | `git.undo()`, `git.revert()`, `git.reset()` |
+| Create a project on GitHub / GitLab  | `git.project_new(push = TRUE)`        |
+| Fix up the last commit               | `git.amend()`                         |
+| Mark a version                       | `git.tag_new("v1.0")`                 |
+| How is this set up? Mine or theirs?  | `git.sitrep()`                        |
+| Keep a fork current                  | `git.fork_sync()`                     |
+| Track a task                         | `git.issue_new("title")`              |
 | Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
 | Throw away edits (asks first)        | `git.discard()`                       |
 | Sign in                              | `git.auth()`, `git.auth_status()`     |
@@ -188,6 +194,8 @@ yours.
 - `vignette("collaboration")`: branches, merging and conflicts
 - `vignette("authentication")`: signing in to GitHub, GitLab and enterprise hosts
 - `vignette("undo")`: taking back a commit, a pull, a merge or a push
+- `vignette("github-gitlab")`: the same commands on both, and where they differ
+- `vignette("happy-git-coverage")`: what easygit covers from *Happy Git with R*, and the known limitations
 - `vignette("gitlab-ci")`: GitLab, merge requests and CI/CD
 - `vignette("safety")`: how easygit protects your work
 

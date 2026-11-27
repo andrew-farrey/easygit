@@ -31,7 +31,9 @@ git.discard("README.md", confirm = FALSE, repo = repo)
 }
 \seealso{
 Other saving work:
+\code{\link[=git.amend]{git.amend()}},
 \code{\link[=git.commit]{git.commit()}},
-\code{\link[=git.stash]{git.stash()}}
+\code{\link[=git.stash]{git.stash()}},
+\code{\link[=git.tag]{git.tag()}}
 }
 \concept{saving work}
