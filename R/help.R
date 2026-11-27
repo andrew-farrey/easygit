@@ -326,7 +326,22 @@ command_catalog <- function() {
     c(
       "Branches",
       "git.branch_rename()",
-      "Rename a branch (master to main)"
+      "Rename a branch (server = TRUE renames it on GitHub/GitLab too)"
+    ),
+    c(
+      "Branches",
+      "git.branch_delete_remote(\"name\")",
+      "Delete a branch from the server (asks first)"
+    ),
+    c(
+      "Project on the server",
+      "git.project_default_branch(\"main\")",
+      "Show or change the project's default branch"
+    ),
+    c(
+      "Sign in",
+      "git.ssh_key_new() / git.ssh_key_add() / git.ssh_test()",
+      "Create, register and test an SSH key"
     ),
     c(
       "Merge / pull requests",

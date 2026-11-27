@@ -53,6 +53,8 @@ which server you mean: easygit reads it from the project's remote.
 | Review someone's request locally | `git.mr_checkout(12)` |
 | Merge or close a request | `git.mr_merge(12)`, `git.mr_close(12)` |
 | Track a task | `git.issue_new("Fix axis")`, `git.issue()`, `git.issue_close(7)` |
+| Sign in with SSH instead of a token | `git.ssh_key_new("github.com")`, `git.ssh_test()` |
+| Tidy up branches on the server | `git.branch_delete_remote("old")`, `git.project_default_branch("main")`, `git.branch_rename("main", "master", server = TRUE)` |
 | Open the web page | `git.browse()`, `git.browse("issues")` |
 
 The commands return tibbles, so they pipe:
@@ -138,8 +140,8 @@ token, so a few things stay in the web page by design:
   token), which is why `git.auth()` opens the right page and guides you;
 * approving a request someone else made, protecting branches, and other
   settings that need administrator rights;
-* renaming or deleting a *branch on the server*, and changing a project's
-  default branch (do these in the project's settings).
+* protecting branches, and removing protection that stops a branch being
+  deleted (do these in the project's settings).
 
 `vignette("happy-git-coverage")` lists these and other known limitations in
 full.

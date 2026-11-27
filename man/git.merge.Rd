@@ -87,6 +87,7 @@ finished.
 
 Other branching:
 \code{\link[=git.branch]{git.branch()}},
+\code{\link[=git.branch_delete_remote]{git.branch_delete_remote()}},
 \code{\link[=git.continue]{git.continue()}}
 }
 \concept{branching}

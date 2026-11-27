@@ -25,17 +25,19 @@
 #'   (when looking) or the current one (when setting).
 #' @param to The upstream, written `"remote/branch"` such as
 #'   `"origin/main"`. `NULL` just looks.
+#' @param server For `git.branch_rename()`: rename on the server as well.
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
 #' @param repo Path to the repository.
 #'
 #' @return `git.upstream()` returns a tibble with `branch`, `upstream`, `ahead`
 #'   and `behind`. `git.default_branch()` returns the name. The others
 #'   invisibly return the remote or branch name.
-#' @section Not covered:
-#' Renaming a branch here renames it on your computer only. If it exists on
-#' GitHub or GitLab, publish the new name with [git.push()] and change the
-#' project's default branch in its web settings; easygit cannot delete or
-#' rename branches on the server.
+#' @section Renaming on the server:
+#' `git.branch_rename()` renames on your computer only, unless you give
+#' `server = TRUE`: then it also publishes the new name, moves the project's
+#' default branch if the old name was the default, and deletes the old name from
+#' the server. People who cloned the project must update their copies. See also
+#' [git.branch_delete_remote()].
 #' @family collaboration
 #' @export
 #' @examples
@@ -213,7 +215,13 @@ git.upstream <- function(branch = NULL, to = NULL, repo = ".") {
 
 #' @rdname git.remote_rename
 #' @export
-git.branch_rename <- function(new, old = NULL, repo = ".") {
+git.branch_rename <- function(
+  new,
+  old = NULL,
+  server = FALSE,
+  confirm = TRUE,
+  repo = "."
+) {
   root <- repo_root(repo)
   info <- repo_info(root)
   old <- old %||% info$branch
@@ -230,14 +238,45 @@ git.branch_rename <- function(new, old = NULL, repo = ".") {
   if (new %in% local) {
     cli::cli_abort("A branch called {.val {new}} already exists.")
   }
+  target <- NULL
+  if (isTRUE(server)) {
+    remotes <- gert::git_remote_list(repo = root)
+    if (nrow(remotes) == 0) {
+      cli::cli_abort(
+        "This repository has no remote, so there is no server copy to rename."
+      )
+    }
+    target <- default_remote(info, remotes)
+    confirm_action(
+      what = paste0(
+        "rename the branch ",
+        old,
+        " to ",
+        new,
+        " here AND on ",
+        target,
+        ": publish the new name, point the project's default branch at it if ",
+        old,
+        " was the default, then delete ",
+        old,
+        " from the server"
+      ),
+      details = "People who cloned the project will need to update their copies.",
+      confirm = confirm
+    )
+  }
   gert::git_branch_move(old, new, repo = root)
   cli::cli_alert_success(
     "Renamed branch {.field {old}} to {.field {new}} on your computer."
   )
+  if (isTRUE(server)) {
+    rename_on_server(root, target, old, new)
+    return(invisible(new))
+  }
   up <- gert::git_branch_list(local = TRUE, repo = root)
   if (!is.na(up$upstream[up$name == new])) {
     cli::cli_alert_info(
-      "The remote still knows it as {.field {old}}. Publish the new name with {.code git.push()}, then change the project's default branch on the website if needed."
+      "The remote still knows it as {.field {old}}. To rename it there too, use {.code git.branch_rename(server = TRUE)} (undo this rename first), or publish the new name with {.code git.push()}."
     )
   }
   invisible(new)

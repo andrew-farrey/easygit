@@ -172,7 +172,7 @@ test_that("git.auth(method = 'ssh') shows only the public key", {
     ssh_public_keys = function() pub,
     browse_url = function(url) NULL
   )
-  local_answers("n")
+  local_answers("n", "n", "n")
   out <- capture.output(
     msgs <- all_messages(git.auth("github.com", method = "ssh"))
   )
@@ -180,10 +180,8 @@ test_that("git.auth(method = 'ssh') shows only the public key", {
   expect_match(msgs, "settings/ssh/new")
 
   testthat::local_mocked_bindings(ssh_public_keys = function() character())
-  expect_match(
-    all_messages(git.auth("github.com", method = "ssh")),
-    "No SSH key"
-  )
+  msgs <- all_messages(git.auth("github.com", method = "ssh"))
+  expect_match(msgs, "No SSH key")
 })
 
 test_that("git.auth_remove() removes stored credentials but not environment ones", {

@@ -1470,8 +1470,10 @@ gitlab_scopes <- function(base, token) {
   }
 }
 
+ssh_dir <- function() file.path(path.expand("~"), ".ssh")
+
 ssh_public_keys <- function() {
-  dir <- file.path(path.expand("~"), ".ssh")
+  dir <- ssh_dir()
   if (!dir.exists(dir)) {
     return(character())
   }
@@ -1488,9 +1490,17 @@ guide_ssh <- function(host, provider) {
   )
   if (length(keys) == 0) {
     cli::cli_alert_warning("No SSH key found in {.path ~/.ssh}.")
+    if (
+      is_interactive() &&
+        ask_yes_no(
+          "Create one now and register it with your account on this server?"
+        )
+    ) {
+      made <- git.ssh_key_new(host, confirm = FALSE)
+      return(invisible(made))
+    }
     cli::cli_bullets(c(
-      "i" = "Create one without a terminal with {.code credentials::ssh_setup_github()} (for GitHub).",
-      "i" = "In RStudio: {.emph Tools > Global Options > Git/SVN > Create SSH Key}.",
+      "i" = "Create one and register it in one step with {.code git.ssh_key_new(\"{host}\")}.",
       "i" = "Then run {.code git.auth(\"{host}\", method = \"ssh\")} again."
     ))
     return(invisible(NULL))
@@ -1503,6 +1513,13 @@ guide_ssh <- function(host, provider) {
   cli::cat_line()
   cli::cat_line(readLines(key, warn = FALSE))
   cli::cat_line()
+  if (
+    is_interactive() &&
+      ask_yes_no(paste0("Register this key with ", host, " for you now?"))
+  ) {
+    git.ssh_key_add(host, key = key, confirm = FALSE)
+    return(invisible(key))
+  }
   if (!is.na(page)) {
     if (ask_yes_no("Open the page where you paste it?")) {
       browse_url(page)

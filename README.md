@@ -96,6 +96,8 @@ git.commit_push("Add analysis", repo = repo)
 | Mark a version                       | `git.tag_new("v1.0")`                 |
 | How is this set up? Mine or theirs?  | `git.sitrep()`                        |
 | Keep a fork current                  | `git.fork_sync()`                     |
+| Sign in with an SSH key              | `git.ssh_key_new()`, `git.ssh_test()` |
+| Clean up branches on the server      | `git.branch_delete_remote()`          |
 | Track a task                         | `git.issue_new("title")`              |
 | Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
 | Throw away edits (asks first)        | `git.discard()`                       |

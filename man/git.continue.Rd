@@ -70,6 +70,7 @@ git.abort(confirm = FALSE, repo = repo) # ...and we change our mind
 \seealso{
 Other branching:
 \code{\link[=git.branch]{git.branch()}},
+\code{\link[=git.branch_delete_remote]{git.branch_delete_remote()}},
 \code{\link[=git.merge]{git.merge()}}
 }
 \concept{branching}

@@ -22,6 +22,12 @@ First development release.
   repositories.
 * `git.push(remote = )` to a second remote (for example a new server) is now
   treated as a first-time publish there.
+* **SSH keys from R:** `git.ssh_key_new()` creates a key and registers it with
+  your account, `git.ssh_key_add()` registers an existing one, `git.ssh_test()`
+  checks the sign-in, and `git.auth(method = "ssh")` now offers to do all of it.
+* **Branches on the server:** `git.branch_delete_remote()`,
+  `git.project_default_branch()`, and `git.branch_rename(server = TRUE)`, which
+  publishes the new name, moves the default branch and deletes the old name.
 * New guides: `vignette("github-gitlab")` and `vignette("happy-git-coverage")`
   (what is covered, and the known limitations).
 

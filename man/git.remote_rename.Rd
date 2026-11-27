@@ -20,7 +20,7 @@ git.remote_remove(name, confirm = TRUE, repo = ".")
 
 git.upstream(branch = NULL, to = NULL, repo = ".")
 
-git.branch_rename(new, old = NULL, repo = ".")
+git.branch_rename(new, old = NULL, server = FALSE, confirm = TRUE, repo = ".")
 
 git.default_branch(name = NULL)
 }
@@ -40,6 +40,8 @@ git.default_branch(name = NULL)
 
 \item{to}{The upstream, written \code{"remote/branch"} such as
 \code{"origin/main"}. \code{NULL} just looks.}
+
+\item{server}{For \code{git.branch_rename()}: rename on the server as well.}
 }
 \value{
 \code{git.upstream()} returns a tibble with \code{branch}, \code{upstream}, \code{ahead}
@@ -68,12 +70,13 @@ of every \emph{new} repository on this computer (the modern default is
 \code{"main"}).
 }
 }
-\section{Not covered}{
+\section{Renaming on the server}{
 
-Renaming a branch here renames it on your computer only. If it exists on
-GitHub or GitLab, publish the new name with \code{\link[=git.push]{git.push()}} and change the
-project's default branch in its web settings; easygit cannot delete or
-rename branches on the server.
+\code{git.branch_rename()} renames on your computer only, unless you give
+\code{server = TRUE}: then it also publishes the new name, moves the project's
+default branch if the old name was the default, and deletes the old name from
+the server. People who cloned the project must update their copies. See also
+\code{\link[=git.branch_delete_remote]{git.branch_delete_remote()}}.
 }
 
 \examples{

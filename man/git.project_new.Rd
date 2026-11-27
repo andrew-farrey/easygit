@@ -178,6 +178,7 @@ Other provider:
 \code{\link[=git.browse]{git.browse()}},
 \code{\link[=git.project]{git.project()}},
 \code{\link[=git.remote_use]{git.remote_use()}},
-\code{\link[=git.sitrep]{git.sitrep()}}
+\code{\link[=git.sitrep]{git.sitrep()}},
+\code{\link[=git.ssh_key_new]{git.ssh_key_new()}}
 }
 \concept{provider}
