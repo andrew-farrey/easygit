@@ -45,9 +45,15 @@ git.help()
 #>   git.stash() / git.stash_pop()                              Shelve unfinished work, bring it back
 #>   git.stash_list() / git.stash_drop()                        See or delete what is on the shelf
 #> 
+#> Undo
+#>   git.undo()                                                 Take back the last commit, pull, merge or rebase (asks first)
+#>   git.revert()                                               Cancel out an already-pushed commit with a new one
+#>   git.reset("HEAD~1")                                        Move the branch back to an earlier commit (hard mode asks twice)
+#>   git.reflog()                                               Where your branch has been recently; find lost work
+#> 
 #> Share
 #>   git.push()                                                 Upload your commits
-#>   git.pull()                                                 Download and bring in new commits
+#>   git.pull()                                                 Download and bring in new commits (merge = / rebase = when you diverged)
 #>   git.fetch()                                                Check for new commits without changing files
 #>   git.remote() / git.remote_add()                            See or connect GitHub/GitLab addresses
 #> 
@@ -55,9 +61,11 @@ git.help()
 #>   git.branch()                                               List branches
 #>   git.branch_new("name")                                     Start a branch
 #>   git.switch("name")                                         Move to another branch
-#>   git.merge("name")                                          Bring a branch into this one
+#>   git.merge("name")                                          Bring a branch into this one (ff = for fast-forward control)
 #>   git.rebase()                                               Replay your commits on top of another branch
-#>   git.merge_abort() / git.conflicts()                        Back out of, or list, a conflicted merge
+#>   git.conflicts()                                            List files with unresolved merge conflicts
+#>   git.continue() / git.abort()                               Finish, or back out of, a merge or rebase that hit conflicts
+#>   git.merge_abort()                                          Back out of a conflicted merge (git.abort() does the same)
 #>   git.branch_delete("name")                                  Remove a branch (asks first)
 #> 
 #> CI/CD (GitLab CI, GitHub Actions)
@@ -95,26 +103,32 @@ git.help()
 #> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
 git.help("branch")
 #> Look around
-#>   git.status()                         What changed? Branch, unpushed commits, files
-#>   git.help()                           Print this list (git.help("branch") filters it)
+#>   git.status()                  What changed? Branch, unpushed commits, files
+#>   git.help()                    Print this list (git.help("branch") filters it)
+#> 
+#> Undo
+#>   git.reset("HEAD~1")           Move the branch back to an earlier commit (hard mode asks twice)
+#>   git.reflog()                  Where your branch has been recently; find lost work
 #> 
 #> Branches
-#>   git.branch()                         List branches
-#>   git.branch_new("name")               Start a branch
-#>   git.switch("name")                   Move to another branch
-#>   git.merge("name")                    Bring a branch into this one
-#>   git.rebase()                         Replay your commits on top of another branch
-#>   git.merge_abort() / git.conflicts()  Back out of, or list, a conflicted merge
-#>   git.branch_delete("name")            Remove a branch (asks first)
+#>   git.branch()                  List branches
+#>   git.branch_new("name")        Start a branch
+#>   git.switch("name")            Move to another branch
+#>   git.merge("name")             Bring a branch into this one (ff = for fast-forward control)
+#>   git.rebase()                  Replay your commits on top of another branch
+#>   git.conflicts()               List files with unresolved merge conflicts
+#>   git.continue() / git.abort()  Finish, or back out of, a merge or rebase that hit conflicts
+#>   git.merge_abort()             Back out of a conflicted merge (git.abort() does the same)
+#>   git.branch_delete("name")     Remove a branch (asks first)
 #> 
 #> CI/CD (GitLab CI, GitHub Actions)
-#>   git.ci.status()                      How is my branch's latest pipeline doing?
+#>   git.ci.status()               How is my branch's latest pipeline doing?
 #> 
 #> Merge / pull requests
-#>   git.mr_new("title")                  Open one from your current branch (asks first)
+#>   git.mr_new("title")           Open one from your current branch (asks first)
 #> 
 #> Project on the server
-#>   git.project()                        Default branch, visibility, URL
+#>   git.project()                 Default branch, visibility, URL
 #> 
 #> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
 ```

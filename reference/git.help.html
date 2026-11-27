@@ -23,6 +23,7 @@ filter."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -95,9 +96,15 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.stash() / git.stash_pop()                              Shelve unfinished work, bring it back</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.stash_list() / git.stash_drop()                        See or delete what is on the shelf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Undo</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.undo()                                                 Take back the last commit, pull, merge or rebase (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.revert()                                               Cancel out an already-pushed commit with a new one</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reset("HEAD~1")                                        Move the branch back to an earlier commit (hard mode asks twice)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reflog()                                               Where your branch has been recently; find lost work</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Share</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.push()                                                 Upload your commits</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.pull()                                                 Download and bring in new commits</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.pull()                                                 Download and bring in new commits (merge = / rebase = when you diverged)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.fetch()                                                Check for new commits without changing files</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote() / git.remote_add()                            See or connect GitHub/GitLab addresses</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -105,9 +112,11 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch()                                               List branches</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_new("name")                                     Start a branch</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.switch("name")                                         Move to another branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge("name")                                          Bring a branch into this one</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge("name")                                          Bring a branch into this one (ff = for fast-forward control)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.rebase()                                               Replay your commits on top of another branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort() / git.conflicts()                        Back out of, or list, a conflicted merge</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.conflicts()                                            List files with unresolved merge conflicts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.continue() / git.abort()                               Finish, or back out of, a merge or rebase that hit conflicts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort()                                          Back out of a conflicted merge (git.abort() does the same)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")                                  Remove a branch (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">CI/CD (GitLab CI, GitHub Actions)</span></span>
@@ -145,26 +154,32 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Details for any command: `?git.commit`. Guides: `vignette("easygit")`</span>
 <span class="r-in"><span><span class="fu">git.help</span><span class="op">(</span><span class="st">"branch"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Look around</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.status()                         What changed? Branch, unpushed commits, files</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.help()                           Print this list (git.help("branch") filters it)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.status()                  What changed? Branch, unpushed commits, files</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.help()                    Print this list (git.help("branch") filters it)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Undo</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reset("HEAD~1")           Move the branch back to an earlier commit (hard mode asks twice)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reflog()                  Where your branch has been recently; find lost work</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Branches</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch()                         List branches</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_new("name")               Start a branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.switch("name")                   Move to another branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge("name")                    Bring a branch into this one</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.rebase()                         Replay your commits on top of another branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort() / git.conflicts()  Back out of, or list, a conflicted merge</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")            Remove a branch (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch()                  List branches</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_new("name")        Start a branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.switch("name")            Move to another branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge("name")             Bring a branch into this one (ff = for fast-forward control)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.rebase()                  Replay your commits on top of another branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.conflicts()               List files with unresolved merge conflicts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.continue() / git.abort()  Finish, or back out of, a merge or rebase that hit conflicts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort()             Back out of a conflicted merge (git.abort() does the same)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")     Remove a branch (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">CI/CD (GitLab CI, GitHub Actions)</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.status()                      How is my branch's latest pipeline doing?</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.status()               How is my branch's latest pipeline doing?</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Merge / pull requests</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_new("title")                  Open one from your current branch (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_new("title")           Open one from your current branch (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Project on the server</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project()                        Default branch, visibility, URL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project()                 Default branch, visibility, URL</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Details for any command: `?git.commit`. Guides: `vignette("easygit")`</span>
 </code></pre></div>
@@ -174,7 +189,7 @@ invisibly.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Package Maintainer.</p>
+  <p>Developed by Andrew Farrey.</p>
 </div>
 
 <div class="pkgdown-footer-right">

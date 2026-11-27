@@ -23,6 +23,7 @@ shared."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -96,7 +97,7 @@ compare with) and <code>id</code> (the full commit hash).</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="git.sandbox.html">git.sandbox</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.history</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">5acf117</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">fad59c9</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu">git.history</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">5</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">h</span><span class="op">$</span><span class="va">message</span></span></span>
@@ -108,7 +109,7 @@ compare with) and <code>id</code> (the full commit hash).</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Package Maintainer.</p>
+  <p>Developed by Andrew Farrey.</p>
 </div>
 
 <div class="pkgdown-footer-right">

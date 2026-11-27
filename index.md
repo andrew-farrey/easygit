@@ -91,6 +91,8 @@ git.commit_push("Add analysis", repo = repo)
 | Share / receive | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Work on an idea separately | `git.branch_new("idea")`, `git.switch("main")` |
 | Combine work | `git.merge("idea")`, [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
+| Finish / abandon a conflicted merge | [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md), [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) |
+| Take something back | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) |
 | Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
 | Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |
@@ -113,8 +115,14 @@ Everything is discoverable from the console: type `git.` and press Tab.
   refuse to run unless you pass `confirm = FALSE` on purpose.
 - **Nothing is resolved behind your back.**
   [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-  only fast-forwards unless you ask it to merge, and merge conflicts are
-  listed, never guessed at.
+  only fast-forwards by itself; if you and the remote both moved on,
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  and
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  show both sides and ask whether to merge or rebase. Conflicts are
+  listed, never guessed at, and
+  [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  takes back the last commit, pull, merge or rebase.
 - **Credentials never touch your project.** Tokens go to your operating
   system’s credential manager and are never printed.
 
@@ -194,6 +202,8 @@ helper.
   branches, merging and conflicts
 - [`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md):
   signing in to GitHub, GitLab and enterprise hosts
+- [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md):
+  taking back a commit, a pull, a merge or a push
 - [`vignette("gitlab-ci")`](https://andrew-farrey.github.io/easygit/articles/gitlab-ci.md):
   GitLab, merge requests and CI/CD
 - [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):

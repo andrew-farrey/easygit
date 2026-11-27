@@ -33,6 +33,7 @@ commits without changing any of your files.
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -65,11 +66,23 @@ commits without changing any of your files.</p></li>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.push</span><span class="op">(</span>remote <span class="op">=</span> <span class="cn">NULL</span>, force <span class="op">=</span> <span class="cn">FALSE</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.push</span><span class="op">(</span></span>
+<span>  remote <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  force <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  confirm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  if_behind <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ask"</span>, <span class="st">"merge"</span>, <span class="st">"rebase"</span>, <span class="st">"stop"</span><span class="op">)</span>,</span>
+<span>  repo <span class="op">=</span> <span class="st">"."</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">git.fetch</span><span class="op">(</span>remote <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">git.pull</span><span class="op">(</span>merge <span class="op">=</span> <span class="cn">FALSE</span>, remote <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">git.pull</span><span class="op">(</span></span>
+<span>  merge <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  rebase <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  remote <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  confirm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  repo <span class="op">=</span> <span class="st">"."</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -89,35 +102,70 @@ branch's own remote.</p></dd>
 <dd><p>Set to <code>FALSE</code> to skip confirmation questions (scripts).</p></dd>
 
 
+<dt id="arg-if-behind">if_behind<a class="anchor" aria-label="anchor" href="#arg-if-behind"></a></dt>
+<dd><p>For <code>git.push()</code>: what to do when the remote has commits
+you do not have. <code>"ask"</code> (the default) shows both sides and asks;
+<code>"merge"</code> and <code>"rebase"</code> combine them without asking (a rebase still
+confirms unless <code>confirm = FALSE</code>); <code>"stop"</code> refuses, as older versions
+did. When nobody is there to answer, <code>"ask"</code> behaves like <code>"stop"</code>.</p></dd>
+
+
 <dt id="arg-repo">repo<a class="anchor" aria-label="anchor" href="#arg-repo"></a></dt>
 <dd><p>Path to the repository.</p></dd>
 
 
 <dt id="arg-merge">merge<a class="anchor" aria-label="anchor" href="#arg-merge"></a></dt>
-<dd><p>For <code>git.pull()</code>: allow a merge commit when your branch and the
-remote have both moved on.</p></dd>
+<dd><p>For <code>git.pull()</code>: when your branch and the remote have both
+moved on, combine them with a merge commit.</p></dd>
+
+
+<dt id="arg-rebase">rebase<a class="anchor" aria-label="anchor" href="#arg-rebase"></a></dt>
+<dd><p>For <code>git.pull()</code>: when your branch and the remote have both
+moved on, replay your unpushed commits on top of the remote's instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>git.push()</code> and <code>git.pull()</code> invisibly return <code>TRUE</code> when something
 was transferred and <code>FALSE</code> when there was nothing to do (or, for
-<code>git.pull()</code>, when it stopped to ask you to choose). <code>git.fetch()</code>
-invisibly returns the number of new commits waiting on the remote.</p>
+<code>git.pull()</code>, when it stopped to ask you to choose, or conflicts need your
+attention). <code>git.fetch()</code> invisibly returns the number of new commits
+waiting on the remote.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>git.pull()</code> is deliberately cautious. It only fast-forwards (adds the
-remote's new commits on top of yours) unless you ask it to merge with
-<code>merge = TRUE</code>. If both you and the remote have new commits it stops and
-explains instead of guessing. It never resolves conflicts for you.</p>
+remote's new commits on top of yours) unless the two of you have both moved
+on, in which case it asks how to combine the work: a merge
+(<code>merge = TRUE</code>) or a rebase (<code>rebase = TRUE</code>). It never resolves conflicts
+for you.</p>
 <p><code>git.push()</code> refuses to overwrite remote work. Forced pushes
 (<code>force = TRUE</code>) rewrite shared history, so they require a double
 confirmation.</p>
     </div>
     <div class="section level2">
+    <h2 id="when-the-remote-has-changes-you-do-not-have">When the remote has changes you do not have<a class="anchor" aria-label="anchor" href="#when-the-remote-has-changes-you-do-not-have"></a></h2>
+
+
+<p>The most common snag in shared work: someone (a teammate, a CI job, or you
+on another computer) pushed to the branch after you last pulled, and you
+have committed in the meantime. Your copy and the remote have <em>diverged</em>.
+Git will not let you push, because that would throw their work away.</p>
+<p><code>git.push()</code> and <code><a href="git.commit.html">git.commit_push()</a></code> deal with it on the spot. They show you
+both sides (what is new on the remote, and what you have not pushed), ask
+how to combine them, do it, and then push, all in one go:</p><ul><li><p><strong>Merge</strong> (the safe choice): keeps both histories and adds a merge commit.</p></li>
+<li><p><strong>Rebase</strong> (the tidy choice): replays your unpushed commits on top of the
+remote's, so the history stays a straight line. Your commits get new ids,
+which is fine because nobody else has them yet.</p></li>
+</ul><p>If the two sides changed the same lines, easygit stops and helps you fix the
+conflict (<code><a href="git.continue.html">git.continue()</a></code>); nothing is lost, and <code><a href="git.continue.html">git.abort()</a></code> puts
+everything back. To skip the question in a script, set <code>if_behind</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p>Other collaboration:
+    <div class="dont-index"><p><code><a href="git.merge.html">git.merge()</a></code> and <code><a href="git.merge.html">git.rebase()</a></code> for combining branches, and
+<code><a href="git.undo.html">git.undo()</a></code> to take back a pull or push-time merge you regret.</p>
+<p>Other collaboration:
 <code><a href="git.remote.html">git.remote()</a></code></p></div>
     </div>
 
@@ -127,11 +175,11 @@ confirmation.</p>
 <span class="r-in"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="git.sandbox.html">git.sandbox</a></span><span class="op">(</span>remote <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add analysis"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">32d9082</span> on your computer: Add analysis (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">2fa3de3</span> on your computer: Add analysis (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span>
 <span class="r-in"><span><span class="fu">git.push</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • 32d9082 Add analysis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • 2fa3de3 Add analysis</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span>
 <span class="r-in"><span><span class="fu">git.pull</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Already up to date.</span>
@@ -142,7 +190,7 @@ confirmation.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Package Maintainer.</p>
+  <p>Developed by Andrew Farrey.</p>
 </div>
 
 <div class="pkgdown-footer-right">

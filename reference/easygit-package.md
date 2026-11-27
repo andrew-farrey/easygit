@@ -41,11 +41,12 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Package Maintainer <maintainer@example.com>
+**Maintainer**: Andrew Farrey
+<69201632+andrew-farrey@users.noreply.github.com>
 
 Authors:
 
-- Package Maintainer <maintainer@example.com>
+- Andrew Farrey <69201632+andrew-farrey@users.noreply.github.com>
 
 Other contributors:
 

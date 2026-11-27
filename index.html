@@ -35,6 +35,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/collaboration.html">Branches, merging and working with a team</a></li>
+    <li><a class="dropdown-item" href="articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="articles/safety.html">How easygit protects your work</a></li>
@@ -166,6 +167,18 @@ Next: git.commit("describe what you did")</code></pre>
 </td>
 </tr>
 <tr>
+<td>Finish / abandon a conflicted merge</td>
+<td>
+<code><a href="reference/git.continue.html">git.continue()</a></code>, <code><a href="reference/git.continue.html">git.abort()</a></code>
+</td>
+</tr>
+<tr>
+<td>Take something back</td>
+<td>
+<code><a href="reference/git.undo.html">git.undo()</a></code>, <code><a href="reference/git.undo.html">git.revert()</a></code>, <code><a href="reference/git.undo.html">git.reset()</a></code>
+</td>
+</tr>
+<tr>
 <td>Set unfinished work aside</td>
 <td>
 <code><a href="reference/git.stash.html">git.stash()</a></code>, <code><a href="reference/git.stash.html">git.stash_pop()</a></code>
@@ -214,7 +227,7 @@ Next: git.commit("describe what you did")</code></pre>
 <li>
 <strong>Destructive actions ask first.</strong> Discarding edits, deleting branches with unmerged work, force-pushing and rewriting history all show you what will be lost; the truly dangerous ones ask twice. In scripts they refuse to run unless you pass <code>confirm = FALSE</code> on purpose.</li>
 <li>
-<strong>Nothing is resolved behind your back.</strong> <code><a href="reference/git.push.html">git.pull()</a></code> only fast-forwards unless you ask it to merge, and merge conflicts are listed, never guessed at.</li>
+<strong>Nothing is resolved behind your back.</strong> <code><a href="reference/git.push.html">git.pull()</a></code> only fast-forwards by itself; if you and the remote both moved on, <code><a href="reference/git.push.html">git.push()</a></code> and <code><a href="reference/git.push.html">git.pull()</a></code> show both sides and ask whether to merge or rebase. Conflicts are listed, never guessed at, and <code><a href="reference/git.undo.html">git.undo()</a></code> takes back the last commit, pull, merge or rebase.</li>
 <li>
 <strong>Credentials never touch your project.</strong> Tokens go to your operating system’s credential manager and are never printed.</li>
 </ul>
@@ -276,6 +289,8 @@ Next: git.commit("describe what you did")</code></pre>
 <li>
 <code><a href="articles/authentication.html">vignette("authentication")</a></code>: signing in to GitHub, GitLab and enterprise hosts</li>
 <li>
+<code><a href="articles/undo.html">vignette("undo")</a></code>: taking back a commit, a pull, a merge or a push</li>
+<li>
 <code><a href="articles/gitlab-ci.html">vignette("gitlab-ci")</a></code>: GitLab, merge requests and CI/CD</li>
 <li>
 <code><a href="articles/safety.html">vignette("safety")</a></code>: how easygit protects your work</li>
@@ -314,7 +329,7 @@ Next: git.commit("describe what you did")</code></pre>
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Package Maintainer <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Andrew Farrey <br><small class="roles"> Author, maintainer </small>   </li>
 <li><a href="authors.html">More about authors...</a></li>
 </ul>
 </div>
@@ -326,7 +341,7 @@ Next: git.commit("describe what you did")</code></pre>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Package Maintainer.</p>
+  <p>Developed by Andrew Farrey.</p>
 </div>
 
 <div class="pkgdown-footer-right">

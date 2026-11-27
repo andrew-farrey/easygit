@@ -8,6 +8,7 @@
 <url><loc>https://andrew-farrey.github.io/easygit/articles/gitlab-ci.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/articles/index.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/articles/safety.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/articles/undo.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/authors.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/index.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/news/index.html</loc></url>
@@ -18,6 +19,7 @@
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.ci.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.ci.run.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.commit.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/reference/git.continue.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.diff.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.discard.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.help.html</loc></url>
@@ -34,6 +36,7 @@
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.sandbox.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.stash.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/git.status.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/reference/git.undo.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/reference/index.html</loc></url>
 </urlset>
 

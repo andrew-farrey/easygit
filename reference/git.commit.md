@@ -15,6 +15,7 @@ git.commit_push(
   all = FALSE,
   allow_risky = FALSE,
   remote = NULL,
+  if_behind = c("ask", "merge", "rebase", "stop"),
   repo = "."
 )
 
@@ -53,6 +54,14 @@ git.unstage(files = NULL, repo = ".")
   Remote to push to (`git.commit_push()` only). `NULL` uses the branch's
   own remote.
 
+- if_behind:
+
+  What `git.commit_push()` does when the remote has commits you do not
+  have: `"ask"` (the default) shows both sides and asks how to combine
+  them, then pushes; `"merge"` or `"rebase"` do so without asking;
+  `"stop"` refuses. See
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md).
+
 ## Value
 
 `git.commit()` and `git.commit_push()` invisibly return an
@@ -90,9 +99,9 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis script", repo = repo)
-#> ✔ Committed a49efe0 on your computer: Add analysis script (1 file)
+#> ✔ Committed 5bffff3 on your computer: Add analysis script (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.history(repo = repo)
-#> a49efe0  just now      Easy Git          Add analysis script
-#> 4d3e513  just now      Easy Git          Start the practice project
+#> 5bffff3  just now      Easy Git          Add analysis script
+#> c02f167  just now      Easy Git          Start the practice project
 ```

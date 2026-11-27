@@ -4,6 +4,70 @@
 
 First development release.
 
+- **When the remote has moved on.**
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  and
+  [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  no longer just refuse when the remote has commits you lack.
+  Interactively they show both sides (what is new on the remote, what is
+  only on your computer), ask whether to **merge** or **rebase**,
+  combine the work and then push. In scripts, `if_behind = "merge"` or
+  `"rebase"` answers in advance, and the default still stops with an
+  explanation.
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  gains `rebase = TRUE` and the same question, and `confirm`.
+
+- [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  and
+  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  finish or abandon a merge, rebase or revert that stopped on conflicts.
+  [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  will not carry on while a file still has conflicts or leftover
+  `<<<<<<<` marker lines.
+  [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
+  says when one is in progress.
+
+- [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+  and rebasing pulls/pushes now stop at a conflict so it can be fixed
+  (using the `git` program), instead of failing with nothing to go on.
+
+- `git.merge(ff = )` controls fast-forwarding (`"auto"`, `"only"`,
+  `"never"`).
+
+- **Undo.**
+  [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  takes back the last commit, pull, merge or rebase (and refuses for
+  anything already pushed);
+  [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  safely cancels a pushed commit with a new one;
+  [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  moves the branch back (`"hard"` asks twice);
+  [`git.reflog()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  lists where the branch has been.
+
+- Fixed: a file that was staged and then edited again was shown as
+  staged only, so
+  [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  did nothing and
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  silently left the later edits out. They now show as unstaged, and
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  says when it left some out.
+
+- Fixed: a merge where one side deleted a file the other edited crashed
+  R (a libgit2 problem in
+  [`gert::git_conflicts()`](https://docs.ropensci.org/gert/reference/git_merge.html)).
+  Conflicts are now read through the `git` program.
+
+- [`git.auth_check()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+  now says explicitly when it is falling back to `github.com` because
+  the project has no single remote, instead of seeming to check a server
+  you did not ask for.
+
+- `git.mr(state = "merged")` (and `"closed"`) now pages through the
+  server’s list until it has found the requested number, instead of
+  filtering one page and silently returning fewer results.
+
 - Core workflow:
   [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md),
   [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md),
@@ -13,6 +77,7 @@ First development release.
   [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
   [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
   [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md).
+
 - Collaboration:
   [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
   [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
@@ -22,6 +87,7 @@ First development release.
   [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md),
   [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md),
   [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md).
+
 - Branching:
   [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
   [`git.branch_new()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
@@ -36,6 +102,7 @@ First development release.
   [`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
   [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
   [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md).
+
 - Authentication for GitHub, GitLab and enterprise hosts over HTTPS and
   SSH:
   [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md),
@@ -51,6 +118,7 @@ First development release.
   [`usethis::create_github_token()`](https://usethis.r-lib.org/reference/github-token.html)
   for github.com. With no `host`, it uses the server of the project’s
   remote, or offers a list.
+
 - [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
   can keep the token in `~/.Renviron` instead of, or as well as, Git’s
   credential store (`keep = "renviron"` or `"both"`, or choose when
@@ -62,14 +130,17 @@ First development release.
   servers never mix, and a generic `GITLAB_PAT` is no longer sent to
   servers other than gitlab.com (it used to be tried on every GitLab,
   including internal ones with a different token).
+
 - The test suite is non-interactive by default and restores every option
   it sets, so running `devtools::test()` from RStudio no longer asks
   questions or leaves settings behind.
+
 - The token walkthrough is step by step: it checks the server is
   reachable (VPN hint), shows four short steps naming the exact buttons
   and scopes for GitHub, GitLab or other servers, pauses between them,
   checks the pasted token for common slips, explains likely causes if
   the server rejects it, and lets you retry up to three times.
+
 - CI/CD for GitLab CI and GitHub Actions through one vocabulary:
   [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
   [`git.ci.history()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
@@ -81,12 +152,14 @@ First development release.
   [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
   [`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md),
   [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md).
+
 - Merge requests (GitLab) and pull requests (GitHub):
   [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
   [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
   [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
   [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
   with `git.pr*()` aliases.
+
 - The provider is detected from the project’s remote, including
   self-hosted servers (probed, then remembered). With remotes on several
   servers easygit asks which to use
@@ -97,18 +170,22 @@ First development release.
   and
   [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md)
   show or open the project on the server.
+
 - [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
   detects when Git has no credential store (common on Linux servers such
   as Posit Workbench) and offers to set one up (memory cache, or a
   home-folder file after an explicit second confirmation).
   [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
   reports the credential-storage state.
+
 - [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
   now defaults to `origin` rather than the alphabetically first remote
   when a new branch has no upstream.
+
 - Safety rails: confirmation (and double confirmation) for destructive
   actions, secret-file protection when staging, no silent merges or
   conflict resolution.
+
 - [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md)
   prints the whole vocabulary;
   [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)

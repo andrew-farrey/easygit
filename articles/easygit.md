@@ -41,9 +41,15 @@ git.help()
 #>   git.stash() / git.stash_pop()                              Shelve unfinished work, bring it back
 #>   git.stash_list() / git.stash_drop()                        See or delete what is on the shelf
 #> 
+#> Undo
+#>   git.undo()                                                 Take back the last commit, pull, merge or rebase (asks first)
+#>   git.revert()                                               Cancel out an already-pushed commit with a new one
+#>   git.reset("HEAD~1")                                        Move the branch back to an earlier commit (hard mode asks twice)
+#>   git.reflog()                                               Where your branch has been recently; find lost work
+#> 
 #> Share
 #>   git.push()                                                 Upload your commits
-#>   git.pull()                                                 Download and bring in new commits
+#>   git.pull()                                                 Download and bring in new commits (merge = / rebase = when you diverged)
 #>   git.fetch()                                                Check for new commits without changing files
 #>   git.remote() / git.remote_add()                            See or connect GitHub/GitLab addresses
 #> 
@@ -51,9 +57,11 @@ git.help()
 #>   git.branch()                                               List branches
 #>   git.branch_new("name")                                     Start a branch
 #>   git.switch("name")                                         Move to another branch
-#>   git.merge("name")                                          Bring a branch into this one
+#>   git.merge("name")                                          Bring a branch into this one (ff = for fast-forward control)
 #>   git.rebase()                                               Replay your commits on top of another branch
-#>   git.merge_abort() / git.conflicts()                        Back out of, or list, a conflicted merge
+#>   git.conflicts()                                            List files with unresolved merge conflicts
+#>   git.continue() / git.abort()                               Finish, or back out of, a merge or rebase that hit conflicts
+#>   git.merge_abort()                                          Back out of a conflicted merge (git.abort() does the same)
 #>   git.branch_delete("name")                                  Remove a branch (asks first)
 #> 
 #> CI/CD (GitLab CI, GitHub Actions)
@@ -122,7 +130,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpkFFZno/easygit-sandbox-1c1976c19138
+#> Repository: /tmp/RtmphMUK58/easygit-sandbox-1d361ab8e92b
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -136,7 +144,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpkFFZno/easygit-sandbox-1c1976c19138
+#> Repository: /tmp/RtmphMUK58/easygit-sandbox-1d361ab8e92b
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -194,7 +202,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed 362f827 on your computer: Add analysis script (2 files)
+#> ✔ Committed 4b13d90 on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -204,7 +212,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpkFFZno/easygit-sandbox-1c1976c19138
+#> Repository: /tmp/RtmphMUK58/easygit-sandbox-1d361ab8e92b
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -217,7 +225,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 362f827 Add analysis script
+#> • 4b13d90 Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -228,8 +236,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> 362f827  just now      Easy Git          Add analysis script
-#> b03444f  just now      Easy Git          Start the practice project
+#> 4b13d90  just now      Easy Git          Add analysis script
+#> 0e6c0c2  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -252,18 +260,19 @@ options instead of guessing. See
 
 ## Everyday commands at a glance
 
-    #> # A tibble: 9 × 2
-    #>   `I want to...`            Run                                     
-    #>   <chr>                     <chr>                                   
-    #> 1 see what changed          "git.status()  /  git.diff()"           
-    #> 2 save my work              "git.commit(\"message\")"               
-    #> 3 save and share            "git.commit_push(\"message\")"          
-    #> 4 get my team's work        "git.pull()"                            
-    #> 5 see recent commits        "git.history()"                         
-    #> 6 undo uncommitted edits    "git.discard(\"file.R\")   (asks first)"
-    #> 7 set unfinished work aside "git.stash()  /  git.stash_pop()"       
-    #> 8 try an idea separately    "git.branch_new(\"idea\")"              
-    #> 9 come back to main         "git.switch(\"main\")"
+    #> # A tibble: 10 × 2
+    #>    `I want to...`                Run                                     
+    #>    <chr>                         <chr>                                   
+    #>  1 see what changed              "git.status()  /  git.diff()"           
+    #>  2 save my work                  "git.commit(\"message\")"               
+    #>  3 save and share                "git.commit_push(\"message\")"          
+    #>  4 get my team's work            "git.pull()"                            
+    #>  5 see recent commits            "git.history()"                         
+    #>  6 undo uncommitted edits        "git.discard(\"file.R\")   (asks first)"
+    #>  7 take back my last commit/pull "git.undo()"                            
+    #>  8 set unfinished work aside     "git.stash()  /  git.stash_pop()"       
+    #>  9 try an idea separately        "git.branch_new(\"idea\")"              
+    #> 10 come back to main             "git.switch(\"main\")"
 
 ## A few safeguards
 
@@ -277,7 +286,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 650a61d on your computer: Add more (1 file)
+#> ✔ Committed cc8bb5c on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -304,6 +313,8 @@ run next.
 
 - [`vignette("collaboration")`](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
   branches, merging, conflicts and working with a team.
+- [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md):
+  taking back a commit, a pull, a merge or something you pushed.
 - [`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md):
   signing in to GitHub, GitLab and company servers.
 - [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):

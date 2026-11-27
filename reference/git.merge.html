@@ -37,6 +37,7 @@ rewrites your commits, so easygit asks first.
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -71,7 +72,7 @@ the remote copy of your current branch). It produces a tidier history but
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.merge</span><span class="op">(</span><span class="va">branch</span>, squash <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.merge</span><span class="op">(</span><span class="va">branch</span>, squash <span class="op">=</span> <span class="cn">FALSE</span>, ff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"only"</span>, <span class="st">"never"</span><span class="op">)</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">git.merge_abort</span><span class="op">(</span>confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
@@ -93,6 +94,12 @@ the remote copy of your current branch). It produces a tidier history but
 committed).</p></dd>
 
 
+<dt id="arg-ff">ff<a class="anchor" aria-label="anchor" href="#arg-ff"></a></dt>
+<dd><p>How to treat a fast-forward: <code>"auto"</code> (the default) fast-forwards
+when possible and makes a merge commit when it must; <code>"only"</code> stops unless
+a fast-forward is possible; <code>"never"</code> always makes a merge commit.</p></dd>
+
+
 <dt id="arg-repo">repo<a class="anchor" aria-label="anchor" href="#arg-repo"></a></dt>
 <dd><p>Path to the repository.</p></dd>
 
@@ -111,18 +118,43 @@ branch.</p></dd>
     <p><code>git.merge()</code> invisibly returns <code>TRUE</code> for a clean merge and
 <code>FALSE</code> if it stopped on conflicts. <code>git.conflicts()</code> returns a tibble of
 conflicting files. <code>git.rebase()</code> invisibly returns the number of commits
-replayed.</p>
+replayed (<code>NA</code> if it stopped on conflicts).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>None of these resolve conflicts for you. If Git cannot combine changes
 automatically, easygit stops, lists the files, and explains how to continue
-or go back.</p>
+(<code><a href="git.continue.html">git.continue()</a></code>) or go back (<code><a href="git.continue.html">git.abort()</a></code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="merge-or-rebase-">Merge or rebase?<a class="anchor" aria-label="anchor" href="#merge-or-rebase-"></a></h2>
+
+
+<p>Both combine two lines of work. A <strong>merge</strong> keeps both histories exactly as
+they happened and adds one extra "merge commit" where they meet: nothing is
+rewritten, so it is always safe. A <strong>rebase</strong> picks your commits up and sets
+them down again on top of the other work, so the history reads as one
+straight line. That is tidier, but your commits get new ids, so only rebase
+commits you have not shared yet. When in doubt, merge.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="fast-forwarding">Fast-forwarding<a class="anchor" aria-label="anchor" href="#fast-forwarding"></a></h2>
+
+
+<p>When your branch has nothing the other branch lacks, there is nothing to
+combine: Git just moves your branch forward to the other branch's tip. That
+is a <em>fast-forward</em>, and it is what <code>git.merge()</code> does by default whenever it
+can. Use <code>ff = "only"</code> to refuse anything but a fast-forward, or
+<code>ff = "never"</code> to always record a merge commit.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p>Other branching:
-<code><a href="git.branch.html">git.branch()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="git.continue.html">git.continue()</a></code> and <code><a href="git.continue.html">git.abort()</a></code> to finish or abandon a merge or
+rebase that stopped on conflicts, and <code><a href="git.undo.html">git.undo()</a></code> to take back one that
+finished.</p>
+<p>Other branching:
+<code><a href="git.branch.html">git.branch()</a></code>,
+<code><a href="git.continue.html">git.continue()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -132,16 +164,16 @@ or go back.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Created and switched to <span style="color: #00BB00;">feature</span>.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"new idea"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"idea.txt"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add an idea"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">e73b582</span> on your computer: Add an idea (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">125320e</span> on your computer: Add an idea (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Switched to <span style="color: #00BB00;">main</span>.</span>
 <span class="r-in"><span><span class="fu">git.merge</span><span class="op">(</span><span class="st">"feature"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Merging <span style="color: #00BB00;">feature</span> into <span style="color: #00BB00;">main</span>: 1 new commit, as a simple fast-forward.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • e73b582 Add an idea</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • 125320e Add an idea</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Performing fast-forward merge, no commit needed</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Merged <span style="color: #00BB00;">feature</span> into <span style="color: #00BB00;">main</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This is saved on your computer only. Run `git.push()` to share it.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -149,7 +181,7 @@ or go back.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Package Maintainer.</p>
+  <p>Developed by Andrew Farrey.</p>
 </div>
 
 <div class="pkgdown-footer-right">

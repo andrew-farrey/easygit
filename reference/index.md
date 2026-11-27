@@ -57,6 +57,19 @@ Work on ideas separately, then combine them.
   [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   : Combine branches: merge and rebase
+- [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  : Finish or abandon a merge or rebase that stopped on conflicts
+
+## Undo
+
+Take back a commit, a pull, a merge or a push.
+
+- [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  [`git.reflog()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  : Take things back: undo, revert and reset
 
 ## Sign in
 

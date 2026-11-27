@@ -13,11 +13,11 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed be268c7 on your computer: Add a (1 file)
+#> ✔ Committed 08ba873 on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • be268c7 Add a
+#> • 08ba873 Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -34,11 +34,11 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed 60e1cf3 on your computer: Add b (1 file)
+#> ✔ Committed 72cd371 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> 60e1cf3  just now      Easy Git          Add b  [local only]
-#> be268c7  just now      Easy Git          Add a
+#> 72cd371  just now      Easy Git          Add b  [local only]
+#> 08ba873  just now      Easy Git          Add a
 ```
 
 ## 3. Secrets are not committed
@@ -64,7 +64,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 4d24d9b on your computer: Add config (1 file)
+#> ✔ Committed 6804b6e on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -91,8 +91,10 @@ up.
 | [`git.branch_delete()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md) of a merged branch | Asks yes/no |
 | `git.branch_delete(force = TRUE)` of an **unmerged** branch | Double confirmation |
 | `git.push(force = TRUE)` | Double confirmation (rewrites shared history) |
-| [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) | Asks; double confirmation if commits are already on the remote |
-| [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.auth_remove()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) | Ask yes/no |
+| [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), or choosing rebase in [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) / [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) | Asks; double confirmation if commits are already on the remote |
+| [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) | Show what will change, ask yes/no |
+| `git.reset(mode = "hard")` | Double confirmation (throws away file changes) |
+| [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md), [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.auth_remove()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) | Ask yes/no |
 
 A confirmation looks like this (with an occasional quip, because the
 point is to make you pause):
@@ -130,18 +132,35 @@ git.discard("a.R", confirm = FALSE)
 ## 5. Nothing is merged or resolved behind your back
 
 - [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-  only **fast-forwards**. If you and the remote have both moved on it
-  stops and explains; you opt in with `git.pull(merge = TRUE)`.
+  only **fast-forwards** by itself. If you and the remote have both
+  moved on, it shows you both sides and asks whether to merge or rebase
+  (`git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` answer in
+  advance).
 - [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-  refuses when the remote has commits you lack.
-- [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
-  and `git.pull(merge = TRUE)` refuse to start with uncommitted changes,
-  because they could be tangled into the merge. Commit or
+  never overwrites the remote’s commits. When the remote has commits you
+  lack, it offers to combine the two (merge or rebase) and then pushes;
+  in a script it stops and explains instead.
+- [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+  [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+  and the combining done by
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  and
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  refuse to start with uncommitted changes, because they could be
+  tangled into the result. Commit or
   [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
   first.
-- Merge conflicts are listed and left for you.
-  [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
-  always takes you back to where you started.
+- Merge and rebase conflicts are listed and left for you.
+  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  always takes you back to where you started, and
+  [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  refuses to finish while a file still has conflict markers in it.
+- If you regret a commit, pull, merge or rebase,
+  [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  takes it back;
+  [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  safely cancels one you already pushed. See
+  [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md).
 
 ## 6. Credentials stay out of your project
 

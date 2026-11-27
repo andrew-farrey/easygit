@@ -33,6 +33,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
@@ -79,11 +80,11 @@ you know what to expect.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="st">"a.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">be268c7</span> on your computer: Add a (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">08ba873</span> on your computer: Add a (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • be268c7 Add a</span></span>
+<span><span class="co">#&gt; • 08ba873 Add a</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -96,11 +97,11 @@ computer.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 2"</span>, <span class="st">"b.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add b"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">60e1cf3</span> on your computer: Add b (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">72cd371</span> on your computer: Add b (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">60e1cf3</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">be268c7</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">72cd371</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">08ba873</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="secrets-are-not-committed">3. Secrets are not committed<a class="anchor" aria-label="anchor" href="#secrets-are-not-committed"></a>
@@ -130,7 +131,7 @@ Git itself reports as a single entry.</p>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add config"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">4d24d9b</span> on your computer: Add config (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">6804b6e</span> on your computer: Add config (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>If you name a secret on purpose, easygit still refuses unless you
 also pass <code>allow_risky = TRUE</code>:</p>
@@ -181,13 +182,27 @@ they never show up.</p>
 <td>Double confirmation (rewrites shared history)</td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/git.merge.html">git.rebase()</a></code></td>
+<td>
+<code><a href="../reference/git.merge.html">git.rebase()</a></code>, or choosing rebase in
+<code><a href="../reference/git.push.html">git.push()</a></code> / <code><a href="../reference/git.push.html">git.pull()</a></code>
+</td>
 <td>Asks; double confirmation if commits are already on the remote</td>
 </tr>
 <tr class="odd">
 <td>
-<code><a href="../reference/git.merge.html">git.merge_abort()</a></code>, <code><a href="../reference/git.stash.html">git.stash_drop()</a></code>,
-<code><a href="../reference/git.auth.html">git.auth_remove()</a></code>
+<code><a href="../reference/git.undo.html">git.undo()</a></code>, <code><a href="../reference/git.undo.html">git.revert()</a></code>,
+<code><a href="../reference/git.undo.html">git.reset()</a></code>
+</td>
+<td>Show what will change, ask yes/no</td>
+</tr>
+<tr class="even">
+<td><code>git.reset(mode = "hard")</code></td>
+<td>Double confirmation (throws away file changes)</td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/git.continue.html">git.abort()</a></code>, <code><a href="../reference/git.merge.html">git.merge_abort()</a></code>,
+<code><a href="../reference/git.stash.html">git.stash_drop()</a></code>, <code><a href="../reference/git.auth.html">git.auth_remove()</a></code>
 </td>
 <td>Ask yes/no</td>
 </tr>
@@ -225,19 +240,27 @@ Type 'I understand' to proceed:</code></pre>
 </h2>
 <ul>
 <li>
-<code><a href="../reference/git.push.html">git.pull()</a></code> only <strong>fast-forwards</strong>. If you
-and the remote have both moved on it stops and explains; you opt in with
-<code>git.pull(merge = TRUE)</code>.</li>
+<code><a href="../reference/git.push.html">git.pull()</a></code> only <strong>fast-forwards</strong> by
+itself. If you and the remote have both moved on, it shows you both
+sides and asks whether to merge or rebase
+(<code>git.pull(merge = TRUE)</code> or
+<code>git.pull(rebase = TRUE)</code> answer in advance).</li>
 <li>
-<code><a href="../reference/git.push.html">git.push()</a></code> refuses when the remote has commits you
-lack.</li>
+<code><a href="../reference/git.push.html">git.push()</a></code> never overwrites the remote’s commits. When
+the remote has commits you lack, it offers to combine the two (merge or
+rebase) and then pushes; in a script it stops and explains instead.</li>
 <li>
-<code><a href="../reference/git.merge.html">git.merge()</a></code> and <code>git.pull(merge = TRUE)</code>
+<code><a href="../reference/git.merge.html">git.merge()</a></code>, <code><a href="../reference/git.merge.html">git.rebase()</a></code> and the
+combining done by <code><a href="../reference/git.push.html">git.pull()</a></code> and <code><a href="../reference/git.push.html">git.push()</a></code>
 refuse to start with uncommitted changes, because they could be tangled
-into the merge. Commit or <code><a href="../reference/git.stash.html">git.stash()</a></code> first.</li>
-<li>Merge conflicts are listed and left for you.
-<code><a href="../reference/git.merge.html">git.merge_abort()</a></code> always takes you back to where you
-started.</li>
+into the result. Commit or <code><a href="../reference/git.stash.html">git.stash()</a></code> first.</li>
+<li>Merge and rebase conflicts are listed and left for you.
+<code><a href="../reference/git.continue.html">git.abort()</a></code> always takes you back to where you started, and
+<code><a href="../reference/git.continue.html">git.continue()</a></code> refuses to finish while a file still has
+conflict markers in it.</li>
+<li>If you regret a commit, pull, merge or rebase,
+<code><a href="../reference/git.undo.html">git.undo()</a></code> takes it back; <code><a href="../reference/git.undo.html">git.revert()</a></code> safely
+cancels one you already pushed. See <code><a href="../articles/undo.html">vignette("undo")</a></code>.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -283,7 +306,7 @@ or <code><a href="../reference/git.commit.html">git.commit_push()</a></code>.</l
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Package Maintainer.</p>
+  <p>Developed by Andrew Farrey.</p>
 </div>
 
 <div class="pkgdown-footer-right">

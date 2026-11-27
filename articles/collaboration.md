@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed 8c2a96c on your computer: Draft new figure (1 file)
+#> ✔ Committed a5abc81 on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,10 +49,10 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a simple fast-forward.
-#> • 8c2a96c Draft new figure
+#> • a5abc81 Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
-#> ℹ This is saved on your computer only. Run `git.push()` to share it.
+#> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
 file.exists("figure.R")
 #> [1] TRUE
 ```
@@ -81,10 +81,10 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed d012e0f on your computer: Add notes (1 file)
+#> ✔ Committed 8058fe2 on your computer: Add notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • d012e0f Add notes
+#> • 8058fe2 Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -97,9 +97,9 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpG6da5n/easygit-sandbox-1bca60c12e9f
+#> Repository: /tmp/RtmpoPJ6cG/easygit-sandbox-1cbb33cfec01
 #> Branch: main
-#> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.pull()`.
+#> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
 #> ✔ Nothing to commit. Your working folder is clean.
 ```
@@ -109,34 +109,44 @@ Then bring it in:
 ``` r
 
 git.pull()
-#> ! Your branch and the remote have both moved on (1 local, 1 remote commit). easygit will not merge them silently.
+#> ! Your branch and the remote have both moved on (1 local, 1 remote commit). easygit will not combine them silently.
 #> ℹ To combine them with a merge commit: `git.pull(merge = TRUE)`
-#> ℹ To replay your commits on top of the remote's: `git.rebase()`
+#> ℹ To replay your commits on top of the remote's: `git.pull(rebase = TRUE)`
 #> ℹ To see what is coming first: `git.history(branch = "origin/main")`
 ```
 
 ### When you both changed things
 
-Suppose you make a commit while your teammate pushes another.
+This is the most common “serious” snag in shared work. You make a
+commit, but while you were busy your teammate (or a CI job, or you on
+another computer) pushed to the same branch. Your copy and the remote
+have **diverged**: each has commits the other lacks.
 
 ``` r
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed 7eabe2f on your computer: Add my notes (1 file)
+#> ✔ Committed f0e561e on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 4706286 on your computer: Add more notes (1 file)
+#> ✔ Committed 3eaa6ea on your computer: Add more notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • 4706286 Add more notes
+#> • 3eaa6ea Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
-Pushing now would overwrite their work, so easygit refuses and says what
-to do:
+Pushing now would overwrite their work, so Git refuses. When you are
+working at the console, easygit does not just refuse: it shows you both
+sides, asks how you want to combine them, does it, and pushes, all from
+the one
+[`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+(or
+[`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)).
+In a script, where nobody can be asked, it stops and tells you your
+options instead:
 
 ``` r
 
@@ -145,35 +155,45 @@ git.push()
 #> ! The remote has 2 commits you don't have yet, so pushing would
 #>   overwrite them.
 #> ℹ Run `git.pull()` first, then `git.push()` again.
+#> ℹ Or let easygit combine them for you: `git.push(if_behind = "rebase")` or
+#>   `git.push(if_behind = "merge")`.
 ```
 
-[`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-will not silently merge two lines of history either. It explains the
-options:
+There are two ways to combine the work:
+
+- A **merge** keeps both histories exactly as they happened and adds one
+  merge commit where they meet. Nothing is rewritten, so it is always
+  safe.
+- A **rebase** picks up your unpushed commits and sets them down again
+  on top of your teammate’s, so the history stays a straight line. Your
+  commits get new ids, which is fine while nobody else has them yet.
+
+When in doubt, merge. To choose in advance (handy in scripts), name it:
 
 ``` r
 
-git.pull()
-#> ! Your branch and the remote have both moved on (2 local, 2 remote commits). easygit will not merge them silently.
-#> ℹ To combine them with a merge commit: `git.pull(merge = TRUE)`
-#> ℹ To replay your commits on top of the remote's: `git.rebase()`
-#> ℹ To see what is coming first: `git.history(branch = "origin/main")`
-```
-
-When you are happy for Git to combine them with a merge commit:
-
-``` r
-
-git.pull(merge = TRUE)
+git.push(if_behind = "merge")
 #> Merged origin/main into main
-#> ✔ Pulled 2 new commits from origin/main.
-git.push()
 #> ℹ Pushing 3 commits to origin/main:
-#> • f6acff2 Merged origin/main into main
-#> • 7eabe2f Add my notes
-#> • 8c2a96c Draft new figure
+#> • 2914882 Merged origin/main into main
+#> • f0e561e Add my notes
+#> • a5abc81 Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
+
+The same choice exists on the pull side, if you would rather bring their
+work in first and push afterwards:
+
+``` r
+
+git.pull(merge = TRUE)    # combine with a merge commit
+git.pull(rebase = TRUE)   # replay your commits on top of theirs
+```
+
+If you regret it,
+[`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+takes the merge or rebase back; see
+[`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md).
 
 ## Conflicts
 
@@ -187,10 +207,10 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed 6ff0c10 on your computer: Add a title (1 file)
+#> ✔ Committed 122f06c on your computer: Add a title (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • 6ff0c10 Add a title
+#> • 122f06c Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -198,32 +218,39 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed 6c5cf6a on your computer: Edit the title (1 file)
+#> ✔ Committed cb6140f on your computer: Edit the title (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • 6c5cf6a Edit the title
+#> • cb6140f Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
 Meanwhile, without pulling, you change that same line yourself and then
-pull:
+try to push. easygit combines the two lines of work, and stops at the
+conflict:
 
 ``` r
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed 7b40c85 on your computer: Change the title again (1 file)
+#> ✔ Committed bb01364 on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
-git.pull(merge = TRUE)
+git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ title.txt
-#> ℹ Open each file, look for `<<<<<<<` markers, and keep the version you want.
-#> ℹ Then run `git.add()` and `git.commit("Resolve conflicts")`.
-#> ℹ Or go back to how things were with `git.merge_abort()`.
+#> ℹ Open each file, look for `<<<<<<<` markers, and keep the version you want
+#>   (delete the marker lines).
+#> ℹ Then run `git.add()` on each fixed file, and `git.continue()` to finish the
+#>   merge.
+#> ℹ Or go back to how things were with `git.abort()`.
+#> ℹ Your push is waiting. Once the conflicts are sorted out and `git.continue()` has finished, run `git.push()`.
 ```
 
-To see exactly which files are in conflict:
+[`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
+now tells you a merge is waiting for you, and
+[`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+lists exactly which files are in conflict:
 
 ``` r
 
@@ -237,25 +264,42 @@ git.conflicts()
 You have two choices.
 
 1.  **Resolve it.** Open the file. Between the `<<<<<<<` and `>>>>>>>`
-    markers are both versions; keep what you want and delete the
-    markers. Then run `git.add("title.txt")` and
-    `git.commit("Resolve title conflict")`.
+    markers are both versions; edit the file so it holds exactly what
+    you want, and delete the marker lines. Then tell Git the file is
+    sorted out with `git.add("title.txt")`, finish with
+    [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
+    and push. (If you forget to delete the markers,
+    [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+    notices and stops.)
 2.  **Back out.**
-    [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
-    returns everything to how it was before you started the merge.
-    Nothing is lost.
+    [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+    returns everything to how it was before you started. Nothing is
+    lost.
+
+Here is the first choice:
 
 ``` r
 
-git.merge_abort(confirm = FALSE)
-#> ✔ Merge abandoned. Your branch is back to how it was before.
-git.status()
-#> Repository: /tmp/RtmpG6da5n/easygit-sandbox-1bca60c12e9f
-#> Branch: main
-#> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.pull()`.
-#> 
-#> ✔ Nothing to commit. Your working folder is clean.
+writeLines("The title is ours", "title.txt")
+git.add("title.txt")
+#> ✔ Staged 1 file for the next commit.
+git.continue()
+#> ✔ Merge finished.
+#> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
+git.push()
+#> ℹ Pushing 2 commits to origin/main:
+#> • f9b5297 Merged origin/main into main
+#> • bb01364 Change the title again
+#> ✔ Pushed to origin/main. Your commits are now shared.
 ```
+
+The same two commands,
+[`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+and
+[`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
+finish or abandon a rebase that hit a conflict. And to go back after the
+fact, there is
+[`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md).
 
 ## Tidier history with rebase
 
@@ -273,7 +317,31 @@ git.rebase()          # onto your branch's remote copy
 git.rebase("main")    # onto another branch
 ```
 
-If you are unsure, prefer `git.pull(merge = TRUE)`.
+If your commits and the new ones touch different lines, a rebase simply
+works. If they clash, easygit stops at the clash so you can fix it and
+run
+[`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
+or give up with
+[`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md).
+
+If you are unsure, prefer a merge.
+
+## Fast-forwards
+
+Sometimes there is nothing to combine. If you have no new commits of
+your own, Git simply moves your branch forward to the other branch’s
+tip, a **fast-forward**.
+[`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+and
+[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+do this by default whenever they can. You can insist on it, or forbid
+it:
+
+``` r
+
+git.merge("idea", ff = "only")    # refuse unless it can fast-forward
+git.merge("idea", ff = "never")   # always record a merge commit
+```
 
 ## Setting work aside
 
@@ -290,7 +358,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written 08f75519831e905af467c3ebd8ffc63c2a6d2b2c
+#> 1     0 On main: half-written 003251e9b13f9645dd8aee8e43f2b7e9fd9f2841
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 ```
@@ -304,7 +372,9 @@ git.stash_pop()
 | See what exists | `git.branch(remote = TRUE)` |
 | Bring a branch in | `git.merge("idea")` |
 | Check for teammates’ work | [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
-| Get it | [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) or `git.pull(merge = TRUE)` |
-| A merge hit conflicts | [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), then fix or [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
+| Get it | [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md); `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
+| Push when they pushed first | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) offers to combine, then pushes |
+| A merge or rebase hit conflicts | [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), fix, [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md), then [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) (or [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)) |
 | Tidy history | [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
+| Take a step back | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) (see [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md)) |
 | Shelve unfinished work | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) / [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
