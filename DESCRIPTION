@@ -8,11 +8,11 @@ Authors@R: c(
   )
 Description: Makes version control feel like a native R feature. Short,
     discoverable commands such as git.status(), git.commit() and git.push()
-    print readable output and return tibbles. Guided authentication for
+    print readable output and return 'tibble' data frames. Guided authentication for
     'GitHub' and 'GitLab', including self-hosted servers, runs from inside R,
     and safety rails add previews, confirmations and secret-file protection.
     The same vocabulary covers merge and pull requests, issues, projects and
-    continuous integration (CI) status. Built on 'gert', 'gitcreds', 'httr2'
+    continuous integration status. Built on 'gert', 'gitcreds', 'httr2'
     and 'cli'.
 License: MIT + file LICENSE
 URL: https://github.com/andrew-farrey/easygit, https://andrew-farrey.github.io/easygit/
