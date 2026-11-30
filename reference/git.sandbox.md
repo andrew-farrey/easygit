@@ -38,7 +38,7 @@ Other setup:
 ``` r
 repo <- git.sandbox()
 git.status(repo = repo)
-#> Repository: /tmp/Rtmp9taROV/easygit-sandbox-195d1eaf0b09
+#> Repository: /tmp/RtmpXl5ivS/easygit-sandbox-195a6958aa46
 #> Branch: main
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 

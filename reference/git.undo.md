@@ -102,15 +102,15 @@ Edits you never committed cannot be recovered by any of these; see
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis", repo = repo)
-#> ✔ Committed a6ec871 on your computer: Add analysis (1 file)
+#> ✔ Committed 459b41e on your computer: Add analysis (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 
 # Oops, that was the wrong file. Take the commit back (the file stays):
 git.undo(confirm = FALSE, repo = repo)
-#> ✔ Undone. main is back at `91d2c63`.
+#> ✔ Undone. main is back at `98ad619`.
 #> ℹ The changes from that commit are staged in your working folder. Commit them again with `git.commit()`, or look with `git.status()`.
 git.status(repo = repo)
-#> Repository: /tmp/Rtmp9taROV/easygit-sandbox-195d420fedec
+#> Repository: /tmp/RtmpXl5ivS/easygit-sandbox-195a12b35d37
 #> Branch: main
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -122,8 +122,8 @@ git.status(repo = repo)
 # See where the branch has been:
 git.reflog(repo = repo)
 #> Where your branch has been (newest first):
-#> HEAD@{0}  91d2c63 just now    moved the branch (reset): moving to 91d2c63
-#> HEAD@{1}  a6ec871 just now    saved a commit: Add analysis
-#> HEAD@{2}  91d2c63 just now    made the first commit: Start the practice project
+#> HEAD@{0}  98ad619 just now    moved the branch (reset): moving to 98ad619
+#> HEAD@{1}  459b41e just now    saved a commit: Add analysis
+#> HEAD@{2}  98ad619 just now    made the first commit: Start the practice project
 #> Move back to any of these with git.reset("HEAD@{n}"). git.undo() steps back one.
 ```
