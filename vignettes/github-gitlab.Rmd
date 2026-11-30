@@ -59,7 +59,7 @@ which server you mean: easygit reads it from the project's remote.
 
 The commands return tibbles, so they pipe:
 
-```{r pipe}
+```{r pipe, eval = FALSE}
 git.mr() |> dplyr::filter(draft) |> dplyr::pull(title)
 git.ci.history(n = 30) |> dplyr::count(status)
 git.project_list(host = "github.com") |> dplyr::filter(visibility == "public")

@@ -18,7 +18,7 @@ vignette is built, because they would touch your real credentials.
 
 ## The short version
 
-```{r short}
+```{r short, eval = FALSE}
 library(easygit)
 
 git.auth_status()   # what is set up right now?
@@ -110,7 +110,7 @@ too short to be real.
 
 To see the checklist without changing anything, or to use it in a script:
 
-```{r check}
+```{r check, eval = FALSE}
 git.auth_check()                    # the server of this project, or GitHub
 git.auth_check("git.mycompany.com")
 ```
@@ -163,7 +163,7 @@ You do not need to start over. easygit finds:
 
 `git.auth_status()` shows where each credential was found:
 
-```{r status}
+```{r status, eval = FALSE}
 git.auth_status()
 #> ✔ github.com: signed in as octocat (Git credential manager)
 #> ✖ gitlab.com: no credential. Run `git.auth("gitlab.com")`.
@@ -183,7 +183,7 @@ Pass `check = FALSE` to skip the web request (for example when offline).
 Git ships with a credential manager (Git Credential Manager on Windows, the
 Keychain on macOS), so setup is just:
 
-```{r first-local}
+```{r first-local, eval = FALSE}
 git.identity("Your Name", "you@example.com")   # once per computer
 git.auth()                                      # GitHub; or git.auth("git.mycompany.com")
 git.auth_status()                               # confirm it worked
@@ -194,7 +194,7 @@ git.auth_status()                               # confirm it worked
 Linux has no default place to keep a token, and many servers have none
 configured. `git.auth_status()` tells you:
 
-```{r first-server}
+```{r first-server, eval = FALSE}
 git.auth_status()
 #> ...
 #> ⚠ No credential storage is configured on this computer, so a token cannot
@@ -295,7 +295,7 @@ easygit's secret-file guard keeps `.Renviron` out of commits.
 
 If you prefer SSH keys:
 
-```{r ssh}
+```{r ssh, eval = FALSE}
 git.auth("github.com", method = "ssh")
 ```
 
@@ -307,7 +307,7 @@ Git/SVN > Create SSH Key*. Then use SSH addresses
 
 ## Signing out
 
-```{r remove}
+```{r remove, eval = FALSE}
 git.auth_remove("github.com")
 ```
 

@@ -515,3 +515,11 @@ test_that("git.browse() knows the extra pages on both providers", {
     c("https://github.com/me/proj/issues", "https://github.com/me/proj/tags")
   )
 })
+
+test_that("git.remote_protocol() explains a remote that is a folder, not a server", {
+  repo <- local_repo(remote = TRUE)
+  expect_error(
+    git.remote_protocol("origin", "ssh", repo = repo),
+    "not a server address"
+  )
+})

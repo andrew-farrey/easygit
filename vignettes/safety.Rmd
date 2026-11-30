@@ -13,6 +13,7 @@ options(easygit.quiet = TRUE)
 library(easygit)
 repo <- git.sandbox(remote = TRUE)
 knitr::opts_knit$set(root.dir = repo)
+if (!isTRUE(getOption("knitr.in.progress"))) setwd(repo)
 ```
 
 Git can lose work in ways that are hard to undo, so easygit is cautious by
@@ -64,8 +65,8 @@ git.commit("Add config")
 If you name a secret on purpose, easygit still refuses unless you also pass
 `allow_risky = TRUE`:
 
-```{r secrets-explicit, error = TRUE}
-git.commit("Oops", files = "config/.Renviron")
+```{r secrets-explicit}
+try(git.commit("Oops", files = "config/.Renviron"))
 ```
 
 The better fix is to list such files in `.gitignore` so they never show up.
@@ -100,9 +101,9 @@ Type 'I understand' to proceed:
 Nobody can answer a question in a script or scheduled job, so easygit
 **refuses** rather than guessing:
 
-```{r script, error = TRUE}
+```{r script}
 writeLines("oops", "a.R")
-git.discard("a.R")
+try(git.discard("a.R"))
 ```
 
 When you are certain, say so explicitly with `confirm = FALSE`:

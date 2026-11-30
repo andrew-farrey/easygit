@@ -14,6 +14,7 @@ library(easygit)
 
 repo <- git.sandbox(remote = TRUE)
 knitr::opts_knit$set(root.dir = repo)
+if (!isTRUE(getOption("knitr.in.progress"))) setwd(repo)
 ```
 
 Everyone saves the wrong file, commits too soon, or pulls in something they did

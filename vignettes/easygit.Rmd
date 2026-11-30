@@ -16,6 +16,7 @@ library(easygit)
 # "remote", so you can copy any chunk without touching real work.
 repo <- git.sandbox(remote = TRUE)
 knitr::opts_knit$set(root.dir = repo)
+if (!isTRUE(getOption("knitr.in.progress"))) setwd(repo)
 ```
 
 Version control is a safety net for your work. It records snapshots of your

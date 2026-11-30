@@ -22,7 +22,7 @@ built, because they need a real server.
 You do not tell easygit "this is GitLab". It reads the address of the
 project's Git remote.
 
-```{r detect}
+```{r detect, eval = FALSE}
 git.remote()
 #>   name   url
 #> 1 origin https://git.mycompany.com/analytics/cohort-study.git
@@ -37,7 +37,7 @@ git.remote()
 Asking the server needs the server to be reachable, and an internal server often
 needs the **VPN**. If easygit cannot tell, it asks you:
 
-```{r provider-ask}
+```{r provider-ask, eval = FALSE}
 git.ci.status()
 #> easygit could not tell what kind of server git.mycompany.com is. If it is an
 #> internal server, is the VPN connected? Otherwise, which is it?
@@ -52,7 +52,7 @@ git.ci.status()
 The answer is saved in R's per-user configuration folder, not in your
 `.Rprofile`, so it is a one-time step. You can also say it directly, and undo it:
 
-```{r provider}
+```{r provider, eval = FALSE}
 git.provider("git.mycompany.com", "gitlab")
 git.provider("git.mycompany.com", "forget")
 ```
@@ -63,7 +63,7 @@ Some projects have a remote on each, for example your company's GitLab as
 `origin` and a public mirror on GitHub. easygit asks which to use, once, and
 remembers for the session:
 
-```{r both}
+```{r both, eval = FALSE}
 git.ci.status()
 #> Which remote should easygit use for this project?
 #>   1: github  (github.com / github)
@@ -78,7 +78,7 @@ asked, so easygit uses the branch's own remote (normally `origin`) and says so.
 
 ## Signing in to your GitLab
 
-```{r auth}
+```{r auth, eval = FALSE}
 git.auth()                       # uses this project's server if it has a remote
 git.auth("git.mycompany.com")    # or name the server
 ```
@@ -92,7 +92,7 @@ in this guide your GitLab token needs the **`api`** scope. A read-only token
 (`read_api`) can list pipelines, jobs, logs and merge requests but cannot start,
 retry, cancel or merge anything. On GitHub use `repo` and `workflow`.
 
-```{r status}
+```{r status, eval = FALSE}
 git.auth_status()
 #> ✔ github.com: signed in as octocat (Git credential manager)
 #> ✔ git.mycompany.com: signed in as afarrey (Git credential manager)
@@ -103,7 +103,7 @@ variables for scheduled jobs.
 
 ## CI/CD: is my branch green?
 
-```{r ci-status}
+```{r ci-status, eval = FALSE}
 git.ci.status()
 #> ✖ Pipeline 4812 FAILED on feature/trend (a1b2c3d) 4 min ago
 #>   https://git.mycompany.com/analytics/cohort-study/-/pipelines/4812
@@ -117,7 +117,7 @@ git.ci.status()
 Reading raw CI logs is slow. `git.ci.errors()` pulls the error lines out of every
 failed job (and ignores harmless ones such as `0 errors`):
 
-```{r ci-errors}
+```{r ci-errors, eval = FALSE}
 git.ci.errors()
 #> ✖ unit-tests (test)
 #>      41 -- 1. Failure (test-cohort.R:27:3): ages are filtered --
@@ -127,7 +127,7 @@ git.ci.errors()
 
 When you need the whole story:
 
-```{r ci-logs}
+```{r ci-logs, eval = FALSE}
 git.ci.logs()                      # first failed job, last 100 lines
 git.ci.logs(job = "unit-tests", tail = NULL)   # a named job, everything
 ```
@@ -136,7 +136,7 @@ Color codes, GitLab section markers and GitHub timestamps are stripped.
 
 ### The rest of the vocabulary
 
-```{r ci-more}
+```{r ci-more, eval = FALSE}
 git.ci.history(n = 10)                 # recent pipelines on this branch
 git.ci.history(status = "failed")      # only the failures
 git.ci.jobs()                          # jobs grouped by stage, with durations
@@ -146,7 +146,7 @@ git.ci.artifacts(to = "artifacts")     # download it (never overwrites)
 
 Everything is a tibble, so ordinary analysis works:
 
-```{r ci-analyze}
+```{r ci-analyze, eval = FALSE}
 library(dplyr)
 git.ci.history(n = 50) |>
   count(status)
@@ -164,7 +164,7 @@ something easygit does not surface.
 These change things on the server, and a pipeline may deploy, so easygit asks
 first. In scripts they refuse unless you pass `confirm = FALSE`.
 
-```{r ci-run}
+```{r ci-run, eval = FALSE}
 git.ci.run()                                   # new pipeline for this branch
 git.ci.run("main", variables = c(DEPLOY = "false"))
 git.ci.retry()                                 # re-run the failed jobs
@@ -176,7 +176,7 @@ because only workflows with a `workflow_dispatch` trigger can be started by hand
 
 ### A project you have not cloned
 
-```{r ci-remote}
+```{r ci-remote, eval = FALSE}
 git.ci.status(remote = "https://git.mycompany.com/analytics/other-project")
 ```
 
@@ -186,7 +186,7 @@ GitLab calls them merge requests (`!12`); GitHub calls them pull requests
 (`#12`). easygit uses one vocabulary, and `git.pr*()` are aliases for people who
 think in GitHub terms.
 
-```{r mr}
+```{r mr, eval = FALSE}
 git.mr()                          # open merge requests
 #> !12    opened  Add trend figure  (feature/trend -> main, ada)
 #> !11    opened  [draft] Cleanup   (cleanup -> main, grace)
@@ -206,7 +206,7 @@ bring it into your copy.
 
 A typical loop:
 
-```{r loop}
+```{r loop, eval = FALSE}
 git.branch_new("feature/trend")
 # ... edit ...
 git.commit_push("Add trend figure")
@@ -221,7 +221,7 @@ git.switch("main"); git.pull()
 
 ## Other server operations
 
-```{r project}
+```{r project, eval = FALSE}
 git.project()        # default branch, visibility, URL
 git.browse()         # open the project in your browser
 git.browse("pipelines")

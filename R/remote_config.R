@@ -41,10 +41,11 @@
 #' @family collaboration
 #' @export
 #' @examples
-#' repo <- git.sandbox(remote = TRUE)
+#' repo <- git.sandbox()
+#' git.remote_add("https://github.com/example/example.git", repo = repo)
 #' git.remote_rename("origin", "upstream", repo = repo)
 #' git.remote_protocol("upstream", "ssh", repo = repo) # only if you use SSH keys
-#' git.upstream(repo = repo)
+#' git.remote(repo = repo)
 git.remote_rename <- function(old, new, repo = ".") {
   root <- repo_root(repo)
   remotes <- gert::git_remote_list(repo = root)
@@ -92,9 +93,12 @@ git.remote_protocol <- function(
   remotes <- gert::git_remote_list(repo = root)
   check_remote_name(name, remotes)
   url <- remotes$url[remotes$name == name]
-  parsed <- parse_remote_url(url)
+  parsed <- if (grepl("://|@", url)) parse_remote_url(url) else NULL
   if (is.null(parsed)) {
-    cli::cli_abort("Could not make sense of the address {.val {url}}.")
+    cli::cli_abort(c(
+      "Remote {.field {name}} points to {.val {url}}, which is not a server address.",
+      "i" = "A folder on a disk has no HTTPS or SSH form to switch to."
+    ))
   }
   current <- if (parsed$scheme %in% c("http", "https")) "https" else "ssh"
   if (current == protocol) {

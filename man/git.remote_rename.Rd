@@ -80,10 +80,11 @@ the server. People who cloned the project must update their copies. See also
 }
 
 \examples{
-repo <- git.sandbox(remote = TRUE)
+repo <- git.sandbox()
+git.remote_add("https://github.com/example/example.git", repo = repo)
 git.remote_rename("origin", "upstream", repo = repo)
 git.remote_protocol("upstream", "ssh", repo = repo) # only if you use SSH keys
-git.upstream(repo = repo)
+git.remote(repo = repo)
 }
 \seealso{
 Other collaboration:

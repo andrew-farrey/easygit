@@ -15,6 +15,7 @@ library(easygit)
 # A practice repository plus a "teammate" who has their own copy.
 repo <- git.sandbox(remote = TRUE)
 knitr::opts_knit$set(root.dir = repo)
+if (!isTRUE(getOption("knitr.in.progress"))) setwd(repo)
 teammate <- file.path(tempdir(), "teammate")
 git.clone(git.remote(repo = repo)$url, teammate)
 git.identity("Grace Hopper", "grace@example.com", global = FALSE, repo = teammate)
@@ -111,8 +112,8 @@ you want to combine them, does it, and pushes, all from the one `git.push()`
 (or `git.commit_push()`). In a script, where nobody can be asked, it stops and
 tells you your options instead:
 
-```{r push-refused, error = TRUE}
-git.push()
+```{r push-refused}
+try(git.push())
 ```
 
 There are two ways to combine the work:
