@@ -108,15 +108,17 @@ Other collaboration:
 ## Examples
 
 ``` r
-repo <- git.sandbox(remote = TRUE)
+repo <- git.sandbox()
+git.remote_add("https://github.com/example/example.git", repo = repo)
+#> ✔ Added remote origin: <https://github.com/example/example.git>
 git.remote_rename("origin", "upstream", repo = repo)
 #> ✔ Renamed remote origin to upstream.
 git.remote_protocol("upstream", "ssh", repo = repo) # only if you use SSH keys
-#> Error in git.remote_protocol("upstream", "ssh", repo = repo): Could not make sense of the address
-#> "/tmp/Rtmp12lCmj/easygit-remote-18ae4098f671".
-git.upstream(repo = repo)
-#> # A tibble: 1 × 4
-#>   branch upstream      ahead behind
-#>   <chr>  <chr>         <int>  <int>
-#> 1 main   upstream/main     0      0
+#> ✔ Remote upstream now uses SSH: <git@github.com:example/example.git>
+#> ℹ SSH needs a key registered with the server: `git.auth("github.com", method = "ssh")`.
+git.remote(repo = repo)
+#> # A tibble: 1 × 2
+#>   name     url                               
+#>   <chr>    <chr>                             
+#> 1 upstream git@github.com:example/example.git
 ```

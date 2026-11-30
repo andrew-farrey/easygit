@@ -1,8 +1,8 @@
 # Changelog
 
-## easygit 0.1.0.9000
+## easygit 0.1.0
 
-First development release.
+First release.
 
 - **Projects on the server, GitHub and GitLab alike.**
   [`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
@@ -198,7 +198,7 @@ First development release.
   permanent until you overwrite it or run
   [`git.auth_remove()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md);
   the file is plain text, and easygit says so. The variable is named for
-  the server (`GITLAB_PAT_GIT_EXAMPLE_EDU`), so tokens for different
+  the server (`GITLAB_PAT_GIT_MYCOMPANY_COM`), so tokens for different
   servers never mix, and a generic `GITLAB_PAT` is no longer sent to
   servers other than gitlab.com (it used to be tried on every GitLab,
   including internal ones with a different token).

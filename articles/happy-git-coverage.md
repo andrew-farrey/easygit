@@ -39,7 +39,7 @@ scope or not possible, with the reason.
 | Clone a repository and push a change | [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md) (also `git.clone("owner/name", host = ...)`), [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md) | Yes |
 | Point RStudio at Git, fix the Git pane | Specific to RStudio’s own settings. | No |
 | Fix a missing PATH or Xcode license | Operating-system setup. [`git.auth_check()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) reports that Git is missing but cannot repair it. | No |
-| “Push is greyed out” / no upstream | [`git.upstream()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) shows what each branch follows; `git.upstream(to = "origin/main")` sets it. [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) sets it for you on first push. | Yes |
+| “Push is grayed out” / no upstream | [`git.upstream()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) shows what each branch follows; `git.upstream(to = "origin/main")` sets it. [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) sets it for you on first push. | Yes |
 | Spaces in names, cloud-synced folders, nested repositories | [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md) and [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md) warn about synced folders and nesting | Yes |
 
 ## Early GitHub wins
@@ -132,7 +132,7 @@ These are things easygit does not do, and why.
     website.
 5.  **Pushing into someone else’s pull request** is not supported.
 6.  **Software installation and operating-system fixes** (installing
-    Git, PATH, Xcode licence) are outside what R can do.
+    Git, PATH, Xcode license) are outside what R can do.
 7.  **R Markdown rendering and RStudio Project creation** belong to
     rmarkdown and usethis.
 8.  **Tested against recorded server responses, not live servers.** The

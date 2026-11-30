@@ -13,11 +13,11 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed 40e352a on your computer: Add a (1 file)
+#> ✔ Committed 9efa29c on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 40e352a Add a
+#> • 9efa29c Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -34,11 +34,11 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed 6745f43 on your computer: Add b (1 file)
+#> ✔ Committed 8902943 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> 6745f43  just now      Easy Git          Add b  [local only]
-#> 40e352a  just now      Easy Git          Add a
+#> 8902943  just now      Easy Git          Add b  [local only]
+#> 9efa29c  just now      Easy Git          Add a
 ```
 
 ## 3. Secrets are not committed
@@ -64,7 +64,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 61a4c59 on your computer: Add config (1 file)
+#> ✔ Committed caaf5f2 on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -73,9 +73,9 @@ pass `allow_risky = TRUE`:
 
 ``` r
 
-git.commit("Oops", files = "config/.Renviron")
-#> Error in `git.commit()`:
-#> ! easygit will not stage files that look like secrets: config/.Renviron
+try(git.commit("Oops", files = "config/.Renviron"))
+#> Error in git.commit("Oops", files = "config/.Renviron") : 
+#>   easygit will not stage files that look like secrets: config/.Renviron
 #> ℹ Add them to .gitignore instead, or use `allow_risky = TRUE` if you are sure.
 ```
 
@@ -113,10 +113,10 @@ Nobody can answer a question in a script or scheduled job, so easygit
 ``` r
 
 writeLines("oops", "a.R")
-git.discard("a.R")
-#> Error in `git.discard()`:
-#> ! This would permanently throw away your uncommitted edits to the files
-#>   below, so easygit needs a human to confirm.
+try(git.discard("a.R"))
+#> Error in git.discard("a.R") : 
+#>   This would permanently throw away your uncommitted edits to the files
+#> below, so easygit needs a human to confirm.
 #> ℹ Run it in an interactive session, or add `confirm = FALSE` if you are
 #>   certain.
 ```
