@@ -18,3 +18,6 @@ AGENTS.md
 *.tar.gz
 tests/testthat/_problems/
 tests/testthat/testthat-problems.rds
+
+# Local development and testing notes, not part of the public project
+dev/
