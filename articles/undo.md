@@ -22,7 +22,7 @@ Suppose you commit a scratch file by mistake:
 
 writeLines("scratch <- 1", "scratch.R")
 git.commit("Add analysis")
-#> ✔ Committed 4b68ae6 on your computer: Add analysis (1 file)
+#> ✔ Committed 0c372f1 on your computer: Add analysis (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -33,7 +33,7 @@ takes the commit back. It shows you what it will do and asks first (here
 ``` r
 
 git.undo(confirm = FALSE)
-#> ✔ Undone. main is back at `e8894b4`.
+#> ✔ Undone. main is back at `b61a6fe`.
 #> ℹ The changes from that commit are staged in your working folder. Commit them again with `git.commit()`, or look with `git.status()`.
 ```
 
@@ -44,7 +44,7 @@ time.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpJOyFSW/easygit-sandbox-1f5c14ca1c0b
+#> Repository: /tmp/RtmpBsab5i/easygit-sandbox-1f64e9fd989
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -59,10 +59,10 @@ Commit it again, with a better message this time:
 ``` r
 
 git.commit_push("Add scratch notes")
-#> ✔ Committed 644d7d1 on your computer: Add scratch notes (1 file)
+#> ✔ Committed 81b6e78 on your computer: Add scratch notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • 644d7d1 Add scratch notes
+#> • 81b6e78 Add scratch notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -108,22 +108,22 @@ work.
 
 writeLines("mistake <- TRUE", "mistake.R")
 git.commit_push("Add a file we did not need")
-#> ✔ Committed aa14f06 on your computer: Add a file we did not need (1 file)
+#> ✔ Committed 3d14277 on your computer: Add a file we did not need (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • aa14f06 Add a file we did not need
+#> • 3d14277 Add a file we did not need
 #> ✔ Pushed to origin/main. Your commits are now shared.
 writeLines("fine <- TRUE", "fine.R")
 git.commit_push("Add a good file")
-#> ✔ Committed e6abd35 on your computer: Add a good file (1 file)
+#> ✔ Committed a302157 on your computer: Add a good file (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 #> ℹ Pushing 1 commit to origin/main:
-#> • e6abd35 Add a good file
+#> • a302157 Add a good file
 #> ✔ Pushed to origin/main. Your commits are now shared.
 git.history(n = 3)
-#> e6abd35  just now      Easy Git          Add a good file
-#> aa14f06  just now      Easy Git          Add a file we did not need
-#> 644d7d1  just now      Easy Git          Add scratch notes
+#> a302157  just now      Easy Git          Add a good file
+#> 3d14277  just now      Easy Git          Add a file we did not need
+#> 81b6e78  just now      Easy Git          Add scratch notes
 ```
 
 Give
@@ -135,13 +135,13 @@ the id of the commit to cancel (from
 
 bad <- git.history(n = 3)$commit[2]
 git.revert(bad, confirm = FALSE)
-#> ✔ Added a commit that cancels out `aa14f06`.
+#> ✔ Added a commit that cancels out `3d14277`.
 #> ℹ It is saved on your computer only. Run `git.push()` to share it.
 file.exists("mistake.R")
 #> [1] FALSE
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 072a73e Revert "Add a file we did not need"
+#> • 8bef97e Revert "Add a file we did not need"
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -168,13 +168,13 @@ sharp tool, so pick the strength with `mode`:
 
 writeLines("draft <- 1", "draft.R")
 git.commit("A draft I will rethink")
-#> ✔ Committed 0b30675 on your computer: A draft I will rethink (1 file)
+#> ✔ Committed b14c0f1 on your computer: A draft I will rethink (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.reset("HEAD~1", confirm = FALSE)
-#> ✔ The branch is now at `072a73e`.
+#> ✔ The branch is now at `8bef97e`.
 #> ℹ The commits you moved past are not deleted. `git.undo()` puts things back; `git.reflog()` lists them.
 git.status()
-#> Repository: /tmp/RtmpJOyFSW/easygit-sandbox-1f5c14ca1c0b
+#> Repository: /tmp/RtmpBsab5i/easygit-sandbox-1f64e9fd989
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -199,12 +199,12 @@ shows it, newest first:
 
 git.reflog(n = 6)
 #> Where your branch has been (newest first):
-#> HEAD@{0}  072a73e just now    moved the branch (reset): moving to 072a73e
-#> HEAD@{1}  0b30675 just now    saved a commit: A draft I will rethink
-#> HEAD@{2}  072a73e just now    saved a commit: Revert "Add a file we did not need"
-#> HEAD@{3}  e6abd35 just now    saved a commit: Add a good file
-#> HEAD@{4}  aa14f06 just now    saved a commit: Add a file we did not need
-#> HEAD@{5}  644d7d1 just now    saved a commit: Add scratch notes
+#> HEAD@{0}  8bef97e just now    moved the branch (reset): moving to 8bef97e
+#> HEAD@{1}  b14c0f1 just now    saved a commit: A draft I will rethink
+#> HEAD@{2}  8bef97e just now    saved a commit: Revert "Add a file we did not need"
+#> HEAD@{3}  a302157 just now    saved a commit: Add a good file
+#> HEAD@{4}  3d14277 just now    saved a commit: Add a file we did not need
+#> HEAD@{5}  81b6e78 just now    saved a commit: Add scratch notes
 #> Move back to any of these with git.reset("HEAD@{n}"). git.undo() steps back one.
 ```
 
