@@ -82,7 +82,7 @@ First release.
   Git's credential store (`keep = "renviron"` or `"both"`, or choose when asked).
   The token is checked before it is written; the line is permanent until you
   overwrite it or run `git.auth_remove()`; the file is plain text, and easygit
-  says so. The variable is named for the server (`GITLAB_PAT_GIT_EXAMPLE_EDU`),
+  says so. The variable is named for the server (`GITLAB_PAT_GIT_MYCOMPANY_COM`),
   so tokens for different servers never mix, and a generic `GITLAB_PAT` is no
   longer sent to servers other than gitlab.com (it used to be tried on every
   GitLab, including internal ones with a different token).

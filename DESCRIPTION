@@ -1,6 +1,7 @@
 Package: easygit
 Title: 'Git', 'GitHub' and 'GitLab' from Simple Console Commands
 Version: 0.1.0
+Date: 2026-11-30
 Authors@R: c(
     person("Andrew", "Farrey", , "afarrey11@outlook.com", role = c("aut", "cre")),
     person("University of Kentucky", role = "cph")
