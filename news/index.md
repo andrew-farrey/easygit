@@ -27,6 +27,21 @@ First release.
   windows when the token is missing; they fail with an explanation
   instead.
 
+- **A project with no pipelines is not an error.**
+  [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.jobs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md),
+  [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
+  and
+  [`git.ci.artifacts()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
+  now say “No pipelines found” with a hint (is there a `.gitlab-ci.yml`
+  or a workflow file?) and carry on, so a script or a first look at a
+  new project is not interrupted.
+  [`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
+  and
+  [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
+  still stop, because they cannot act on nothing.
+
 - **Issues:**
   [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
   [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),

@@ -91,6 +91,14 @@ git.ci.artifacts(
 
 Tibbles, as described for each function. `git.ci.status()` returns a
 one-row tibble for the latest run with its jobs in the `jobs` attribute.
+A project with no pipelines yet is not an error: the functions say so,
+and return an empty result (`git.ci.history()`, `git.ci.errors()`) or
+`NULL` invisibly (`git.ci.status()`, `git.ci.jobs()`, `git.ci.logs()`,
+`git.ci.artifacts()`).
+[`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
+and
+[`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
+still stop with an error, since they cannot act on nothing.
 
 ## Details
 
