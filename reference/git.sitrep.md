@@ -56,6 +56,7 @@ It works the same for GitHub and GitLab.
 
 Other provider:
 [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md),
+[`git.group_new()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md),
 [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md),
 [`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md),
 [`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md),

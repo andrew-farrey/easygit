@@ -151,6 +151,10 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.repo_fork()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
   [`git.repo_delete()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
   : Create, find, fork and delete projects on GitHub or GitLab
+- [`git.group_new()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  [`git.group_list()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  [`git.group_delete()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  : Create, find and delete groups and subgroups
 - [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md)
   : A status report on how this repository is set up
 - [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md)

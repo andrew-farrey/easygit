@@ -99,6 +99,7 @@ git.help()
 #>   git.project_new("name")                                                     Create a project on GitLab/GitHub and connect it (asks first)
 #>   git.project_list()                                                          Projects you can reach (search = , group = )
 #>   git.project_fork()                                                          Copy a project into your own space (asks first)
+#>   git.group_new("name", parent = ) / git.group_list() / git.group_delete()    Create, list or delete GitLab groups and subgroups (asks first); on GitHub, list organizations
 #>   git.project_delete()                                                        Permanently delete a project (asks twice, type its name)
 #>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()      Same commands, GitHub names
 #>   git.sitrep()                                                                Who am I, where do I push, is it mine/theirs/a fork? (tibble)
@@ -156,7 +157,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpdBnIJH/easygit-sandbox-1ed868886f28
+#> Repository: /tmp/RtmpPbzc6Y/easygit-sandbox-1eec4feefed9
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -170,7 +171,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpdBnIJH/easygit-sandbox-1ed868886f28
+#> Repository: /tmp/RtmpPbzc6Y/easygit-sandbox-1eec4feefed9
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -228,7 +229,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed c81113b on your computer: Add analysis script (2 files)
+#> ✔ Committed b2f529e on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -238,7 +239,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpdBnIJH/easygit-sandbox-1ed868886f28
+#> Repository: /tmp/RtmpPbzc6Y/easygit-sandbox-1eec4feefed9
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -251,7 +252,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • c81113b Add analysis script
+#> • b2f529e Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -262,8 +263,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> c81113b  just now      Easy Git          Add analysis script
-#> 2f397e5  just now      Easy Git          Start the practice project
+#> b2f529e  just now      Easy Git          Add analysis script
+#> f4444a7  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -312,7 +313,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 8a06f3c on your computer: Add more (1 file)
+#> ✔ Committed ad7e432 on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -337,6 +338,9 @@ run next.
 
 ## What to read next
 
+- [`vignette("workflow")`](https://andrew-farrey.github.io/easygit/articles/workflow.md):
+  one piece of work from start to finish on GitHub or GitLab, with the
+  awkward moments.
 - [`vignette("collaboration")`](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
   branches, merging, conflicts and working with a team.
 - [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md):

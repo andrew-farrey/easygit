@@ -85,17 +85,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed 29e8f55 on your computer: Feature edit (1 file)
+#> ✔ Committed 5c83dda on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed a11c09d on your computer: Main edit (1 file)
+#> ✔ Committed 6f3e8ac on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • 29e8f55 Feature edit
+#> • 5c83dda Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md

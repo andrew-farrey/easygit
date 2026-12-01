@@ -42,6 +42,24 @@ First release.
   [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
   still stop, because they cannot act on nothing.
 
+- **Groups and subgroups.**
+  [`git.group_new()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  creates a GitLab group or subgroup,
+  [`git.group_list()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  lists the groups you belong to (or a group’s subgroups; on GitHub,
+  your organizations), and
+  [`git.group_delete()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  removes one, asking twice and making you type its path because
+  everything inside goes with it. GitHub has no subgroups and does not
+  let a program create or delete an organization, so those commands stop
+  there and say what to do instead.
+
+- **A typical workflow, start to finish.** A new vignette,
+  [`vignette("workflow")`](https://andrew-farrey.github.io/easygit/articles/workflow.md),
+  follows one piece of work on GitHub or GitLab from sign-in to a merged
+  request, including editing, adding, removing and renaming files,
+  rebasing, conflicts, and the situations that usually go wrong.
+
 - **Merge requests by title.**
   [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
   [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)

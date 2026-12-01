@@ -91,7 +91,11 @@ git.repo_delete(
 - group:
 
   GitLab group (or `"group/subgroup"`) or GitHub organization to create
-  or fork into. `NULL` means your own account.
+  or fork into. `NULL` means your own account. See
+  [`git.group_new()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  to create a GitLab group or subgroup, and
+  [`git.group_list()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md)
+  to see where you can work.
 
 - host:
 
@@ -192,6 +196,7 @@ for the full comparison.
 
 Other provider:
 [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md),
+[`git.group_new()`](https://andrew-farrey.github.io/easygit/reference/git.group_new.md),
 [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md),
 [`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md),
 [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md),

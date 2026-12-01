@@ -32,7 +32,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+<li><a class="dropdown-item" href="../articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
     <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
     <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
@@ -286,6 +287,55 @@ a subgroup of a group, written <code>lab/team</code>. GitHub has users
 and organizations, one level deep. <code>group = "lab/team"</code> is
 looked up as a GitLab group path; on GitHub give just the organization’s
 name.</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th></th>
+<th>GitHub</th>
+<th>GitLab</th>
+<th>easygit</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Top-level collection</td>
+<td>organization</td>
+<td>group</td>
+<td>
+<code><a href="../reference/git.group_new.html">git.group_list()</a></code> lists yours on both</td>
+</tr>
+<tr class="even">
+<td>A collection inside another</td>
+<td>none (the nearest idea is a nested <em>team</em>, which groups
+people, not repositories)</td>
+<td>subgroup</td>
+<td><code>git.group_new("Field Team", parent = "lab")</code></td>
+</tr>
+<tr class="odd">
+<td>Create one from R</td>
+<td>not on github.com (use the website)</td>
+<td>yes, with the right role</td>
+<td><code><a href="../reference/git.group_new.html">git.group_new()</a></code></td>
+</tr>
+<tr class="even">
+<td>Delete one from R</td>
+<td>not on github.com (use the website)</td>
+<td>yes, owners only</td>
+<td><code><a href="../reference/git.group_new.html">git.group_delete()</a></code></td>
+</tr>
+</tbody>
+</table>
+<p><code><a href="../reference/git.group_new.html">git.group_new()</a></code> stops on GitHub and says so, and points
+to the website. On GitLab a subgroup needs the Maintainer or Owner role
+in its parent, and creating a top-level group is often limited to
+administrators, which the error message mentions when the server
+refuses. Deleting a group deletes every project and subgroup inside it,
+so <code><a href="../reference/git.group_new.html">git.group_delete()</a></code> asks twice and makes you type the
+group’s full path.</p>
 </div>
 <div class="section level3">
 <h3 id="tokens">Tokens<a class="anchor" aria-label="anchor" href="#tokens"></a>

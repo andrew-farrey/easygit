@@ -4,6 +4,8 @@
 
 - [Getting started with
   easygit](https://andrew-farrey.github.io/easygit/articles/easygit.md):
+- [A typical workflow, start to finish (GitHub and
+  GitLab)](https://andrew-farrey.github.io/easygit/articles/workflow.md):
 - [Branches, merging and working with a
   team](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
 - [Taking things back: undo, revert and

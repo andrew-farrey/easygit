@@ -103,6 +103,7 @@ git.help()
 #>   git.project_new("name")                                                     Create a project on GitLab/GitHub and connect it (asks first)
 #>   git.project_list()                                                          Projects you can reach (search = , group = )
 #>   git.project_fork()                                                          Copy a project into your own space (asks first)
+#>   git.group_new("name", parent = ) / git.group_list() / git.group_delete()    Create, list or delete GitLab groups and subgroups (asks first); on GitHub, list organizations
 #>   git.project_delete()                                                        Permanently delete a project (asks twice, type its name)
 #>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()      Same commands, GitHub names
 #>   git.sitrep()                                                                Who am I, where do I push, is it mine/theirs/a fork? (tibble)

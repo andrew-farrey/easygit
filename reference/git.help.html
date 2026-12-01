@@ -22,7 +22,8 @@ filter."></head><body>
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/easygit.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
     <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
     <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
@@ -156,6 +157,7 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_new("name")                                                     Create a project on GitLab/GitHub and connect it (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_list()                                                          Projects you can reach (search = , group = )</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_fork()                                                          Copy a project into your own space (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.group_new("name", parent = ) / git.group_list() / git.group_delete()    Create, list or delete GitLab groups and subgroups (asks first); on GitHub, list organizations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_delete()                                                        Permanently delete a project (asks twice, type its name)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()      Same commands, GitHub names</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.sitrep()                                                                Who am I, where do I push, is it mine/theirs/a fork? (tibble)</span>
