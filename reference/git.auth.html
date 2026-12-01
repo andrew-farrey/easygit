@@ -99,8 +99,10 @@ what it is allowed to do. This makes one or two small web requests per host.</p>
 
 <dt id="arg-keep">keep<a class="anchor" aria-label="anchor" href="#arg-keep"></a></dt>
 <dd><p>Where to keep a new token: <code>"git"</code> (Git's credential store),
-<code>"renviron"</code> (your <code>~/.Renviron</code> file), <code>"both"</code>, or <code>"ask"</code> (the default)
-to be asked. See the section on <code>.Renviron</code> below.</p></dd>
+<code>"renviron"</code> (your <code>~/.Renviron</code> file), <code>"both"</code>, or <code>"ask"</code> (the default),
+which lets easygit pick: Git's store when there is one, both places when the
+token is already in <code>.Renviron</code>, and a question only when there is no
+store. See the section on <code>.Renviron</code> below.</p></dd>
 
 
 <dt id="arg-confirm">confirm<a class="anchor" aria-label="anchor" href="#arg-confirm"></a></dt>
@@ -130,6 +132,12 @@ invisibly.</p>
 <li><p><strong>The token's permissions</strong> cover what easygit does: <code>repo</code> on GitHub, <code>api</code>
 on GitLab. Workflows and pushing over HTTPS are mentioned when optional
 permissions are missing.</p></li>
+<li><p><strong>The token is where push and pull look for it.</strong> <code><a href="git.push.html">git.push()</a></code>,
+<code><a href="git.push.html">git.pull()</a></code> and <code><a href="git.init.html">git.clone()</a></code> read Git's credential store, while the API
+commands (<code>git.ci.*</code>, <code>git.mr*</code>, <code>git.project*</code>) also accept an environment
+variable. A token that only exists as an environment variable passes every
+other check and still fails to push, so this one is checked on its own. If it
+is missing, <code>git.auth()</code> offers to copy the token across.</p></li>
 </ul><p>If everything passes, <code>git.auth()</code> says so and stops. Otherwise it fixes the
 missing items in order, then checks again.</p>
     </div>
@@ -151,7 +159,9 @@ permissions. For GitLab and other servers it opens the server's own token
 page with the permissions pre-selected.</p></li>
 </ol><p>Tokens are kept by Git's credential system (Windows Credential Manager, the
 macOS Keychain, or whatever helper Git is configured with on Linux), so they
-are shared with your other Git tools. They are <strong>never</strong> written to your
+are shared with your other Git tools. One token is enough: easygit's API
+commands (CI, merge requests, projects) read it from the same store that
+<code><a href="git.push.html">git.push()</a></code> and <code><a href="git.push.html">git.pull()</a></code> use. They are <strong>never</strong> written to your
 project, printed to the console, or saved in your R history. The token prompt
 is hidden input, and there is deliberately no way to pass a token as a
 function argument.</p>
@@ -160,11 +170,15 @@ function argument.</p>
     <h2 id="keeping-the-token-in-renviron">Keeping the token in <code>.Renviron</code><a class="anchor" aria-label="anchor" href="#keeping-the-token-in-renviron"></a></h2>
 
 
-<p>By default the token goes into Git's credential store. If you choose
-<code>"renviron"</code> (or <code>"both"</code>), easygit instead saves it as a line in your
+<p>By default the token goes into Git's credential store, without a question,
+whenever the computer has one (Windows and macOS always do). If your token
+already lives in <code>.Renviron</code>, <code>git.auth()</code> refreshes that line and also fills
+Git's store, so the two never disagree. Only a computer with no credential
+store (many Linux servers) is asked where to keep it. If you choose
+<code>"renviron"</code> (or <code>"both"</code>), easygit saves the token as a line in your
 <code>~/.Renviron</code> file, which R reads every time it starts, and sets it for the
-current session too. This is useful where there is no credential store, such
-as many Linux servers, and for scripts.</p>
+current session too. This is useful where there is no credential store, and
+for scripts.</p>
 <p>Things to know:</p><ul><li><p>The line <strong>stays there permanently</strong>, and loads in every R session, until
 you overwrite it (run <code>git.auth()</code> again) or delete it (<code>git.auth_remove()</code>
 does this for you). A comment above the line says so.</p></li>
@@ -173,7 +187,9 @@ the token. easygit restricts the file's permissions on Linux and macOS, and
 will not commit <code>.Renviron</code> to Git.</p></li>
 <li><p>An environment variable covers everything that talks to the server's API
 (<code>git.ci.*</code>, <code>git.mr*</code>, <code><a href="git.project.html">git.project()</a></code>). For <code><a href="git.push.html">git.push()</a></code> and <code><a href="git.push.html">git.pull()</a></code>
-over HTTPS, Git itself needs the token, so choose <code>"both"</code> (or use SSH).</p></li>
+over HTTPS, Git itself needs the token in its own credential store, so
+<code>git.auth()</code> treats that as required and offers to copy the token there
+(or choose <code>"both"</code>). SSH remotes do not need it.</p></li>
 <li><p>The variable is named for the server: <code>GITHUB_PAT</code> for github.com,
 <code>GITLAB_PAT</code> for gitlab.com, and <code>GITLAB_PAT_&lt;HOST&gt;</code> for any other GitLab
 (for example <code>GITLAB_PAT_GIT_MYCOMPANY_COM</code>), so tokens for different

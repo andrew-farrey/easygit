@@ -47,7 +47,9 @@ git.auth_remove(host = NULL, confirm = TRUE)
 
   Where to keep a new token: `"git"` (Git's credential store),
   `"renviron"` (your `~/.Renviron` file), `"both"`, or `"ask"` (the
-  default) to be asked. See the section on `.Renviron` below.
+  default), which lets easygit pick: Git's store when there is one, both
+  places when the token is already in `.Renviron`, and a question only
+  when there is no store. See the section on `.Renviron` below.
 
 - confirm:
 
@@ -80,6 +82,17 @@ reports) and `ssh_key`. Secrets are never included. `git.auth()` and
   `api` on GitLab. Workflows and pushing over HTTPS are mentioned when
   optional permissions are missing.
 
+- **The token is where push and pull look for it.**
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md),
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  and
+  [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
+  read Git's credential store, while the API commands (`git.ci.*`,
+  `git.mr*`, `git.project*`) also accept an environment variable. A
+  token that only exists as an environment variable passes every other
+  check and still fails to push, so this one is checked on its own. If
+  it is missing, `git.auth()` offers to copy the token across.
+
 If everything passes, `git.auth()` says so and stops. Otherwise it fixes
 the missing items in order, then checks again.
 
@@ -106,18 +119,27 @@ password-like string you create on the website. easygit tries, in order:
 
 Tokens are kept by Git's credential system (Windows Credential Manager,
 the macOS Keychain, or whatever helper Git is configured with on Linux),
-so they are shared with your other Git tools. They are **never** written
-to your project, printed to the console, or saved in your R history. The
-token prompt is hidden input, and there is deliberately no way to pass a
-token as a function argument.
+so they are shared with your other Git tools. One token is enough:
+easygit's API commands (CI, merge requests, projects) read it from the
+same store that
+[`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+and
+[`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+use. They are **never** written to your project, printed to the console,
+or saved in your R history. The token prompt is hidden input, and there
+is deliberately no way to pass a token as a function argument.
 
 ## Keeping the token in `.Renviron`
 
-By default the token goes into Git's credential store. If you choose
-`"renviron"` (or `"both"`), easygit instead saves it as a line in your
-`~/.Renviron` file, which R reads every time it starts, and sets it for
-the current session too. This is useful where there is no credential
-store, such as many Linux servers, and for scripts.
+By default the token goes into Git's credential store, without a
+question, whenever the computer has one (Windows and macOS always do).
+If your token already lives in `.Renviron`, `git.auth()` refreshes that
+line and also fills Git's store, so the two never disagree. Only a
+computer with no credential store (many Linux servers) is asked where to
+keep it. If you choose `"renviron"` (or `"both"`), easygit saves the
+token as a line in your `~/.Renviron` file, which R reads every time it
+starts, and sets it for the current session too. This is useful where
+there is no credential store, and for scripts.
 
 Things to know:
 
@@ -137,8 +159,9 @@ Things to know:
   [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
   and
   [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-  over HTTPS, Git itself needs the token, so choose `"both"` (or use
-  SSH).
+  over HTTPS, Git itself needs the token in its own credential store, so
+  `git.auth()` treats that as required and offers to copy the token
+  there (or choose `"both"`). SSH remotes do not need it.
 
 - The variable is named for the server: `GITHUB_PAT` for github.com,
   `GITLAB_PAT` for gitlab.com, and `GITLAB_PAT_<HOST>` for any other

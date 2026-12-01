@@ -242,8 +242,10 @@ For
 [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
 and
 [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
-over HTTPS, Git itself needs the token, so use credential storage as
-above (or choose *both* below), or SSH.
+over HTTPS, Git itself needs the token in its credential store, so
+[`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+checks for that separately (“Token for push and pull”) and offers to
+copy the token across. Or use SSH.
 
 SSH keys avoid tokens entirely and suit servers well:
 `git.auth(method = "ssh")` shows your public key and where to paste it.
@@ -301,8 +303,10 @@ session. What it does not cover by itself is
 [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
 and
 [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
-over HTTPS, which need the token in Git’s credential store too: choose
-*both*, or use SSH.
+over HTTPS, which need the token in Git’s credential store too. If it is
+missing,
+[`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+offers to copy it there (or choose *both*), or use SSH.
 
 ## Scripts, CI and scheduled jobs
 

@@ -15,6 +15,18 @@ First release.
   (asks twice and makes you type the name) complete the set.
   `git.repo_*()` are the GitHub-named aliases.
 
+- **Sign-in that cannot leave push and pull behind.**
+  [`git.auth_check()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+  now checks that the token is in Git’s credential store (“Token for
+  push and pull”), not only that some token exists, and
+  [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
+  offers to copy a token that lives only in `.Renviron`. A new token
+  goes into Git’s store without a menu whenever the computer has one
+  (`keep = "ask"` only asks when there is no store). Pushing, fetching
+  and cloning no longer open Git Credential Manager or RStudio sign-in
+  windows when the token is missing; they fail with an explanation
+  instead.
+
 - **Issues:**
   [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
   [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),

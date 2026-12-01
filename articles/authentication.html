@@ -362,8 +362,9 @@ can set one up for you: see the next section.</p>
 server’s API (<code>git.ci.*</code>, <code>git.mr*</code>,
 <code><a href="../reference/git.project.html">git.project()</a></code>). For <code><a href="../reference/git.push.html">git.push()</a></code>,
 <code><a href="../reference/git.push.html">git.pull()</a></code> and <code><a href="../reference/git.init.html">git.clone()</a></code> over HTTPS, Git
-itself needs the token, so use credential storage as above (or choose
-<em>both</em> below), or SSH.</p>
+itself needs the token in its credential store, so
+<code><a href="../reference/git.auth.html">git.auth()</a></code> checks for that separately (“Token for push and
+pull”) and offers to copy the token across. Or use SSH.</p>
 <p>SSH keys avoid tokens entirely and suit servers well:
 <code>git.auth(method = "ssh")</code> shows your public key and where to
 paste it.</p>
@@ -409,8 +410,9 @@ that file is used.</p>
 with no credential store, scripts, and anywhere you want the token in
 every R session. What it does not cover by itself is
 <code><a href="../reference/git.push.html">git.push()</a></code> and <code><a href="../reference/git.push.html">git.pull()</a></code> over HTTPS, which
-need the token in Git’s credential store too: choose <em>both</em>, or
-use SSH.</p>
+need the token in Git’s credential store too. If it is missing,
+<code><a href="../reference/git.auth.html">git.auth()</a></code> offers to copy it there (or choose
+<em>both</em>), or use SSH.</p>
 </div>
 <div class="section level2">
 <h2 id="scripts-ci-and-scheduled-jobs">Scripts, CI and scheduled jobs<a class="anchor" aria-label="anchor" href="#scripts-ci-and-scheduled-jobs"></a>
