@@ -48,7 +48,7 @@ Other information:
 ``` r
 repo <- git.sandbox()
 git.history(repo = repo)
-#> 3d3fd11  just now      Easy Git          Start the practice project
+#> 28ab666  just now      Easy Git          Start the practice project
 
 h <- git.history(n = 5, repo = repo)
 h$message
