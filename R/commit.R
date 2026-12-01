@@ -48,6 +48,21 @@ git.commit <- function(
   allow_risky = FALSE,
   repo = "."
 ) {
+  commit_changes(message, files, all, allow_risky, repo, chained = FALSE)
+}
+
+# The work of git.commit(). `chained` is TRUE when a push follows straight away
+# (git.commit_push()), so the "saved locally only, run git.push()" hint, which
+# would be wrong a moment before the push, is left out.
+commit_changes <- function(
+  message,
+  files,
+  all,
+  allow_risky,
+  repo,
+  chained,
+  call = rlang::caller_env()
+) {
   if (
     missing(message) ||
       !is.character(message) ||
@@ -55,13 +70,16 @@ git.commit <- function(
       is.na(message) ||
       !nzchar(trimws(message))
   ) {
-    cli::cli_abort(c(
-      "A commit needs a message that says what you changed.",
-      "i" = "Try {.code git.commit(\"Updated analysis\")}."
-    ))
+    cli::cli_abort(
+      c(
+        "A commit needs a message that says what you changed.",
+        "i" = "Try {.code git.commit(\"Updated analysis\")}."
+      ),
+      call = call
+    )
   }
   root <- repo_root(repo)
-  check_identity(root)
+  check_identity(root, call = call)
 
   staged_now <- gert::git_status(staged = TRUE, repo = root)
   keep_staged_only <- is.null(files) && !all && nrow(staged_now) > 0
@@ -88,7 +106,7 @@ git.commit <- function(
 
   id <- tryCatch(
     gert::git_commit(message, repo = root),
-    error = function(e) explain_error(e, "commit")
+    error = function(e) explain_error(e, "commit", call = call)
   )
   n <- nrow(staged)
   cli::cli_alert_success(
@@ -106,11 +124,11 @@ git.commit <- function(
   }
   info <- repo_info(root)
   remotes <- gert::git_remote_list(repo = root)
-  if (nrow(remotes) == 0) {
+  if (!chained && nrow(remotes) == 0) {
     cli::cli_alert_info(
       "This repository has no remote yet, so it only exists on this computer."
     )
-  } else {
+  } else if (!chained) {
     cli::cli_alert_info(
       "Saved locally only. Nothing has been sent to the remote yet. Run {.code git.push()} to share it."
     )
@@ -148,12 +166,13 @@ git.commit_push <- function(
   repo = "."
 ) {
   if_behind <- rlang::arg_match(if_behind)
-  res <- git.commit(
+  res <- commit_changes(
     message,
     files = files,
     all = all,
     allow_risky = allow_risky,
-    repo = repo
+    repo = repo,
+    chained = TRUE
   )
   tryCatch(
     git.push(remote = remote, if_behind = if_behind, repo = repo),

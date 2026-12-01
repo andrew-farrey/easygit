@@ -13,6 +13,7 @@ gl_mr <- function(
     target_branch = "main",
     author = list(username = "ada"),
     draft = draft,
+    sha = paste0("sha", iid),
     created_at = "2026-11-20T10:00:00.000Z",
     web_url = paste0(
       "https://gitlab.example.com/team/sub/project/-/merge_requests/",
@@ -261,12 +262,35 @@ test_that("merging and closing ask first and call the right endpoints", {
   }
   expect_true(sent$squash)
   expect_true(sent$should_remove_source_branch)
+  # The commit being merged is named, as servers with "require SHA" demand
+  expect_equal(sent$sha, "sha12")
 
   local_answers("y")
   quiet(git.mr_close(12))
   expect_match(puts()[[2]]$url, "/merge_requests/12$")
   local_answers("n")
   expect_error(quiet(git.mr_close(12)), "Canceled")
+})
+
+test_that("a request outside the open list still has its commit named when merged", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list(
+    "PUT /merge_requests/99/merge" = json(list(state = "merged")),
+    "GET /merge_requests/99" = json(list(
+      iid = 99,
+      title = "Old",
+      sha = "abc99"
+    )),
+    "GET /merge_requests" = json(list())
+  ))
+  quiet(git.mr_merge(99, confirm = FALSE))
+  put <- Filter(function(r) r$method == "PUT", seen$log)[[1]]
+  sent <- if (is.character(put$body)) {
+    jsonlite::fromJSON(put$body, simplifyVector = FALSE)
+  } else {
+    put$body
+  }
+  expect_equal(sent$sha, "abc99")
 })
 
 test_that("a request can be merged or closed by its exact title", {

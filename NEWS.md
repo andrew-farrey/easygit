@@ -37,6 +37,14 @@ First release.
   and a leading `Draft:`; no match, or two matches, stops with an explanation
   instead of guessing. `git.mr_merge()` also shows the request's title in its
   confirmation.
+* **Merging works on servers that require the commit's SHA.** `git.mr_merge()`
+  now tells GitLab which commit it is merging. Some servers insist on this (a
+  group setting called "require SHA for merge") and answered HTTP 400 "SHA must
+  be provided when merging" otherwise. It is also a safeguard: if someone pushed
+  to the branch after you reviewed it, the merge is refused instead of taking in
+  changes nobody looked at.
+* **`git.commit_push()` no longer says "run `git.push()`"** a moment before it
+  pushes. That hint now appears only after a plain `git.commit()`.
 * **Drafts, start to finish.** `git.mr_ready()` (`git.pr_ready()`) marks a
   draft merge request or pull request ready for review, so it can be merged: on
   GitLab it removes the `Draft:` prefix from the title, on GitHub it uses the

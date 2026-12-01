@@ -257,6 +257,33 @@ test_that("git.commit_push() commits and pushes", {
   expect_equal(h$message[1], "Add a")
 })
 
+test_that("git.commit_push() does not tell you to push when it is about to", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R")
+  msgs <- all_messages(git.commit_push("Add a", repo = repo))
+  expect_match(msgs, "Committed")
+  expect_match(msgs, "Pushed to")
+  expect_false(grepl("Saved locally only", msgs, fixed = TRUE))
+  expect_false(grepl("git.push()", msgs, fixed = TRUE))
+
+  # A commit on its own still says where things stand
+  write_file(repo, "b.R")
+  expect_match(
+    all_messages(git.commit("Add b", repo = repo)),
+    "Saved locally only"
+  )
+})
+
+test_that("git.commit_push() reports a bad message as its own error", {
+  repo <- local_repo(remote = TRUE)
+  err <- expect_error(git.commit_push("", repo = repo), "needs a message")
+  expect_false(grepl(
+    "commit_changes",
+    conditionCall(err) |> deparse() |> paste(collapse = ""),
+    fixed = TRUE
+  ))
+})
+
 test_that("git.commit_push() keeps the commit when the push fails", {
   repo <- local_repo() # no remote
   write_file(repo, "a.R")

@@ -368,12 +368,18 @@ git.mr_merge <- function(
     confirm = confirm
   )
   if (ctx$provider == "gitlab") {
-    rec <- api_call(
-      ctx,
-      paste0("/projects/", ctx$project_id, "/merge_requests/", id, "/merge"),
-      method = "PUT",
-      body = list(squash = squash, should_remove_source_branch = delete_branch)
-    )
+    path <- paste0("/projects/", ctx$project_id, "/merge_requests/", id)
+    # Say which commit is being merged. Some servers require it (a group setting
+    # called "require SHA for merge"), and it is a safeguard anyway: if someone
+    # pushed to the branch after you reviewed it, the merge is refused instead of
+    # taking in changes nobody looked at.
+    current <- if (!is.null(row)) row$raw[[1]] else api_call(ctx, path)
+    body <- list(squash = squash, should_remove_source_branch = delete_branch)
+    sha <- pick(current, "sha", .default = NULL)
+    if (is.character(sha) && length(sha) == 1 && !is.na(sha)) {
+      body$sha <- sha
+    }
+    rec <- api_call(ctx, paste0(path, "/merge"), method = "PUT", body = body)
   } else {
     rec <- api_call(
       ctx,
