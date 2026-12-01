@@ -21,6 +21,13 @@ First release.
   workflow file?) and carry on, so a script or a first look at a new project is
   not interrupted. `git.ci.retry()` and `git.ci.cancel()` still stop, because
   they cannot act on nothing.
+* **Merge requests by title.** `git.mr_merge()`, `git.mr_close()` and
+  `git.mr_checkout()` accept the request's exact title as well as its number,
+  so merging is one call instead of a lookup and a merge. Matching ignores case
+  and a leading `Draft:`; no match, or two matches, stops with an explanation
+  instead of guessing. `git.mr_merge()` also says plainly when a request is
+  still a draft, which the server will not merge, and shows the request's title
+  in its confirmation.
 * **Issues:** `git.issue()`, `git.issue_new()`, `git.issue_comment()`,
   `git.issue_close()`.
 * **Everyday Git from Happy Git with R:** `git.tag*()`, `git.ignore()`,

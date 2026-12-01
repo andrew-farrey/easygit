@@ -11,8 +11,8 @@
 #'   request (GitHub) as a local branch, so you can run and review the code.
 #'   `git.pr_checkout()` is the same command with the GitHub name.
 #'
-#' @param id The request number: GitLab's `!12` and GitHub's `#12` are both
-#'   `12`.
+#' @param id The request number (GitLab's `!12` and GitHub's `#12` are both
+#'   `12`), or its exact title in quotes.
 #' @param upstream Name of the remote for the original project.
 #' @param push Also push the updated branch to your fork (`origin`).
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
@@ -160,10 +160,10 @@ add_upstream_remote <- function(
 #' @rdname git.fork_sync
 #' @export
 git.mr_checkout <- function(id, remote = NULL, repo = ".") {
-  mr_check_id(id)
   root <- repo_root(repo)
   check_nothing_pending(root, "checkout")
   ctx <- provider_context(root, remote)
+  id <- mr_target(ctx, id)$id
   remotes <- gert::git_remote_list(repo = root)
   name <- if (!is.null(remote) && remote %in% remotes$name) {
     remote

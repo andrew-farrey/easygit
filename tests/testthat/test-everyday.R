@@ -417,7 +417,7 @@ test_that("git.mr_checkout() downloads a request's code as a local branch", {
   git_cli(c("push", remote, "HEAD:refs/merge-requests/9/head"), repo)
   quiet(git.switch("main", repo = repo))
   expect_equal(quiet(git.mr_checkout(9, repo = repo)), "mr-9")
-  expect_error(git.mr_checkout("x", repo = repo), "request number")
+  expect_error(git.mr_checkout(0, repo = repo), "request number")
   quiet(git.switch("main", repo = repo))
   expect_error(quiet(git.mr_checkout(77, repo = repo)), "Could not download")
 })

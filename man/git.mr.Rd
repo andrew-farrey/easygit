@@ -93,7 +93,10 @@ branch.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question (scripts).}
 
-\item{id}{The request number: GitLab's \code{!12} is \code{12}; GitHub's \verb{#12} is \code{12}.}
+\item{id}{The request number (GitLab's \code{!12} is \code{12}; GitHub's \verb{#12} is
+\code{12}), or its exact title in quotes. A title is matched against the open
+requests, ignoring case and a leading \verb{Draft:}. If none or more than one
+match, easygit stops and says so rather than guess.}
 
 \item{squash}{Combine the request's commits into one when merging.}
 
@@ -122,6 +125,11 @@ pushed first.
 Opening, merging and closing affect other people (they are notified, and a
 merge changes the target branch), so each asks for confirmation. In scripts
 they refuse unless you pass \code{confirm = FALSE}.
+
+A \emph{draft} request is marked "not ready for review yet": colleagues
+can look at it and CI runs on it, but the server refuses to merge it until
+it is marked ready. Mark it ready on the website. \code{git.mr_merge()} says so
+instead of failing with a bare server error.
 }
 \examples{
 \dontrun{
@@ -129,6 +137,7 @@ git.mr()
 git.push()
 git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_merge(12, squash = TRUE)
+git.mr_merge("Add trend figure")   # or by exact title
 }
 }
 \seealso{

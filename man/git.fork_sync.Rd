@@ -21,8 +21,8 @@ git.pr_checkout(id, remote = NULL, repo = ".")
 
 \item{repo}{Path to the repository.}
 
-\item{id}{The request number: GitLab's \code{!12} and GitHub's \verb{#12} are both
-\code{12}.}
+\item{id}{The request number (GitLab's \code{!12} and GitHub's \verb{#12} are both
+\code{12}), or its exact title in quotes.}
 
 \item{remote}{Remote that holds the requests (the project they were made
 on). \code{NULL} chooses as other commands do.}

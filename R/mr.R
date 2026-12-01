@@ -23,7 +23,14 @@
 #'   branch.
 #' @param source Branch to merge *from*. `NULL` uses the branch you are on.
 #' @param draft Mark the request as a draft / work in progress.
-#' @param id The request number: GitLab's `!12` is `12`; GitHub's `#12` is `12`.
+#' @param id The request number (GitLab's `!12` is `12`; GitHub's `#12` is
+#'   `12`), or its exact title in quotes. A title is matched against the open
+#'   requests, ignoring case and a leading `Draft:`. If none or more than one
+#'   match, easygit stops and says so rather than guess.
+#' @details A *draft* request is marked "not ready for review yet": colleagues
+#'   can look at it and CI runs on it, but the server refuses to merge it until
+#'   it is marked ready. Mark it ready on the website. `git.mr_merge()` says so
+#'   instead of failing with a bare server error.
 #' @param squash Combine the request's commits into one when merging.
 #' @param delete_branch Delete the source branch on the server after merging.
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
@@ -43,6 +50,7 @@
 #' git.push()
 #' git.mr_new("Add trend figure", description = "Closes the plotting task.")
 #' git.mr_merge(12, squash = TRUE)
+#' git.mr_merge("Add trend figure")   # or by exact title
 #' }
 git.mr <- function(
   state = c("opened", "merged", "closed", "all"),
@@ -311,8 +319,16 @@ git.mr_merge <- function(
   remote = NULL
 ) {
   ctx <- provider_context(repo, remote)
-  mr_check_id(id)
+  target <- mr_target(ctx, id, need_row = TRUE)
+  id <- target$id
+  row <- target$row
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
+  if (!is.null(row) && isTRUE(row$draft)) {
+    cli::cli_abort(c(
+      "This {noun} ({.val {row$title}}) is a draft, and {ctx$provider} will not merge a draft.",
+      "i" = "A draft means \"not ready for review yet\". Open it on the website and choose {.emph Mark as ready}, then run this again."
+    ))
+  }
   confirm_action(
     what = paste0(
       "merge ",
@@ -323,6 +339,7 @@ git.mr_merge <- function(
       ctx$path,
       if (squash) " (squashing its commits)"
     ),
+    details = row$title,
     confirm = confirm
   )
   if (ctx$provider == "gitlab") {
@@ -361,10 +378,12 @@ git.mr_merge <- function(
 #' @export
 git.mr_close <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
   ctx <- provider_context(repo, remote)
-  mr_check_id(id)
+  target <- mr_target(ctx, id)
+  id <- target$id
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
   confirm_action(
     what = paste0("close ", noun, " ", id, " without merging it"),
+    details = target$row$title,
     confirm = confirm
   )
   if (ctx$provider == "gitlab") {
@@ -392,12 +411,76 @@ mr_check_id <- function(id, call = rlang::caller_env()) {
   ) {
     cli::cli_abort(
       c(
-        "Give the request number, e.g. {.code git.mr_merge(12)}.",
+        "Give the request number, e.g. {.code git.mr_merge(12)}, or its exact title.",
         "i" = "List them with {.code git.mr()}."
       ),
       call = call
     )
   }
+}
+
+# A request can be named by its number or by its exact title, so merging does
+# not need a separate lookup. A title is matched against the open requests
+# (ignoring case and a leading "Draft:"), and only an unambiguous match is used:
+# when merging or closing, guessing wrong would be costly.
+mr_clean_title <- function(x) {
+  tolower(trimws(sub(
+    "^(draft|wip):[[:space:]]*",
+    "",
+    trimws(x),
+    ignore.case = TRUE
+  )))
+}
+
+mr_by_title <- function(ctx, title, call = rlang::caller_env()) {
+  noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
+  open <- mr_list(ctx, "opened", n = 100)
+  hit <- which(mr_clean_title(open$title) == mr_clean_title(title))
+  if (length(hit) == 0) {
+    cli::cli_abort(
+      c(
+        "No open {noun} is titled {.val {title}}.",
+        "i" = "Give the number instead, or see the titles with {.code git.mr()}."
+      ),
+      call = call
+    )
+  }
+  if (length(hit) > 1) {
+    cli::cli_abort(
+      c(
+        "{length(hit)} open {noun}s share the title {.val {title}}.",
+        "i" = "Use the number instead: {open$id[hit]}."
+      ),
+      call = call
+    )
+  }
+  open[hit, ]
+}
+
+# Turn what the caller gave (a number or a title) into the request's number, and
+# the request's row when it is known. `need_row` also looks a numeric id up, for
+# commands that want its title and draft state.
+mr_target <- function(ctx, id, need_row = FALSE, call = rlang::caller_env()) {
+  if (
+    !missing(id) &&
+      is.character(id) &&
+      length(id) == 1 &&
+      !is.na(id) &&
+      nzchar(trimws(id))
+  ) {
+    row <- mr_by_title(ctx, id, call)
+    return(list(id = row$id, row = row))
+  }
+  mr_check_id(id, call)
+  row <- NULL
+  if (need_row) {
+    open <- mr_list(ctx, "opened", n = 100)
+    hit <- open[open$id == id, ]
+    if (nrow(hit)) {
+      row <- hit
+    }
+  }
+  list(id = id, row = row)
 }
 
 #' @rdname git.mr

@@ -241,17 +241,19 @@ test_that("merging and closing ask first and call the right endpoints", {
   repo <- local_provider_repo()
   seen <- mock_api(list(
     "PUT /merge_requests/12/merge" = json(list(state = "merged")),
-    "PUT /merge_requests/12" = json(list(state = "closed"))
+    "PUT /merge_requests/12" = json(list(state = "closed")),
+    "GET /merge_requests" = json(list(gl_mr(12, "Add figure")))
   ))
+  puts <- function() Filter(function(r) r$method == "PUT", seen$log)
   withr::local_options(easygit.interactive = FALSE)
   expect_error(git.mr_merge(12), "needs a human")
   expect_error(git.mr_close(12), "needs a human")
-  expect_length(seen$log, 0)
+  expect_length(puts(), 0)
   expect_error(git.mr_merge(), "request number")
-  expect_error(git.mr_merge("twelve", confirm = FALSE), "request number")
+  expect_error(git.mr_merge(0, confirm = FALSE), "request number")
 
   quiet(git.mr_merge(12, squash = TRUE, delete_branch = TRUE, confirm = FALSE))
-  sent <- seen$log[[1]]$body
+  sent <- puts()[[1]]$body
   sent <- if (is.character(sent)) {
     jsonlite::fromJSON(sent, simplifyVector = FALSE)
   } else {
@@ -262,9 +264,68 @@ test_that("merging and closing ask first and call the right endpoints", {
 
   local_answers("y")
   quiet(git.mr_close(12))
-  expect_match(seen$log[[2]]$url, "/merge_requests/12$")
+  expect_match(puts()[[2]]$url, "/merge_requests/12$")
   local_answers("n")
   expect_error(quiet(git.mr_close(12)), "Canceled")
+})
+
+test_that("a request can be merged or closed by its exact title", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list(
+    "PUT /merge_requests/12/merge" = json(list(state = "merged")),
+    "PUT /merge_requests/12" = json(list(state = "closed")),
+    "GET /merge_requests" = json(list(
+      gl_mr(12, "Add figure"),
+      gl_mr(13, "Fix typo"),
+      gl_mr(14, "Same title"),
+      gl_mr(15, "same TITLE")
+    ))
+  ))
+  puts <- function() Filter(function(r) r$method == "PUT", seen$log)
+
+  # Case and surrounding space do not matter, and it merges the right one
+  quiet(git.mr_merge("  add FIGURE ", confirm = FALSE))
+  expect_match(puts()[[1]]$url, "/merge_requests/12/merge$")
+  quiet(git.mr_close("Add figure", confirm = FALSE))
+  expect_match(puts()[[2]]$url, "/merge_requests/12$")
+
+  # The confirmation names the request, so a title match is visible before it acts
+  local_answers("n")
+  out <- paste(
+    capture.output(try(quiet(git.mr_merge("Add figure")), silent = TRUE)),
+    collapse = "\n"
+  )
+  expect_match(out, "Add figure")
+
+  # No match, and two matches: stop and say so, never guess
+  n_puts <- length(puts())
+  expect_error(
+    git.mr_merge("Nothing like it", confirm = FALSE),
+    "No open merge request is titled"
+  )
+  expect_error(
+    git.mr_merge("Same title", confirm = FALSE),
+    "2 open merge requests share"
+  )
+  expect_length(puts(), n_puts)
+})
+
+test_that("a draft request is named as a draft, not left to a bare server error", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list(
+    "PUT /merge_requests/7/merge" = json(list(state = "merged")),
+    "GET /merge_requests" = json(list(
+      gl_mr(7, "Draft: easygit smoke test", draft = TRUE)
+    ))
+  ))
+  puts <- function() Filter(function(r) r$method == "PUT", seen$log)
+  # By title (a leading "Draft:" is ignored when matching) and by number
+  expect_error(
+    git.mr_merge("easygit smoke test", confirm = FALSE),
+    "is a draft"
+  )
+  expect_error(git.mr_merge(7, confirm = FALSE), "Mark as ready")
+  expect_length(puts(), 0)
 })
 
 test_that("GitHub merges use merge methods and can delete the branch", {
@@ -273,7 +334,18 @@ test_that("GitHub merges use merge methods and can delete the branch", {
     "PUT /pulls/9/merge" = json(list(merged = TRUE)),
     "PATCH /pulls/9" = json(list(state = "closed")),
     "DELETE /git/refs/heads/feat" = httr2::response(status_code = 204),
-    "GET /pulls/9" = json(list(head = list(ref = "feat")))
+    "GET /pulls/9" = json(list(head = list(ref = "feat"))),
+    "GET /pulls?" = json(list(list(
+      number = 9,
+      title = "Add figure",
+      state = "open",
+      draft = FALSE,
+      head = list(ref = "feat"),
+      base = list(ref = "main"),
+      user = list(login = "ada"),
+      created_at = "2026-11-20T10:00:00Z",
+      html_url = "https://github.com/acme/widgets/pull/9"
+    )))
   ))
   quiet(git.pr_merge(9, squash = TRUE, delete_branch = TRUE, confirm = FALSE))
   merge <- Filter(function(r) r$method == "PUT", seen$log)[[1]]
