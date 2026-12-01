@@ -210,6 +210,7 @@ git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_new("Early draft", draft = TRUE)
 
 git.mr_merge(12)                  # asks first
+git.mr_merge("Add trend figure")  # or by exact title (drafts must be marked ready first)
 git.mr_merge(12, squash = TRUE, delete_branch = TRUE)
 git.mr_close(11)
 ```

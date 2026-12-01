@@ -42,7 +42,8 @@ git.pr_checkout(id, remote = NULL, repo = ".")
 
 - id:
 
-  The request number: GitLab's `!12` and GitHub's `#12` are both `12`.
+  The request number (GitLab's `!12` and GitHub's `#12` are both `12`),
+  or its exact title in quotes.
 
 - remote:
 

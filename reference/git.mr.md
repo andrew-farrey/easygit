@@ -113,7 +113,10 @@ git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 - id:
 
-  The request number: GitLab's `!12` is `12`; GitHub's `#12` is `12`.
+  The request number (GitLab's `!12` is `12`; GitHub's `#12` is `12`),
+  or its exact title in quotes. A title is matched against the open
+  requests, ignoring case and a leading `Draft:`. If none or more than
+  one match, easygit stops and says so rather than guess.
 
 - squash:
 
@@ -145,6 +148,11 @@ Opening, merging and closing affect other people (they are notified, and
 a merge changes the target branch), so each asks for confirmation. In
 scripts they refuse unless you pass `confirm = FALSE`.
 
+A *draft* request is marked "not ready for review yet": colleagues can
+look at it and CI runs on it, but the server refuses to merge it until
+it is marked ready. Mark it ready on the website. `git.mr_merge()` says
+so instead of failing with a bare server error.
+
 ## See also
 
 Other CI/CD:
@@ -160,5 +168,6 @@ git.mr()
 git.push()
 git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_merge(12, squash = TRUE)
+git.mr_merge("Add trend figure")   # or by exact title
 } # }
 ```

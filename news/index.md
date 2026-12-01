@@ -42,6 +42,19 @@ First release.
   [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)
   still stop, because they cannot act on nothing.
 
+- **Merge requests by title.**
+  [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+  [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  and
+  [`git.mr_checkout()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md)
+  accept the request’s exact title as well as its number, so merging is
+  one call instead of a lookup and a merge. Matching ignores case and a
+  leading `Draft:`; no match, or two matches, stops with an explanation
+  instead of guessing.
+  [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  also says plainly when a request is still a draft, which the server
+  will not merge, and shows the request’s title in its confirmation.
+
 - **Issues:**
   [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
   [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),
