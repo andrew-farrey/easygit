@@ -175,7 +175,7 @@ git.push <- function(
   }
 
   tryCatch(
-    gert::git_push(
+    gert_push(
       remote = target,
       force = force,
       verbose = FALSE,
@@ -204,7 +204,7 @@ git.fetch <- function(remote = NULL, repo = ".") {
   }
   target <- remote %||% default_remote(info, remotes)
   tryCatch(
-    gert::git_fetch(remote = target, verbose = FALSE, repo = root),
+    gert_fetch(remote = target, verbose = FALSE, repo = root),
     error = function(e) explain_error(e, "check the remote for updates")
   )
   behind <- ahead_behind(root)[["behind"]]
@@ -251,7 +251,7 @@ git.pull <- function(
   }
   target <- remote %||% info$remote
   tryCatch(
-    gert::git_fetch(remote = target, verbose = FALSE, repo = root),
+    gert_fetch(remote = target, verbose = FALSE, repo = root),
     error = function(e) explain_error(e, "check the remote for updates")
   )
   ab <- ahead_behind(root)
@@ -449,7 +449,7 @@ default_remote <- function(info, remotes) {
 
 fetch_quietly <- function(root, remote) {
   tryCatch(
-    gert::git_fetch(remote = remote, verbose = FALSE, repo = root),
+    gert_fetch(remote = remote, verbose = FALSE, repo = root),
     error = function(e) {
       cli::cli_warn(c(
         "Could not check the remote for updates first: {conditionMessage(e)}",

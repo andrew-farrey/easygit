@@ -15,6 +15,12 @@
 #' * **The token's permissions** cover what easygit does: `repo` on GitHub, `api`
 #'   on GitLab. Workflows and pushing over HTTPS are mentioned when optional
 #'   permissions are missing.
+#' * **The token is where push and pull look for it.** `git.push()`,
+#'   `git.pull()` and `git.clone()` read Git's credential store, while the API
+#'   commands (`git.ci.*`, `git.mr*`, `git.project*`) also accept an environment
+#'   variable. A token that only exists as an environment variable passes every
+#'   other check and still fails to push, so this one is checked on its own. If it
+#'   is missing, `git.auth()` offers to copy the token across.
 #'
 #' If everything passes, `git.auth()` says so and stops. Otherwise it fixes the
 #' missing items in order, then checks again.
@@ -37,17 +43,23 @@
 #'
 #' Tokens are kept by Git's credential system (Windows Credential Manager, the
 #' macOS Keychain, or whatever helper Git is configured with on Linux), so they
-#' are shared with your other Git tools. They are **never** written to your
+#' are shared with your other Git tools. One token is enough: easygit's API
+#' commands (CI, merge requests, projects) read it from the same store that
+#' `git.push()` and `git.pull()` use. They are **never** written to your
 #' project, printed to the console, or saved in your R history. The token prompt
 #' is hidden input, and there is deliberately no way to pass a token as a
 #' function argument.
 #'
 #' @section Keeping the token in `.Renviron`:
-#' By default the token goes into Git's credential store. If you choose
-#' `"renviron"` (or `"both"`), easygit instead saves it as a line in your
+#' By default the token goes into Git's credential store, without a question,
+#' whenever the computer has one (Windows and macOS always do). If your token
+#' already lives in `.Renviron`, `git.auth()` refreshes that line and also fills
+#' Git's store, so the two never disagree. Only a computer with no credential
+#' store (many Linux servers) is asked where to keep it. If you choose
+#' `"renviron"` (or `"both"`), easygit saves the token as a line in your
 #' `~/.Renviron` file, which R reads every time it starts, and sets it for the
-#' current session too. This is useful where there is no credential store, such
-#' as many Linux servers, and for scripts.
+#' current session too. This is useful where there is no credential store, and
+#' for scripts.
 #'
 #' Things to know:
 #' * The line **stays there permanently**, and loads in every R session, until
@@ -58,7 +70,9 @@
 #'   will not commit `.Renviron` to Git.
 #' * An environment variable covers everything that talks to the server's API
 #'   (`git.ci.*`, `git.mr*`, `git.project()`). For `git.push()` and `git.pull()`
-#'   over HTTPS, Git itself needs the token, so choose `"both"` (or use SSH).
+#'   over HTTPS, Git itself needs the token in its own credential store, so
+#'   `git.auth()` treats that as required and offers to copy the token there
+#'   (or choose `"both"`). SSH remotes do not need it.
 #' * The variable is named for the server: `GITHUB_PAT` for github.com,
 #'   `GITLAB_PAT` for gitlab.com, and `GITLAB_PAT_<HOST>` for any other GitLab
 #'   (for example `GITLAB_PAT_GIT_MYCOMPANY_COM`), so tokens for different
@@ -82,8 +96,10 @@
 #' @param check If `TRUE`, ask the provider whether the credential works and
 #'   what it is allowed to do. This makes one or two small web requests per host.
 #' @param keep Where to keep a new token: `"git"` (Git's credential store),
-#'   `"renviron"` (your `~/.Renviron` file), `"both"`, or `"ask"` (the default)
-#'   to be asked. See the section on `.Renviron` below.
+#'   `"renviron"` (your `~/.Renviron` file), `"both"`, or `"ask"` (the default),
+#'   which lets easygit pick: Git's store when there is one, both places when the
+#'   token is already in `.Renviron`, and a question only when there is no
+#'   store. See the section on `.Renviron` below.
 #' @param confirm Set to `FALSE` to skip the confirmation question.
 #'
 #' @return `git.auth_check()` returns the checklist as a tibble with columns
@@ -162,6 +178,8 @@ git.auth <- function(
   }
   if (any(c("token", "valid", "scopes") %in% todo)) {
     get_token(host, provider, report, check = check, keep = keep)
+  } else if ("gitstore" %in% todo) {
+    copy_token_to_git_store(host, provider, check = check)
   }
 
   cli::cli_h2("Checking again")
@@ -208,6 +226,18 @@ auth_check <- function(host, provider, check = TRUE) {
   sc <- scope_status(provider, who$scopes %||% NA_character_)
   from_env <- !is.null(tok) && grepl("^environment variable", tok$source)
   helper <- current_credential_helper()
+  # Push, pull and clone read the token from Git's credential store. API commands
+  # also accept an environment variable, so a token can work for one and not the
+  # other.
+  in_git_store <- if (is.null(tok)) {
+    NA
+  } else if (!from_env) {
+    TRUE
+  } else if (length(helper)) {
+    !is.null(stored_credential(host))
+  } else {
+    FALSE
+  }
   keys <- ssh_public_keys()
   login <- auth_cmd(host)
 
@@ -246,13 +276,11 @@ auth_check <- function(host, provider, check = TRUE) {
       "storage",
       "Credential storage",
       length(helper) > 0,
-      !from_env,
+      TRUE,
       if (length(helper)) {
         helper[1]
-      } else if (from_env) {
-        "none (fine: your token comes from an environment variable)"
       } else {
-        "none: nowhere to keep a token"
+        "none: push, pull and clone have nowhere to find a token"
       },
       "git.auth() will offer to set one up"
     ),
@@ -289,6 +317,20 @@ auth_check <- function(host, provider, check = TRUE) {
       TRUE,
       if (is.null(tok)) "no token to test" else sc$detail,
       paste0("Make a token with: ", token_scopes(provider))
+    ),
+    row(
+      "gitstore",
+      "Token for push and pull",
+      in_git_store,
+      !is.null(tok),
+      if (is.null(tok)) {
+        "no token to store"
+      } else if (isTRUE(in_git_store)) {
+        "in Git's credential store"
+      } else {
+        "not in Git's credential store, so push, pull and clone will not find it (SSH remotes do not need it)"
+      },
+      paste0("git.auth(\"", host, "\") will copy it there")
     ),
     row(
       "ssh",
@@ -427,6 +469,9 @@ get_token <- function(host, provider, report, check = TRUE, keep = "ask") {
     drop_stale_credential(host)
   }
 
+  if (identical(keep, "ask")) {
+    keep <- default_keep(report)
+  }
   keep <- choose_keep(keep)
 
   # 1. Reuse a sign-in the GitHub CLI already has, instead of making a new token
@@ -452,6 +497,52 @@ get_token <- function(host, provider, report, check = TRUE, keep = "ask") {
 
   # 2. Otherwise make a new token, step by step
   token_walkthrough(host, provider, check = check, keep = keep)
+}
+
+# Pick where a new token goes without making a beginner choose. Git's credential
+# store serves both push/pull and the API commands, so it is the default whenever
+# a store exists. A token that already lives in .Renviron is kept there too, so
+# the old (possibly stale) value is replaced and the two never disagree. With no
+# store at all (many Linux servers) the question is a real one, so ask it.
+default_keep <- function(report) {
+  from_env <- grepl(
+    "^environment variable",
+    report$detail[report$id == "token"]
+  )
+  if (from_env) {
+    cli::cli_alert_info(
+      "Your token is kept in {.file .Renviron}. easygit will save the new one there and in Git's credential store, so every command finds it."
+    )
+    "both"
+  } else if (length(current_credential_helper())) {
+    cli::cli_alert_info(
+      "easygit will keep the token in Git's credential store. Every command uses it: {.code git.push()}, {.code git.ci.status()}, {.code git.mr()} and the rest."
+    )
+    "git"
+  } else {
+    "ask"
+  }
+}
+
+# The token works through an environment variable, but Git's own store is empty,
+# so push, pull and clone would find nothing. Copy it over, with permission.
+copy_token_to_git_store <- function(host, provider, check = TRUE) {
+  tok <- auth_token(host)
+  cli::cli_text(
+    "Your token for {host} is saved as an environment variable, which easygit's CI, merge-request and project commands read. {.code git.push()}, {.code git.pull()} and {.code git.clone()} look in Git's credential store instead, and it has no token for {host}."
+  )
+  if (!ask_yes_no("Copy the token into Git's credential store as well?")) {
+    cli::cli_alert_info(
+      "Left as it is. Push, pull and clone will fail until the token is in Git's store (or you use SSH)."
+    )
+    return(invisible(FALSE))
+  }
+  user <- if (isTRUE(check)) {
+    api_user(host, provider, tok$token)$user
+  } else {
+    NA_character_
+  }
+  save_token(host, provider, tok$token, user, "git")
 }
 
 # Where should the token live? Ask unless the caller already said.

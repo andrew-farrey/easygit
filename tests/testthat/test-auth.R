@@ -310,7 +310,16 @@ test_that("git.auth_check() is a read-only checklist", {
   expect_s3_class(chk, "tbl_df")
   expect_equal(
     chk$id,
-    c("git", "identity", "storage", "token", "valid", "scopes", "ssh")
+    c(
+      "git",
+      "identity",
+      "storage",
+      "token",
+      "valid",
+      "scopes",
+      "gitstore",
+      "ssh"
+    )
   )
   expect_true(all(chk$ok[chk$required]))
   out <- paste(capture.output(print(chk)), collapse = "\n")
@@ -349,7 +358,7 @@ test_that("git.auth_check() explains each thing that is missing", {
   expect_match(out, "git.auth(\"gitlab.com\")", fixed = TRUE)
 })
 
-test_that("a token from an environment variable does not need credential storage", {
+test_that("credential storage is required even when the token comes from an environment variable", {
   mock_auth_world(
     current_credential_helper = function() character(),
     auth_token = function(host) {
@@ -357,7 +366,139 @@ test_that("a token from an environment variable does not need credential storage
     }
   )
   chk <- git.auth_check("gitlab.com")
-  expect_false(chk$required[chk$id == "storage"])
+  expect_true(chk$required[chk$id == "storage"])
+  expect_false(chk$ok[chk$id == "storage"])
+})
+
+env_only_token <- function(host) {
+  list(
+    token = paste0("env-secret-", strrep("e", 30)),
+    source = "environment variable GITHUB_PAT_GITHUB_EXAMPLE_EDU"
+  )
+}
+
+test_that("git.auth_check() notices a token that only push-and-pull cannot find", {
+  mock_auth_world(
+    auth_token = env_only_token,
+    stored_credential = function(host) NULL
+  )
+  chk <- git.auth_check("github.example.edu")
+  row <- chk[chk$id == "gitstore", ]
+  expect_false(row$ok)
+  expect_true(row$required)
+  expect_match(row$detail, "push, pull and clone")
+  expect_match(row$fix, "git.auth(\"github.example.edu\")", fixed = TRUE)
+
+  # Once Git's store holds it too, the check passes
+  mock_auth_world(
+    auth_token = env_only_token,
+    stored_credential = function(host) list(password = "x")
+  )
+  chk <- git.auth_check("github.example.edu")
+  expect_true(chk$ok[chk$id == "gitstore"])
+
+  # A token that came from Git's own store is, by definition, there
+  mock_auth_world()
+  chk <- git.auth_check("github.com")
+  expect_true(chk$ok[chk$id == "gitstore"])
+})
+
+test_that("with no credential store at all, the Git-store check fails too", {
+  mock_auth_world(
+    auth_token = env_only_token,
+    current_credential_helper = function() character()
+  )
+  row <- git.auth_check("github.example.edu")
+  row <- row[row$id == "gitstore", ]
+  expect_false(row$ok)
+  expect_true(row$required)
+})
+
+test_that("no token means nothing to put in Git's store yet", {
+  mock_auth_world(auth_token = function(host) NULL)
+  row <- git.auth_check("github.example.edu")
+  row <- row[row$id == "gitstore", ]
+  expect_true(is.na(row$ok))
+  expect_false(row$required)
+})
+
+test_that("git.auth() copies an environment-only token into Git's store when allowed", {
+  saved <- NULL
+  mock_auth_world(
+    auth_token = env_only_token,
+    stored_credential = function(host) NULL,
+    store_token = function(host, user, token) saved <<- list(host, user, token)
+  )
+  local_answers("y")
+  out <- capture.output(msgs <- all_messages(git.auth("github.example.edu")))
+  expect_equal(saved[[1]], "github.example.edu")
+  expect_equal(saved[[2]], "octocat")
+  expect_equal(saved[[3]], env_only_token("x")$token)
+  expect_match(msgs, "Saved in Git's credential store")
+  expect_false(grepl(
+    saved[[3]],
+    paste(c(out, msgs), collapse = ""),
+    fixed = TRUE
+  ))
+})
+
+test_that("git.auth() leaves Git's store alone when the copy is declined", {
+  saved <- FALSE
+  mock_auth_world(
+    auth_token = env_only_token,
+    stored_credential = function(host) NULL,
+    store_token = function(host, user, token) saved <<- TRUE
+  )
+  local_answers("n")
+  msgs <- all_messages(capture.output(git.auth("github.example.edu")))
+  expect_false(saved)
+  expect_match(msgs, "Left as it is")
+})
+
+test_that("a new token goes where it is needed without a question", {
+  rep_with <- function(source) {
+    data.frame(id = "token", detail = source)
+  }
+  # A credential store exists: use it, no menu
+  testthat::local_mocked_bindings(
+    current_credential_helper = function() "manager"
+  )
+  expect_equal(quiet(default_keep(rep_with("none found"))), "git")
+  # The old token lives in .Renviron: refresh it there and fill Git's store too
+  expect_equal(
+    quiet(default_keep(rep_with("environment variable GITLAB_PAT_X"))),
+    "both"
+  )
+  # No store at all: the choice is real, so ask
+  testthat::local_mocked_bindings(
+    current_credential_helper = function() character()
+  )
+  expect_equal(quiet(default_keep(rep_with("none found"))), "ask")
+})
+
+test_that("pushing, fetching and cloning never open a sign-in window", {
+  seen <- list()
+  record <- function(...) {
+    seen[[length(seen) + 1]] <<- c(
+      Sys.getenv("GCM_INTERACTIVE"),
+      Sys.getenv("GIT_TERMINAL_PROMPT")
+    )
+    invisible()
+  }
+  testthat::local_mocked_bindings(
+    git_push = record,
+    git_fetch = record,
+    git_clone = record,
+    .package = "gert"
+  )
+  withr::local_envvar(GCM_INTERACTIVE = NA, GIT_TERMINAL_PROMPT = NA)
+  gert_push(remote = "origin")
+  gert_fetch(remote = "origin")
+  gert_clone(url = "https://example.com/a.git", path = tempfile())
+  expect_length(seen, 3)
+  expect_true(all(vapply(seen, identical, logical(1), c("never", "0"))))
+  # and the caller's own environment is put back afterwards
+  expect_equal(Sys.getenv("GCM_INTERACTIVE", "<unset>"), "<unset>")
 })
 
 test_that("git.auth() stops at once when everything already works", {

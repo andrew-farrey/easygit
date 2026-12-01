@@ -86,7 +86,7 @@ git.clone <- function(url, path = NULL, branch = NULL, host = NULL) {
     ))
   }
   tryCatch(
-    gert::git_clone(url = url, path = path, branch = branch, verbose = FALSE),
+    gert_clone(url = url, path = path, branch = branch, verbose = FALSE),
     error = function(e) explain_error(e, paste0("clone ", url))
   )
   cli::cli_alert_success("Downloaded {.url {url}} into {.path {path}}")
@@ -202,7 +202,7 @@ git.sandbox <- function(remote = FALSE) {
       name = "origin",
       repo = root
     )
-    gert::git_push(
+    gert_push(
       remote = "origin",
       set_upstream = TRUE,
       verbose = FALSE,

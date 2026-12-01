@@ -187,6 +187,23 @@ has_tracked_changes <- function(root) {
   !all((st$status == "new" & !st$staged))
 }
 
+# Pushing, fetching and cloning go through libgit2, which asks Git's credential
+# helper for the token. When the helper has none, Git Credential Manager (and
+# RStudio's askpass) open a sign-in window of their own, which is confusing and
+# skips easygit's explanation. These wrappers turn those windows off, so a missing
+# token becomes an error that explain_error() can describe. SSH keys are
+# unaffected.
+without_git_prompts <- function(code) {
+  withr::with_envvar(
+    c(GCM_INTERACTIVE = "never", GIT_TERMINAL_PROMPT = "0"),
+    code
+  )
+}
+
+gert_push <- function(...) without_git_prompts(gert::git_push(...))
+gert_fetch <- function(...) without_git_prompts(gert::git_fetch(...))
+gert_clone <- function(...) without_git_prompts(gert::git_clone(...))
+
 # Run the real `git` executable for the handful of things libgit2 cannot do
 # (staged diffs, unstaging, setting the first branch name).
 git_available <- function() {

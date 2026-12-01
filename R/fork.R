@@ -55,7 +55,7 @@ git.fork_sync <- function(
     remotes <- gert::git_remote_list(repo = root)
   }
   tryCatch(
-    gert::git_fetch(remote = upstream, verbose = FALSE, repo = root),
+    gert_fetch(remote = upstream, verbose = FALSE, repo = root),
     error = function(e) {
       explain_error(e, "check the original project for updates")
     }
@@ -180,7 +180,7 @@ git.mr_checkout <- function(id, remote = NULL, repo = ".") {
   }
   noun <- if (gitlab) "merge request" else "pull request"
   tryCatch(
-    gert::git_fetch(
+    gert_fetch(
       remote = name,
       refspec = paste0("+", server_ref, ":refs/heads/", local_branch),
       verbose = FALSE,

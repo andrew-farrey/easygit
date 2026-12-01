@@ -171,7 +171,7 @@ git.tag_delete <- function(
     target <- remote %||%
       default_remote(repo_info(root), gert::git_remote_list(repo = root))
     tryCatch(
-      gert::git_push(
+      gert_push(
         remote = target,
         refspec = paste0(":refs/tags/", name),
         verbose = FALSE,

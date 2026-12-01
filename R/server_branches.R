@@ -126,7 +126,7 @@ git.project_default_branch <- function(
 # `old` on the server, reporting each step.
 rename_on_server <- function(root, target, old, new) {
   tryCatch(
-    gert::git_push(
+    gert_push(
       remote = target,
       refspec = paste0("refs/heads/", new, ":refs/heads/", new),
       set_upstream = TRUE,
@@ -168,7 +168,7 @@ rename_on_server <- function(root, target, old, new) {
 delete_server_branch <- function(root, target, name) {
   tryCatch(
     {
-      gert::git_push(
+      gert_push(
         remote = target,
         refspec = paste0(":refs/heads/", name),
         verbose = FALSE,

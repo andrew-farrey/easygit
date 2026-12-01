@@ -225,8 +225,9 @@ you: see the next section.
 
 An environment variable is enough for everything that talks to the server's API
 (`git.ci.*`, `git.mr*`, `git.project()`). For `git.push()`, `git.pull()` and
-`git.clone()` over HTTPS, Git itself needs the token, so use credential
-storage as above (or choose *both* below), or SSH.
+`git.clone()` over HTTPS, Git itself needs the token in its credential store,
+so `git.auth()` checks for that separately ("Token for push and pull") and
+offers to copy the token across. Or use SSH.
 
 SSH keys avoid tokens entirely and suit servers well:
 `git.auth(method = "ssh")` shows your public key and where to paste it.
@@ -276,7 +277,8 @@ file is used.
 **Where this helps.** Posit Workbench and other servers with no credential
 store, scripts, and anywhere you want the token in every R session. What it does
 not cover by itself is `git.push()` and `git.pull()` over HTTPS, which need the
-token in Git's credential store too: choose *both*, or use SSH.
+token in Git's credential store too. If it is missing, `git.auth()` offers to
+copy it there (or choose *both*), or use SSH.
 
 ## Scripts, CI and scheduled jobs
 

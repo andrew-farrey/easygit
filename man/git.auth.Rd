@@ -33,8 +33,10 @@ including GitHub and GitLab, and lets you choose or type another.}
 what it is allowed to do. This makes one or two small web requests per host.}
 
 \item{keep}{Where to keep a new token: \code{"git"} (Git's credential store),
-\code{"renviron"} (your \verb{~/.Renviron} file), \code{"both"}, or \code{"ask"} (the default)
-to be asked. See the section on \code{.Renviron} below.}
+\code{"renviron"} (your \verb{~/.Renviron} file), \code{"both"}, or \code{"ask"} (the default),
+which lets easygit pick: Git's store when there is one, both places when the
+token is already in \code{.Renviron}, and a question only when there is no
+store. See the section on \code{.Renviron} below.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question.}
 }
@@ -66,6 +68,12 @@ every server at once, and \code{git.auth_remove()} signs you out.
 \item \strong{The token's permissions} cover what easygit does: \code{repo} on GitHub, \code{api}
 on GitLab. Workflows and pushing over HTTPS are mentioned when optional
 permissions are missing.
+\item \strong{The token is where push and pull look for it.} \code{git.push()},
+\code{git.pull()} and \code{git.clone()} read Git's credential store, while the API
+commands (\verb{git.ci.*}, \verb{git.mr*}, \verb{git.project*}) also accept an environment
+variable. A token that only exists as an environment variable passes every
+other check and still fails to push, so this one is checked on its own. If it
+is missing, \code{git.auth()} offers to copy the token across.
 }
 
 If everything passes, \code{git.auth()} says so and stops. Otherwise it fixes the
@@ -92,7 +100,9 @@ page with the permissions pre-selected.
 
 Tokens are kept by Git's credential system (Windows Credential Manager, the
 macOS Keychain, or whatever helper Git is configured with on Linux), so they
-are shared with your other Git tools. They are \strong{never} written to your
+are shared with your other Git tools. One token is enough: easygit's API
+commands (CI, merge requests, projects) read it from the same store that
+\code{git.push()} and \code{git.pull()} use. They are \strong{never} written to your
 project, printed to the console, or saved in your R history. The token prompt
 is hidden input, and there is deliberately no way to pass a token as a
 function argument.
@@ -100,11 +110,15 @@ function argument.
 
 \section{Keeping the token in \code{.Renviron}}{
 
-By default the token goes into Git's credential store. If you choose
-\code{"renviron"} (or \code{"both"}), easygit instead saves it as a line in your
+By default the token goes into Git's credential store, without a question,
+whenever the computer has one (Windows and macOS always do). If your token
+already lives in \code{.Renviron}, \code{git.auth()} refreshes that line and also fills
+Git's store, so the two never disagree. Only a computer with no credential
+store (many Linux servers) is asked where to keep it. If you choose
+\code{"renviron"} (or \code{"both"}), easygit saves the token as a line in your
 \verb{~/.Renviron} file, which R reads every time it starts, and sets it for the
-current session too. This is useful where there is no credential store, such
-as many Linux servers, and for scripts.
+current session too. This is useful where there is no credential store, and
+for scripts.
 
 Things to know:
 \itemize{
@@ -116,7 +130,9 @@ the token. easygit restricts the file's permissions on Linux and macOS, and
 will not commit \code{.Renviron} to Git.
 \item An environment variable covers everything that talks to the server's API
 (\verb{git.ci.*}, \verb{git.mr*}, \code{git.project()}). For \code{git.push()} and \code{git.pull()}
-over HTTPS, Git itself needs the token, so choose \code{"both"} (or use SSH).
+over HTTPS, Git itself needs the token in its own credential store, so
+\code{git.auth()} treats that as required and offers to copy the token there
+(or choose \code{"both"}). SSH remotes do not need it.
 \item The variable is named for the server: \code{GITHUB_PAT} for github.com,
 \code{GITLAB_PAT} for gitlab.com, and \verb{GITLAB_PAT_<HOST>} for any other GitLab
 (for example \code{GITLAB_PAT_GIT_MYCOMPANY_COM}), so tokens for different
