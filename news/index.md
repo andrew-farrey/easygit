@@ -72,6 +72,20 @@ First release.
   [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   also shows the request’s title in its confirmation.
 
+- **Merging works on servers that require the commit’s SHA.**
+  [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  now tells GitLab which commit it is merging. Some servers insist on
+  this (a group setting called “require SHA for merge”) and answered
+  HTTP 400 “SHA must be provided when merging” otherwise. It is also a
+  safeguard: if someone pushed to the branch after you reviewed it, the
+  merge is refused instead of taking in changes nobody looked at.
+
+- **[`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  no longer says “run
+  [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)”**
+  a moment before it pushes. That hint now appears only after a plain
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md).
+
 - **Drafts, start to finish.**
   [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   ([`git.pr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md))

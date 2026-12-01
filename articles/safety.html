@@ -83,11 +83,11 @@ you know what to expect.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="st">"a.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">bef39b9</span> on your computer: Add a (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">ef838a0</span> on your computer: Add a (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • bef39b9 Add a</span></span>
+<span><span class="co">#&gt; • ef838a0 Add a</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -100,11 +100,11 @@ computer.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 2"</span>, <span class="st">"b.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add b"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">170c768</span> on your computer: Add b (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">c1d41fa</span> on your computer: Add b (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">170c768</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">bef39b9</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">c1d41fa</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">ef838a0</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="secrets-are-not-committed">3. Secrets are not committed<a class="anchor" aria-label="anchor" href="#secrets-are-not-committed"></a>
@@ -134,13 +134,13 @@ Git itself reports as a single entry.</p>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add config"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">b667cbf</span> on your computer: Add config (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">736c571</span> on your computer: Add config (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>If you name a secret on purpose, easygit still refuses unless you
 also pass <code>allow_risky = TRUE</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Oops"</span>, files <span class="op">=</span> <span class="st">"config/.Renviron"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Error in git.commit("Oops", files = "config/.Renviron") : </span></span>
+<span><span class="co">#&gt; Error in commit_changes(message, files, all, allow_risky, repo, chained = FALSE) : </span></span>
 <span><span class="co">#&gt;   easygit will not stage files that look like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Add them to <span style="color: #0000BB;">.gitignore</span> instead, or use `allow_risky = TRUE` if you are sure.</span></span></code></pre></div>
 <p>The better fix is to list such files in <code>.gitignore</code> so
