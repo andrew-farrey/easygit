@@ -30,6 +30,112 @@ gh_issue <- function(number, title, state = "open", pr = FALSE) {
   rec
 }
 
+gl_note <- function(body, author = "grace", system = FALSE) {
+  list(
+    body = body,
+    author = list(username = author),
+    system = system,
+    created_at = "2026-11-21T09:00:00.000Z"
+  )
+}
+
+test_that("git.issue_show() reads a GitLab issue: description, then comments in order", {
+  repo <- local_provider_repo()
+  issue <- gl_issue(1, "Smoke test issue", labels = "bug")
+  issue$description <- "Created by the smoke test.\nSecond line."
+  seen <- mock_api(list(
+    "GET /issues/1/notes" = json(list(
+      gl_note("closed", system = TRUE),
+      gl_note("A comment from R."),
+      gl_note("Looks right to me", author = "ada")
+    )),
+    "GET /issues/1" = json(issue)
+  ))
+  thread <- git.issue_show(1)
+  expect_s3_class(thread, "tbl_df")
+  expect_equal(thread$kind, c("description", "comment", "comment"))
+  expect_equal(thread$author, c("ada", "grace", "ada"))
+  expect_equal(
+    thread$body,
+    c(
+      "Created by the smoke test.\nSecond line.",
+      "A comment from R.",
+      "Looks right to me"
+    )
+  )
+  expect_equal(attr(thread, "issue")$title, "Smoke test issue")
+  expect_match(seen$log[[2]]$url, "sort=asc")
+
+  out <- paste(capture.output(print(thread)), collapse = "\n")
+  expect_match(out, "#1")
+  expect_match(out, "Smoke test issue")
+  expect_match(out, "A comment from R.")
+  expect_match(out, "  Second line.")
+  expect_match(out, "2 comments")
+  expect_false(grepl("closed\n", out, fixed = TRUE)) # the system note is hidden
+
+  # The server's own notes are there when asked for
+  with_system <- git.issue_show(1, system = TRUE)
+  expect_equal(
+    with_system$kind,
+    c("description", "system", "comment", "comment")
+  )
+})
+
+test_that("git.issue_show() copes with no description and no comments", {
+  repo <- local_provider_repo()
+  mock_api(list(
+    "GET /issues/2/notes" = json(list()),
+    "GET /issues/2" = json(gl_issue(2, "Bare issue"))
+  ))
+  thread <- git.issue_show(2)
+  expect_equal(nrow(thread), 1)
+  expect_equal(thread$body, "")
+  out <- paste(capture.output(print(thread)), collapse = "\n")
+  expect_match(out, "no description")
+  expect_match(out, "0 comments")
+})
+
+test_that("git.issue_show() reads a GitHub issue and its comments", {
+  repo <- local_provider_repo("https://github.com/me/proj.git")
+  issue <- gh_issue(4, "Add a legend")
+  issue$body <- "Please."
+  mock_api(list(
+    "GET /issues/4/comments" = json(list(
+      list(
+        body = "On it",
+        user = list(login = "grace"),
+        created_at = "2026-11-21T09:00:00Z"
+      )
+    )),
+    "GET /issues/4" = json(issue)
+  ))
+  thread <- git.issue_show(4)
+  expect_equal(thread$kind, c("description", "comment"))
+  expect_equal(thread$author, c("ada", "grace"))
+  expect_equal(thread$body, c("Please.", "On it"))
+  expect_equal(attr(thread, "issue")$labels, "bug")
+})
+
+test_that("git.issue_show() needs an issue number", {
+  expect_error(git.issue_show(), "issue number")
+  expect_error(git.issue_show("seven"), "issue number")
+})
+
+test_that("git.issue() says how many comments each issue has", {
+  repo <- local_provider_repo()
+  busy <- gl_issue(7, "Busy")
+  busy$user_notes_count <- 3
+  quiet <- gl_issue(8, "Quiet")
+  quiet$user_notes_count <- 0
+  mock_api(list("GET /issues" = json(list(busy, quiet))))
+  res <- git.issue()
+  expect_equal(res$comments, c(3L, 0L))
+  out <- capture.output(print(res))
+  expect_match(out[1], "3 comments")
+  expect_false(grepl("comment", out[2]))
+})
+
 test_that("git.issue() lists GitLab issues", {
   repo <- local_provider_repo()
   seen <- mock_api(list(

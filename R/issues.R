@@ -3,13 +3,15 @@
 #' An *issue* is a tracked task, bug or question attached to a project. These
 #' commands use one vocabulary for GitHub and GitLab.
 #'
-#' * `git.issue()` lists them.
+#' * `git.issue()` lists them, with how many comments each has.
+#' * `git.issue_show()` reads one: its description and every comment, in order.
 #' * `git.issue_new()` opens one.
 #' * `git.issue_comment()` adds a comment to one.
 #' * `git.issue_close()` closes one.
 #'
 #' Opening, commenting and closing notify other people, so each asks for
 #' confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
+#' Listing and reading change nothing.
 #'
 #' GitHub counts pull requests as a kind of issue; `git.issue()` leaves them
 #' out, since `git.mr()` / `git.pr()` lists them.
@@ -22,23 +24,35 @@
 #'   in the project (GitHub creates unknown ones; GitLab does too).
 #' @param id The issue number: GitLab's `#12` and GitHub's `#12` are both `12`.
 #' @param body The comment's text. Markdown is fine.
+#' @param system For `git.issue_show()` on GitLab: also include the server's
+#'   automatic notes ("closed", "changed the description", "added the label").
+#'   The default shows only what people wrote.
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
 #' @param repo Path to the repository.
 #' @param remote Remote name, or a project address such as
 #'   `"https://git.mycompany.com/team/project"`.
 #'
 #' @return `git.issue()` returns a tibble with `id`, `title`, `state`,
-#'   `author`, `assignee`, `labels`, `created`, `url`, and the provider's full
-#'   record in `raw`. The others invisibly return the affected issue as a
-#'   one-row tibble.
+#'   `author`, `assignee`, `labels`, `comments` (how many), `created`, `url`, and
+#'   the provider's full record in `raw`. `git.issue_show()` returns the
+#'   conversation as a tibble with one row per entry: the opening description
+#'   first (`kind` is `"description"`), then each comment (`"comment"`), with
+#'   `author`, `created` and `body`. The issue's own details are in its `issue`
+#'   attribute. The others invisibly return the affected issue as a one-row
+#'   tibble.
 #' @family CI/CD
 #' @export
 #' @examples
 #' \dontrun{
-#' git.issue()
+#' git.issue()                 # the list, with comment counts
+#' git.issue_show(7)           # read issue 7: description and every comment
 #' git.issue_new("Plot axis is mislabelled", labels = "bug")
 #' git.issue_comment(7, "Fixed in the latest push.")
 #' git.issue_close(7)
+#'
+#' # The conversation is a tibble, so it can be filtered like any other
+#' thread <- git.issue_show(7)
+#' thread[thread$author == "ada", ]
 #' }
 git.issue <- function(
   state = c("opened", "closed", "all"),
@@ -62,6 +76,7 @@ git.issue <- function(
       author = pick_chr(items, "author", "username"),
       assignee = pick_chr(items, "assignee", "username"),
       labels = lapply(items, function(i) as.character(unlist(i$labels))),
+      comments = as.integer(pick_num(items, "user_notes_count")),
       created = as_time(pick_chr(items, "created_at")),
       url = pick_chr(items, "web_url")
     )
@@ -80,6 +95,7 @@ git.issue <- function(
           character(1)
         )
       }),
+      comments = as.integer(pick_num(items, "comments")),
       created = as_time(pick_chr(items, "created_at")),
       url = pick_chr(items, "html_url")
     )
@@ -87,6 +103,161 @@ git.issue <- function(
   out$provider <- rep(ctx$provider, nrow(out))
   out$raw <- items
   structure(out, class = c("easygit_issue", class(out)))
+}
+
+#' @rdname git.issue
+#' @export
+git.issue_show <- function(
+  id,
+  system = FALSE,
+  repo = ".",
+  remote = NULL
+) {
+  if (missing(id)) {
+    id <- NULL
+  }
+  issue_check_id(id)
+  ctx <- provider_context(repo, remote)
+  gitlab <- ctx$provider == "gitlab"
+  base <- paste0(
+    if (gitlab) "/projects/" else "/repos/",
+    ctx$project_id,
+    "/issues/",
+    id
+  )
+  issue <- api_call(ctx, base)
+  notes <- api_list(
+    ctx,
+    paste0(base, if (gitlab) "/notes" else "/comments"),
+    query = if (gitlab) list(sort = "asc", order_by = "created_at"),
+    n = 500L
+  )
+  if (gitlab) {
+    is_system <- vapply(
+      notes,
+      function(x) isTRUE(pick(x, "system", .default = FALSE)),
+      logical(1)
+    )
+    notes <- notes[!is_system | system]
+    is_system <- is_system[!is_system | system]
+  } else {
+    is_system <- rep(FALSE, length(notes))
+  }
+  author_key <- if (gitlab) c("author", "username") else c("user", "login")
+  head <- tibble::tibble(
+    kind = "description",
+    author = pick(
+      issue,
+      author_key[1],
+      author_key[2],
+      .default = NA_character_
+    ),
+    created = as_time(pick(
+      issue,
+      "created_at",
+      .default = NA_character_
+    )),
+    body = pick(
+      issue,
+      if (gitlab) "description" else "body",
+      .default = NA_character_
+    )
+  )
+  thread <- tibble::tibble(
+    kind = if (length(notes)) {
+      ifelse(is_system, "system", "comment")
+    } else {
+      character()
+    },
+    author = pick_chr(notes, author_key[1], author_key[2]),
+    created = as_time(pick_chr(notes, "created_at")),
+    body = pick_chr(notes, "body")
+  )
+  out <- rbind(head, thread)
+  out$body[is.na(out$body)] <- ""
+  labels <- if (gitlab) {
+    as.character(unlist(issue$labels))
+  } else {
+    vapply(
+      issue$labels %||% list(),
+      function(l) as.character(pick(l, "name")),
+      character(1)
+    )
+  }
+  structure(
+    out,
+    class = c("easygit_issue_thread", class(out)),
+    issue = list(
+      id = id,
+      title = pick(issue, "title", .default = NA_character_),
+      state = if (
+        identical(
+          as.character(pick(issue, "state", .default = "")),
+          "closed"
+        )
+      ) {
+        "closed"
+      } else {
+        "opened"
+      },
+      author = head$author,
+      labels = labels,
+      url = pick(
+        issue,
+        if (gitlab) "web_url" else "html_url",
+        .default = NA_character_
+      ),
+      provider = ctx$provider
+    )
+  )
+}
+
+#' @export
+print.easygit_issue_thread <- function(x, ...) {
+  info <- attr(x, "issue")
+  state_col <- if (info$state == "opened") cli::col_green else cli::col_silver
+  cli::cat_line(
+    cli::style_bold(paste0("#", format(info$id, scientific = FALSE))),
+    " ",
+    state_col(info$state),
+    "  ",
+    cli::style_bold(info$title),
+    if (length(info$labels)) {
+      cli::col_silver(paste0("  [", paste(info$labels, collapse = ", "), "]"))
+    }
+  )
+  cli::cat_line(cli::col_silver(info$url))
+  ago <- fmt_ago(x$created)
+  for (i in seq_len(nrow(x))) {
+    verb <- switch(
+      x$kind[i],
+      description = "opened this",
+      system = "noted",
+      "commented"
+    )
+    cli::cat_line()
+    cli::cat_line(
+      cli::style_bold(x$author[i]),
+      " ",
+      cli::col_silver(paste(verb, ago[i]))
+    )
+    if (nzchar(x$body[i])) {
+      cli::cat_line(paste0("  ", strsplit(x$body[i], "\r?\n")[[1]]))
+    } else if (x$kind[i] == "description") {
+      cli::cat_line(cli::col_silver("  (no description)"))
+    }
+  }
+  n <- sum(x$kind == "comment")
+  cli::cat_line()
+  cli::cat_line(cli::col_silver(paste0(
+    n,
+    " comment",
+    if (n != 1) "s",
+    ". Add one with git.issue_comment(",
+    format(info$id, scientific = FALSE),
+    ", \"...\")."
+  )))
+  invisible(x)
 }
 
 # GitHub lists pull requests among issues. Page until `n` real issues are found.
@@ -135,6 +306,9 @@ print.easygit_issue <- function(x, ...) {
         "  (",
         x$author[i],
         if (length(labels)) paste0("; ", paste(labels, collapse = ", ")),
+        if (!is.na(x$comments[i]) && x$comments[i] > 0) {
+          paste0("; ", x$comments[i], " comment", if (x$comments[i] != 1) "s")
+        },
         ")"
       ))
     )

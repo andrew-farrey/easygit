@@ -276,7 +276,12 @@ command_catalog <- function() {
     c(
       "Issues",
       "git.issue()",
-      "List issues (GitLab and GitHub)"
+      "List issues, with comment counts (GitLab and GitHub)"
+    ),
+    c(
+      "Issues",
+      "git.issue_show(id)",
+      "Read one issue: its description and every comment"
     ),
     c(
       "Issues",

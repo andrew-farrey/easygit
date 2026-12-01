@@ -53,7 +53,7 @@ git.branch_delete_remote <- function(
   }
   target <- remote %||% default_remote(info, remotes)
   on_server <- tryCatch(
-    gert::git_remote_ls(remote = target, repo = root)$ref,
+    gert_remote_ls(remote = target, repo = root)$ref,
     error = function(e) explain_error(e, "look at the server's branches")
   )
   if (!paste0("refs/heads/", name) %in% on_server) {
@@ -139,7 +139,7 @@ rename_on_server <- function(root, target, old, new) {
 
   on_server <- tryCatch(
     paste0("refs/heads/", old) %in%
-      gert::git_remote_ls(remote = target, repo = root)$ref,
+      gert_remote_ls(remote = target, repo = root)$ref,
     error = function(e) FALSE
   )
   if (!on_server) {

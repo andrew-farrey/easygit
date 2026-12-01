@@ -37,6 +37,15 @@ First release.
   and a leading `Draft:`; no match, or two matches, stops with an explanation
   instead of guessing. `git.mr_merge()` also shows the request's title in its
   confirmation.
+* **Read an issue's comments.** `git.issue_show(7)` prints an issue's
+  description and every comment in order, and returns the conversation as a
+  tibble (`kind`, `author`, `created`, `body`) so it can be filtered like any
+  other. On GitLab, `system = TRUE` also includes the server's automatic notes.
+  `git.issue()` now shows how many comments each issue has.
+* **Quieter pushes.** `git.tag_new(push = TRUE)` and the server-branch commands
+  no longer print gert's transfer lines or the credentials package's "Looking up
+  https credentials" line, and tag pushes and remote branch listings now get the
+  same protection from surprise sign-in windows as the other pushes.
 * **Merging works on servers that require the commit's SHA.** `git.mr_merge()`
   now tells GitLab which commit it is merging. Some servers insist on this (a
   group setting called "require SHA for merge") and answered HTTP 400 "SHA must

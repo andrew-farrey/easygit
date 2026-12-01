@@ -2,6 +2,7 @@
 % Please edit documentation in R/issues.R
 \name{git.issue}
 \alias{git.issue}
+\alias{git.issue_show}
 \alias{git.issue_new}
 \alias{git.issue_comment}
 \alias{git.issue_close}
@@ -13,6 +14,8 @@ git.issue(
   repo = ".",
   remote = NULL
 )
+
+git.issue_show(id, system = FALSE, repo = ".", remote = NULL)
 
 git.issue_new(
   title,
@@ -37,6 +40,12 @@ git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
 \item{remote}{Remote name, or a project address such as
 \code{"https://git.mycompany.com/team/project"}.}
 
+\item{id}{The issue number: GitLab's \verb{#12} and GitHub's \verb{#12} are both \code{12}.}
+
+\item{system}{For \code{git.issue_show()} on GitLab: also include the server's
+automatic notes ("closed", "changed the description", "added the label").
+The default shows only what people wrote.}
+
 \item{title}{Title of the new issue.}
 
 \item{description}{Longer text. Markdown is fine.}
@@ -46,15 +55,17 @@ in the project (GitHub creates unknown ones; GitLab does too).}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question (scripts).}
 
-\item{id}{The issue number: GitLab's \verb{#12} and GitHub's \verb{#12} are both \code{12}.}
-
 \item{body}{The comment's text. Markdown is fine.}
 }
 \value{
 \code{git.issue()} returns a tibble with \code{id}, \code{title}, \code{state},
-\code{author}, \code{assignee}, \code{labels}, \code{created}, \code{url}, and the provider's full
-record in \code{raw}. The others invisibly return the affected issue as a
-one-row tibble.
+\code{author}, \code{assignee}, \code{labels}, \code{comments} (how many), \code{created}, \code{url}, and
+the provider's full record in \code{raw}. \code{git.issue_show()} returns the
+conversation as a tibble with one row per entry: the opening description
+first (\code{kind} is \code{"description"}), then each comment (\code{"comment"}), with
+\code{author}, \code{created} and \code{body}. The issue's own details are in its \code{issue}
+attribute. The others invisibly return the affected issue as a one-row
+tibble.
 }
 \description{
 An \emph{issue} is a tracked task, bug or question attached to a project. These
@@ -62,7 +73,8 @@ commands use one vocabulary for GitHub and GitLab.
 }
 \details{
 \itemize{
-\item \code{git.issue()} lists them.
+\item \code{git.issue()} lists them, with how many comments each has.
+\item \code{git.issue_show()} reads one: its description and every comment, in order.
 \item \code{git.issue_new()} opens one.
 \item \code{git.issue_comment()} adds a comment to one.
 \item \code{git.issue_close()} closes one.
@@ -70,16 +82,22 @@ commands use one vocabulary for GitHub and GitLab.
 
 Opening, commenting and closing notify other people, so each asks for
 confirmation. In scripts they refuse unless you pass \code{confirm = FALSE}.
+Listing and reading change nothing.
 
 GitHub counts pull requests as a kind of issue; \code{git.issue()} leaves them
 out, since \code{git.mr()} / \code{git.pr()} lists them.
 }
 \examples{
 \dontrun{
-git.issue()
+git.issue()                 # the list, with comment counts
+git.issue_show(7)           # read issue 7: description and every comment
 git.issue_new("Plot axis is mislabelled", labels = "bug")
 git.issue_comment(7, "Fixed in the latest push.")
 git.issue_close(7)
+
+# The conversation is a tibble, so it can be filtered like any other
+thread <- git.issue_show(7)
+thread[thread$author == "ada", ]
 }
 }
 \seealso{

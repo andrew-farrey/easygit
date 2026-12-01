@@ -101,7 +101,7 @@ git.commit_push("Add analysis", repo = repo)
 | Keep a fork current                  | `git.fork_sync()`                     |
 | Sign in with an SSH key              | `git.ssh_key_new()`, `git.ssh_test()` |
 | Clean up branches on the server      | `git.branch_delete_remote()`          |
-| Track a task                         | `git.issue_new("title")`              |
+| Track a task                         | `git.issue_new("title")`, `git.issue_show(7)` |
 | Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
 | Throw away edits (asks first)        | `git.discard()`                       |
 | Sign in                              | `git.auth()`, `git.auth_status()`     |

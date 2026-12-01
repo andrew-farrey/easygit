@@ -200,9 +200,20 @@ without_git_prompts <- function(code) {
   )
 }
 
-gert_push <- function(...) without_git_prompts(gert::git_push(...))
-gert_fetch <- function(...) without_git_prompts(gert::git_fetch(...))
-gert_clone <- function(...) without_git_prompts(gert::git_clone(...))
+# They also hide the "Looking up https credentials..." line the credentials
+# package prints on every lookup. Errors still come through.
+gert_push <- function(...) {
+  suppressMessages(without_git_prompts(gert::git_push(...)))
+}
+gert_fetch <- function(...) {
+  suppressMessages(without_git_prompts(gert::git_fetch(...)))
+}
+gert_clone <- function(...) {
+  suppressMessages(without_git_prompts(gert::git_clone(...)))
+}
+gert_remote_ls <- function(...) {
+  suppressMessages(without_git_prompts(gert::git_remote_ls(...)))
+}
 
 # Run the real `git` executable for the handful of things libgit2 cannot do
 # (staged diffs, unstaging, setting the first branch name).
