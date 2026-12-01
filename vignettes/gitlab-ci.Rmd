@@ -195,15 +195,31 @@ git.push()                        # the branch must be on the server first
 git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_new("Early draft", draft = TRUE)
 
-git.mr_merge(12)                  # asks first
-git.mr_merge("Add trend figure")  # or by exact title (drafts must be marked ready first)
+git.mr_ready("Early draft")       # the work is ready for review (asks first)
+
+git.mr_merge(12)                  # by number (asks first)
+git.mr_merge("Add trend figure")  # or by exact title: one call, no lookup
 git.mr_merge(12, squash = TRUE, delete_branch = TRUE)
 git.mr_close(11)
 ```
 
-Opening, merging and closing notify other people and change shared branches, so
-each asks for confirmation. After a merge on the server, run `git.pull()` to
-bring it into your copy.
+Every command that acts on one request takes its number or its exact title in
+quotes. A title is matched against the open requests, ignoring case and a
+leading `Draft:`. If nothing matches, or two requests share the title, easygit
+stops and tells you; it never guesses, because a wrong guess would merge or
+close the wrong request.
+
+**What a draft is for.** A draft says "not ready for review yet". Colleagues can
+look at it, and CI runs on it, but the server refuses to merge it. That keeps
+half-finished work from being merged by accident. When the work is ready, run
+`git.mr_ready()`: on GitLab that removes the `Draft:` prefix from the title, and
+on GitHub it uses the "ready for review" action. Then `git.mr_merge()` works. If
+you try to merge a draft, easygit says so and points you to `git.mr_ready()`
+instead of showing a bare server error.
+
+Opening, marking ready, merging and closing notify other people and change
+shared branches, so each asks for confirmation. After a merge on the server, run
+`git.pull()` to bring it into your copy.
 
 A typical loop:
 
@@ -216,8 +232,9 @@ git.ci.status()                 # wait for green
 git.ci.errors()                 # red? see why, fix, then:
 git.commit_push("Fix age filter")
 git.ci.status()
-git.mr_merge(12, squash = TRUE)
-git.switch("main"); git.pull()
+git.mr_merge("Add trend figure", squash = TRUE)
+git.switch("main")
+git.pull()
 ```
 
 ## Other server operations
@@ -254,6 +271,6 @@ git.browse("mrs")
 | Jobs / log | `git.ci.jobs()`, `git.ci.logs()` |
 | Artifacts | `git.ci.artifacts()` |
 | Start / retry / cancel | `git.ci.run()`, `git.ci.retry()`, `git.ci.cancel()` |
-| List / open / merge / close | `git.mr()`, `git.mr_new()`, `git.mr_merge()`, `git.mr_close()` |
+| List / open / mark ready / merge / close | `git.mr()`, `git.mr_new()`, `git.mr_ready()`, `git.mr_merge()`, `git.mr_close()` |
 | Project info / browser | `git.project()`, `git.browse()` |
 | Which remote / which kind of server | `git.remote_use()`, `git.provider()` |

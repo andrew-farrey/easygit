@@ -215,12 +215,17 @@ command_catalog <- function() {
     ),
     c(
       "Merge / pull requests",
-      "git.mr_merge(id) / git.mr_close(id)",
-      "Merge or close one (asks first)"
+      "git.mr_ready(id)",
+      "Mark a draft ready for review (asks first)"
     ),
     c(
       "Merge / pull requests",
-      "git.pr() / git.pr_new() / git.pr_merge() / git.pr_close()",
+      "git.mr_merge(id) / git.mr_close(id)",
+      "Merge or close one, by number or exact title (asks first)"
+    ),
+    c(
+      "Merge / pull requests",
+      "git.pr() / git.pr_new() / git.pr_ready() / git.pr_merge() / git.pr_close()",
       "Same commands, GitHub names"
     ),
     c(

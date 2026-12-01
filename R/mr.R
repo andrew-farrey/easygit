@@ -7,12 +7,34 @@
 #' * `git.mr()` lists them.
 #' * `git.mr_new()` opens one from your current branch. The branch must be
 #'   pushed first.
+#' * `git.mr_ready()` marks a draft as ready for review.
 #' * `git.mr_merge()` merges one on the server.
 #' * `git.mr_close()` closes one without merging.
 #'
-#' Opening, merging and closing affect other people (they are notified, and a
-#' merge changes the target branch), so each asks for confirmation. In scripts
-#' they refuse unless you pass `confirm = FALSE`.
+#' Opening, marking ready, merging and closing affect other people (they are
+#' notified, and a merge changes the target branch), so each asks for
+#' confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
+#'
+#' @section A request's life:
+#' 1. **Push a branch**, then open a request from it with `git.mr_new()`. Add
+#'    `draft = TRUE` while the work is unfinished.
+#' 2. **A draft** says "not ready for review yet". Colleagues can look at it and
+#'    CI runs on it, but the server refuses to merge a draft, which keeps
+#'    half-finished work from being merged by accident.
+#' 3. **When it is ready**, run `git.mr_ready()`. (On GitLab this removes the
+#'    `Draft:` prefix from the title; on GitHub it uses the "ready for review"
+#'    action.) Skip this step if you never made it a draft.
+#' 4. **Merge it** with `git.mr_merge()`, then `git.pull()` to bring the merged
+#'    work into your own copy. Or close it with `git.mr_close()` if it is not
+#'    wanted.
+#'
+#' @section Naming a request:
+#' Every command that acts on one request takes its number (`git.mr()` shows
+#' them) or its exact title in quotes, so merging is a single call:
+#' `git.mr_merge("Add trend figure")`. A title is matched against the open
+#' requests, ignoring case and a leading `Draft:`. If nothing matches, or more
+#' than one request has that title, easygit stops and says so rather than guess,
+#' because a wrong guess here would merge or close the wrong request.
 #'
 #' @param state Which to list: `"opened"` (default), `"merged"`, `"closed"` or
 #'   `"all"`.
@@ -22,15 +44,10 @@
 #' @param target Branch to merge *into*. `NULL` uses the project's default
 #'   branch.
 #' @param source Branch to merge *from*. `NULL` uses the branch you are on.
-#' @param draft Mark the request as a draft / work in progress.
+#' @param draft Open the request as a draft (work in progress) that cannot be
+#'   merged until you run `git.mr_ready()`.
 #' @param id The request number (GitLab's `!12` is `12`; GitHub's `#12` is
-#'   `12`), or its exact title in quotes. A title is matched against the open
-#'   requests, ignoring case and a leading `Draft:`. If none or more than one
-#'   match, easygit stops and says so rather than guess.
-#' @details A *draft* request is marked "not ready for review yet": colleagues
-#'   can look at it and CI runs on it, but the server refuses to merge it until
-#'   it is marked ready. Mark it ready on the website. `git.mr_merge()` says so
-#'   instead of failing with a bare server error.
+#'   `12`), or its exact title in quotes. See "Naming a request".
 #' @param squash Combine the request's commits into one when merging.
 #' @param delete_branch Delete the source branch on the server after merging.
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
@@ -48,9 +65,16 @@
 #' \dontrun{
 #' git.mr()
 #' git.push()
+#'
+#' # Open a request, merge it by its title, then bring the result home
 #' git.mr_new("Add trend figure", description = "Closes the plotting task.")
-#' git.mr_merge(12, squash = TRUE)
-#' git.mr_merge("Add trend figure")   # or by exact title
+#' git.mr_merge("Add trend figure")
+#' git.pull()
+#'
+#' # Or open it as a draft first, and mark it ready when it is
+#' git.mr_new("Add trend figure", draft = TRUE)
+#' git.mr_ready("Add trend figure")
+#' git.mr_merge(12, squash = TRUE)   # by number, combining the commits
 #' }
 git.mr <- function(
   state = c("opened", "merged", "closed", "all"),
@@ -324,9 +348,10 @@ git.mr_merge <- function(
   row <- target$row
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
   if (!is.null(row) && isTRUE(row$draft)) {
+    ready <- paste0("git.mr_ready(", id, ")")
     cli::cli_abort(c(
       "This {noun} ({.val {row$title}}) is a draft, and {ctx$provider} will not merge a draft.",
-      "i" = "A draft means \"not ready for review yet\". Open it on the website and choose {.emph Mark as ready}, then run this again."
+      "i" = "A draft means \"not ready for review yet\". When it is, run {.code {ready}}, then merge again."
     ))
   }
   confirm_action(
@@ -405,6 +430,101 @@ git.mr_close <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
   invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
 }
 
+#' @rdname git.mr
+#' @export
+git.mr_ready <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
+  ctx <- provider_context(repo, remote)
+  target <- mr_target(ctx, id)
+  id <- target$id
+  noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
+  gitlab <- ctx$provider == "gitlab"
+  path <- paste0(
+    if (gitlab) "/projects/" else "/repos/",
+    ctx$project_id,
+    if (gitlab) "/merge_requests/" else "/pulls/",
+    id
+  )
+  rec <- api_call(ctx, path)
+  title <- pick(rec, "title", .default = "")
+  is_draft <- if (gitlab) {
+    mr_is_draft_title(title) || isTRUE(pick(rec, "draft", .default = FALSE))
+  } else {
+    isTRUE(pick(rec, "draft", .default = FALSE))
+  }
+  if (!is_draft) {
+    cli::cli_alert_info(
+      "This {noun} ({.val {title}}) is already ready for review."
+    )
+    return(invisible(tibble::tibble(
+      id = id,
+      provider = ctx$provider,
+      raw = list(rec)
+    )))
+  }
+  confirm_action(
+    what = paste0(
+      "mark ",
+      noun,
+      " ",
+      id,
+      " as ready for review in ",
+      ctx$path,
+      " (reviewers are notified)"
+    ),
+    details = title,
+    confirm = confirm
+  )
+  if (gitlab) {
+    rec <- api_call(
+      ctx,
+      path,
+      method = "PUT",
+      body = list(title = mr_strip_draft(title))
+    )
+    if (isTRUE(pick(rec, "draft", .default = FALSE))) {
+      cli::cli_abort(c(
+        "The title was changed, but {ctx$provider} still treats this {noun} as a draft.",
+        "i" = "Open it on the website and choose {.emph Mark as ready}."
+      ))
+    }
+  } else {
+    # GitHub's REST API cannot undo a draft; only its GraphQL API can.
+    gql <- ctx
+    gql$api <- sub("/v3$", "", ctx$api)
+    res <- api_call(
+      gql,
+      "/graphql",
+      method = "POST",
+      body = list(
+        query = "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { isDraft } } }",
+        variables = list(id = pick(rec, "node_id"))
+      )
+    )
+    problems <- pick(res, "errors", .default = NULL)
+    if (length(problems)) {
+      msg <- paste(
+        vapply(
+          problems,
+          function(p) {
+            as.character(pick(p, "message", .default = "unknown error"))
+          },
+          character(1)
+        ),
+        collapse = "; "
+      )
+      cli::cli_abort(c(
+        "GitHub would not mark {noun} {id} as ready.",
+        "x" = "{msg}"
+      ))
+    }
+    rec <- res
+  }
+  cli::cli_alert_success(
+    "Marked {noun} {id} as ready for review. Merge it with {.code git.mr_merge({id})}."
+  )
+  invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
+}
+
 mr_check_id <- function(id, call = rlang::caller_env()) {
   if (
     missing(id) || !is.numeric(id) || length(id) != 1 || is.na(id) || id < 1
@@ -424,12 +544,23 @@ mr_check_id <- function(id, call = rlang::caller_env()) {
 # (ignoring case and a leading "Draft:"), and only an unambiguous match is used:
 # when merging or closing, guessing wrong would be costly.
 mr_clean_title <- function(x) {
-  tolower(trimws(sub(
-    "^(draft|wip):[[:space:]]*",
-    "",
-    trimws(x),
-    ignore.case = TRUE
-  )))
+  tolower(mr_strip_draft(x))
+}
+
+# GitLab marks a draft by a prefix on the title: "Draft:", "[Draft]", "(Draft)",
+# "Draft - " or "Draft " (and the older "WIP" forms). Removing the prefix marks
+# it ready.
+.mr_draft_prefix <- paste0(
+  "^[[:space:]]*(\\[(draft|wip)\\]|\\((draft|wip)\\)|(draft|wip):|",
+  "(draft|wip)[[:space:]]+(-[[:space:]]+)?)[[:space:]]*"
+)
+
+mr_is_draft_title <- function(x) {
+  grepl(.mr_draft_prefix, x, ignore.case = TRUE)
+}
+
+mr_strip_draft <- function(x) {
+  trimws(sub(.mr_draft_prefix, "", x, ignore.case = TRUE))
 }
 
 mr_by_title <- function(ctx, title, call = rlang::caller_env()) {
@@ -498,3 +629,7 @@ git.pr_merge <- git.mr_merge
 #' @rdname git.mr
 #' @export
 git.pr_close <- git.mr_close
+
+#' @rdname git.mr
+#' @export
+git.pr_ready <- git.mr_ready

@@ -106,7 +106,7 @@ git.commit_push("Add analysis", repo = repo)
 | Throw away edits (asks first)        | `git.discard()`                       |
 | Sign in                              | `git.auth()`, `git.auth_status()`     |
 | Check CI / why it failed             | `git.ci.status()`, `git.ci.errors()`  |
-| Open / merge a merge request         | `git.mr_new("title")`, `git.mr_merge(id)` |
+| Open / merge a merge request         | `git.mr_new("title")`, `git.mr_ready("title")`, `git.mr_merge("title")` |
 | Start or download a repository       | `git.init()`, `git.clone("url")`      |
 
 Everything is discoverable from the console: type `git.` and press Tab.
@@ -146,7 +146,7 @@ git.ci.retry()       # re-run failed jobs (asks first)
 
 git.mr()                          # merge requests (GitLab) / pull requests (GitHub)
 git.mr_new("Add trend figure")    # open one from this branch (asks first)
-git.mr_merge(12, squash = TRUE)   # merge it (asks first)
+git.mr_merge("Add trend figure")  # merge it by title or number (asks first)
 ```
 
 ```

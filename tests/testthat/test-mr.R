@@ -310,6 +310,128 @@ test_that("a request can be merged or closed by its exact title", {
   expect_length(puts(), n_puts)
 })
 
+test_that("draft markers are recognized in the forms GitLab uses", {
+  expect_equal(mr_strip_draft("Draft: Add figure"), "Add figure")
+  expect_equal(mr_strip_draft("[Draft] Add figure"), "Add figure")
+  expect_equal(mr_strip_draft("(draft) Add figure"), "Add figure")
+  expect_equal(mr_strip_draft("WIP: Add figure"), "Add figure")
+  expect_equal(mr_strip_draft("Draft - Add figure"), "Add figure")
+  expect_equal(mr_strip_draft("Add figure"), "Add figure")
+  # A word that merely starts with "draft" is not a marker
+  expect_equal(mr_strip_draft("Drafting a plan"), "Drafting a plan")
+  expect_true(all(mr_is_draft_title(c("Draft: x", "[WIP] x"))))
+  expect_false(mr_is_draft_title("Redraft: x"))
+})
+
+test_that("git.mr_ready() clears the draft marker on GitLab so it can be merged", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list(
+    "PUT /merge_requests/7" = json(list(
+      iid = 7,
+      title = "easygit smoke test",
+      draft = FALSE
+    )),
+    "GET /merge_requests/7" = json(list(
+      iid = 7,
+      title = "Draft: easygit smoke test",
+      draft = TRUE
+    )),
+    "GET /merge_requests" = json(list(
+      gl_mr(7, "Draft: easygit smoke test", draft = TRUE)
+    ))
+  ))
+  puts <- function() Filter(function(r) r$method == "PUT", seen$log)
+  withr::local_options(easygit.interactive = FALSE)
+  expect_error(git.mr_ready(7), "needs a human")
+  expect_length(puts(), 0)
+
+  # By number, and by title (the draft prefix is ignored when matching)
+  msgs <- all_messages(git.mr_ready(7, confirm = FALSE))
+  expect_match(msgs, "Marked merge request 7 as ready")
+  expect_match(msgs, "git.mr_merge")
+  sent <- puts()[[1]]$body
+  sent <- if (is.character(sent)) {
+    jsonlite::fromJSON(sent, simplifyVector = FALSE)
+  } else {
+    sent
+  }
+  expect_equal(sent$title, "easygit smoke test")
+  quiet(git.mr_ready("easygit smoke test", confirm = FALSE))
+  expect_length(puts(), 2)
+})
+
+test_that("git.mr_ready() leaves a request that is already ready alone", {
+  repo <- local_provider_repo()
+  seen <- mock_api(list(
+    "GET /merge_requests/8" = json(list(
+      iid = 8,
+      title = "Add figure",
+      draft = FALSE
+    ))
+  ))
+  msgs <- all_messages(git.mr_ready(8, confirm = FALSE))
+  expect_match(msgs, "already ready")
+  expect_false(any(vapply(seen$log, function(r) r$method == "PUT", logical(1))))
+})
+
+test_that("git.mr_ready() is honest when GitLab still calls it a draft", {
+  repo <- local_provider_repo()
+  mock_api(list(
+    "PUT /merge_requests/9" = json(list(iid = 9, title = "x", draft = TRUE)),
+    "GET /merge_requests/9" = json(list(
+      iid = 9,
+      title = "Draft: x",
+      draft = TRUE
+    ))
+  ))
+  expect_error(
+    quiet(git.mr_ready(9, confirm = FALSE)),
+    "still treats this merge request as a draft"
+  )
+})
+
+test_that("git.mr_ready() uses GitHub's GraphQL API, since REST cannot undo a draft", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  seen <- mock_api(list(
+    "POST /graphql" = json(list(
+      data = list(
+        markPullRequestReadyForReview = list(
+          pullRequest = list(isDraft = FALSE)
+        )
+      )
+    )),
+    "GET /pulls/9" = json(list(
+      number = 9,
+      title = "Add figure",
+      draft = TRUE,
+      node_id = "PR_kwDOABC"
+    ))
+  ))
+  msgs <- all_messages(git.pr_ready(9, confirm = FALSE))
+  expect_match(msgs, "Marked pull request 9 as ready")
+  post <- Filter(function(r) r$method == "POST", seen$log)[[1]]
+  expect_match(post$url, "api.github.com/graphql$")
+  body <- if (is.character(post$body)) {
+    jsonlite::fromJSON(post$body, simplifyVector = FALSE)
+  } else {
+    post$body
+  }
+  expect_equal(body$variables$id, "PR_kwDOABC")
+  expect_match(body$query, "markPullRequestReadyForReview")
+
+  # GraphQL reports problems with a 200 and an "errors" list
+  mock_api(list(
+    "POST /graphql" = json(list(errors = list(list(message = "Not allowed")))),
+    "GET /pulls/9" = json(list(
+      number = 9,
+      title = "Add figure",
+      draft = TRUE,
+      node_id = "PR_kwDOABC"
+    ))
+  ))
+  expect_error(quiet(git.pr_ready(9, confirm = FALSE)), "Not allowed")
+})
+
 test_that("a draft request is named as a draft, not left to a bare server error", {
   repo <- local_provider_repo()
   seen <- mock_api(list(
@@ -324,7 +446,7 @@ test_that("a draft request is named as a draft, not left to a bare server error"
     git.mr_merge("easygit smoke test", confirm = FALSE),
     "is a draft"
   )
-  expect_error(git.mr_merge(7, confirm = FALSE), "Mark as ready")
+  expect_error(git.mr_merge(7, confirm = FALSE), "git.mr_ready\\(7\\)")
   expect_length(puts(), 0)
 })
 

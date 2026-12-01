@@ -25,9 +25,15 @@ First release.
   `git.mr_checkout()` accept the request's exact title as well as its number,
   so merging is one call instead of a lookup and a merge. Matching ignores case
   and a leading `Draft:`; no match, or two matches, stops with an explanation
-  instead of guessing. `git.mr_merge()` also says plainly when a request is
-  still a draft, which the server will not merge, and shows the request's title
-  in its confirmation.
+  instead of guessing. `git.mr_merge()` also shows the request's title in its
+  confirmation.
+* **Drafts, start to finish.** `git.mr_ready()` (`git.pr_ready()`) marks a
+  draft merge request or pull request ready for review, so it can be merged: on
+  GitLab it removes the `Draft:` prefix from the title, on GitHub it uses the
+  "ready for review" action. `git.mr_merge()` says plainly when a request is
+  still a draft, which the server will not merge, and points to
+  `git.mr_ready()`. The help page for `git.mr()` now walks through a request's
+  life, from opening it as a draft to merging it.
 * **Issues:** `git.issue()`, `git.issue_new()`, `git.issue_comment()`,
   `git.issue_close()`.
 * **Everyday Git from Happy Git with R:** `git.tag*()`, `git.ignore()`,

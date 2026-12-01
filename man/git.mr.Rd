@@ -5,10 +5,12 @@
 \alias{git.mr_new}
 \alias{git.mr_merge}
 \alias{git.mr_close}
+\alias{git.mr_ready}
 \alias{git.pr}
 \alias{git.pr_new}
 \alias{git.pr_merge}
 \alias{git.pr_close}
+\alias{git.pr_ready}
 \title{Merge requests (GitLab) and pull requests (GitHub)}
 \usage{
 git.mr(
@@ -40,6 +42,8 @@ git.mr_merge(
 
 git.mr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
+git.mr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
+
 git.pr(
   state = c("opened", "merged", "closed", "all"),
   n = 20,
@@ -68,6 +72,8 @@ git.pr_merge(
 )
 
 git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
 }
 \arguments{
 \item{state}{Which to list: \code{"opened"} (default), \code{"merged"}, \code{"closed"} or
@@ -89,14 +95,13 @@ branch.}
 
 \item{source}{Branch to merge \emph{from}. \code{NULL} uses the branch you are on.}
 
-\item{draft}{Mark the request as a draft / work in progress.}
+\item{draft}{Open the request as a draft (work in progress) that cannot be
+merged until you run \code{git.mr_ready()}.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question (scripts).}
 
 \item{id}{The request number (GitLab's \code{!12} is \code{12}; GitHub's \verb{#12} is
-\code{12}), or its exact title in quotes. A title is matched against the open
-requests, ignoring case and a leading \verb{Draft:}. If none or more than one
-match, easygit stops and says so rather than guess.}
+\code{12}), or its exact title in quotes. See "Naming a request".}
 
 \item{squash}{Combine the request's commits into one when merging.}
 
@@ -118,26 +123,56 @@ review a branch and merge it. These functions use one vocabulary for both;
 \item \code{git.mr()} lists them.
 \item \code{git.mr_new()} opens one from your current branch. The branch must be
 pushed first.
+\item \code{git.mr_ready()} marks a draft as ready for review.
 \item \code{git.mr_merge()} merges one on the server.
 \item \code{git.mr_close()} closes one without merging.
 }
 
-Opening, merging and closing affect other people (they are notified, and a
-merge changes the target branch), so each asks for confirmation. In scripts
-they refuse unless you pass \code{confirm = FALSE}.
-
-A \emph{draft} request is marked "not ready for review yet": colleagues
-can look at it and CI runs on it, but the server refuses to merge it until
-it is marked ready. Mark it ready on the website. \code{git.mr_merge()} says so
-instead of failing with a bare server error.
+Opening, marking ready, merging and closing affect other people (they are
+notified, and a merge changes the target branch), so each asks for
+confirmation. In scripts they refuse unless you pass \code{confirm = FALSE}.
 }
+\section{A request's life}{
+
+\enumerate{
+\item \strong{Push a branch}, then open a request from it with \code{git.mr_new()}. Add
+\code{draft = TRUE} while the work is unfinished.
+\item \strong{A draft} says "not ready for review yet". Colleagues can look at it and
+CI runs on it, but the server refuses to merge a draft, which keeps
+half-finished work from being merged by accident.
+\item \strong{When it is ready}, run \code{git.mr_ready()}. (On GitLab this removes the
+\verb{Draft:} prefix from the title; on GitHub it uses the "ready for review"
+action.) Skip this step if you never made it a draft.
+\item \strong{Merge it} with \code{git.mr_merge()}, then \code{git.pull()} to bring the merged
+work into your own copy. Or close it with \code{git.mr_close()} if it is not
+wanted.
+}
+}
+
+\section{Naming a request}{
+
+Every command that acts on one request takes its number (\code{git.mr()} shows
+them) or its exact title in quotes, so merging is a single call:
+\code{git.mr_merge("Add trend figure")}. A title is matched against the open
+requests, ignoring case and a leading \verb{Draft:}. If nothing matches, or more
+than one request has that title, easygit stops and says so rather than guess,
+because a wrong guess here would merge or close the wrong request.
+}
+
 \examples{
 \dontrun{
 git.mr()
 git.push()
+
+# Open a request, merge it by its title, then bring the result home
 git.mr_new("Add trend figure", description = "Closes the plotting task.")
-git.mr_merge(12, squash = TRUE)
-git.mr_merge("Add trend figure")   # or by exact title
+git.mr_merge("Add trend figure")
+git.pull()
+
+# Or open it as a draft first, and mark it ready when it is
+git.mr_new("Add trend figure", draft = TRUE)
+git.mr_ready("Add trend figure")
+git.mr_merge(12, squash = TRUE)   # by number, combining the commits
 }
 }
 \seealso{
