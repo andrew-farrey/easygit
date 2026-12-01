@@ -209,15 +209,35 @@ git.push()                        # the branch must be on the server first
 git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_new("Early draft", draft = TRUE)
 
-git.mr_merge(12)                  # asks first
-git.mr_merge("Add trend figure")  # or by exact title (drafts must be marked ready first)
+git.mr_ready("Early draft")       # the work is ready for review (asks first)
+
+git.mr_merge(12)                  # by number (asks first)
+git.mr_merge("Add trend figure")  # or by exact title: one call, no lookup
 git.mr_merge(12, squash = TRUE, delete_branch = TRUE)
 git.mr_close(11)
 ```
 
-Opening, merging and closing notify other people and change shared
-branches, so each asks for confirmation. After a merge on the server,
-run
+Every command that acts on one request takes its number or its exact
+title in quotes. A title is matched against the open requests, ignoring
+case and a leading `Draft:`. If nothing matches, or two requests share
+the title, easygit stops and tells you; it never guesses, because a
+wrong guess would merge or close the wrong request.
+
+**What a draft is for.** A draft says “not ready for review yet”.
+Colleagues can look at it, and CI runs on it, but the server refuses to
+merge it. That keeps half-finished work from being merged by accident.
+When the work is ready, run
+[`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md):
+on GitLab that removes the `Draft:` prefix from the title, and on GitHub
+it uses the “ready for review” action. Then
+[`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+works. If you try to merge a draft, easygit says so and points you to
+[`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+instead of showing a bare server error.
+
+Opening, marking ready, merging and closing notify other people and
+change shared branches, so each asks for confirmation. After a merge on
+the server, run
 [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
 to bring it into your copy.
 
@@ -233,8 +253,9 @@ git.ci.status()                 # wait for green
 git.ci.errors()                 # red? see why, fix, then:
 git.commit_push("Fix age filter")
 git.ci.status()
-git.mr_merge(12, squash = TRUE)
-git.switch("main"); git.pull()
+git.mr_merge("Add trend figure", squash = TRUE)
+git.switch("main")
+git.pull()
 ```
 
 ## Other server operations
@@ -274,6 +295,6 @@ git.browse("mrs")
 | Jobs / log | [`git.ci.jobs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Artifacts | [`git.ci.artifacts()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Start / retry / cancel | [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md), [`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md), [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md) |
-| List / open / merge / close | [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |
+| List / open / mark ready / merge / close | [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |
 | Project info / browser | [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md), [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md) |
 | Which remote / which kind of server | [`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md), [`git.provider()`](https://andrew-farrey.github.io/easygit/reference/git.provider.md) |

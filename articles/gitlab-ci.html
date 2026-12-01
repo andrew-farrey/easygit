@@ -267,13 +267,29 @@ terms.</p>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_new</a></span><span class="op">(</span><span class="st">"Add trend figure"</span>, description <span class="op">=</span> <span class="st">"Closes the plotting task."</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_new</a></span><span class="op">(</span><span class="st">"Early draft"</span>, draft <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>                  <span class="co"># asks first</span></span>
-<span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="st">"Add trend figure"</span><span class="op">)</span>  <span class="co"># or by exact title (drafts must be marked ready first)</span></span>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_ready</a></span><span class="op">(</span><span class="st">"Early draft"</span><span class="op">)</span>       <span class="co"># the work is ready for review (asks first)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>                  <span class="co"># by number (asks first)</span></span>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="st">"Add trend figure"</span><span class="op">)</span>  <span class="co"># or by exact title: one call, no lookup</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="fl">12</span>, squash <span class="op">=</span> <span class="cn">TRUE</span>, delete_branch <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_close</a></span><span class="op">(</span><span class="fl">11</span><span class="op">)</span></span></code></pre></div>
-<p>Opening, merging and closing notify other people and change shared
-branches, so each asks for confirmation. After a merge on the server,
-run <code><a href="../reference/git.push.html">git.pull()</a></code> to bring it into your copy.</p>
+<p>Every command that acts on one request takes its number or its exact
+title in quotes. A title is matched against the open requests, ignoring
+case and a leading <code>Draft:</code>. If nothing matches, or two
+requests share the title, easygit stops and tells you; it never guesses,
+because a wrong guess would merge or close the wrong request.</p>
+<p><strong>What a draft is for.</strong> A draft says “not ready for
+review yet”. Colleagues can look at it, and CI runs on it, but the
+server refuses to merge it. That keeps half-finished work from being
+merged by accident. When the work is ready, run
+<code><a href="../reference/git.mr.html">git.mr_ready()</a></code>: on GitLab that removes the
+<code>Draft:</code> prefix from the title, and on GitHub it uses the
+“ready for review” action. Then <code><a href="../reference/git.mr.html">git.mr_merge()</a></code> works. If
+you try to merge a draft, easygit says so and points you to
+<code><a href="../reference/git.mr.html">git.mr_ready()</a></code> instead of showing a bare server error.</p>
+<p>Opening, marking ready, merging and closing notify other people and
+change shared branches, so each asks for confirmation. After a merge on
+the server, run <code><a href="../reference/git.push.html">git.pull()</a></code> to bring it into your copy.</p>
 <p>A typical loop:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.branch.html">git.branch_new</a></span><span class="op">(</span><span class="st">"feature/trend"</span><span class="op">)</span></span>
@@ -284,8 +300,9 @@ run <code><a href="../reference/git.push.html">git.pull()</a></code> to bring it
 <span><span class="fu"><a href="../reference/git.ci.html">git.ci.errors</a></span><span class="op">(</span><span class="op">)</span>                 <span class="co"># red? see why, fix, then:</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Fix age filter"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.ci.html">git.ci.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="fl">12</span>, squash <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span><span class="op">)</span>; <span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="st">"Add trend figure"</span>, squash <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="other-server-operations">Other server operations<a class="anchor" aria-label="anchor" href="#other-server-operations"></a>
@@ -365,10 +382,11 @@ private projects look missing without it.</li>
 </td>
 </tr>
 <tr class="odd">
-<td>List / open / merge / close</td>
+<td>List / open / mark ready / merge / close</td>
 <td>
 <code><a href="../reference/git.mr.html">git.mr()</a></code>, <code><a href="../reference/git.mr.html">git.mr_new()</a></code>,
-<code><a href="../reference/git.mr.html">git.mr_merge()</a></code>, <code><a href="../reference/git.mr.html">git.mr_close()</a></code>
+<code><a href="../reference/git.mr.html">git.mr_ready()</a></code>, <code><a href="../reference/git.mr.html">git.mr_merge()</a></code>,
+<code><a href="../reference/git.mr.html">git.mr_close()</a></code>
 </td>
 </tr>
 <tr class="even">

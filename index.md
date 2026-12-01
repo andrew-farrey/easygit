@@ -108,7 +108,7 @@ git.commit_push("Add analysis", repo = repo)
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
 | Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |
 | Check CI / why it failed | [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
-| Open / merge a merge request | `git.mr_new("title")`, `git.mr_merge(id)` |
+| Open / merge a merge request | `git.mr_new("title")`, `git.mr_ready("title")`, `git.mr_merge("title")` |
 | Start or download a repository | [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md), `git.clone("url")` |
 
 Everything is discoverable from the console: type `git.` and press Tab.
@@ -156,7 +156,7 @@ git.ci.retry()       # re-run failed jobs (asks first)
 
 git.mr()                          # merge requests (GitLab) / pull requests (GitHub)
 git.mr_new("Add trend figure")    # open one from this branch (asks first)
-git.mr_merge(12, squash = TRUE)   # merge it (asks first)
+git.mr_merge("Add trend figure")  # merge it by title or number (asks first)
 ```
 
     ✖ Pipeline 4812 FAILED on feature/trend (a1b2c3d) 4 min ago

@@ -85,98 +85,99 @@ invisibly.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">git.help</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Look around</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.status()                                                            What changed? Branch, unpushed commits, files</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.diff()                                                              Line-by-line changes (what = all/staged/unstaged)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.history()                                                           Recent commits; flags ones not pushed yet</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.help()                                                              Print this list (git.help("branch") filters it)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.status()                                                                What changed? Branch, unpushed commits, files</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.diff()                                                                  Line-by-line changes (what = all/staged/unstaged)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.history()                                                               Recent commits; flags ones not pushed yet</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.help()                                                                  Print this list (git.help("branch") filters it)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Save your work</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.commit("message")                                                   Save a snapshot on your computer</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.commit_push("message")                                              Save and share in one step</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.add() / git.unstage()                                               Choose exactly which files to commit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.discard()                                                           Throw away uncommitted edits (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.stash() / git.stash_pop()                                           Shelve unfinished work, bring it back</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.stash_list() / git.stash_drop()                                     See or delete what is on the shelf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.amend()                                                             Fold new edits into your last unpushed commit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.restore("file", from = "HEAD~2")                                    Bring back a file as it was in an earlier commit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.tag() / git.tag_new("v1.0") / git.tag_delete()                      Name a moment in history (release, submission)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ignore("pattern")                                                   Add to .gitignore (global = TRUE for all projects)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.commit("message")                                                       Save a snapshot on your computer</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.commit_push("message")                                                  Save and share in one step</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.add() / git.unstage()                                                   Choose exactly which files to commit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.discard()                                                               Throw away uncommitted edits (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.stash() / git.stash_pop()                                               Shelve unfinished work, bring it back</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.stash_list() / git.stash_drop()                                         See or delete what is on the shelf</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.amend()                                                                 Fold new edits into your last unpushed commit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.restore("file", from = "HEAD~2")                                        Bring back a file as it was in an earlier commit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.tag() / git.tag_new("v1.0") / git.tag_delete()                          Name a moment in history (release, submission)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ignore("pattern")                                                       Add to .gitignore (global = TRUE for all projects)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Undo</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.undo()                                                              Take back the last commit, pull, merge or rebase (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.revert()                                                            Cancel out an already-pushed commit with a new one</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reset("HEAD~1")                                                     Move the branch back to an earlier commit (hard mode asks twice)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reflog()                                                            Where your branch has been recently; find lost work</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.undo()                                                                  Take back the last commit, pull, merge or rebase (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.revert()                                                                Cancel out an already-pushed commit with a new one</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reset("HEAD~1")                                                         Move the branch back to an earlier commit (hard mode asks twice)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.reflog()                                                                Where your branch has been recently; find lost work</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Share</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.push()                                                              Upload your commits</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.pull()                                                              Download and bring in new commits (merge = / rebase = when you diverged)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.fetch()                                                             Check for new commits without changing files</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote() / git.remote_add()                                         See or connect GitHub/GitLab addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote_rename() / git.remote_set_url() / git.remote_remove()        Tidy your remotes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote_protocol("origin", "ssh")                                    Switch a remote between HTTPS and SSH</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.upstream()                                                          Which remote branch does each branch follow? (set with to =)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.fork_sync()                                                         Bring the original project's new commits into your fork</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.push()                                                                  Upload your commits</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.pull()                                                                  Download and bring in new commits (merge = / rebase = when you diverged)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.fetch()                                                                 Check for new commits without changing files</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote() / git.remote_add()                                             See or connect GitHub/GitLab addresses</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote_rename() / git.remote_set_url() / git.remote_remove()            Tidy your remotes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote_protocol("origin", "ssh")                                        Switch a remote between HTTPS and SSH</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.upstream()                                                              Which remote branch does each branch follow? (set with to =)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.fork_sync()                                                             Bring the original project's new commits into your fork</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Branches</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch()                                                            List branches</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_new("name")                                                  Start a branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.switch("name")                                                      Move to another branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge("name")                                                       Bring a branch into this one (ff = for fast-forward control)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.rebase()                                                            Replay your commits on top of another branch</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.conflicts()                                                         List files with unresolved merge conflicts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.continue() / git.abort()                                            Finish, or back out of, a merge or rebase that hit conflicts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort()                                                       Back out of a conflicted merge (git.abort() does the same)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")                                               Remove a branch (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_rename()                                                     Rename a branch (server = TRUE renames it on GitHub/GitLab too)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete_remote("name")                                        Delete a branch from the server (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch()                                                                List branches</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_new("name")                                                      Start a branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.switch("name")                                                          Move to another branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge("name")                                                           Bring a branch into this one (ff = for fast-forward control)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.rebase()                                                                Replay your commits on top of another branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.conflicts()                                                             List files with unresolved merge conflicts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.continue() / git.abort()                                                Finish, or back out of, a merge or rebase that hit conflicts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.merge_abort()                                                           Back out of a conflicted merge (git.abort() does the same)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete("name")                                                   Remove a branch (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_rename()                                                         Rename a branch (server = TRUE renames it on GitHub/GitLab too)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.branch_delete_remote("name")                                            Delete a branch from the server (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">CI/CD (GitLab CI, GitHub Actions)</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.status()                                                         How is my branch's latest pipeline doing?</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.errors()                                                         Why did it fail? Error lines from failed jobs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.history()                                                        Recent pipelines / workflow runs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.jobs()                                                           Jobs of one pipeline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.logs()                                                           Read a job's log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.artifacts()                                                      List or download build artifacts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.run() / git.ci.retry()                                           Start or retry a pipeline (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.cancel()                                                         Stop a running pipeline (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.status()                                                             How is my branch's latest pipeline doing?</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.errors()                                                             Why did it fail? Error lines from failed jobs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.history()                                                            Recent pipelines / workflow runs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.jobs()                                                               Jobs of one pipeline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.logs()                                                               Read a job's log</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.artifacts()                                                          List or download build artifacts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.run() / git.ci.retry()                                               Start or retry a pipeline (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ci.cancel()                                                             Stop a running pipeline (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Merge / pull requests</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr()                                                                List merge requests (GitLab) / pull requests (GitHub)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_new("title")                                                     Open one from your current branch (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_merge(id) / git.mr_close(id)                                     Merge or close one (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.pr() / git.pr_new() / git.pr_merge() / git.pr_close()               Same commands, GitHub names</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_checkout(id) / git.pr_checkout(id)                               Download a request's code as a local branch to review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr()                                                                    List merge requests (GitLab) / pull requests (GitHub)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_new("title")                                                         Open one from your current branch (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_ready(id)                                                            Mark a draft ready for review (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_merge(id) / git.mr_close(id)                                         Merge or close one, by number or exact title (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.pr() / git.pr_new() / git.pr_ready() / git.pr_merge() / git.pr_close()  Same commands, GitHub names</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.mr_checkout(id) / git.pr_checkout(id)                                   Download a request's code as a local branch to review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Project on the server</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project()                                                           Default branch, visibility, URL</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.browse()                                                            Open the project, pipelines or MRs in your browser</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote_use() / git.provider()                                       Choose a remote; declare a server GitLab or GitHub</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_new("name")                                                 Create a project on GitLab/GitHub and connect it (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_list()                                                      Projects you can reach (search = , group = )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_fork()                                                      Copy a project into your own space (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_delete()                                                    Permanently delete a project (asks twice, type its name)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()  Same commands, GitHub names</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.sitrep()                                                            Who am I, where do I push, is it mine/theirs/a fork? (tibble)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_default_branch("main")                                      Show or change the project's default branch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project()                                                               Default branch, visibility, URL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.browse()                                                                Open the project, pipelines or MRs in your browser</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.remote_use() / git.provider()                                           Choose a remote; declare a server GitLab or GitHub</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_new("name")                                                     Create a project on GitLab/GitHub and connect it (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_list()                                                          Projects you can reach (search = , group = )</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_fork()                                                          Copy a project into your own space (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_delete()                                                        Permanently delete a project (asks twice, type its name)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.repo_new() / git.repo_list() / git.repo_fork() / git.repo_delete()      Same commands, GitHub names</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.sitrep()                                                                Who am I, where do I push, is it mine/theirs/a fork? (tibble)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.project_default_branch("main")                                          Show or change the project's default branch</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Issues</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue()                                                             List issues (GitLab and GitHub)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue_new("title")                                                  Open an issue (asks first)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue_comment(id, "text") / git.issue_close(id)                     Comment on or close an issue (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue()                                                                 List issues (GitLab and GitHub)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue_new("title")                                                      Open an issue (asks first)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.issue_comment(id, "text") / git.issue_close(id)                         Comment on or close an issue (asks first)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Sign in</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ssh_key_new() / git.ssh_key_add() / git.ssh_test()                  Create, register and test an SSH key</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth()                                                              Guided sign-in to GitHub / GitLab / enterprise</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_check()                                                        Checklist of what is set up (changes nothing)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_status()                                                       Check what is connected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_remove()                                                       Sign out</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.ssh_key_new() / git.ssh_key_add() / git.ssh_test()                      Create, register and test an SSH key</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth()                                                                  Guided sign-in to GitHub / GitLab / enterprise</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_check()                                                            Checklist of what is set up (changes nothing)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_status()                                                           Check what is connected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.auth_remove()                                                           Sign out</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">Set up</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.default_branch("main")                                              Name the first branch of every new repository</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.identity("Name", "email")                                           Tell Git who you are (once)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.init() / git.clone("url")                                           Start or download a repository</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   git.sandbox()                                                           A throwaway practice repository</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.default_branch("main")                                                  Name the first branch of every new repository</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.identity("Name", "email")                                               Tell Git who you are (once)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.init() / git.clone("url")                                               Start or download a repository</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.sandbox()                                                               A throwaway practice repository</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Details for any command: `?git.commit`. Guides: `vignette("easygit")`</span>
 <span class="r-in"><span><span class="fu">git.help</span><span class="op">(</span><span class="st">"branch"</span><span class="op">)</span></span></span>

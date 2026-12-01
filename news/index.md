@@ -52,8 +52,22 @@ First release.
   leading `Draft:`; no match, or two matches, stops with an explanation
   instead of guessing.
   [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
-  also says plainly when a request is still a draft, which the server
-  will not merge, and shows the request’s title in its confirmation.
+  also shows the request’s title in its confirmation.
+
+- **Drafts, start to finish.**
+  [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  ([`git.pr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md))
+  marks a draft merge request or pull request ready for review, so it
+  can be merged: on GitLab it removes the `Draft:` prefix from the
+  title, on GitHub it uses the “ready for review” action.
+  [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  says plainly when a request is still a draft, which the server will
+  not merge, and points to
+  [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md).
+  The help page for
+  [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  now walks through a request’s life, from opening it as a draft to
+  merging it.
 
 - **Issues:**
   [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md),

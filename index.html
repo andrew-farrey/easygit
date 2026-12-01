@@ -242,7 +242,7 @@ Next: git.commit("describe what you did")</code></pre>
 <tr>
 <td>Open / merge a merge request</td>
 <td>
-<code>git.mr_new("title")</code>, <code>git.mr_merge(id)</code>
+<code>git.mr_new("title")</code>, <code>git.mr_ready("title")</code>, <code>git.mr_merge("title")</code>
 </td>
 </tr>
 <tr>
@@ -286,7 +286,7 @@ Next: git.commit("describe what you did")</code></pre>
 <span></span>
 <span><span class="fu"><a href="reference/git.mr.html">git.mr</a></span><span class="op">(</span><span class="op">)</span>                          <span class="co"># merge requests (GitLab) / pull requests (GitHub)</span></span>
 <span><span class="fu"><a href="reference/git.mr.html">git.mr_new</a></span><span class="op">(</span><span class="st">"Add trend figure"</span><span class="op">)</span>    <span class="co"># open one from this branch (asks first)</span></span>
-<span><span class="fu"><a href="reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="fl">12</span>, squash <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># merge it (asks first)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="st">"Add trend figure"</span><span class="op">)</span>  <span class="co"># merge it by title or number (asks first)</span></span></code></pre></div>
 <pre><code>✖ Pipeline 4812 FAILED on feature/trend (a1b2c3d) 4 min ago
   Jobs: 3 success, 1 failed, 1 skipped
   ✖ unit-tests (test)

@@ -37,6 +37,8 @@ git.mr_merge(
 
 git.mr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
+git.mr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
+
 git.pr(
   state = c("opened", "merged", "closed", "all"),
   n = 20,
@@ -65,6 +67,8 @@ git.pr_merge(
 )
 
 git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
 ```
 
 ## Arguments
@@ -105,7 +109,8 @@ git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 - draft:
 
-  Mark the request as a draft / work in progress.
+  Open the request as a draft (work in progress) that cannot be merged
+  until you run `git.mr_ready()`.
 
 - confirm:
 
@@ -114,9 +119,7 @@ git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 - id:
 
   The request number (GitLab's `!12` is `12`; GitHub's `#12` is `12`),
-  or its exact title in quotes. A title is matched against the open
-  requests, ignoring case and a leading `Draft:`. If none or more than
-  one match, easygit stops and says so rather than guess.
+  or its exact title in quotes. See "Naming a request".
 
 - squash:
 
@@ -140,18 +143,43 @@ one-row tibble.
 - `git.mr_new()` opens one from your current branch. The branch must be
   pushed first.
 
+- `git.mr_ready()` marks a draft as ready for review.
+
 - `git.mr_merge()` merges one on the server.
 
 - `git.mr_close()` closes one without merging.
 
-Opening, merging and closing affect other people (they are notified, and
-a merge changes the target branch), so each asks for confirmation. In
-scripts they refuse unless you pass `confirm = FALSE`.
+Opening, marking ready, merging and closing affect other people (they
+are notified, and a merge changes the target branch), so each asks for
+confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
 
-A *draft* request is marked "not ready for review yet": colleagues can
-look at it and CI runs on it, but the server refuses to merge it until
-it is marked ready. Mark it ready on the website. `git.mr_merge()` says
-so instead of failing with a bare server error.
+## A request's life
+
+1.  **Push a branch**, then open a request from it with `git.mr_new()`.
+    Add `draft = TRUE` while the work is unfinished.
+
+2.  **A draft** says "not ready for review yet". Colleagues can look at
+    it and CI runs on it, but the server refuses to merge a draft, which
+    keeps half-finished work from being merged by accident.
+
+3.  **When it is ready**, run `git.mr_ready()`. (On GitLab this removes
+    the `Draft:` prefix from the title; on GitHub it uses the "ready for
+    review" action.) Skip this step if you never made it a draft.
+
+4.  **Merge it** with `git.mr_merge()`, then
+    [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+    to bring the merged work into your own copy. Or close it with
+    `git.mr_close()` if it is not wanted.
+
+## Naming a request
+
+Every command that acts on one request takes its number (`git.mr()`
+shows them) or its exact title in quotes, so merging is a single call:
+`git.mr_merge("Add trend figure")`. A title is matched against the open
+requests, ignoring case and a leading `Draft:`. If nothing matches, or
+more than one request has that title, easygit stops and says so rather
+than guess, because a wrong guess here would merge or close the wrong
+request.
 
 ## See also
 
@@ -166,8 +194,15 @@ Other CI/CD:
 if (FALSE) { # \dontrun{
 git.mr()
 git.push()
+
+# Open a request, merge it by its title, then bring the result home
 git.mr_new("Add trend figure", description = "Closes the plotting task.")
-git.mr_merge(12, squash = TRUE)
-git.mr_merge("Add trend figure")   # or by exact title
+git.mr_merge("Add trend figure")
+git.pull()
+
+# Or open it as a draft first, and mark it ready when it is
+git.mr_new("Add trend figure", draft = TRUE)
+git.mr_ready("Add trend figure")
+git.mr_merge(12, squash = TRUE)   # by number, combining the commits
 } # }
 ```

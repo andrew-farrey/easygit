@@ -21,6 +21,7 @@ the differences are never a surprise.
 
 [`git.pr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+[`git.pr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
 and
@@ -51,7 +52,8 @@ remote.
 | Is my branch green? | [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Ask for a merge | `git.mr_new("Add trend figure")` |
 | Review someone’s request locally | `git.mr_checkout(12)` |
-| Merge or close a request | `git.mr_merge(12)`, `git.mr_close(12)` |
+| Mark a draft request ready for review | `git.mr_ready(12)` |
+| Merge or close a request (by number or exact title) | `git.mr_merge(12)`, `git.mr_merge("Add figure")`, `git.mr_close(12)` |
 | Track a task | `git.issue_new("Fix axis")`, [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md), `git.issue_close(7)` |
 | Sign in with SSH instead of a token | `git.ssh_key_new("github.com")`, [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
 | Tidy up branches on the server | `git.branch_delete_remote("old")`, `git.project_default_branch("main")`, `git.branch_rename("main", "master", server = TRUE)` |

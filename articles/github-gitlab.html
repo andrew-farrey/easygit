@@ -148,12 +148,13 @@ the differences are never a surprise.</p>
 </tbody>
 </table>
 <p><code><a href="../reference/git.mr.html">git.pr()</a></code>, <code><a href="../reference/git.mr.html">git.pr_new()</a></code>,
-<code><a href="../reference/git.mr.html">git.pr_merge()</a></code>, <code><a href="../reference/git.mr.html">git.pr_close()</a></code> and
-<code><a href="../reference/git.fork_sync.html">git.pr_checkout()</a></code> are the same commands as the
-<code>git.mr*()</code> ones, for people who think in GitHub terms.
-<code><a href="../reference/git.project_new.html">git.repo_new()</a></code>, <code><a href="../reference/git.project_new.html">git.repo_list()</a></code>,
-<code><a href="../reference/git.project_new.html">git.repo_fork()</a></code> and <code><a href="../reference/git.project_new.html">git.repo_delete()</a></code> are the
-same as the <code>git.project_*()</code> ones.</p>
+<code><a href="../reference/git.mr.html">git.pr_ready()</a></code>, <code><a href="../reference/git.mr.html">git.pr_merge()</a></code>,
+<code><a href="../reference/git.mr.html">git.pr_close()</a></code> and <code><a href="../reference/git.fork_sync.html">git.pr_checkout()</a></code> are the
+same commands as the <code>git.mr*()</code> ones, for people who think
+in GitHub terms. <code><a href="../reference/git.project_new.html">git.repo_new()</a></code>,
+<code><a href="../reference/git.project_new.html">git.repo_list()</a></code>, <code><a href="../reference/git.project_new.html">git.repo_fork()</a></code> and
+<code><a href="../reference/git.project_new.html">git.repo_delete()</a></code> are the same as the
+<code>git.project_*()</code> ones.</p>
 </div>
 <div class="section level2">
 <h2 id="one-command-per-task">One command per task<a class="anchor" aria-label="anchor" href="#one-command-per-task"></a>
@@ -217,26 +218,32 @@ remote.</p>
 <td><code>git.mr_checkout(12)</code></td>
 </tr>
 <tr class="even">
-<td>Merge or close a request</td>
-<td>
-<code>git.mr_merge(12)</code>, <code>git.mr_close(12)</code>
-</td>
+<td>Mark a draft request ready for review</td>
+<td><code>git.mr_ready(12)</code></td>
 </tr>
 <tr class="odd">
+<td>Merge or close a request (by number or exact title)</td>
+<td>
+<code>git.mr_merge(12)</code>,
+<code>git.mr_merge("Add figure")</code>,
+<code>git.mr_close(12)</code>
+</td>
+</tr>
+<tr class="even">
 <td>Track a task</td>
 <td>
 <code>git.issue_new("Fix axis")</code>, <code><a href="../reference/git.issue.html">git.issue()</a></code>,
 <code>git.issue_close(7)</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Sign in with SSH instead of a token</td>
 <td>
 <code>git.ssh_key_new("github.com")</code>,
 <code><a href="../reference/git.ssh_key_new.html">git.ssh_test()</a></code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Tidy up branches on the server</td>
 <td>
 <code>git.branch_delete_remote("old")</code>,
@@ -244,7 +251,7 @@ remote.</p>
 <code>git.branch_rename("main", "master", server = TRUE)</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Open the web page</td>
 <td>
 <code><a href="../reference/git.browse.html">git.browse()</a></code>, <code>git.browse("issues")</code>
