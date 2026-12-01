@@ -35,6 +35,7 @@ git.remote_use("origin", repo = repo)
 \seealso{
 Other provider:
 \code{\link[=git.browse]{git.browse()}},
+\code{\link[=git.group_new]{git.group_new()}},
 \code{\link[=git.project]{git.project()}},
 \code{\link[=git.project_new]{git.project_new()}},
 \code{\link[=git.sitrep]{git.sitrep()}},

@@ -84,7 +84,9 @@ a local repository and leave this out, the folder's name is used.}
 \item{visibility}{\code{"private"} (the default), \code{"internal"} or \code{"public"}.}
 
 \item{group}{GitLab group (or \code{"group/subgroup"}) or GitHub organization to
-create or fork into. \code{NULL} means your own account.}
+create or fork into. \code{NULL} means your own account. See \code{\link[=git.group_new]{git.group_new()}}
+to create a GitLab group or subgroup, and \code{\link[=git.group_list]{git.group_list()}} to see where
+you can work.}
 
 \item{host}{Server name, for example \code{"git.mycompany.com"}.}
 
@@ -176,6 +178,7 @@ git.project_list(search = "analysis", host = "git.mycompany.com")
 \seealso{
 Other provider:
 \code{\link[=git.browse]{git.browse()}},
+\code{\link[=git.group_new]{git.group_new()}},
 \code{\link[=git.project]{git.project()}},
 \code{\link[=git.remote_use]{git.remote_use()}},
 \code{\link[=git.sitrep]{git.sitrep()}},

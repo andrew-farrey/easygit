@@ -183,6 +183,7 @@ has new work, the message says what happened and which command to run next.
 
 ## What to read next
 
+- `vignette("workflow")`: one piece of work from start to finish on GitHub or GitLab, with the awkward moments.
 - `vignette("collaboration")`: branches, merging, conflicts and working with a team.
 - `vignette("undo")`: taking back a commit, a pull, a merge or something you pushed.
 - `vignette("authentication")`: signing in to GitHub, GitLab and company servers.

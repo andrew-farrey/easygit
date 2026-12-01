@@ -1,0 +1,453 @@
+---
+title: "A typical workflow, start to finish (GitHub and GitLab)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A typical workflow, start to finish (GitHub and GitLab)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(easygit.quiet = TRUE)
+library(easygit)
+
+# Everything that runs below happens in a throwaway practice repository with a
+# local "remote". The steps that need a real server are shown, not run.
+repo <- git.sandbox(remote = TRUE)
+knitr::opts_knit$set(root.dir = repo)
+if (!isTRUE(getOption("knitr.in.progress"))) setwd(repo)
+```
+
+This guide follows one piece of work from the first sign-in to a merged change,
+on GitHub or on a GitLab server, including the awkward moments: a file you
+deleted by mistake, a teammate who pushed first, a request that cannot be
+merged. Every step says what to run and what you should see.
+
+If you are new to all of this, start with `vignette("easygit")`, which explains
+the handful of ideas. This guide assumes you know that a *commit* saves a
+snapshot on your computer and a *push* shares it.
+
+## The loop
+
+Almost all routine work is the same loop:
+
+1. **Start fresh.** `git.status()`, then `git.pull()`.
+2. **Make a branch** for the piece of work.
+3. **Change files**, and save snapshots as you go with `git.commit()`.
+4. **Share the branch** with `git.push()`.
+5. **Open a request** for your team to review (a *pull request* on GitHub, a
+   *merge request* on GitLab).
+6. **Merge it**, then **tidy up** and pull the result back.
+
+Working on a branch means `main` always holds work that runs. Nothing you do on
+a branch can break it.
+
+| You say | GitHub says | GitLab says | easygit |
+|---|---|---|---|
+| a copy on the server | repository | project | `git.project_*()` |
+| a request to merge | pull request | merge request | `git.mr_*()` (or `git.pr_*()`) |
+| a collection of projects | organization | group, subgroup | `git.group_*()` |
+| the automated checks | Actions run | pipeline | `git.ci.*()` |
+
+The commands are the same on both. easygit reads the server from your
+project's remote, so you never say which one you mean.
+
+## 0. Sign in once
+
+Anything that talks to the server (creating a project, opening a request,
+checking CI) needs a *personal access token*. `git.auth()` walks you through
+making one and saves it where both easygit and Git can find it:
+
+```{r auth, eval = FALSE}
+git.auth("github.com")             # GitHub
+git.auth("git.mycompany.com")      # a company GitLab, or any other server
+git.auth_check("git.mycompany.com")  # a checklist of what is set up, changing nothing
+```
+
+Run `git.auth_check()` whenever something fails with a sign-in message: it
+shows which step is missing and the command to fix it. The full story, including
+SSH keys, `.Renviron`, and what to do on Posit Workbench, is in
+`vignette("authentication")`.
+
+## 1. Get a project to work in
+
+There are three ways in, depending on where the work starts.
+
+**The project already exists on the server.** Download it:
+
+```{r clone, eval = FALSE}
+git.clone("https://github.com/acme/analysis.git")
+git.clone("https://git.mycompany.com/lab/team/analysis.git")  # a GitLab subgroup path
+```
+
+**You have a folder and want it on the server.** Create the project and upload
+in one step. Run this inside the folder (it must have at least one commit):
+
+```{r project-new, eval = FALSE}
+git.project_new("analysis", host = "github.com", push = TRUE)
+git.project_new("analysis", group = "lab/team", host = "git.mycompany.com", push = TRUE)
+```
+
+`group` is an organization on GitHub, or a group or subgroup path on GitLab.
+Need a subgroup that does not exist yet? On GitLab:
+
+```{r group-new, eval = FALSE}
+git.group_list(host = "git.mycompany.com")                       # where can I work?
+git.group_new("Field Team", parent = "lab", host = "git.mycompany.com")
+```
+
+GitHub has no subgroups, and github.com does not let a program create an
+organization, so create one on the website and then use its name as `group`.
+`?git.group_new` explains the difference.
+
+**You are starting from nothing.** Make a repository, save a first snapshot,
+then decide later whether to put it on a server:
+
+```{r init, eval = FALSE}
+git.init()
+git.commit("First commit")
+```
+
+The practice repository used by this guide is already set up, with a local
+stand-in for the server.
+
+## 2. Start each session
+
+```{r start}
+git.status()
+git.pull()
+```
+
+`git.status()` says which branch you are on, whether you are ahead of or behind
+the server, and what has changed. `git.pull()` brings in new work, but only
+when that is simple and safe; if you and a teammate have both moved on, it stops
+and explains. If you have unsaved edits you do not want to lose first, set them
+aside while you pull:
+
+```{r pull-stash, eval = FALSE}
+git.pull(stash = TRUE)   # shelves your edits, pulls, puts them back
+```
+
+## 3. Work on a branch
+
+```{r branch}
+git.branch_new("tidy-analysis")
+git.branch()
+```
+
+Name it after the piece of work. You are now on `tidy-analysis`; `main` is
+untouched.
+
+## 4. Change files
+
+Everything in this section happens in your project folder, with whatever tools
+you like. easygit only watches what changed.
+
+### Edit a file that already exists
+
+```{r edit}
+writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
+git.commit("Add the analysis script")
+
+writeLines(c("library(dplyr)", "mtcars |> count(cyl, gear)"), "analysis.R")
+git.status()
+git.diff()
+```
+
+`git.status()` lists the file as modified, and `git.diff()` shows the lines
+that changed (it returns a tibble, so you can summarize it). Save it:
+
+```{r edit-commit}
+git.commit("Count by gears as well")
+```
+
+Small commits with clear messages are worth the extra second. Each one is a
+point you can come back to.
+
+### Add new files
+
+A new file is listed as new, and `git.commit()` includes it with everything
+else that changed:
+
+```{r add}
+writeLines("# Notes", "notes.md")
+writeLines("x <- 1", "scratch.R")
+git.status()
+```
+
+If you do not want everything in one commit, name the files. Only those go in:
+
+```{r add-some}
+git.commit("Add notes", files = "notes.md")
+git.status()
+```
+
+The file you left out is still waiting. Save it when you are ready:
+
+```{r add-rest}
+git.commit("Add a scratch file")
+```
+
+(`git.add()` and `git.unstage()` choose files ahead of time, if you prefer to
+stage and commit in two steps.)
+
+### Remove or rename a file
+
+Delete or rename a file the normal way. Git notices:
+
+```{r remove}
+file.rename("notes.md", "project-notes.md")
+unlink("scratch.R")
+git.status()
+```
+
+Commit the removal like any other change. Git recognizes a rename as a file that
+disappeared and an identical one that appeared:
+
+```{r remove-commit}
+git.commit("Rename the notes, drop the scratch file")
+```
+
+One trap: on Windows and macOS, changing only the capital letters of a name
+(`notes.md` to `Notes.md`) can go unnoticed, because those systems treat the two
+as the same file. Rename through a temporary name in two steps instead.
+
+Deleted the wrong file, and have not committed yet? Bring it back from the last
+commit:
+
+```{r restore}
+unlink("project-notes.md")
+git.restore("project-notes.md", confirm = FALSE)
+file.exists("project-notes.md")
+```
+
+A file you deleted and *did* commit is still in the history. Fetch an old
+version with `git.restore("file", from = "HEAD~2")`, using a commit id from
+`git.history()`, a branch, or a tag.
+
+### Keep some files out of Git
+
+Large data, temporary output and anything private should never be committed.
+List them once:
+
+```{r ignore}
+git.ignore(c("data/raw/", "*.log"), preset = "r")
+```
+
+`preset = "r"` adds the usual R clutter. easygit also refuses to commit files
+that look like secrets (`.Renviron`, `.env`, private keys, anything with
+"token" or "password" in its name) unless you insist, and says so when it skips
+one. Two limits: an ignore pattern does not affect a file Git is *already*
+tracking, and a secret you committed before using easygit is in the history for
+good. Rotate it, because removing the file later does not erase the past.
+
+### Take back a mistake before you share it
+
+| What happened | Fix |
+|---|---|
+| Edited a file and want the old version back | `git.discard("file.R")` (asks first, cannot be undone) |
+| Committed too soon; want to add to that commit | `git.amend()` (only before pushing) |
+| Committed something you should not have | `git.undo()` takes the commit back and keeps your files |
+| Pushed something you should not have | `git.revert()` makes a new commit that cancels it |
+| Cannot find work that seems to have vanished | `git.reflog()` |
+
+`vignette("undo")` covers each of these with examples.
+
+## 5. Share the branch
+
+```{r push}
+git.push()
+```
+
+The first push of a branch publishes it, and easygit says so. Notice the
+message: it separates *saved on your computer* from *shared with others*. Use
+`git.commit_push("message")` to do both in one step.
+
+If you start working before you made a branch and commit straight onto `main`,
+and have not pushed yet, `git.undo()` takes that commit back. Make the branch,
+then commit again.
+
+## 6. Open a request, get it reviewed, merge it
+
+This part needs a real server, so it is shown here, not run. The commands are
+the same on GitHub and GitLab:
+
+```{r request, eval = FALSE}
+git.mr_new("Count cars by gears", description = "Adds the gear breakdown.")
+git.mr()                          # the open requests, with their numbers
+git.ci.status()                   # are the automated checks green?
+git.ci.errors()                   # red? see why, fix it, push again
+```
+
+`git.mr_new()` asks first, because reviewers are notified. If the work is not
+finished, open it as a draft:
+
+```{r draft, eval = FALSE}
+git.mr_new("Count cars by gears", draft = TRUE)   # cannot be merged yet
+git.mr_ready("Count cars by gears")               # when it is ready for review
+```
+
+A draft means "not ready for review yet". Colleagues can look and CI runs, but
+the server will not merge it until you run `git.mr_ready()`. Trying anyway gives
+a plain explanation that points to that command.
+
+When it has been reviewed, merge it. A request can be named by its number or its
+exact title:
+
+```{r merge-request, eval = FALSE}
+git.mr_merge("Count cars by gears", squash = TRUE, delete_branch = TRUE)
+git.switch("main")
+git.pull()                        # bring the merged work into your copy
+```
+
+`squash = TRUE` folds the branch's commits into one tidy commit on `main`.
+`delete_branch = TRUE` removes the branch from the server. Delete your local
+copy too:
+
+```{r tidy, eval = FALSE}
+git.branch_delete("tidy-analysis")
+```
+
+If you decide the work is not wanted, `git.mr_close("Count cars by gears")`
+closes the request without merging it.
+
+## 7. When things go sideways
+
+These are the situations that come up, and what to do about each.
+
+### A teammate pushed first
+
+You commit; meanwhile someone else pushed to the same branch. Your copy and the
+server have *diverged*: each has commits the other lacks. At the console,
+`git.push()` shows both sides, asks how to combine them, does it, and pushes.
+You can choose in advance:
+
+```{r diverged, eval = FALSE}
+git.push(if_behind = "merge")     # keep both histories, add one merge commit
+git.pull(rebase = TRUE)           # or: replay my commits on top of theirs
+```
+
+A **merge** is always safe. A **rebase** gives a straighter history but gives
+your commits new ids, so only use it on commits nobody else has. When unsure,
+merge. If you regret it, `git.undo()` takes it back.
+
+### A conflict
+
+Two people changed the same lines. easygit stops, lists the files, and never
+picks a side:
+
+```{r conflict, eval = FALSE}
+git.conflicts()                   # which files
+# Open each file, keep what you want, delete the <<<<<<< and >>>>>>> lines
+git.add("title.txt")
+git.continue()                    # finishes the merge or rebase
+git.push()
+# ... or give up and go back to how it was:
+git.abort()
+```
+
+### My request says it cannot be merged
+
+Someone else's change reached `main` first and now overlaps yours, so the
+server cannot merge your request on its own. Bring `main` into your branch, fix
+the clash, and push; the request updates by itself:
+
+```{r update-branch, eval = FALSE}
+git.switch("main")
+git.pull()
+git.switch("tidy-analysis")
+git.merge("main")                 # conflicts? resolve them as above
+git.push()
+```
+
+### Rebasing a branch
+
+A rebase replays your commits on top of the latest `main`, so the history reads
+as one straight line:
+
+```{r rebase, eval = FALSE}
+git.switch("tidy-analysis")
+git.rebase("main")                # asks first: it rewrites your commits
+git.push()                        # enough if you had not pushed this branch yet
+git.push(force = TRUE)            # needed if you had (asks twice)
+```
+
+Because a rebase gives your commits new ids, a branch you had *already pushed*
+no longer matches the server's copy, and only a force push replaces it. A force
+push overwrites what is on the server, so easygit asks twice, and you should
+only do it on a branch that nobody else uses. On a shared branch, merge instead.
+
+### Pull refuses because of unsaved edits
+
+Commit them, or set them aside while you pull:
+
+```{r stash, eval = FALSE}
+git.pull(stash = TRUE)
+# or by hand:
+git.stash("half-finished idea")
+git.pull()
+git.stash_pop()
+```
+
+### The server will not accept a push to `main`
+
+Many projects protect `main` so that changes arrive by reviewed request only.
+Work on a branch and open a request, as in section 6. If a protected branch
+blocks something you really must do, that is a setting on the project's web
+page, by design.
+
+### A file is too large
+
+Servers refuse very large files (GitHub stops at 100 MB per file). Take the
+commit back with `git.undo()`, add the file to `.gitignore` with `git.ignore()`,
+and commit again. Large data usually belongs outside Git entirely.
+
+### Sign-in stopped working
+
+Tokens expire. If a command says the server rejected your sign-in, run
+`git.auth_check("your.server")` to see which step is missing, then `git.auth()`
+to fix it.
+
+### I cannot reach the server
+
+Internal GitLab servers often need the VPN. The message says "could not reach"
+and the host's name when this is the problem.
+
+### I am working from a fork
+
+A fork is your own copy of someone else's project. Keep it current with
+`git.fork_sync()`, and open requests from it as usual.
+`vignette("github-gitlab")` covers forks on both servers.
+
+### I did something I do not understand
+
+`git.status()` is always safe, changes nothing, and says what to do next.
+`git.history()` shows what has happened, and `git.reflog()` shows everything
+you have done, including things that look lost.
+
+## The whole loop on one screen
+
+```{r summary, eval = FALSE}
+git.status()                                      # where am I?
+git.pull()                                        # start fresh
+git.branch_new("my-change")                       # a branch for this piece of work
+# ... edit, add, delete files ...
+git.commit("What I changed")                      # save a snapshot (repeat as you go)
+git.push()                                        # share the branch
+git.mr_new("What I changed")                      # ask for review
+git.ci.status()                                   # are the checks green?
+git.mr_merge("What I changed", delete_branch = TRUE)
+git.switch("main")
+git.pull()                                        # bring it home
+git.branch_delete("my-change")                    # tidy up
+```
+
+## What to read next
+
+- `vignette("collaboration")`: branches, merging, conflicts and teammates in depth.
+- `vignette("undo")`: taking back a commit, a pull, a merge or something you pushed.
+- `vignette("authentication")`: tokens, SSH, `.Renviron` and Posit Workbench.
+- `vignette("github-gitlab")`: where the two servers differ.
+- `vignette("gitlab-ci")`: pipelines, merge requests and project maintenance.
+- `vignette("safety")`: how easygit protects your work.

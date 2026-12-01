@@ -35,6 +35,7 @@ git.browse("pipelines")
 }
 \seealso{
 Other provider:
+\code{\link[=git.group_new]{git.group_new()}},
 \code{\link[=git.project]{git.project()}},
 \code{\link[=git.project_new]{git.project_new()}},
 \code{\link[=git.remote_use]{git.remote_use()}},

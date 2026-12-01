@@ -260,6 +260,11 @@ command_catalog <- function() {
     ),
     c(
       "Project on the server",
+      "git.group_new(\"name\", parent = ) / git.group_list() / git.group_delete()",
+      "Create, list or delete GitLab groups and subgroups (asks first); on GitHub, list organizations"
+    ),
+    c(
+      "Project on the server",
       "git.project_delete()",
       "Permanently delete a project (asks twice, type its name)"
     ),

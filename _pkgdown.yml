@@ -18,6 +18,7 @@ articles:
     navbar: ~
     contents:
       - easygit
+      - workflow
       - collaboration
       - undo
       - github-gitlab
@@ -80,6 +81,7 @@ reference:
     contents:
       - git.project
       - git.project_new
+      - git.group_new
       - git.sitrep
       - git.ssh_key_new
       - git.browse

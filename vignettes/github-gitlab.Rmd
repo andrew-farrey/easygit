@@ -83,6 +83,20 @@ group, written `lab/team`. GitHub has users and organizations, one level deep.
 `group = "lab/team"` is looked up as a GitLab group path; on GitHub give just
 the organization's name.
 
+| | GitHub | GitLab | easygit |
+|---|---|---|---|
+| Top-level collection | organization | group | `git.group_list()` lists yours on both |
+| A collection inside another | none (the nearest idea is a nested *team*, which groups people, not repositories) | subgroup | `git.group_new("Field Team", parent = "lab")` |
+| Create one from R | not on github.com (use the website) | yes, with the right role | `git.group_new()` |
+| Delete one from R | not on github.com (use the website) | yes, owners only | `git.group_delete()` |
+
+`git.group_new()` stops on GitHub and says so, and points to the website. On
+GitLab a subgroup needs the Maintainer or Owner role in its parent, and creating
+a top-level group is often limited to administrators, which the error message
+mentions when the server refuses. Deleting a group deletes every project and
+subgroup inside it, so `git.group_delete()` asks twice and makes you type the
+group's full path.
+
 ### Tokens
 
 | | GitHub | GitLab |

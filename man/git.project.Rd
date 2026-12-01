@@ -27,6 +27,7 @@ git.project()
 \seealso{
 Other provider:
 \code{\link[=git.browse]{git.browse()}},
+\code{\link[=git.group_new]{git.group_new()}},
 \code{\link[=git.project_new]{git.project_new()}},
 \code{\link[=git.remote_use]{git.remote_use()}},
 \code{\link[=git.sitrep]{git.sitrep()}},

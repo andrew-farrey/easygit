@@ -21,6 +21,16 @@ First release.
   workflow file?) and carry on, so a script or a first look at a new project is
   not interrupted. `git.ci.retry()` and `git.ci.cancel()` still stop, because
   they cannot act on nothing.
+* **Groups and subgroups.** `git.group_new()` creates a GitLab group or
+  subgroup, `git.group_list()` lists the groups you belong to (or a group's
+  subgroups; on GitHub, your organizations), and `git.group_delete()` removes
+  one, asking twice and making you type its path because everything inside goes
+  with it. GitHub has no subgroups and does not let a program create or delete
+  an organization, so those commands stop there and say what to do instead.
+* **A typical workflow, start to finish.** A new vignette,
+  `vignette("workflow")`, follows one piece of work on GitHub or GitLab from
+  sign-in to a merged request, including editing, adding, removing and renaming
+  files, rebasing, conflicts, and the situations that usually go wrong.
 * **Merge requests by title.** `git.mr_merge()`, `git.mr_close()` and
   `git.mr_checkout()` accept the request's exact title as well as its number,
   so merging is one call instead of a lookup and a merge. Matching ignores case

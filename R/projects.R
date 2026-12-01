@@ -39,7 +39,9 @@
 #' @param description One line saying what it is for.
 #' @param visibility `"private"` (the default), `"internal"` or `"public"`.
 #' @param group GitLab group (or `"group/subgroup"`) or GitHub organization to
-#'   create or fork into. `NULL` means your own account.
+#'   create or fork into. `NULL` means your own account. See [git.group_new()]
+#'   to create a GitLab group or subgroup, and [git.group_list()] to see where
+#'   you can work.
 #' @param host Server name, for example `"git.mycompany.com"`.
 #' @param readme Create the project with a starter README. Leave `FALSE` if you
 #'   are about to push an existing repository into it (the usual case).
