@@ -7,11 +7,12 @@
 #' * `git.issue_show()` reads one: its description and every comment, in order.
 #' * `git.issue_new()` opens one.
 #' * `git.issue_comment()` adds a comment to one.
-#' * `git.issue_close()` closes one.
+#' * `git.issue_close()` closes one, and `git.issue_reopen()` opens it again.
+#' * `git.issue_edit()` changes its title, description, labels or assignee.
 #'
-#' Opening, commenting and closing notify other people, so each asks for
-#' confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
-#' Listing and reading change nothing.
+#' Opening, commenting, editing, closing and reopening notify other people, so
+#' each asks for confirmation. In scripts they refuse unless you pass
+#' `confirm = FALSE`. Listing and reading change nothing.
 #'
 #' GitHub counts pull requests as a kind of issue; `git.issue()` leaves them
 #' out, since `git.mr()` / `git.pr()` lists them.
@@ -20,10 +21,15 @@
 #' @param n How many to list.
 #' @param title Title of the new issue.
 #' @param description Longer text. Markdown is fine.
-#' @param labels Character vector of labels to attach. They must already exist
-#'   in the project (GitHub creates unknown ones; GitLab does too).
+#' @param labels Character vector of labels to attach. GitHub and GitLab both
+#'   create labels that do not exist yet. For `git.issue_edit()` this is the
+#'   complete new set.
 #' @param id The issue number: GitLab's `#12` and GitHub's `#12` are both `12`.
 #' @param body The comment's text. Markdown is fine.
+#' @param add_labels,remove_labels Labels to add or take off, leaving the rest
+#'   as they are.
+#' @param assignee For `git.issue_edit()`, the username (not the display name)
+#'   to assign the issue to. `""` removes the assignee.
 #' @param system For `git.issue_show()` on GitLab: also include the server's
 #'   automatic notes ("closed", "changed the description", "added the label").
 #'   The default shows only what people wrote.
@@ -49,6 +55,11 @@
 #' git.issue_new("Plot axis is mislabelled", labels = "bug")
 #' git.issue_comment(7, "Fixed in the latest push.")
 #' git.issue_close(7)
+#' git.issue_reopen(7)         # it came back
+#'
+#' # Change an existing issue
+#' git.issue_edit(7, add_labels = "urgent", assignee = "grace")
+#' git.issue_edit(7, title = "Plot axis labels overlap", remove_labels = "plots")
 #'
 #' # The conversation is a tibble, so it can be filtered like any other
 #' thread <- git.issue_show(7)
@@ -186,9 +197,11 @@ git.issue_show <- function(
   }
   structure(
     out,
-    class = c("easygit_issue_thread", class(out)),
+    class = c("easygit_thread", class(out)),
     issue = list(
       id = id,
+      sigil = "#",
+      hint = paste0("git.issue_comment(", id, ", \"...\")"),
       title = pick(issue, "title", .default = NA_character_),
       state = if (
         identical(
@@ -210,54 +223,6 @@ git.issue_show <- function(
       provider = ctx$provider
     )
   )
-}
-
-#' @export
-print.easygit_issue_thread <- function(x, ...) {
-  info <- attr(x, "issue")
-  state_col <- if (info$state == "opened") cli::col_green else cli::col_silver
-  cli::cat_line(
-    cli::style_bold(paste0("#", format(info$id, scientific = FALSE))),
-    " ",
-    state_col(info$state),
-    "  ",
-    cli::style_bold(info$title),
-    if (length(info$labels)) {
-      cli::col_silver(paste0("  [", paste(info$labels, collapse = ", "), "]"))
-    }
-  )
-  cli::cat_line(cli::col_silver(info$url))
-  ago <- fmt_ago(x$created)
-  for (i in seq_len(nrow(x))) {
-    verb <- switch(
-      x$kind[i],
-      description = "opened this",
-      system = "noted",
-      "commented"
-    )
-    cli::cat_line()
-    cli::cat_line(
-      cli::style_bold(x$author[i]),
-      " ",
-      cli::col_silver(paste(verb, ago[i]))
-    )
-    if (nzchar(x$body[i])) {
-      cli::cat_line(paste0("  ", strsplit(x$body[i], "\r?\n")[[1]]))
-    } else if (x$kind[i] == "description") {
-      cli::cat_line(cli::col_silver("  (no description)"))
-    }
-  }
-  n <- sum(x$kind == "comment")
-  cli::cat_line()
-  cli::cat_line(cli::col_silver(paste0(
-    n,
-    " comment",
-    if (n != 1) "s",
-    ". Add one with git.issue_comment(",
-    format(info$id, scientific = FALSE),
-    ", \"...\")."
-  )))
-  invisible(x)
 }
 
 # GitHub lists pull requests among issues. Page until `n` real issues are found.
@@ -462,6 +427,191 @@ git.issue_close <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
     NA_character_,
     rec
   ))
+}
+
+#' @rdname git.issue
+#' @export
+git.issue_reopen <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
+  issue_check_id(id)
+  ctx <- provider_context(repo, remote)
+  confirm_action(
+    what = paste0("reopen issue ", id, " of ", ctx$path),
+    confirm = confirm
+  )
+  rec <- if (ctx$provider == "gitlab") {
+    api_call(
+      ctx,
+      paste0("/projects/", ctx$project_id, "/issues/", id),
+      method = "PUT",
+      body = list(state_event = "reopen")
+    )
+  } else {
+    api_call(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/issues/", id),
+      method = "PATCH",
+      body = list(state = "open")
+    )
+  }
+  cli::cli_alert_success("Reopened issue {id}.")
+  invisible(issue_row(
+    ctx,
+    id,
+    pick(rec, "title", .default = NA_character_),
+    NA_character_,
+    rec
+  ))
+}
+
+#' @rdname git.issue
+#' @export
+git.issue_edit <- function(
+  id,
+  title = NULL,
+  description = NULL,
+  labels = NULL,
+  add_labels = NULL,
+  remove_labels = NULL,
+  assignee = NULL,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+) {
+  issue_check_id(id)
+  for (arg in list(title, description, assignee)) {
+    if (!is.null(arg) && (!is.character(arg) || length(arg) != 1)) {
+      cli::cli_abort(
+        "{.arg title}, {.arg description} and {.arg assignee} are each one piece of text."
+      )
+    }
+  }
+  if (!is.null(title) && !nzchar(trimws(title))) {
+    cli::cli_abort("An issue cannot have an empty title.")
+  }
+  if (!is.null(labels) && (!is.null(add_labels) || !is.null(remove_labels))) {
+    cli::cli_abort(c(
+      "Use {.arg labels} (the whole set) or {.arg add_labels} / {.arg remove_labels}, not both.",
+      "i" = "{.code git.issue_edit(7, add_labels = \"bug\")} adds one and leaves the rest."
+    ))
+  }
+  changes <- c(
+    if (!is.null(title)) "the title",
+    if (!is.null(description)) "the description",
+    if (!is.null(labels)) "the labels",
+    if (length(add_labels) || length(remove_labels)) "the labels",
+    if (!is.null(assignee)) "the assignee"
+  )
+  if (length(changes) == 0) {
+    cli::cli_abort(c(
+      "Nothing to change.",
+      "i" = "Give at least one of {.arg title}, {.arg description}, {.arg labels}, {.arg add_labels}, {.arg remove_labels} or {.arg assignee}.",
+      "i" = "To leave an issue unassigned, use {.code assignee = \"\"}."
+    ))
+  }
+  ctx <- provider_context(repo, remote)
+  confirm_action(
+    what = paste0(
+      "change ",
+      paste(unique(changes), collapse = " and "),
+      " of issue ",
+      id,
+      " in ",
+      ctx$path,
+      " (people watching it are notified)"
+    ),
+    details = c(
+      if (!is.null(title)) paste0("title: ", title),
+      if (!is.null(labels)) paste0("labels: ", paste(labels, collapse = ", ")),
+      if (length(add_labels)) {
+        paste0("add labels: ", paste(add_labels, collapse = ", "))
+      },
+      if (length(remove_labels)) {
+        paste0("remove labels: ", paste(remove_labels, collapse = ", "))
+      },
+      if (!is.null(assignee)) {
+        if (nzchar(assignee)) paste0("assign to: ", assignee) else "unassign"
+      }
+    ),
+    confirm = confirm
+  )
+  if (ctx$provider == "gitlab") {
+    path <- paste0("/projects/", ctx$project_id, "/issues/", id)
+    body <- list()
+    body$title <- title
+    body$description <- description
+    if (!is.null(labels)) {
+      body$labels <- paste(labels, collapse = ",")
+    }
+    if (length(add_labels)) {
+      body$add_labels <- paste(add_labels, collapse = ",")
+    }
+    if (length(remove_labels)) {
+      body$remove_labels <- paste(remove_labels, collapse = ",")
+    }
+    if (!is.null(assignee)) {
+      body$assignee_ids <- if (nzchar(assignee)) {
+        list(gitlab_user_id(ctx, assignee))
+      } else {
+        list()
+      }
+    }
+    rec <- api_call(ctx, path, method = "PUT", body = body)
+  } else {
+    path <- paste0("/repos/", ctx$project_id, "/issues/", id)
+    body <- list()
+    body$title <- title
+    body$body <- description
+    if (!is.null(labels)) {
+      body$labels <- as.list(labels)
+    }
+    if (length(add_labels) || length(remove_labels)) {
+      current <- api_call(ctx, path)
+      have <- vapply(
+        current$labels %||% list(),
+        \(l) as.character(pick(l, "name")),
+        character(1)
+      )
+      body$labels <- as.list(setdiff(union(have, add_labels), remove_labels))
+    }
+    if (!is.null(assignee)) {
+      body$assignees <- if (nzchar(assignee)) list(assignee) else list()
+    }
+    rec <- api_call(ctx, path, method = "PATCH", body = body)
+  }
+  cli::cli_alert_success(
+    "Updated {paste(unique(changes), collapse = ' and ')} of issue {id}."
+  )
+  invisible(issue_row(
+    ctx,
+    id,
+    pick(rec, "title", .default = NA_character_),
+    pick(
+      rec,
+      "web_url",
+      .default = pick(rec, "html_url", .default = NA_character_)
+    ),
+    rec
+  ))
+}
+
+# GitLab assigns by numeric user id, so turn a username into one.
+gitlab_user_id <- function(ctx, username, call = rlang::caller_env()) {
+  users <- api_call(
+    ctx,
+    "/users",
+    query = list(username = username),
+    call = call
+  )
+  if (length(users) == 0) {
+    cli::cli_abort(
+      c(
+        "{ctx$host} has no user named {.val {username}}.",
+        "i" = "Use the username (the part after the @ on their profile), not their display name."
+      ),
+      call = call
+    )
+  }
+  users[[1]]$id
 }
 
 issue_row <- function(ctx, id, title, url, rec) {

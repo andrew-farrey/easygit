@@ -290,7 +290,16 @@ git.mr_ready("Count cars by gears")               # when it is ready for review
 
 A draft means "not ready for review yet". Colleagues can look and CI runs, but
 the server will not merge it until you run `git.mr_ready()`. Trying anyway gives
-a plain explanation that points to that command.
+a plain explanation that points to that command. If you find a problem after
+marking it ready, `git.mr_draft("Count cars by gears")` puts it back.
+
+Reviewers answer on the server. Read what they said, and reply, without leaving
+R:
+
+```{r discussion, eval = FALSE}
+git.mr_show("Count cars by gears")   # description, comments, notes on files
+git.mr_comment("Count cars by gears", "Fixed the label; ready for another look.")
+```
 
 When it has been reviewed, merge it. A request can be named by its number or its
 exact title:

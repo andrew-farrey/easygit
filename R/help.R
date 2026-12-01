@@ -215,8 +215,18 @@ command_catalog <- function() {
     ),
     c(
       "Merge / pull requests",
-      "git.mr_ready(id)",
-      "Mark a draft ready for review (asks first)"
+      "git.mr_show(id)",
+      "Read one request: its description and the whole discussion"
+    ),
+    c(
+      "Merge / pull requests",
+      "git.mr_comment(id, \"text\")",
+      "Add a comment to a request (asks first)"
+    ),
+    c(
+      "Merge / pull requests",
+      "git.mr_ready(id) / git.mr_draft(id)",
+      "Mark a draft ready for review, or put a request back into draft (asks first)"
     ),
     c(
       "Merge / pull requests",
@@ -225,7 +235,7 @@ command_catalog <- function() {
     ),
     c(
       "Merge / pull requests",
-      "git.pr() / git.pr_new() / git.pr_ready() / git.pr_merge() / git.pr_close()",
+      "git.pr() / git.pr_new() / git.pr_show() / git.pr_comment() / git.pr_ready() / git.pr_draft() / git.pr_merge() / git.pr_close()",
       "Same commands, GitHub names"
     ),
     c(
@@ -290,8 +300,13 @@ command_catalog <- function() {
     ),
     c(
       "Issues",
-      "git.issue_comment(id, \"text\") / git.issue_close(id)",
-      "Comment on or close an issue (asks first)"
+      "git.issue_comment(id, \"text\") / git.issue_close(id) / git.issue_reopen(id)",
+      "Comment on, close or reopen an issue (asks first)"
+    ),
+    c(
+      "Issues",
+      "git.issue_edit(id, title = , labels = , assignee = )",
+      "Change an issue's title, description, labels or assignee (asks first)"
     ),
     c(
       "Project on the server",
@@ -312,6 +327,11 @@ command_catalog <- function() {
       "Save your work",
       "git.tag() / git.tag_new(\"v1.0\") / git.tag_delete()",
       "Name a moment in history (release, submission)"
+    ),
+    c(
+      "Save your work",
+      "git.release() / git.release_show(\"v1.0\") / git.release_new(\"v1.0\") / git.release_delete()",
+      "List, read, publish or delete a release page for a tag (GitHub and GitLab; asks first)"
     ),
     c(
       "Save your work",

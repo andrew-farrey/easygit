@@ -196,6 +196,9 @@ git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_new("Early draft", draft = TRUE)
 
 git.mr_ready("Early draft")       # the work is ready for review (asks first)
+git.mr_draft("Early draft")       # ...or not after all: back into draft
+git.mr_comment(12, "Rebased.")    # add to the discussion (asks first)
+git.mr_show(12)                   # read it: description, comments, notes on files
 
 git.mr_merge(12)                  # by number (asks first)
 git.mr_merge("Add trend figure")  # or by exact title: one call, no lookup
@@ -217,7 +220,13 @@ on GitHub it uses the "ready for review" action. Then `git.mr_merge()` works. If
 you try to merge a draft, easygit says so and points you to `git.mr_ready()`
 instead of showing a bare server error.
 
-Opening, marking ready, merging and closing notify other people and change
+`git.mr_show()` is how you read what reviewers said: the description first, then
+each comment in order, including notes attached to a particular file. It returns
+a tibble (`kind`, `author`, `created`, `body`, `file`), so you can filter it
+like any other. The server's own notes ("added 2 commits") are hidden unless you
+pass `system = TRUE`.
+
+Opening, commenting, changing draft state, merging and closing notify other people and change
 shared branches, so each asks for confirmation. After a merge on the server, run
 `git.pull()` to bring it into your copy.
 
@@ -271,6 +280,8 @@ git.browse("mrs")
 | Jobs / log | `git.ci.jobs()`, `git.ci.logs()` |
 | Artifacts | `git.ci.artifacts()` |
 | Start / retry / cancel | `git.ci.run()`, `git.ci.retry()`, `git.ci.cancel()` |
-| List / open / mark ready / merge / close | `git.mr()`, `git.mr_new()`, `git.mr_ready()`, `git.mr_merge()`, `git.mr_close()` |
+| List / open / merge / close | `git.mr()`, `git.mr_new()`, `git.mr_merge()`, `git.mr_close()` |
+| Read / comment | `git.mr_show()`, `git.mr_comment()` |
+| Mark ready / back into draft | `git.mr_ready()`, `git.mr_draft()` |
 | Project info / browser | `git.project()`, `git.browse()` |
 | Which remote / which kind of server | `git.remote_use()`, `git.provider()` |

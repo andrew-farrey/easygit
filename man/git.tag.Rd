@@ -74,6 +74,7 @@ Other saving work:
 \code{\link[=git.amend]{git.amend()}},
 \code{\link[=git.commit]{git.commit()}},
 \code{\link[=git.discard]{git.discard()}},
+\code{\link[=git.release]{git.release()}},
 \code{\link[=git.stash]{git.stash()}}
 }
 \concept{saving work}

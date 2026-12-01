@@ -6,6 +6,8 @@
 \alias{git.issue_new}
 \alias{git.issue_comment}
 \alias{git.issue_close}
+\alias{git.issue_reopen}
+\alias{git.issue_edit}
 \title{Issues on GitHub and GitLab}
 \usage{
 git.issue(
@@ -29,6 +31,21 @@ git.issue_new(
 git.issue_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
 
 git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.issue_reopen(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.issue_edit(
+  id,
+  title = NULL,
+  description = NULL,
+  labels = NULL,
+  add_labels = NULL,
+  remove_labels = NULL,
+  assignee = NULL,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+)
 }
 \arguments{
 \item{state}{Which to list: \code{"opened"} (default), \code{"closed"} or \code{"all"}.}
@@ -50,12 +67,19 @@ The default shows only what people wrote.}
 
 \item{description}{Longer text. Markdown is fine.}
 
-\item{labels}{Character vector of labels to attach. They must already exist
-in the project (GitHub creates unknown ones; GitLab does too).}
+\item{labels}{Character vector of labels to attach. GitHub and GitLab both
+create labels that do not exist yet. For \code{git.issue_edit()} this is the
+complete new set.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question (scripts).}
 
 \item{body}{The comment's text. Markdown is fine.}
+
+\item{add_labels, remove_labels}{Labels to add or take off, leaving the rest
+as they are.}
+
+\item{assignee}{For \code{git.issue_edit()}, the username (not the display name)
+to assign the issue to. \code{""} removes the assignee.}
 }
 \value{
 \code{git.issue()} returns a tibble with \code{id}, \code{title}, \code{state},
@@ -77,12 +101,13 @@ commands use one vocabulary for GitHub and GitLab.
 \item \code{git.issue_show()} reads one: its description and every comment, in order.
 \item \code{git.issue_new()} opens one.
 \item \code{git.issue_comment()} adds a comment to one.
-\item \code{git.issue_close()} closes one.
+\item \code{git.issue_close()} closes one, and \code{git.issue_reopen()} opens it again.
+\item \code{git.issue_edit()} changes its title, description, labels or assignee.
 }
 
-Opening, commenting and closing notify other people, so each asks for
-confirmation. In scripts they refuse unless you pass \code{confirm = FALSE}.
-Listing and reading change nothing.
+Opening, commenting, editing, closing and reopening notify other people, so
+each asks for confirmation. In scripts they refuse unless you pass
+\code{confirm = FALSE}. Listing and reading change nothing.
 
 GitHub counts pull requests as a kind of issue; \code{git.issue()} leaves them
 out, since \code{git.mr()} / \code{git.pr()} lists them.
@@ -94,6 +119,11 @@ git.issue_show(7)           # read issue 7: description and every comment
 git.issue_new("Plot axis is mislabelled", labels = "bug")
 git.issue_comment(7, "Fixed in the latest push.")
 git.issue_close(7)
+git.issue_reopen(7)         # it came back
+
+# Change an existing issue
+git.issue_edit(7, add_labels = "urgent", assignee = "grace")
+git.issue_edit(7, title = "Plot axis labels overlap", remove_labels = "plots")
 
 # The conversation is a tibble, so it can be filtered like any other
 thread <- git.issue_show(7)

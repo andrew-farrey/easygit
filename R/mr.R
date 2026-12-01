@@ -5,15 +5,21 @@
 #' `git.pr()` and friends are aliases for people who think in GitHub terms.
 #'
 #' * `git.mr()` lists them.
+#' * `git.mr_show()` reads one: its description and the whole discussion
+#'   (comments, reviews, and notes on particular files), oldest first.
 #' * `git.mr_new()` opens one from your current branch. The branch must be
 #'   pushed first.
+#' * `git.mr_comment()` adds a comment to the discussion.
 #' * `git.mr_ready()` marks a draft as ready for review.
+#' * `git.mr_draft()` turns a request back into a draft (for example, to say
+#'   "wait, I am not done"). It cannot be merged until it is ready again.
 #' * `git.mr_merge()` merges one on the server.
 #' * `git.mr_close()` closes one without merging.
 #'
-#' Opening, marking ready, merging and closing affect other people (they are
-#' notified, and a merge changes the target branch), so each asks for
-#' confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
+#' Opening, commenting, changing draft state, merging and closing affect other
+#' people (they are notified, and a merge changes the target branch), so each
+#' asks for confirmation. In scripts they refuse unless you pass
+#' `confirm = FALSE`. Listing and reading change nothing.
 #'
 #' @section A request's life:
 #' 1. **Push a branch**, then open a request from it with `git.mr_new()`. Add
@@ -24,7 +30,11 @@
 #' 3. **When it is ready**, run `git.mr_ready()`. (On GitLab this removes the
 #'    `Draft:` prefix from the title; on GitHub it uses the "ready for review"
 #'    action.) Skip this step if you never made it a draft.
-#' 4. **Merge it** with `git.mr_merge()`, then `git.pull()` to bring the merged
+#' 4. **Changed your mind?** `git.mr_draft()` puts it back into draft while you
+#'    rework it, and `git.mr_ready()` takes it out again.
+#' 5. **Talk about it** with `git.mr_comment()`, and read the whole discussion,
+#'    including reviewers' notes on particular files, with `git.mr_show()`.
+#' 6. **Merge it** with `git.mr_merge()`, then `git.pull()` to bring the merged
 #'    work into your own copy. Or close it with `git.mr_close()` if it is not
 #'    wanted.
 #'
@@ -48,6 +58,10 @@
 #'   merged until you run `git.mr_ready()`.
 #' @param id The request number (GitLab's `!12` is `12`; GitHub's `#12` is
 #'   `12`), or its exact title in quotes. See "Naming a request".
+#' @param body The comment's text. Markdown is fine.
+#' @param system For `git.mr_show()` on GitLab: also include the server's
+#'   automatic notes ("added 2 commits", "marked as draft"). The default shows
+#'   only what people wrote.
 #' @param squash Combine the request's commits into one when merging.
 #' @param delete_branch Delete the source branch on the server after merging.
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
@@ -57,8 +71,12 @@
 #'
 #' @return `git.mr()` returns a tibble with `id`, `title`, `state`, `source`,
 #'   `target`, `author`, `draft`, `created`, `url` and the provider's full
-#'   record in `raw`. The others invisibly return the affected request as a
-#'   one-row tibble.
+#'   record in `raw`. `git.mr_show()` returns the discussion as a tibble with
+#'   one row per entry: the description first (`kind` is `"description"`), then
+#'   `"comment"`, `"review"` (GitHub) or `"inline"` (a note on a file, named in
+#'   `file`), with `author`, `created` and `body`. The request's own details
+#'   are in its `request` attribute. The others invisibly return the affected
+#'   request as a one-row tibble.
 #' @family CI/CD
 #' @export
 #' @examples
@@ -75,6 +93,11 @@
 #' git.mr_new("Add trend figure", draft = TRUE)
 #' git.mr_ready("Add trend figure")
 #' git.mr_merge(12, squash = TRUE)   # by number, combining the commits
+#'
+#' # Read and join the discussion, or take a request back into draft
+#' git.mr_show(12)
+#' git.mr_comment(12, "Rebased on main; ready for another look.")
+#' git.mr_draft(12)
 #' }
 git.mr <- function(
   state = c("opened", "merged", "closed", "all"),
@@ -441,7 +464,26 @@ git.mr_close <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
 git.mr_ready <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
   ctx <- provider_context(repo, remote)
   target <- mr_target(ctx, id)
-  id <- target$id
+  mr_set_draft(ctx, target$id, to_draft = FALSE, confirm = confirm)
+}
+
+#' @rdname git.mr
+#' @export
+git.mr_draft <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
+  ctx <- provider_context(repo, remote)
+  target <- mr_target(ctx, id)
+  mr_set_draft(ctx, target$id, to_draft = TRUE, confirm = confirm)
+}
+
+# Draft state is a title prefix on GitLab and a flag on GitHub, and GitHub's REST
+# API cannot change the flag in either direction: only GraphQL can.
+mr_set_draft <- function(
+  ctx,
+  id,
+  to_draft,
+  confirm,
+  call = rlang::caller_env()
+) {
   noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
   gitlab <- ctx$provider == "gitlab"
   path <- paste0(
@@ -457,9 +499,13 @@ git.mr_ready <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
   } else {
     isTRUE(pick(rec, "draft", .default = FALSE))
   }
-  if (!is_draft) {
+  if (identical(is_draft, to_draft)) {
     cli::cli_alert_info(
-      "This {noun} ({.val {title}}) is already ready for review."
+      if (to_draft) {
+        "This {noun} ({.val {title}}) is already a draft."
+      } else {
+        "This {noun} ({.val {title}}) is already ready for review."
+      }
     )
     return(invisible(tibble::tibble(
       id = id,
@@ -469,13 +515,17 @@ git.mr_ready <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
   }
   confirm_action(
     what = paste0(
-      "mark ",
+      if (to_draft) "turn " else "mark ",
       noun,
       " ",
       id,
-      " as ready for review in ",
+      if (to_draft) " back into a draft in " else " as ready for review in ",
       ctx$path,
-      " (reviewers are notified)"
+      if (to_draft) {
+        " (it cannot be merged until it is ready again)"
+      } else {
+        " (reviewers are notified)"
+      }
     ),
     details = title,
     confirm = confirm
@@ -485,24 +535,41 @@ git.mr_ready <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
       ctx,
       path,
       method = "PUT",
-      body = list(title = mr_strip_draft(title))
+      body = list(
+        title = if (to_draft) paste("Draft:", title) else mr_strip_draft(title)
+      )
     )
-    if (isTRUE(pick(rec, "draft", .default = FALSE))) {
-      cli::cli_abort(c(
-        "The title was changed, but {ctx$provider} still treats this {noun} as a draft.",
-        "i" = "Open it on the website and choose {.emph Mark as ready}."
-      ))
+    if (!identical(isTRUE(pick(rec, "draft", .default = FALSE)), to_draft)) {
+      cli::cli_abort(
+        c(
+          if (to_draft) {
+            "The title was changed, but {ctx$provider} does not treat this {noun} as a draft."
+          } else {
+            "The title was changed, but {ctx$provider} still treats this {noun} as a draft."
+          },
+          "i" = "Change it on the website: {.emph Mark as ready} or {.emph Convert to draft}."
+        ),
+        call = call
+      )
     }
   } else {
-    # GitHub's REST API cannot undo a draft; only its GraphQL API can.
     gql <- ctx
     gql$api <- sub("/v3$", "", ctx$api)
+    mutation <- if (to_draft) {
+      "convertPullRequestToDraft"
+    } else {
+      "markPullRequestReadyForReview"
+    }
     res <- api_call(
       gql,
       "/graphql",
       method = "POST",
       body = list(
-        query = "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { isDraft } } }",
+        query = paste0(
+          "mutation($id: ID!) { ",
+          mutation,
+          "(input: {pullRequestId: $id}) { pullRequest { isDraft } } }"
+        ),
         variables = list(id = pick(rec, "node_id"))
       )
     )
@@ -518,17 +585,232 @@ git.mr_ready <- function(id, confirm = TRUE, repo = ".", remote = NULL) {
         ),
         collapse = "; "
       )
-      cli::cli_abort(c(
-        "GitHub would not mark {noun} {id} as ready.",
-        "x" = "{msg}"
-      ))
+      cli::cli_abort(
+        c(
+          if (to_draft) {
+            "GitHub would not turn {noun} {id} back into a draft."
+          } else {
+            "GitHub would not mark {noun} {id} as ready."
+          },
+          "x" = "{msg}"
+        ),
+        call = call
+      )
     }
     rec <- res
   }
-  cli::cli_alert_success(
-    "Marked {noun} {id} as ready for review. Merge it with {.code git.mr_merge({id})}."
-  )
+  if (to_draft) {
+    cli::cli_alert_success(
+      "Turned {noun} {id} back into a draft. Mark it ready with {.code git.mr_ready({id})}."
+    )
+  } else {
+    cli::cli_alert_success(
+      "Marked {noun} {id} as ready for review. Merge it with {.code git.mr_merge({id})}."
+    )
+  }
   invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
+}
+
+#' @rdname git.mr
+#' @export
+git.mr_comment <- function(
+  id,
+  body,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+) {
+  if (
+    missing(body) ||
+      !is.character(body) ||
+      length(body) != 1 ||
+      !nzchar(trimws(body))
+  ) {
+    cli::cli_abort(c(
+      "A comment needs some text.",
+      "i" = "Try {.code git.mr_comment(12, \"Looks good to me.\")}."
+    ))
+  }
+  ctx <- provider_context(repo, remote)
+  target <- mr_target(ctx, id)
+  id <- target$id
+  noun <- if (ctx$provider == "gitlab") "merge request" else "pull request"
+  confirm_action(
+    what = paste0(
+      "post a comment on ",
+      noun,
+      " ",
+      id,
+      " of ",
+      ctx$path,
+      " (others are notified)"
+    ),
+    details = body,
+    confirm = confirm
+  )
+  # GitHub keeps a pull request's conversation on its issue.
+  rec <- if (ctx$provider == "gitlab") {
+    api_call(
+      ctx,
+      paste0("/projects/", ctx$project_id, "/merge_requests/", id, "/notes"),
+      method = "POST",
+      body = list(body = body)
+    )
+  } else {
+    api_call(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/issues/", id, "/comments"),
+      method = "POST",
+      body = list(body = body)
+    )
+  }
+  cli::cli_alert_success("Commented on {noun} {id}.")
+  invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
+}
+
+#' @rdname git.mr
+#' @export
+git.mr_show <- function(id, system = FALSE, repo = ".", remote = NULL) {
+  ctx <- provider_context(repo, remote)
+  id <- mr_target(ctx, id)$id
+  gitlab <- ctx$provider == "gitlab"
+  base <- paste0(
+    if (gitlab) "/projects/" else "/repos/",
+    ctx$project_id,
+    if (gitlab) "/merge_requests/" else "/pulls/",
+    id
+  )
+  rec <- api_call(ctx, base)
+  author_key <- if (gitlab) c("author", "username") else c("user", "login")
+  head <- thread_entry(
+    "description",
+    pick(rec, author_key[1], author_key[2]),
+    pick(rec, "created_at"),
+    pick(rec, if (gitlab) "description" else "body", .default = "")
+  )
+  entries <- if (gitlab) {
+    notes <- api_list(
+      ctx,
+      paste0(base, "/notes"),
+      query = list(sort = "asc", order_by = "created_at"),
+      n = 500L
+    )
+    lapply(notes, function(x) {
+      kind <- if (isTRUE(pick(x, "system", .default = FALSE))) {
+        "system"
+      } else if (identical(pick(x, "type", .default = ""), "DiffNote")) {
+        "inline"
+      } else {
+        "comment"
+      }
+      thread_entry(
+        kind,
+        pick(x, "author", "username"),
+        pick(x, "created_at"),
+        pick(x, "body", .default = ""),
+        file = pick(x, "position", "new_path", .default = NA_character_)
+      )
+    })
+  } else {
+    talk <- api_list(
+      ctx,
+      paste0("/repos/", ctx$project_id, "/issues/", id, "/comments"),
+      n = 500L
+    )
+    reviews <- api_list(ctx, paste0(base, "/reviews"), n = 500L)
+    inline <- api_list(ctx, paste0(base, "/comments"), n = 500L)
+    c(
+      lapply(talk, function(x) {
+        thread_entry(
+          "comment",
+          pick(x, "user", "login"),
+          pick(x, "created_at"),
+          pick(x, "body", .default = "")
+        )
+      }),
+      lapply(reviews, function(x) {
+        state <- tolower(as.character(pick(x, "state", .default = "")))
+        body <- as.character(pick(x, "body", .default = ""))
+        if (state %in% c("pending", "commented") && !nzchar(body)) {
+          return(NULL)
+        }
+        thread_entry(
+          "review",
+          pick(x, "user", "login"),
+          pick(x, "submitted_at", .default = pick(x, "created_at")),
+          paste0(
+            "[",
+            gsub("_", " ", state),
+            "]",
+            if (nzchar(body)) paste0(" ", body)
+          )
+        )
+      }),
+      lapply(inline, function(x) {
+        thread_entry(
+          "inline",
+          pick(x, "user", "login"),
+          pick(x, "created_at"),
+          pick(x, "body", .default = ""),
+          file = pick(x, "path", .default = NA_character_)
+        )
+      })
+    )
+  }
+  entries <- Filter(Negate(is.null), entries)
+  if (!system) {
+    entries <- Filter(\(e) e$kind != "system", entries)
+  }
+  thread <- thread_table(head, entries)
+  title <- pick(rec, "title", .default = NA_character_)
+  draft <- if (gitlab) {
+    mr_is_draft_title(title) || isTRUE(pick(rec, "draft", .default = FALSE))
+  } else {
+    isTRUE(pick(rec, "draft", .default = FALSE))
+  }
+  state <- if (gitlab) {
+    as.character(pick(rec, "state", .default = "opened"))
+  } else if (!is.na(pick(rec, "merged_at", .default = NA))) {
+    "merged"
+  } else if (identical(pick(rec, "state", .default = "open"), "open")) {
+    "opened"
+  } else {
+    "closed"
+  }
+  structure(
+    thread,
+    class = c("easygit_thread", class(thread)),
+    request = list(
+      id = id,
+      sigil = if (gitlab) "!" else "#",
+      title = title,
+      state = state,
+      draft = draft,
+      branches = paste(
+        pick(
+          rec,
+          if (gitlab) "source_branch" else "head",
+          if (!gitlab) "ref",
+          .default = "?"
+        ),
+        "->",
+        pick(
+          rec,
+          if (gitlab) "target_branch" else "base",
+          if (!gitlab) "ref",
+          .default = "?"
+        )
+      ),
+      labels = thread_labels(rec, gitlab),
+      url = pick(
+        rec,
+        if (gitlab) "web_url" else "html_url",
+        .default = NA_character_
+      ),
+      hint = paste0("git.mr_comment(", id, ", \"...\")"),
+      provider = ctx$provider
+    )
+  )
 }
 
 mr_check_id <- function(id, call = rlang::caller_env()) {
@@ -639,3 +921,15 @@ git.pr_close <- git.mr_close
 #' @rdname git.mr
 #' @export
 git.pr_ready <- git.mr_ready
+
+#' @rdname git.mr
+#' @export
+git.pr_draft <- git.mr_draft
+
+#' @rdname git.mr
+#' @export
+git.pr_comment <- git.mr_comment
+
+#' @rdname git.mr
+#' @export
+git.pr_show <- git.mr_show

@@ -6,11 +6,17 @@
 \alias{git.mr_merge}
 \alias{git.mr_close}
 \alias{git.mr_ready}
+\alias{git.mr_draft}
+\alias{git.mr_comment}
+\alias{git.mr_show}
 \alias{git.pr}
 \alias{git.pr_new}
 \alias{git.pr_merge}
 \alias{git.pr_close}
 \alias{git.pr_ready}
+\alias{git.pr_draft}
+\alias{git.pr_comment}
+\alias{git.pr_show}
 \title{Merge requests (GitLab) and pull requests (GitHub)}
 \usage{
 git.mr(
@@ -44,6 +50,12 @@ git.mr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 git.mr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
 
+git.mr_draft(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.mr_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
+
+git.mr_show(id, system = FALSE, repo = ".", remote = NULL)
+
 git.pr(
   state = c("opened", "merged", "closed", "all"),
   n = 20,
@@ -74,6 +86,12 @@ git.pr_merge(
 git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 git.pr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_draft(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_show(id, system = FALSE, repo = ".", remote = NULL)
 }
 \arguments{
 \item{state}{Which to list: \code{"opened"} (default), \code{"merged"}, \code{"closed"} or
@@ -106,12 +124,22 @@ merged until you run \code{git.mr_ready()}.}
 \item{squash}{Combine the request's commits into one when merging.}
 
 \item{delete_branch}{Delete the source branch on the server after merging.}
+
+\item{body}{The comment's text. Markdown is fine.}
+
+\item{system}{For \code{git.mr_show()} on GitLab: also include the server's
+automatic notes ("added 2 commits", "marked as draft"). The default shows
+only what people wrote.}
 }
 \value{
 \code{git.mr()} returns a tibble with \code{id}, \code{title}, \code{state}, \code{source},
 \code{target}, \code{author}, \code{draft}, \code{created}, \code{url} and the provider's full
-record in \code{raw}. The others invisibly return the affected request as a
-one-row tibble.
+record in \code{raw}. \code{git.mr_show()} returns the discussion as a tibble with
+one row per entry: the description first (\code{kind} is \code{"description"}), then
+\code{"comment"}, \code{"review"} (GitHub) or \code{"inline"} (a note on a file, named in
+\code{file}), with \code{author}, \code{created} and \code{body}. The request's own details
+are in its \code{request} attribute. The others invisibly return the affected
+request as a one-row tibble.
 }
 \description{
 A \emph{merge request} (GitLab) or \emph{pull request} (GitHub) asks your team to
@@ -121,16 +149,22 @@ review a branch and merge it. These functions use one vocabulary for both;
 \details{
 \itemize{
 \item \code{git.mr()} lists them.
+\item \code{git.mr_show()} reads one: its description and the whole discussion
+(comments, reviews, and notes on particular files), oldest first.
 \item \code{git.mr_new()} opens one from your current branch. The branch must be
 pushed first.
+\item \code{git.mr_comment()} adds a comment to the discussion.
 \item \code{git.mr_ready()} marks a draft as ready for review.
+\item \code{git.mr_draft()} turns a request back into a draft (for example, to say
+"wait, I am not done"). It cannot be merged until it is ready again.
 \item \code{git.mr_merge()} merges one on the server.
 \item \code{git.mr_close()} closes one without merging.
 }
 
-Opening, marking ready, merging and closing affect other people (they are
-notified, and a merge changes the target branch), so each asks for
-confirmation. In scripts they refuse unless you pass \code{confirm = FALSE}.
+Opening, commenting, changing draft state, merging and closing affect other
+people (they are notified, and a merge changes the target branch), so each
+asks for confirmation. In scripts they refuse unless you pass
+\code{confirm = FALSE}. Listing and reading change nothing.
 }
 \section{A request's life}{
 
@@ -143,6 +177,10 @@ half-finished work from being merged by accident.
 \item \strong{When it is ready}, run \code{git.mr_ready()}. (On GitLab this removes the
 \verb{Draft:} prefix from the title; on GitHub it uses the "ready for review"
 action.) Skip this step if you never made it a draft.
+\item \strong{Changed your mind?} \code{git.mr_draft()} puts it back into draft while you
+rework it, and \code{git.mr_ready()} takes it out again.
+\item \strong{Talk about it} with \code{git.mr_comment()}, and read the whole discussion,
+including reviewers' notes on particular files, with \code{git.mr_show()}.
 \item \strong{Merge it} with \code{git.mr_merge()}, then \code{git.pull()} to bring the merged
 work into your own copy. Or close it with \code{git.mr_close()} if it is not
 wanted.
@@ -173,6 +211,11 @@ git.pull()
 git.mr_new("Add trend figure", draft = TRUE)
 git.mr_ready("Add trend figure")
 git.mr_merge(12, squash = TRUE)   # by number, combining the commits
+
+# Read and join the discussion, or take a request back into draft
+git.mr_show(12)
+git.mr_comment(12, "Rebased on main; ready for another look.")
+git.mr_draft(12)
 }
 }
 \seealso{

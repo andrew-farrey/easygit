@@ -28,10 +28,12 @@ surprise.
 | Where the build is described | `.github/workflows/*.yml` | `.gitlab-ci.yml` | (your files) |
 | Tracked tasks | issues | issues | `git.issue()` |
 | Copy someone's project | fork | fork | `git.project_fork()` |
-| Marking a version | tag (and releases) | tag (and releases) | `git.tag()` |
+| Marking a version | tag | tag | `git.tag()` |
+| Announcing a version | release | release | `git.release()` |
 
-`git.pr()`, `git.pr_new()`, `git.pr_ready()`, `git.pr_merge()`, `git.pr_close()`
-and `git.pr_checkout()` are the same commands as the `git.mr*()` ones, for people
+`git.pr()`, `git.pr_new()`, `git.pr_show()`, `git.pr_comment()`, `git.pr_ready()`,
+`git.pr_draft()`, `git.pr_merge()`, `git.pr_close()` and `git.pr_checkout()` are the
+same commands as the `git.mr*()` ones, for people
 who think in GitHub terms. `git.repo_new()`, `git.repo_list()`, `git.repo_fork()`
 and `git.repo_delete()` are the same as the `git.project_*()` ones.
 
@@ -51,10 +53,13 @@ which server you mean: easygit reads it from the project's remote.
 | Is my branch green? | `git.ci.status()`, `git.ci.errors()`, `git.ci.logs()` |
 | Ask for a merge | `git.mr_new("Add trend figure")` |
 | Review someone's request locally | `git.mr_checkout(12)` |
-| Mark a draft request ready for review | `git.mr_ready(12)` |
+| Read a request's discussion, and add to it | `git.mr_show(12)`, `git.mr_comment(12, "Rebased.")` |
+| Mark a draft ready for review, or back into draft | `git.mr_ready(12)`, `git.mr_draft(12)` |
 | Merge or close a request (by number or exact title) | `git.mr_merge(12)`, `git.mr_merge("Add figure")`, `git.mr_close(12)` |
-| Track a task | `git.issue_new("Fix axis")`, `git.issue()`, `git.issue_close(7)` |
+| Track a task | `git.issue_new("Fix axis")`, `git.issue()`, `git.issue_close(7)`, `git.issue_reopen(7)` |
 | Read an issue and its comments | `git.issue_show(7)` |
+| Change an issue's title, labels or assignee | `git.issue_edit(7, add_labels = "bug", assignee = "grace")` |
+| Announce a version | `git.tag_new("v1.0.0", push = TRUE)`, then `git.release_new("v1.0.0", notes = "...")` |
 | Sign in with SSH instead of a token | `git.ssh_key_new("github.com")`, `git.ssh_test()` |
 | Tidy up branches on the server | `git.branch_delete_remote("old")`, `git.project_default_branch("main")`, `git.branch_rename("main", "master", server = TRUE)` |
 | Open the web page | `git.browse()`, `git.browse("issues")` |
