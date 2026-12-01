@@ -110,7 +110,8 @@ git.help()
 #>   git.project_default_branch("main")                                          Show or change the project's default branch
 #> 
 #> Issues
-#>   git.issue()                                                                 List issues (GitLab and GitHub)
+#>   git.issue()                                                                 List issues, with comment counts (GitLab and GitHub)
+#>   git.issue_show(id)                                                          Read one issue: its description and every comment
 #>   git.issue_new("title")                                                      Open an issue (asks first)
 #>   git.issue_comment(id, "text") / git.issue_close(id)                         Comment on or close an issue (asks first)
 #> 

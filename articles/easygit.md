@@ -106,7 +106,8 @@ git.help()
 #>   git.project_default_branch("main")                                          Show or change the project's default branch
 #> 
 #> Issues
-#>   git.issue()                                                                 List issues (GitLab and GitHub)
+#>   git.issue()                                                                 List issues, with comment counts (GitLab and GitHub)
+#>   git.issue_show(id)                                                          Read one issue: its description and every comment
 #>   git.issue_new("title")                                                      Open an issue (asks first)
 #>   git.issue_comment(id, "text") / git.issue_close(id)                         Comment on or close an issue (asks first)
 #> 
@@ -157,7 +158,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpCEYa2w/easygit-sandbox-1e0a5ae87c95
+#> Repository: /tmp/RtmpxoLE6D/easygit-sandbox-1f8b30adc5cd
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -171,7 +172,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpCEYa2w/easygit-sandbox-1e0a5ae87c95
+#> Repository: /tmp/RtmpxoLE6D/easygit-sandbox-1f8b30adc5cd
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -229,7 +230,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed 996cf32 on your computer: Add analysis script (2 files)
+#> ✔ Committed 1cf7a5e on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -239,7 +240,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpCEYa2w/easygit-sandbox-1e0a5ae87c95
+#> Repository: /tmp/RtmpxoLE6D/easygit-sandbox-1f8b30adc5cd
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -252,7 +253,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 996cf32 Add analysis script
+#> • 1cf7a5e Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -263,8 +264,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> 996cf32  just now      Easy Git          Add analysis script
-#> c884196  just now      Easy Git          Start the practice project
+#> 1cf7a5e  just now      Easy Git          Add analysis script
+#> fd49515  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -313,7 +314,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 13f8056 on your computer: Add more (1 file)
+#> ✔ Committed 4226782 on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 

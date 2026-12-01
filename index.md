@@ -103,7 +103,7 @@ git.commit_push("Add analysis", repo = repo)
 | Keep a fork current | [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md) |
 | Sign in with an SSH key | [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md), [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
 | Clean up branches on the server | [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md) |
-| Track a task | `git.issue_new("title")` |
+| Track a task | `git.issue_new("title")`, `git.issue_show(7)` |
 | Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
 | Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |

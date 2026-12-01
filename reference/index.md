@@ -133,6 +133,7 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.pr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   : Merge requests (GitLab) and pull requests (GitHub)
 - [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  [`git.issue_show()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_comment()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_close()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)

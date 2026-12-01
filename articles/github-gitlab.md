@@ -55,6 +55,7 @@ remote.
 | Mark a draft request ready for review | `git.mr_ready(12)` |
 | Merge or close a request (by number or exact title) | `git.mr_merge(12)`, `git.mr_merge("Add figure")`, `git.mr_close(12)` |
 | Track a task | `git.issue_new("Fix axis")`, [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md), `git.issue_close(7)` |
+| Read an issue and its comments | `git.issue_show(7)` |
 | Sign in with SSH instead of a token | `git.ssh_key_new("github.com")`, [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
 | Tidy up branches on the server | `git.branch_delete_remote("old")`, `git.project_default_branch("main")`, `git.branch_rename("main", "master", server = TRUE)` |
 | Open the web page | [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md), `git.browse("issues")` |

@@ -13,6 +13,8 @@ git.issue(
   remote = NULL
 )
 
+git.issue_show(id, system = FALSE, repo = ".", remote = NULL)
+
 git.issue_new(
   title,
   description = "",
@@ -46,6 +48,16 @@ git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
   Remote name, or a project address such as
   `"https://git.mycompany.com/team/project"`.
 
+- id:
+
+  The issue number: GitLab's `#12` and GitHub's `#12` are both `12`.
+
+- system:
+
+  For `git.issue_show()` on GitLab: also include the server's automatic
+  notes ("closed", "changed the description", "added the label"). The
+  default shows only what people wrote.
+
 - title:
 
   Title of the new issue.
@@ -63,10 +75,6 @@ git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
   Set to `FALSE` to skip the confirmation question (scripts).
 
-- id:
-
-  The issue number: GitLab's `#12` and GitHub's `#12` are both `12`.
-
 - body:
 
   The comment's text. Markdown is fine.
@@ -74,13 +82,20 @@ git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
 ## Value
 
 `git.issue()` returns a tibble with `id`, `title`, `state`, `author`,
-`assignee`, `labels`, `created`, `url`, and the provider's full record
-in `raw`. The others invisibly return the affected issue as a one-row
-tibble.
+`assignee`, `labels`, `comments` (how many), `created`, `url`, and the
+provider's full record in `raw`. `git.issue_show()` returns the
+conversation as a tibble with one row per entry: the opening description
+first (`kind` is `"description"`), then each comment (`"comment"`), with
+`author`, `created` and `body`. The issue's own details are in its
+`issue` attribute. The others invisibly return the affected issue as a
+one-row tibble.
 
 ## Details
 
-- `git.issue()` lists them.
+- `git.issue()` lists them, with how many comments each has.
+
+- `git.issue_show()` reads one: its description and every comment, in
+  order.
 
 - `git.issue_new()` opens one.
 
@@ -90,6 +105,7 @@ tibble.
 
 Opening, commenting and closing notify other people, so each asks for
 confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
+Listing and reading change nothing.
 
 GitHub counts pull requests as a kind of issue; `git.issue()` leaves
 them out, since
@@ -109,9 +125,14 @@ Other CI/CD:
 
 ``` r
 if (FALSE) { # \dontrun{
-git.issue()
+git.issue()                 # the list, with comment counts
+git.issue_show(7)           # read issue 7: description and every comment
 git.issue_new("Plot axis is mislabelled", labels = "bug")
 git.issue_comment(7, "Fixed in the latest push.")
 git.issue_close(7)
+
+# The conversation is a tibble, so it can be filtered like any other
+thread <- git.issue_show(7)
+thread[thread$author == "ada", ]
 } # }
 ```

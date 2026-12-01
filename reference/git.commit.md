@@ -101,9 +101,9 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis script", repo = repo)
-#> ✔ Committed 23022c6 on your computer: Add analysis script (1 file)
+#> ✔ Committed 0d45b47 on your computer: Add analysis script (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.history(repo = repo)
-#> 23022c6  just now      Easy Git          Add analysis script
-#> 7e2312f  just now      Easy Git          Start the practice project
+#> 0d45b47  just now      Easy Git          Add analysis script
+#> bb92637  just now      Easy Git          Start the practice project
 ```
