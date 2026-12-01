@@ -15,6 +15,12 @@ First release.
   there is no store). Pushing, fetching and cloning no longer open Git
   Credential Manager or RStudio sign-in windows when the token is missing; they
   fail with an explanation instead.
+* **A project with no pipelines is not an error.** `git.ci.status()`,
+  `git.ci.jobs()`, `git.ci.logs()`, `git.ci.errors()` and `git.ci.artifacts()`
+  now say "No pipelines found" with a hint (is there a `.gitlab-ci.yml` or a
+  workflow file?) and carry on, so a script or a first look at a new project is
+  not interrupted. `git.ci.retry()` and `git.ci.cancel()` still stop, because
+  they cannot act on nothing.
 * **Issues:** `git.issue()`, `git.issue_new()`, `git.issue_comment()`,
   `git.issue_close()`.
 * **Everyday Git from Happy Git with R:** `git.tag*()`, `git.ignore()`,

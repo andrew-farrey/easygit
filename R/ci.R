@@ -41,7 +41,11 @@
 #'
 #' @return Tibbles, as described for each function. `git.ci.status()` returns
 #'   a one-row tibble for the latest run with its jobs in the `jobs`
-#'   attribute.
+#'   attribute. A project with no pipelines yet is not an error: the functions
+#'   say so, and return an empty result (`git.ci.history()`, `git.ci.errors()`)
+#'   or `NULL` invisibly (`git.ci.status()`, `git.ci.jobs()`, `git.ci.logs()`,
+#'   `git.ci.artifacts()`). `git.ci.retry()` and `git.ci.cancel()` still stop
+#'   with an error, since they cannot act on nothing.
 #' @family CI/CD
 #' @name git.ci
 #' @examples
@@ -184,24 +188,35 @@ print.easygit_ci_history <- function(x, ...) {
 }
 
 # Find the pipeline/run to act on: an explicit id, or the latest on `branch`.
-ci_pick_run <- function(ctx, run, branch, call = rlang::caller_env()) {
+# A project with no pipelines is a normal state, not a failure, so the read-only
+# commands say so and get NULL back (and return quietly). Commands that must act
+# on a pipeline (retry, cancel) pass `strict = TRUE` and get an error instead.
+ci_pick_run <- function(
+  ctx,
+  run,
+  branch,
+  strict = FALSE,
+  call = rlang::caller_env()
+) {
   if (!is.null(run)) {
     return(list(id = format(run, scientific = FALSE), row = NULL))
   }
   hist <- ci_history(ctx, n = 1, branch = branch)
   if (nrow(hist) == 0) {
     where <- if (is.null(branch)) "this project" else paste0("branch ", branch)
-    cli::cli_abort(
-      c(
-        "No pipelines found for {where}.",
-        "i" = if (ctx$provider == "gitlab") {
-          "Does the project have a {.file .gitlab-ci.yml}, and has anything been pushed since?"
-        } else {
-          "Does the project have a workflow in {.file .github/workflows}, and has anything been pushed since?"
-        }
-      ),
-      call = call
-    )
+    hint <- if (ctx$provider == "gitlab") {
+      "Does the project have a {.file .gitlab-ci.yml}, and has anything been pushed since?"
+    } else {
+      "Does the project have a workflow in {.file .github/workflows}, and has anything been pushed since?"
+    }
+    if (strict) {
+      cli::cli_abort(
+        c("No pipelines found for {where}.", "i" = hint),
+        call = call
+      )
+    }
+    cli::cli_inform(c("i" = "No pipelines found for {where}.", " " = hint))
+    return(NULL)
   }
   list(id = format(hist$id[1], scientific = FALSE), row = hist[1, ])
 }
@@ -212,6 +227,9 @@ git.ci.status <- function(branch = NULL, repo = ".", remote = NULL) {
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
   picked <- ci_pick_run(ctx, NULL, branch)
+  if (is.null(picked)) {
+    return(invisible(NULL))
+  }
   jobs <- ci_jobs(ctx, picked$id)
   row <- picked$row
   structure(
@@ -359,6 +377,9 @@ git.ci.jobs <- function(run = NULL, branch = NULL, repo = ".", remote = NULL) {
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
   picked <- ci_pick_run(ctx, run, branch)
+  if (is.null(picked)) {
+    return(invisible(NULL))
+  }
   ci_jobs(ctx, picked$id)
 }
 
@@ -483,6 +504,9 @@ git.ci.logs <- function(
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
   picked <- ci_pick_run(ctx, run, branch)
+  if (is.null(picked)) {
+    return(invisible(NULL))
+  }
   jobs <- ci_jobs(ctx, picked$id)
   j <- ci_pick_job(jobs, job)
   lines <- ci_job_log(ctx, j$id)
@@ -534,8 +558,6 @@ git.ci.errors <- function(
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
   picked <- ci_pick_run(ctx, run, branch)
-  jobs <- ci_jobs(ctx, picked$id)
-  failed <- jobs[jobs$status == "failed", , drop = FALSE]
   empty <- tibble::tibble(
     job_id = numeric(),
     job = character(),
@@ -543,6 +565,14 @@ git.ci.errors <- function(
     line = integer(),
     text = character()
   )
+  if (is.null(picked)) {
+    return(invisible(structure(
+      empty,
+      class = c("easygit_ci_errors", class(empty))
+    )))
+  }
+  jobs <- ci_jobs(ctx, picked$id)
+  failed <- jobs[jobs$status == "failed", , drop = FALSE]
   if (nrow(failed) == 0) {
     cli::cli_alert_success("No failed jobs in {ctx$provider} run {picked$id}.")
     return(structure(empty, class = c("easygit_ci_errors", class(empty))))
@@ -618,6 +648,9 @@ git.ci.artifacts <- function(
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
   picked <- ci_pick_run(ctx, run, branch)
+  if (is.null(picked)) {
+    return(invisible(NULL))
+  }
 
   if (ctx$provider == "gitlab") {
     jobs <- ci_jobs(ctx, picked$id)
@@ -880,7 +913,7 @@ git.ci.retry <- function(
 ) {
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
-  picked <- ci_pick_run(ctx, run, branch)
+  picked <- ci_pick_run(ctx, run, branch, strict = TRUE)
   confirm_action(
     what = paste0(
       "re-run the failed jobs of ",
@@ -921,7 +954,7 @@ git.ci.cancel <- function(
 ) {
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
-  picked <- ci_pick_run(ctx, run, branch)
+  picked <- ci_pick_run(ctx, run, branch, strict = TRUE)
   confirm_action(
     what = paste0(
       "cancel ",

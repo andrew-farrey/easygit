@@ -70,7 +70,11 @@ last job if none failed.}
 \value{
 Tibbles, as described for each function. \code{git.ci.status()} returns
 a one-row tibble for the latest run with its jobs in the \code{jobs}
-attribute.
+attribute. A project with no pipelines yet is not an error: the functions
+say so, and return an empty result (\code{git.ci.history()}, \code{git.ci.errors()})
+or \code{NULL} invisibly (\code{git.ci.status()}, \code{git.ci.jobs()}, \code{git.ci.logs()},
+\code{git.ci.artifacts()}). \code{git.ci.retry()} and \code{git.ci.cancel()} still stop
+with an error, since they cannot act on nothing.
 }
 \description{
 One vocabulary for both providers. easygit works out which one you use from

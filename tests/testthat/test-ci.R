@@ -75,10 +75,25 @@ test_that("git.ci.status() summarizes the latest pipeline and its failures", {
   expect_match(seen$log[[1]]$url, "per_page=1")
 })
 
-test_that("git.ci.status() explains a project with no pipelines", {
+test_that("a project with no pipelines is explained, not treated as a failure", {
   repo <- local_provider_repo()
   mock_api(list("GET /pipelines" = json(list())))
-  expect_error(git.ci.status(), "gitlab-ci.yml")
+  for (fn in list(git.ci.status, git.ci.jobs, git.ci.logs, git.ci.artifacts)) {
+    msgs <- all_messages(res <- fn())
+    expect_match(msgs, "No pipelines found")
+    expect_match(msgs, "gitlab-ci.yml")
+    expect_null(res)
+  }
+  msgs <- all_messages(res <- git.ci.errors())
+  expect_match(msgs, "No pipelines found")
+  expect_equal(nrow(res), 0)
+})
+
+test_that("retrying or canceling with no pipeline is still an error", {
+  repo <- local_provider_repo()
+  mock_api(list("GET /pipelines" = json(list())))
+  expect_error(git.ci.retry(confirm = FALSE), "gitlab-ci.yml")
+  expect_error(git.ci.cancel(confirm = FALSE), "gitlab-ci.yml")
 })
 
 test_that("git.ci.jobs() groups jobs by stage and keeps provider detail", {
