@@ -39,6 +39,12 @@ git.mr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 git.mr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
 
+git.mr_draft(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.mr_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
+
+git.mr_show(id, system = FALSE, repo = ".", remote = NULL)
+
 git.pr(
   state = c("opened", "merged", "closed", "all"),
   n = 20,
@@ -69,6 +75,12 @@ git.pr_merge(
 git.pr_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 git.pr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_draft(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
+
+git.pr_show(id, system = FALSE, repo = ".", remote = NULL)
 ```
 
 ## Arguments
@@ -129,29 +141,53 @@ git.pr_ready(id, confirm = TRUE, repo = ".", remote = NULL)
 
   Delete the source branch on the server after merging.
 
+- body:
+
+  The comment's text. Markdown is fine.
+
+- system:
+
+  For `git.mr_show()` on GitLab: also include the server's automatic
+  notes ("added 2 commits", "marked as draft"). The default shows only
+  what people wrote.
+
 ## Value
 
 `git.mr()` returns a tibble with `id`, `title`, `state`, `source`,
 `target`, `author`, `draft`, `created`, `url` and the provider's full
-record in `raw`. The others invisibly return the affected request as a
-one-row tibble.
+record in `raw`. `git.mr_show()` returns the discussion as a tibble with
+one row per entry: the description first (`kind` is `"description"`),
+then `"comment"`, `"review"` (GitHub) or `"inline"` (a note on a file,
+named in `file`), with `author`, `created` and `body`. The request's own
+details are in its `request` attribute. The others invisibly return the
+affected request as a one-row tibble.
 
 ## Details
 
 - `git.mr()` lists them.
 
+- `git.mr_show()` reads one: its description and the whole discussion
+  (comments, reviews, and notes on particular files), oldest first.
+
 - `git.mr_new()` opens one from your current branch. The branch must be
   pushed first.
 
+- `git.mr_comment()` adds a comment to the discussion.
+
 - `git.mr_ready()` marks a draft as ready for review.
+
+- `git.mr_draft()` turns a request back into a draft (for example, to
+  say "wait, I am not done"). It cannot be merged until it is ready
+  again.
 
 - `git.mr_merge()` merges one on the server.
 
 - `git.mr_close()` closes one without merging.
 
-Opening, marking ready, merging and closing affect other people (they
-are notified, and a merge changes the target branch), so each asks for
-confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
+Opening, commenting, changing draft state, merging and closing affect
+other people (they are notified, and a merge changes the target branch),
+so each asks for confirmation. In scripts they refuse unless you pass
+`confirm = FALSE`. Listing and reading change nothing.
 
 ## A request's life
 
@@ -166,7 +202,14 @@ confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
     the `Draft:` prefix from the title; on GitHub it uses the "ready for
     review" action.) Skip this step if you never made it a draft.
 
-4.  **Merge it** with `git.mr_merge()`, then
+4.  **Changed your mind?** `git.mr_draft()` puts it back into draft
+    while you rework it, and `git.mr_ready()` takes it out again.
+
+5.  **Talk about it** with `git.mr_comment()`, and read the whole
+    discussion, including reviewers' notes on particular files, with
+    `git.mr_show()`.
+
+6.  **Merge it** with `git.mr_merge()`, then
     [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
     to bring the merged work into your own copy. Or close it with
     `git.mr_close()` if it is not wanted.
@@ -204,5 +247,10 @@ git.pull()
 git.mr_new("Add trend figure", draft = TRUE)
 git.mr_ready("Add trend figure")
 git.mr_merge(12, squash = TRUE)   # by number, combining the commits
+
+# Read and join the discussion, or take a request back into draft
+git.mr_show(12)
+git.mr_comment(12, "Rebased on main; ready for another look.")
+git.mr_draft(12)
 } # }
 ```

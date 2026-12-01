@@ -210,6 +210,9 @@ git.mr_new("Add trend figure", description = "Closes the plotting task.")
 git.mr_new("Early draft", draft = TRUE)
 
 git.mr_ready("Early draft")       # the work is ready for review (asks first)
+git.mr_draft("Early draft")       # ...or not after all: back into draft
+git.mr_comment(12, "Rebased.")    # add to the discussion (asks first)
+git.mr_show(12)                   # read it: description, comments, notes on files
 
 git.mr_merge(12)                  # by number (asks first)
 git.mr_merge("Add trend figure")  # or by exact title: one call, no lookup
@@ -235,9 +238,16 @@ works. If you try to merge a draft, easygit says so and points you to
 [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
 instead of showing a bare server error.
 
-Opening, marking ready, merging and closing notify other people and
-change shared branches, so each asks for confirmation. After a merge on
-the server, run
+[`git.mr_show()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+is how you read what reviewers said: the description first, then each
+comment in order, including notes attached to a particular file. It
+returns a tibble (`kind`, `author`, `created`, `body`, `file`), so you
+can filter it like any other. The server’s own notes (“added 2 commits”)
+are hidden unless you pass `system = TRUE`.
+
+Opening, commenting, changing draft state, merging and closing notify
+other people and change shared branches, so each asks for confirmation.
+After a merge on the server, run
 [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
 to bring it into your copy.
 
@@ -295,6 +305,8 @@ git.browse("mrs")
 | Jobs / log | [`git.ci.jobs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Artifacts | [`git.ci.artifacts()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Start / retry / cancel | [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md), [`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md), [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md) |
-| List / open / mark ready / merge / close | [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |
+| List / open / merge / close | [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |
+| Read / comment | [`git.mr_show()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_comment()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |
+| Mark ready / back into draft | [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_draft()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |
 | Project info / browser | [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md), [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md) |
 | Which remote / which kind of server | [`git.remote_use()`](https://andrew-farrey.github.io/easygit/reference/git.remote_use.md), [`git.provider()`](https://andrew-farrey.github.io/easygit/reference/git.provider.md) |

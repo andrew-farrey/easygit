@@ -117,7 +117,7 @@ local stand-in for the server.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmprGmPqn/easygit-sandbox-21471708186c
+#> Repository: /tmp/RtmpMFCPzd/easygit-sandbox-20aa5829b1e2
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -164,12 +164,12 @@ tools you like. easygit only watches what changed.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 git.commit("Add the analysis script")
-#> ✔ Committed 3734ff1 on your computer: Add the analysis script (1 file)
+#> ✔ Committed 210614b on your computer: Add the analysis script (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl, gear)"), "analysis.R")
 git.status()
-#> Repository: /tmp/RtmprGmPqn/easygit-sandbox-21471708186c
+#> Repository: /tmp/RtmpMFCPzd/easygit-sandbox-20aa5829b1e2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -199,7 +199,7 @@ it). Save it:
 ``` r
 
 git.commit("Count by gears as well")
-#> ✔ Committed 6456d38 on your computer: Count by gears as well (1 file)
+#> ✔ Committed be1cb65 on your computer: Count by gears as well (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -217,7 +217,7 @@ includes it with everything else that changed:
 writeLines("# Notes", "notes.md")
 writeLines("x <- 1", "scratch.R")
 git.status()
-#> Repository: /tmp/RtmprGmPqn/easygit-sandbox-21471708186c
+#> Repository: /tmp/RtmpMFCPzd/easygit-sandbox-20aa5829b1e2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -234,10 +234,10 @@ go in:
 ``` r
 
 git.commit("Add notes", files = "notes.md")
-#> ✔ Committed ce48976 on your computer: Add notes (1 file)
+#> ✔ Committed d39a59f on your computer: Add notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.status()
-#> Repository: /tmp/RtmprGmPqn/easygit-sandbox-21471708186c
+#> Repository: /tmp/RtmpMFCPzd/easygit-sandbox-20aa5829b1e2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -252,7 +252,7 @@ The file you left out is still waiting. Save it when you are ready:
 ``` r
 
 git.commit("Add a scratch file")
-#> ✔ Committed efe83b3 on your computer: Add a scratch file (1 file)
+#> ✔ Committed c323e7e on your computer: Add a scratch file (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -272,7 +272,7 @@ file.rename("notes.md", "project-notes.md")
 #> [1] TRUE
 unlink("scratch.R")
 git.status()
-#> Repository: /tmp/RtmprGmPqn/easygit-sandbox-21471708186c
+#> Repository: /tmp/RtmpMFCPzd/easygit-sandbox-20aa5829b1e2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -292,7 +292,7 @@ file that disappeared and an identical one that appeared:
 ``` r
 
 git.commit("Rename the notes, drop the scratch file")
-#> ✔ Committed 5788aaf on your computer: Rename the notes, drop the scratch file (2 files)
+#> ✔ Committed 84db83a on your computer: Rename the notes, drop the scratch file (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -308,7 +308,7 @@ the last commit:
 
 unlink("project-notes.md")
 git.restore("project-notes.md", confirm = FALSE)
-#> ✔ Restored project-notes.md from `5788aaf`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored project-notes.md from `84db83a`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 file.exists("project-notes.md")
 #> [1] TRUE
 ```
@@ -395,7 +395,18 @@ git.mr_ready("Count cars by gears")               # when it is ready for review
 A draft means “not ready for review yet”. Colleagues can look and CI
 runs, but the server will not merge it until you run
 [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md).
-Trying anyway gives a plain explanation that points to that command.
+Trying anyway gives a plain explanation that points to that command. If
+you find a problem after marking it ready,
+`git.mr_draft("Count cars by gears")` puts it back.
+
+Reviewers answer on the server. Read what they said, and reply, without
+leaving R:
+
+``` r
+
+git.mr_show("Count cars by gears")   # description, comments, notes on files
+git.mr_comment("Count cars by gears", "Fixed the label; ready for another look.")
+```
 
 When it has been reviewed, merge it. A request can be named by its
 number or its exact title:

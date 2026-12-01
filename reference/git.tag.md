@@ -88,6 +88,7 @@ Other saving work:
 [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
 [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md),
+[`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md),
 [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
 
 ## Examples
@@ -95,8 +96,8 @@ Other saving work:
 ``` r
 repo <- git.sandbox()
 git.tag_new("v0.1.0", "First draft", repo = repo)
-#> ✔ Tagged `aef201d` as v0.1.0 on your computer.
+#> ✔ Tagged `299ced9` as v0.1.0 on your computer.
 #> ℹ It is not on the remote yet. Share it with `git.tag_new(..., push = TRUE)` next time, or `gert::git_tag_push("v0.1.0")`.
 git.tag(repo = repo)
-#> v0.1.0   05053ad Start the practice project
+#> v0.1.0   6f9258f Start the practice project
 ```

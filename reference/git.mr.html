@@ -88,6 +88,12 @@ review a branch and merge it. These functions use one vocabulary for both;
 <span></span>
 <span><span class="fu">git.mr_ready</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">git.mr_draft</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.mr_comment</span><span class="op">(</span><span class="va">id</span>, <span class="va">body</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.mr_show</span><span class="op">(</span><span class="va">id</span>, system <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">git.pr</span><span class="op">(</span></span>
 <span>  state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"opened"</span>, <span class="st">"merged"</span>, <span class="st">"closed"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
@@ -117,7 +123,13 @@ review a branch and merge it. These functions use one vocabulary for both;
 <span></span>
 <span><span class="fu">git.pr_close</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">git.pr_ready</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">git.pr_ready</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.pr_draft</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.pr_comment</span><span class="op">(</span><span class="va">id</span>, <span class="va">body</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.pr_show</span><span class="op">(</span><span class="va">id</span>, system <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -180,26 +192,46 @@ merged until you run <code>git.mr_ready()</code>.</p></dd>
 <dt id="arg-delete-branch">delete_branch<a class="anchor" aria-label="anchor" href="#arg-delete-branch"></a></dt>
 <dd><p>Delete the source branch on the server after merging.</p></dd>
 
+
+<dt id="arg-body">body<a class="anchor" aria-label="anchor" href="#arg-body"></a></dt>
+<dd><p>The comment's text. Markdown is fine.</p></dd>
+
+
+<dt id="arg-system">system<a class="anchor" aria-label="anchor" href="#arg-system"></a></dt>
+<dd><p>For <code>git.mr_show()</code> on GitLab: also include the server's
+automatic notes ("added 2 commits", "marked as draft"). The default shows
+only what people wrote.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>git.mr()</code> returns a tibble with <code>id</code>, <code>title</code>, <code>state</code>, <code>source</code>,
 <code>target</code>, <code>author</code>, <code>draft</code>, <code>created</code>, <code>url</code> and the provider's full
-record in <code>raw</code>. The others invisibly return the affected request as a
-one-row tibble.</p>
+record in <code>raw</code>. <code>git.mr_show()</code> returns the discussion as a tibble with
+one row per entry: the description first (<code>kind</code> is <code>"description"</code>), then
+<code>"comment"</code>, <code>"review"</code> (GitHub) or <code>"inline"</code> (a note on a file, named in
+<code>file</code>), with <code>author</code>, <code>created</code> and <code>body</code>. The request's own details
+are in its <code>request</code> attribute. The others invisibly return the affected
+request as a one-row tibble.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p><code>git.mr()</code> lists them.</p></li>
+<li><p><code>git.mr_show()</code> reads one: its description and the whole discussion
+(comments, reviews, and notes on particular files), oldest first.</p></li>
 <li><p><code>git.mr_new()</code> opens one from your current branch. The branch must be
 pushed first.</p></li>
+<li><p><code>git.mr_comment()</code> adds a comment to the discussion.</p></li>
 <li><p><code>git.mr_ready()</code> marks a draft as ready for review.</p></li>
+<li><p><code>git.mr_draft()</code> turns a request back into a draft (for example, to say
+"wait, I am not done"). It cannot be merged until it is ready again.</p></li>
 <li><p><code>git.mr_merge()</code> merges one on the server.</p></li>
 <li><p><code>git.mr_close()</code> closes one without merging.</p></li>
-</ul><p>Opening, marking ready, merging and closing affect other people (they are
-notified, and a merge changes the target branch), so each asks for
-confirmation. In scripts they refuse unless you pass <code>confirm = FALSE</code>.</p>
+</ul><p>Opening, commenting, changing draft state, merging and closing affect other
+people (they are notified, and a merge changes the target branch), so each
+asks for confirmation. In scripts they refuse unless you pass
+<code>confirm = FALSE</code>. Listing and reading change nothing.</p>
     </div>
     <div class="section level2">
     <h2 id="a-request-s-life">A request's life<a class="anchor" aria-label="anchor" href="#a-request-s-life"></a></h2>
@@ -213,6 +245,10 @@ half-finished work from being merged by accident.</p></li>
 <li><p><strong>When it is ready</strong>, run <code>git.mr_ready()</code>. (On GitLab this removes the
 <code>Draft:</code> prefix from the title; on GitHub it uses the "ready for review"
 action.) Skip this step if you never made it a draft.</p></li>
+<li><p><strong>Changed your mind?</strong> <code>git.mr_draft()</code> puts it back into draft while you
+rework it, and <code>git.mr_ready()</code> takes it out again.</p></li>
+<li><p><strong>Talk about it</strong> with <code>git.mr_comment()</code>, and read the whole discussion,
+including reviewers' notes on particular files, with <code>git.mr_show()</code>.</p></li>
 <li><p><strong>Merge it</strong> with <code>git.mr_merge()</code>, then <code><a href="git.push.html">git.pull()</a></code> to bring the merged
 work into your own copy. Or close it with <code>git.mr_close()</code> if it is not
 wanted.</p></li>
@@ -251,6 +287,11 @@ because a wrong guess here would merge or close the wrong request.</p>
 <span class="r-in"><span><span class="fu">git.mr_new</span><span class="op">(</span><span class="st">"Add trend figure"</span>, draft <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.mr_ready</span><span class="op">(</span><span class="st">"Add trend figure"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.mr_merge</span><span class="op">(</span><span class="fl">12</span>, squash <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># by number, combining the commits</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Read and join the discussion, or take a request back into draft</span></span></span>
+<span class="r-in"><span><span class="fu">git.mr_show</span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">git.mr_comment</span><span class="op">(</span><span class="fl">12</span>, <span class="st">"Rebased on main; ready for another look."</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">git.mr_draft</span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

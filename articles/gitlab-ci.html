@@ -269,6 +269,9 @@ terms.</p>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_new</a></span><span class="op">(</span><span class="st">"Early draft"</span>, draft <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_ready</a></span><span class="op">(</span><span class="st">"Early draft"</span><span class="op">)</span>       <span class="co"># the work is ready for review (asks first)</span></span>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_draft</a></span><span class="op">(</span><span class="st">"Early draft"</span><span class="op">)</span>       <span class="co"># ...or not after all: back into draft</span></span>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_comment</a></span><span class="op">(</span><span class="fl">12</span>, <span class="st">"Rebased."</span><span class="op">)</span>    <span class="co"># add to the discussion (asks first)</span></span>
+<span><span class="fu"><a href="../reference/git.mr.html">git.mr_show</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>                   <span class="co"># read it: description, comments, notes on files</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>                  <span class="co"># by number (asks first)</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="st">"Add trend figure"</span><span class="op">)</span>  <span class="co"># or by exact title: one call, no lookup</span></span>
@@ -288,9 +291,17 @@ merged by accident. When the work is ready, run
 “ready for review” action. Then <code><a href="../reference/git.mr.html">git.mr_merge()</a></code> works. If
 you try to merge a draft, easygit says so and points you to
 <code><a href="../reference/git.mr.html">git.mr_ready()</a></code> instead of showing a bare server error.</p>
-<p>Opening, marking ready, merging and closing notify other people and
-change shared branches, so each asks for confirmation. After a merge on
-the server, run <code><a href="../reference/git.push.html">git.pull()</a></code> to bring it into your copy.</p>
+<p><code><a href="../reference/git.mr.html">git.mr_show()</a></code> is how you read what reviewers said: the
+description first, then each comment in order, including notes attached
+to a particular file. It returns a tibble (<code>kind</code>,
+<code>author</code>, <code>created</code>, <code>body</code>,
+<code>file</code>), so you can filter it like any other. The server’s
+own notes (“added 2 commits”) are hidden unless you pass
+<code>system = TRUE</code>.</p>
+<p>Opening, commenting, changing draft state, merging and closing notify
+other people and change shared branches, so each asks for confirmation.
+After a merge on the server, run <code><a href="../reference/git.push.html">git.pull()</a></code> to bring it
+into your copy.</p>
 <p>A typical loop:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.branch.html">git.branch_new</a></span><span class="op">(</span><span class="st">"feature/trend"</span><span class="op">)</span></span>
@@ -383,11 +394,22 @@ private projects look missing without it.</li>
 </td>
 </tr>
 <tr class="odd">
-<td>List / open / mark ready / merge / close</td>
+<td>List / open / merge / close</td>
 <td>
 <code><a href="../reference/git.mr.html">git.mr()</a></code>, <code><a href="../reference/git.mr.html">git.mr_new()</a></code>,
-<code><a href="../reference/git.mr.html">git.mr_ready()</a></code>, <code><a href="../reference/git.mr.html">git.mr_merge()</a></code>,
-<code><a href="../reference/git.mr.html">git.mr_close()</a></code>
+<code><a href="../reference/git.mr.html">git.mr_merge()</a></code>, <code><a href="../reference/git.mr.html">git.mr_close()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td>Read / comment</td>
+<td>
+<code><a href="../reference/git.mr.html">git.mr_show()</a></code>, <code><a href="../reference/git.mr.html">git.mr_comment()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td>Mark ready / back into draft</td>
+<td>
+<code><a href="../reference/git.mr.html">git.mr_ready()</a></code>, <code><a href="../reference/git.mr.html">git.mr_draft()</a></code>
 </td>
 </tr>
 <tr class="even">

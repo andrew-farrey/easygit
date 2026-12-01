@@ -61,6 +61,7 @@ scope or not possible, with the reason.
 | Commit, status, log, diff | [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md), [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md), [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md), [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md) | Yes |
 | Diff between two points in history | `git.diff(from = "v1.0", to = "v2.0")` | Yes |
 | Tags | [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md), [`git.tag_new()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md), [`git.tag_delete()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md) | Yes |
+| Releases (a page for a tag, with notes) | [`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md), [`git.release_new()`](https://andrew-farrey.github.io/easygit/reference/git.release.md), [`git.release_show()`](https://andrew-farrey.github.io/easygit/reference/git.release.md), [`git.release_delete()`](https://andrew-farrey.github.io/easygit/reference/git.release.md) | Yes (files cannot be attached from R) |
 | Clone, fetch, pull, push | [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) | Yes |
 | Branches: create, switch, merge, abort | [`git.branch_new()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md), [`git.switch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md), [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) | Yes |
 | Rename a branch | [`git.branch_rename()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) here; `git.branch_rename(server = TRUE)` on the server too | Yes |
@@ -135,6 +136,8 @@ These are things easygit does not do, and why.
     Git, PATH, Xcode license) are outside what R can do.
 7.  **R Markdown rendering and RStudio Project creation** belong to
     rmarkdown and usethis.
-8.  **Tested against recorded server responses, not live servers.** The
-    GitHub and GitLab commands are tested with simulated replies. Please
-    report any difference you meet on your own server.
+8.  **Mostly tested against recorded server responses.** The GitHub and
+    GitLab commands are tested with simulated replies. The GitLab
+    commands have also been run by hand against a self-hosted server;
+    the GitHub commands have not yet been run against a live GitHub.
+    Please report any difference you meet on your own server.

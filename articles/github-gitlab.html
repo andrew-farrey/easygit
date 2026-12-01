@@ -142,20 +142,27 @@ the differences are never a surprise.</p>
 </tr>
 <tr class="even">
 <td>Marking a version</td>
-<td>tag (and releases)</td>
-<td>tag (and releases)</td>
+<td>tag</td>
+<td>tag</td>
 <td><code><a href="../reference/git.tag.html">git.tag()</a></code></td>
+</tr>
+<tr class="odd">
+<td>Announcing a version</td>
+<td>release</td>
+<td>release</td>
+<td><code><a href="../reference/git.release.html">git.release()</a></code></td>
 </tr>
 </tbody>
 </table>
 <p><code><a href="../reference/git.mr.html">git.pr()</a></code>, <code><a href="../reference/git.mr.html">git.pr_new()</a></code>,
-<code><a href="../reference/git.mr.html">git.pr_ready()</a></code>, <code><a href="../reference/git.mr.html">git.pr_merge()</a></code>,
-<code><a href="../reference/git.mr.html">git.pr_close()</a></code> and <code><a href="../reference/git.fork_sync.html">git.pr_checkout()</a></code> are the
-same commands as the <code>git.mr*()</code> ones, for people who think
-in GitHub terms. <code><a href="../reference/git.project_new.html">git.repo_new()</a></code>,
-<code><a href="../reference/git.project_new.html">git.repo_list()</a></code>, <code><a href="../reference/git.project_new.html">git.repo_fork()</a></code> and
-<code><a href="../reference/git.project_new.html">git.repo_delete()</a></code> are the same as the
-<code>git.project_*()</code> ones.</p>
+<code><a href="../reference/git.mr.html">git.pr_show()</a></code>, <code><a href="../reference/git.mr.html">git.pr_comment()</a></code>,
+<code><a href="../reference/git.mr.html">git.pr_ready()</a></code>, <code><a href="../reference/git.mr.html">git.pr_draft()</a></code>,
+<code><a href="../reference/git.mr.html">git.pr_merge()</a></code>, <code><a href="../reference/git.mr.html">git.pr_close()</a></code> and
+<code><a href="../reference/git.fork_sync.html">git.pr_checkout()</a></code> are the same commands as the
+<code>git.mr*()</code> ones, for people who think in GitHub terms.
+<code><a href="../reference/git.project_new.html">git.repo_new()</a></code>, <code><a href="../reference/git.project_new.html">git.repo_list()</a></code>,
+<code><a href="../reference/git.project_new.html">git.repo_fork()</a></code> and <code><a href="../reference/git.project_new.html">git.repo_delete()</a></code> are the
+same as the <code>git.project_*()</code> ones.</p>
 </div>
 <div class="section level2">
 <h2 id="one-command-per-task">One command per task<a class="anchor" aria-label="anchor" href="#one-command-per-task"></a>
@@ -219,10 +226,19 @@ remote.</p>
 <td><code>git.mr_checkout(12)</code></td>
 </tr>
 <tr class="even">
-<td>Mark a draft request ready for review</td>
-<td><code>git.mr_ready(12)</code></td>
+<td>Read a request’s discussion, and add to it</td>
+<td>
+<code>git.mr_show(12)</code>,
+<code>git.mr_comment(12, "Rebased.")</code>
+</td>
 </tr>
 <tr class="odd">
+<td>Mark a draft ready for review, or back into draft</td>
+<td>
+<code>git.mr_ready(12)</code>, <code>git.mr_draft(12)</code>
+</td>
+</tr>
+<tr class="even">
 <td>Merge or close a request (by number or exact title)</td>
 <td>
 <code>git.mr_merge(12)</code>,
@@ -230,25 +246,36 @@ remote.</p>
 <code>git.mr_close(12)</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Track a task</td>
 <td>
 <code>git.issue_new("Fix axis")</code>, <code><a href="../reference/git.issue.html">git.issue()</a></code>,
-<code>git.issue_close(7)</code>
+<code>git.issue_close(7)</code>, <code>git.issue_reopen(7)</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Read an issue and its comments</td>
 <td><code>git.issue_show(7)</code></td>
 </tr>
+<tr class="odd">
+<td>Change an issue’s title, labels or assignee</td>
+<td><code>git.issue_edit(7, add_labels = "bug", assignee = "grace")</code></td>
+</tr>
 <tr class="even">
+<td>Announce a version</td>
+<td>
+<code>git.tag_new("v1.0.0", push = TRUE)</code>, then
+<code>git.release_new("v1.0.0", notes = "...")</code>
+</td>
+</tr>
+<tr class="odd">
 <td>Sign in with SSH instead of a token</td>
 <td>
 <code>git.ssh_key_new("github.com")</code>,
 <code><a href="../reference/git.ssh_key_new.html">git.ssh_test()</a></code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Tidy up branches on the server</td>
 <td>
 <code>git.branch_delete_remote("old")</code>,
@@ -256,7 +283,7 @@ remote.</p>
 <code>git.branch_rename("main", "master", server = TRUE)</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Open the web page</td>
 <td>
 <code><a href="../reference/git.browse.html">git.browse()</a></code>, <code>git.browse("issues")</code>

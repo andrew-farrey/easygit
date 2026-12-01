@@ -103,12 +103,14 @@ git.commit_push("Add analysis", repo = repo)
 | Keep a fork current | [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md) |
 | Sign in with an SSH key | [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md), [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
 | Clean up branches on the server | [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md) |
-| Track a task | `git.issue_new("title")`, `git.issue_show(7)` |
+| Track a task | `git.issue_new("title")`, `git.issue_show(7)`, `git.issue_edit(7, add_labels = "bug")` |
 | Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
 | Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |
 | Check CI / why it failed | [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Open / merge a merge request | `git.mr_new("title")`, `git.mr_ready("title")`, `git.mr_merge("title")` |
+| Read and join its discussion | `git.mr_show(12)`, `git.mr_comment(12, "text")` |
+| Announce a version | `git.tag_new("v1.0", push = TRUE)`, `git.release_new("v1.0")` |
 | Start or download a repository | [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md), `git.clone("url")` |
 
 Everything is discoverable from the console: type `git.` and press Tab.
@@ -197,12 +199,14 @@ remotes, branches, merging, stashing, authentication, GitLab CI and
 GitHub Actions, and merge / pull requests, with an extensive test suite
 built on synthetic repositories and mocked API responses.
 
-The server-side features (CI, merge requests) are tested against
-hand-written mock responses modeled on the GitLab and GitHub API
-documentation, **not yet against a live server**. Please report anything
-that behaves differently on yours.
+The server-side features (projects, merge requests, issues, CI) are
+tested against hand-written mock responses modeled on the GitLab and
+GitHub API documentation. The GitLab commands have also been run by hand
+against a self-hosted GitLab server; the GitHub commands have **not yet
+been run against a live GitHub**. Please report anything that behaves
+differently on yours.
 
-**Not yet:** tags and releases, issues, and an interactive conflict
+**Not yet:** attaching files to a release, and an interactive conflict
 helper.
 
 ## Learn more

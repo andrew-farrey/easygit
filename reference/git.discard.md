@@ -37,6 +37,7 @@ New files that Git is not tracking are never deleted by this function.
 Other saving work:
 [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+[`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md),
 [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
 [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
 

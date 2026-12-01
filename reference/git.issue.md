@@ -27,6 +27,21 @@ git.issue_new(
 git.issue_comment(id, body, confirm = TRUE, repo = ".", remote = NULL)
 
 git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.issue_reopen(id, confirm = TRUE, repo = ".", remote = NULL)
+
+git.issue_edit(
+  id,
+  title = NULL,
+  description = NULL,
+  labels = NULL,
+  add_labels = NULL,
+  remove_labels = NULL,
+  assignee = NULL,
+  confirm = TRUE,
+  repo = ".",
+  remote = NULL
+)
 ```
 
 ## Arguments
@@ -68,8 +83,9 @@ git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
 
 - labels:
 
-  Character vector of labels to attach. They must already exist in the
-  project (GitHub creates unknown ones; GitLab does too).
+  Character vector of labels to attach. GitHub and GitLab both create
+  labels that do not exist yet. For `git.issue_edit()` this is the
+  complete new set.
 
 - confirm:
 
@@ -78,6 +94,15 @@ git.issue_close(id, confirm = TRUE, repo = ".", remote = NULL)
 - body:
 
   The comment's text. Markdown is fine.
+
+- add_labels, remove_labels:
+
+  Labels to add or take off, leaving the rest as they are.
+
+- assignee:
+
+  For `git.issue_edit()`, the username (not the display name) to assign
+  the issue to. `""` removes the assignee.
 
 ## Value
 
@@ -101,11 +126,14 @@ one-row tibble.
 
 - `git.issue_comment()` adds a comment to one.
 
-- `git.issue_close()` closes one.
+- `git.issue_close()` closes one, and `git.issue_reopen()` opens it
+  again.
 
-Opening, commenting and closing notify other people, so each asks for
-confirmation. In scripts they refuse unless you pass `confirm = FALSE`.
-Listing and reading change nothing.
+- `git.issue_edit()` changes its title, description, labels or assignee.
+
+Opening, commenting, editing, closing and reopening notify other people,
+so each asks for confirmation. In scripts they refuse unless you pass
+`confirm = FALSE`. Listing and reading change nothing.
 
 GitHub counts pull requests as a kind of issue; `git.issue()` leaves
 them out, since
@@ -130,6 +158,11 @@ git.issue_show(7)           # read issue 7: description and every comment
 git.issue_new("Plot axis is mislabelled", labels = "bug")
 git.issue_comment(7, "Fixed in the latest push.")
 git.issue_close(7)
+git.issue_reopen(7)         # it came back
+
+# Change an existing issue
+git.issue_edit(7, add_labels = "urgent", assignee = "grace")
+git.issue_edit(7, title = "Plot axis labels overlap", remove_labels = "plots")
 
 # The conversation is a tibble, so it can be filtered like any other
 thread <- git.issue_show(7)

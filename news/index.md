@@ -4,6 +4,49 @@
 
 First release.
 
+- **Read and join a request’s discussion.** `git.mr_show(12)`
+  ([`git.pr_show()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md))
+  prints a merge or pull request’s description and everything said about
+  it, oldest first: comments, reviews (GitHub), and notes attached to a
+  file, with the file named. It returns a tibble (`kind`, `author`,
+  `created`, `body`, `file`).
+  [`git.mr_comment()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  ([`git.pr_comment()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md))
+  adds to the discussion. Both accept a number or an exact title, like
+  the other request commands.
+
+- **Back into draft.**
+  [`git.mr_draft()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  ([`git.pr_draft()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md))
+  is the reverse of
+  [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md):
+  on GitLab it adds the `Draft:` prefix, on GitHub it uses the “convert
+  to draft” action. It says so when the request is already a draft.
+
+- **Issues you can change.**
+  [`git.issue_edit()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  changes an issue’s title, description, labels (replace the set, or
+  `add_labels` / `remove_labels`) and assignee (by username; `""`
+  unassigns).
+  [`git.issue_reopen()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  undoes
+  [`git.issue_close()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md).
+  An unknown GitLab username is reported by name.
+
+- **Releases.**
+  [`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  lists them, `git.release_show("v1.0.0")` reads the notes and files,
+  `git.release_new("v1.0.0", notes = )` publishes one (on GitHub as a
+  `draft` or `prerelease` if you like), and
+  [`git.release_delete()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  removes one, keeping the tag unless you ask for it to go too (which
+  asks twice). If the tag is not on the server,
+  [`git.release_new()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  says so and offers `target = "main"` to let the server create it.
+
+- `dev/github-smoke-test.R` is a step-by-step script for trying every
+  GitHub path against a live account, the counterpart to the GitLab one.
+
 - **Projects on the server, GitHub and GitLab alike.**
   [`git.project_new()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
   creates a project (and connects and pushes your repository, so you can

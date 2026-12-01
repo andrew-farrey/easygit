@@ -115,21 +115,21 @@ covers the four commands, and how to pick between them.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"scratch &lt;- 1"</span>, <span class="st">"scratch.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add analysis"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">ad6c790</span> on your computer: Add analysis (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">9f3b30b</span> on your computer: Add analysis (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p><code><a href="../reference/git.undo.html">git.undo()</a></code> takes the commit back. It shows you what it
 will do and asks first (here <code>confirm = FALSE</code> skips the
 question so the guide can run on its own):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.undo.html">git.undo</a></span><span class="op">(</span>confirm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Undone. <span style="color: #00BB00;">main</span> is back at `aeafb44`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Undone. <span style="color: #00BB00;">main</span> is back at `84720ee`.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> The changes from that commit are staged in your working folder. Commit them again with `git.commit()`, or look with `git.status()`.</span></span></code></pre></div>
 <p>The commit is gone, but your work is not: the file is still there,
 staged and ready to commit again, perhaps without the scratch file this
 time.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1Ma0uM/easygit-sandbox-20e57b1995fe</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpBKgGj3/easygit-sandbox-2047236937c8</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -140,9 +140,9 @@ time.</p>
 <p>Commit it again, with a better message this time:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add scratch notes"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">d1374c8</span> on your computer: Add scratch notes (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">aa83511</span> on your computer: Add scratch notes (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • d1374c8 Add scratch notes</span></span>
+<span><span class="co">#&gt; • aa83511 Add scratch notes</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p><code><a href="../reference/git.undo.html">git.undo()</a></code> takes back whichever step you took last: a
 commit, a <code><a href="../reference/git.push.html">git.pull()</a></code>, a <code><a href="../reference/git.merge.html">git.merge()</a></code> or a
@@ -179,32 +179,32 @@ commit. It is the safe way to take back shared work.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"mistake &lt;- TRUE"</span>, <span class="st">"mistake.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add a file we did not need"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">fca3b26</span> on your computer: Add a file we did not need (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">cfbd238</span> on your computer: Add a file we did not need (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • fca3b26 Add a file we did not need</span></span>
+<span><span class="co">#&gt; • cfbd238 Add a file we did not need</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"fine &lt;- TRUE"</span>, <span class="st">"fine.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add a good file"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">eb7d9d3</span> on your computer: Add a good file (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">41d50f8</span> on your computer: Add a good file (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • eb7d9d3 Add a good file</span></span>
+<span><span class="co">#&gt; • 41d50f8 Add a good file</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span>
 <span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">eb7d9d3</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a good file</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">fca3b26</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a file we did not need</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">d1374c8</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add scratch notes</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">41d50f8</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a good file</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">cfbd238</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a file we did not need</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">aa83511</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add scratch notes</span></span></code></pre></div>
 <p>Give <code><a href="../reference/git.undo.html">git.revert()</a></code> the id of the commit to cancel (from
 <code><a href="../reference/git.history.html">git.history()</a></code>):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">commit</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/git.undo.html">git.revert</a></span><span class="op">(</span><span class="va">bad</span>, confirm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Added a commit that cancels out `fca3b26`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Added a commit that cancels out `cfbd238`.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> It is saved on your computer only. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"mistake.R"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • be32f31 Revert "Add a file we did not need"</span></span>
+<span><span class="co">#&gt; • d04fa14 Revert "Add a file we did not need"</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>If later commits changed the same lines, easygit stops and helps you
 fix the conflict (<code><a href="../reference/git.continue.html">git.continue()</a></code>) or give up
@@ -250,13 +250,13 @@ twice)</td>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"draft &lt;- 1"</span>, <span class="st">"draft.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"A draft I will rethink"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">82fa69d</span> on your computer: A draft I will rethink (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">96c366c</span> on your computer: A draft I will rethink (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.undo.html">git.reset</a></span><span class="op">(</span><span class="st">"HEAD~1"</span>, confirm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> The branch is now at `be32f31`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> The branch is now at `d04fa14`.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> The commits you moved past are not deleted. `git.undo()` puts things back; `git.reflog()` lists them.</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1Ma0uM/easygit-sandbox-20e57b1995fe</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpBKgGj3/easygit-sandbox-2047236937c8</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -278,12 +278,12 @@ first:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.undo.html">git.reflog</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Where your branch has been (newest first):</span></span></span>
-<span><span class="co">#&gt; HEAD@{0}  <span style="color: #555555;">be32f31</span> just now    moved the branch (reset)<span style="color: #555555;">: moving to be32f31</span></span></span>
-<span><span class="co">#&gt; HEAD@{1}  <span style="color: #555555;">82fa69d</span> just now    saved a commit<span style="color: #555555;">: A draft I will rethink</span></span></span>
-<span><span class="co">#&gt; HEAD@{2}  <span style="color: #555555;">be32f31</span> just now    saved a commit<span style="color: #555555;">: Revert "Add a file we did not need"</span></span></span>
-<span><span class="co">#&gt; HEAD@{3}  <span style="color: #555555;">eb7d9d3</span> just now    saved a commit<span style="color: #555555;">: Add a good file</span></span></span>
-<span><span class="co">#&gt; HEAD@{4}  <span style="color: #555555;">fca3b26</span> just now    saved a commit<span style="color: #555555;">: Add a file we did not need</span></span></span>
-<span><span class="co">#&gt; HEAD@{5}  <span style="color: #555555;">d1374c8</span> just now    saved a commit<span style="color: #555555;">: Add scratch notes</span></span></span>
+<span><span class="co">#&gt; HEAD@{0}  <span style="color: #555555;">d04fa14</span> just now    moved the branch (reset)<span style="color: #555555;">: moving to d04fa14</span></span></span>
+<span><span class="co">#&gt; HEAD@{1}  <span style="color: #555555;">96c366c</span> just now    saved a commit<span style="color: #555555;">: A draft I will rethink</span></span></span>
+<span><span class="co">#&gt; HEAD@{2}  <span style="color: #555555;">d04fa14</span> just now    saved a commit<span style="color: #555555;">: Revert "Add a file we did not need"</span></span></span>
+<span><span class="co">#&gt; HEAD@{3}  <span style="color: #555555;">41d50f8</span> just now    saved a commit<span style="color: #555555;">: Add a good file</span></span></span>
+<span><span class="co">#&gt; HEAD@{4}  <span style="color: #555555;">cfbd238</span> just now    saved a commit<span style="color: #555555;">: Add a file we did not need</span></span></span>
+<span><span class="co">#&gt; HEAD@{5}  <span style="color: #555555;">aa83511</span> just now    saved a commit<span style="color: #555555;">: Add scratch notes</span></span></span>
 <span><span class="co">#&gt; <span style="color: #555555;">Move back to any of these with git.reset("HEAD@{n}"). git.undo() steps back one.</span></span></span></code></pre></div>
 <p>If work seems to have vanished (an unwanted hard reset, a confusing
 rebase), find the moment before it in the list. <code>HEAD@{n}</code>

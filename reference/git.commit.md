@@ -92,6 +92,7 @@ skipped with a warning. Add one on purpose with `allow_risky = TRUE`
 Other saving work:
 [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
 [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md),
+[`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md),
 [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
 [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
 
@@ -101,9 +102,9 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis script", repo = repo)
-#> ✔ Committed 0d45b47 on your computer: Add analysis script (1 file)
+#> ✔ Committed ab24122 on your computer: Add analysis script (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.history(repo = repo)
-#> 0d45b47  just now      Easy Git          Add analysis script
-#> bb92637  just now      Easy Git          Start the practice project
+#> ab24122  just now      Easy Git          Add analysis script
+#> 77f1a77  just now      Easy Git          Start the practice project
 ```

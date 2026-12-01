@@ -50,6 +50,7 @@ Other saving work:
 [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md),
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
 [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md),
+[`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md),
 [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
 
 ## Examples
@@ -64,7 +65,7 @@ git.stash_list(repo = repo)
 #> # A tibble: 1 × 3
 #>   index message                 oid                                     
 #>   <int> <chr>                   <chr>                                   
-#> 1     0 On main: half-done edit 89a179d9acbe099b4d09338a1672dfb240f04025
+#> 1     0 On main: half-done edit ff6b8dbf5a059745d6d0f1c61fe95c08efc6d77a
 git.stash_pop(repo = repo)
 #> ✔ Brought your stashed changes back.
 ```

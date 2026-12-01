@@ -344,6 +344,14 @@ files like any other</td>
 <td>Yes</td>
 </tr>
 <tr class="even">
+<td>Releases (a page for a tag, with notes)</td>
+<td>
+<code><a href="../reference/git.release.html">git.release()</a></code>, <code><a href="../reference/git.release.html">git.release_new()</a></code>,
+<code><a href="../reference/git.release.html">git.release_show()</a></code>, <code><a href="../reference/git.release.html">git.release_delete()</a></code>
+</td>
+<td>Yes (files cannot be attached from R)</td>
+</tr>
+<tr class="odd">
 <td>Clone, fetch, pull, push</td>
 <td>
 <code><a href="../reference/git.init.html">git.clone()</a></code>, <code><a href="../reference/git.push.html">git.fetch()</a></code>,
@@ -351,7 +359,7 @@ files like any other</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Branches: create, switch, merge, abort</td>
 <td>
 <code><a href="../reference/git.branch.html">git.branch_new()</a></code>, <code><a href="../reference/git.branch.html">git.switch()</a></code>,
@@ -359,24 +367,24 @@ files like any other</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Rename a branch</td>
 <td>
 <code><a href="../reference/git.remote_rename.html">git.branch_rename()</a></code> here;
 <code>git.branch_rename(server = TRUE)</code> on the server too</td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Delete a branch on the server</td>
 <td><code><a href="../reference/git.branch_delete_remote.html">git.branch_delete_remote()</a></code></td>
 <td>Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Change the project’s default branch</td>
 <td><code>git.project_default_branch("main")</code></td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Park unfinished work</td>
 <td>
 <code><a href="../reference/git.stash.html">git.stash()</a></code>, or
@@ -384,7 +392,7 @@ files like any other</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Resolve conflicts</td>
 <td>
 <code><a href="../reference/git.merge.html">git.conflicts()</a></code>, edit, <code><a href="../reference/git.commit.html">git.add()</a></code>,
@@ -392,7 +400,7 @@ files like any other</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Remotes: list, add, rename, repoint, remove</td>
 <td>
 <code><a href="../reference/git.remote.html">git.remote()</a></code>, <code><a href="../reference/git.remote.html">git.remote_add()</a></code>,
@@ -401,7 +409,7 @@ files like any other</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Refs such as <code>HEAD~1</code>
 </td>
 <td>Accepted wherever a commit is expected: <code><a href="../reference/git.undo.html">git.reset()</a></code>,
@@ -410,7 +418,7 @@ files like any other</td>
 </td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Inspect a ref with <code>rev-parse</code>
 </td>
 <td>Not needed: <code><a href="../reference/git.history.html">git.history()</a></code> shows commit ids</td>
@@ -619,10 +627,11 @@ supported.</li>
 <strong>R Markdown rendering and RStudio Project creation</strong>
 belong to rmarkdown and usethis.</li>
 <li>
-<strong>Tested against recorded server responses, not live
-servers.</strong> The GitHub and GitLab commands are tested with
-simulated replies. Please report any difference you meet on your own
-server.</li>
+<strong>Mostly tested against recorded server responses.</strong>
+The GitHub and GitLab commands are tested with simulated replies. The
+GitLab commands have also been run by hand against a self-hosted server;
+the GitHub commands have not yet been run against a live GitHub. Please
+report any difference you meet on your own server.</li>
 </ol>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

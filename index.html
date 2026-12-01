@@ -217,7 +217,7 @@ Next: git.commit("describe what you did")</code></pre>
 <tr>
 <td>Track a task</td>
 <td>
-<code>git.issue_new("title")</code>, <code>git.issue_show(7)</code>
+<code>git.issue_new("title")</code>, <code>git.issue_show(7)</code>, <code>git.issue_edit(7, add_labels = "bug")</code>
 </td>
 </tr>
 <tr>
@@ -246,6 +246,18 @@ Next: git.commit("describe what you did")</code></pre>
 <td>Open / merge a merge request</td>
 <td>
 <code>git.mr_new("title")</code>, <code>git.mr_ready("title")</code>, <code>git.mr_merge("title")</code>
+</td>
+</tr>
+<tr>
+<td>Read and join its discussion</td>
+<td>
+<code>git.mr_show(12)</code>, <code>git.mr_comment(12, "text")</code>
+</td>
+</tr>
+<tr>
+<td>Announce a version</td>
+<td>
+<code>git.tag_new("v1.0", push = TRUE)</code>, <code>git.release_new("v1.0")</code>
 </td>
 </tr>
 <tr>
@@ -317,8 +329,8 @@ Next: git.commit("describe what you did")</code></pre>
 <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a>
 </h2>
 <p>easygit is young. It covers the core local workflow, collaboration with remotes, branches, merging, stashing, authentication, GitLab CI and GitHub Actions, and merge / pull requests, with an extensive test suite built on synthetic repositories and mocked API responses.</p>
-<p>The server-side features (CI, merge requests) are tested against hand-written mock responses modeled on the GitLab and GitHub API documentation, <strong>not yet against a live server</strong>. Please report anything that behaves differently on yours.</p>
-<p><strong>Not yet:</strong> tags and releases, issues, and an interactive conflict helper.</p>
+<p>The server-side features (projects, merge requests, issues, CI) are tested against hand-written mock responses modeled on the GitLab and GitHub API documentation. The GitLab commands have also been run by hand against a self-hosted GitLab server; the GitHub commands have <strong>not yet been run against a live GitHub</strong>. Please report anything that behaves differently on yours.</p>
+<p><strong>Not yet:</strong> attaching files to a release, and an interactive conflict helper.</p>
 </div>
 <div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>

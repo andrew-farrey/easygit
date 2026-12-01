@@ -77,6 +77,7 @@ always be taken back with
 Other saving work:
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
 [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md),
+[`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md),
 [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
 [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
 
@@ -86,14 +87,14 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Start analysis", repo = repo)
-#> ✔ Committed af97207 on your computer: Start analysis (1 file)
+#> ✔ Committed cc41b1b on your computer: Start analysis (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 writeLines("x <- 2", file.path(repo, "analysis.R"))
 git.amend(confirm = FALSE, repo = repo) # same commit, newer contents
-#> ✔ Amended. The commit is now `9b57253`: Start analysis
+#> ✔ Amended. The commit is now `262be1a`: Start analysis
 #> ℹ Saved on your computer only. Run `git.push()` to share it, or `git.undo()` to go back.
 
 # What did analysis.R look like one commit ago?
 git.restore("analysis.R", from = "HEAD~1", confirm = FALSE, repo = repo)
-#> ✔ Restored analysis.R from `4c2882d`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored analysis.R from `41d0d5c`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 ```

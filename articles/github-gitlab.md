@@ -17,11 +17,15 @@ the differences are never a surprise.
 | Where the build is described | `.github/workflows/*.yml` | `.gitlab-ci.yml` | (your files) |
 | Tracked tasks | issues | issues | [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md) |
 | Copy someone’s project | fork | fork | [`git.project_fork()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md) |
-| Marking a version | tag (and releases) | tag (and releases) | [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md) |
+| Marking a version | tag | tag | [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md) |
+| Announcing a version | release | release | [`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md) |
 
 [`git.pr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+[`git.pr_show()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+[`git.pr_comment()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
+[`git.pr_draft()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md),
 [`git.pr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
 and
@@ -52,10 +56,13 @@ remote.
 | Is my branch green? | [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Ask for a merge | `git.mr_new("Add trend figure")` |
 | Review someone’s request locally | `git.mr_checkout(12)` |
-| Mark a draft request ready for review | `git.mr_ready(12)` |
+| Read a request’s discussion, and add to it | `git.mr_show(12)`, `git.mr_comment(12, "Rebased.")` |
+| Mark a draft ready for review, or back into draft | `git.mr_ready(12)`, `git.mr_draft(12)` |
 | Merge or close a request (by number or exact title) | `git.mr_merge(12)`, `git.mr_merge("Add figure")`, `git.mr_close(12)` |
-| Track a task | `git.issue_new("Fix axis")`, [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md), `git.issue_close(7)` |
+| Track a task | `git.issue_new("Fix axis")`, [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md), `git.issue_close(7)`, `git.issue_reopen(7)` |
 | Read an issue and its comments | `git.issue_show(7)` |
+| Change an issue’s title, labels or assignee | `git.issue_edit(7, add_labels = "bug", assignee = "grace")` |
+| Announce a version | `git.tag_new("v1.0.0", push = TRUE)`, then `git.release_new("v1.0.0", notes = "...")` |
 | Sign in with SSH instead of a token | `git.ssh_key_new("github.com")`, [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
 | Tidy up branches on the server | `git.branch_delete_remote("old")`, `git.project_default_branch("main")`, `git.branch_rename("main", "master", server = TRUE)` |
 | Open the web page | [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md), `git.browse("issues")` |

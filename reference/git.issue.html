@@ -74,7 +74,22 @@ commands use one vocabulary for GitHub and GitLab.</p>
 <span></span>
 <span><span class="fu">git.issue_comment</span><span class="op">(</span><span class="va">id</span>, <span class="va">body</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">git.issue_close</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">git.issue_close</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.issue_reopen</span><span class="op">(</span><span class="va">id</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">git.issue_edit</span><span class="op">(</span></span>
+<span>  <span class="va">id</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  description <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  add_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  remove_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  assignee <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  confirm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  repo <span class="op">=</span> <span class="st">"."</span>,</span>
+<span>  remote <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -117,8 +132,9 @@ The default shows only what people wrote.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>Character vector of labels to attach. They must already exist
-in the project (GitHub creates unknown ones; GitLab does too).</p></dd>
+<dd><p>Character vector of labels to attach. GitHub and GitLab both
+create labels that do not exist yet. For <code>git.issue_edit()</code> this is the
+complete new set.</p></dd>
 
 
 <dt id="arg-confirm">confirm<a class="anchor" aria-label="anchor" href="#arg-confirm"></a></dt>
@@ -127,6 +143,16 @@ in the project (GitHub creates unknown ones; GitLab does too).</p></dd>
 
 <dt id="arg-body">body<a class="anchor" aria-label="anchor" href="#arg-body"></a></dt>
 <dd><p>The comment's text. Markdown is fine.</p></dd>
+
+
+<dt id="arg-add-labels-remove-labels">add_labels, remove_labels<a class="anchor" aria-label="anchor" href="#arg-add-labels-remove-labels"></a></dt>
+<dd><p>Labels to add or take off, leaving the rest
+as they are.</p></dd>
+
+
+<dt id="arg-assignee">assignee<a class="anchor" aria-label="anchor" href="#arg-assignee"></a></dt>
+<dd><p>For <code>git.issue_edit()</code>, the username (not the display name)
+to assign the issue to. <code>""</code> removes the assignee.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -147,10 +173,11 @@ tibble.</p>
 <li><p><code>git.issue_show()</code> reads one: its description and every comment, in order.</p></li>
 <li><p><code>git.issue_new()</code> opens one.</p></li>
 <li><p><code>git.issue_comment()</code> adds a comment to one.</p></li>
-<li><p><code>git.issue_close()</code> closes one.</p></li>
-</ul><p>Opening, commenting and closing notify other people, so each asks for
-confirmation. In scripts they refuse unless you pass <code>confirm = FALSE</code>.
-Listing and reading change nothing.</p>
+<li><p><code>git.issue_close()</code> closes one, and <code>git.issue_reopen()</code> opens it again.</p></li>
+<li><p><code>git.issue_edit()</code> changes its title, description, labels or assignee.</p></li>
+</ul><p>Opening, commenting, editing, closing and reopening notify other people, so
+each asks for confirmation. In scripts they refuse unless you pass
+<code>confirm = FALSE</code>. Listing and reading change nothing.</p>
 <p>GitHub counts pull requests as a kind of issue; <code>git.issue()</code> leaves them
 out, since <code><a href="git.mr.html">git.mr()</a></code> / <code><a href="git.mr.html">git.pr()</a></code> lists them.</p>
     </div>
@@ -170,6 +197,11 @@ out, since <code><a href="git.mr.html">git.mr()</a></code> / <code><a href="git.
 <span class="r-in"><span><span class="fu">git.issue_new</span><span class="op">(</span><span class="st">"Plot axis is mislabelled"</span>, labels <span class="op">=</span> <span class="st">"bug"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.issue_comment</span><span class="op">(</span><span class="fl">7</span>, <span class="st">"Fixed in the latest push."</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.issue_close</span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">git.issue_reopen</span><span class="op">(</span><span class="fl">7</span><span class="op">)</span>         <span class="co"># it came back</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Change an existing issue</span></span></span>
+<span class="r-in"><span><span class="fu">git.issue_edit</span><span class="op">(</span><span class="fl">7</span>, add_labels <span class="op">=</span> <span class="st">"urgent"</span>, assignee <span class="op">=</span> <span class="st">"grace"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">git.issue_edit</span><span class="op">(</span><span class="fl">7</span>, title <span class="op">=</span> <span class="st">"Plot axis labels overlap"</span>, remove_labels <span class="op">=</span> <span class="st">"plots"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The conversation is a tibble, so it can be filtered like any other</span></span></span>
 <span class="r-in"><span><span class="va">thread</span> <span class="op">&lt;-</span> <span class="fu">git.issue_show</span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span></span>

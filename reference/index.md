@@ -126,18 +126,31 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.mr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  [`git.mr_draft()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  [`git.mr_comment()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  [`git.mr_show()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.pr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.pr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.pr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.pr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   [`git.pr_ready()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  [`git.pr_draft()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  [`git.pr_comment()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+  [`git.pr_show()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
   : Merge requests (GitLab) and pull requests (GitHub)
 - [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_show()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_new()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_comment()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   [`git.issue_close()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  [`git.issue_reopen()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
+  [`git.issue_edit()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
   : Issues on GitHub and GitLab
+- [`git.release()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  [`git.release_show()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  [`git.release_new()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  [`git.release_delete()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+  : Releases on GitHub and GitLab
 
 ## The server side of a project
 
