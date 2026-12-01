@@ -21,3 +21,6 @@ tests/testthat/testthat-problems.rds
 
 # Local development and testing notes, not part of the public project
 dev/
+
+# Local notes handed from one working session to the next
+.context/
