@@ -50,7 +50,7 @@ the line as the other side wrote it
 
 Edit the file so it holds exactly what you want, and delete the three
 marker lines.
-\item Run \code{git.add()} to tell Git the file is sorted out.
+\item Run \code{git.stage()} or \code{git.add()} to tell Git the file is sorted out.
 \item When every file is done, run \code{git.continue()}.
 }
 

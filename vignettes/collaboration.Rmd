@@ -183,7 +183,7 @@ You have two choices.
    use `git.resolve("mine")`, `"theirs"` or `"both"`. You can also do it by
    hand: between the `<<<<<<<` and `>>>>>>>` markers are both versions, so edit
    the file to hold exactly what you want, delete the marker lines, and run
-   `git.add("title.txt")`. (If you forget to delete the markers,
+   `git.stage("title.txt")` or `git.add("title.txt")`. (If you forget to delete the markers,
    `git.continue()` notices and stops.)
 2. **Back out.** `git.abort()` returns everything to how it was before you
    started. Nothing is lost.

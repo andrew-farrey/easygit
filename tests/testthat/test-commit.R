@@ -134,6 +134,15 @@ test_that("git.commit() with `files` commits only those files", {
   )
 })
 
+test_that("git.stage() stages files, and git.add() is the same command", {
+  repo <- local_repo()
+  write_file(repo, "a.R")
+  write_file(repo, "b.R")
+  expect_identical(git.add, git.stage)
+  quiet(git.stage("a.R", repo = repo))
+  expect_equal(gert::git_status(staged = TRUE, repo = repo)$file, "a.R")
+})
+
 test_that("already-staged files are respected unless all = TRUE", {
   repo <- local_repo()
   write_file(repo, "a.R")

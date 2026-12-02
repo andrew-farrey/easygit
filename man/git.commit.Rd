@@ -3,6 +3,7 @@
 \name{git.commit}
 \alias{git.commit}
 \alias{git.commit_push}
+\alias{git.stage}
 \alias{git.add}
 \alias{git.unstage}
 \title{Save your work: stage, commit, and (optionally) push}
@@ -18,6 +19,8 @@ git.commit_push(
   if_behind = c("ask", "merge", "rebase", "stop"),
   repo = "."
 )
+
+git.stage(files = NULL, allow_risky = FALSE, repo = ".")
 
 git.add(files = NULL, allow_risky = FALSE, repo = ".")
 
@@ -48,7 +51,8 @@ refuses. See \code{\link[=git.push]{git.push()}}.}
 \value{
 \code{git.commit()} and \code{git.commit_push()} invisibly return an
 \code{easygit_commit} object (id, message and files), or \code{NULL} when there was
-nothing to commit. \code{git.add()} and \code{git.unstage()} invisibly return the
+nothing to commit. \code{git.stage()} or \code{git.add()}, and \code{git.unstage()},
+invisibly return the
 files they changed.
 }
 \description{
@@ -59,10 +63,13 @@ computer}. Nothing is shared with anyone until you push (see \code{\link[=git.pu
 \itemize{
 \item \code{git.commit()} saves a snapshot. With no \code{files}, it commits everything
 that changed (new, edited and deleted files), unless you already staged
-specific files with \code{git.add()}, in which case only those are committed.
+specific files with \code{git.stage()} or \code{git.add()}, in which case only those
+are committed.
 \item \code{git.commit_push()} commits and then pushes in one step.
-\item \code{git.add()} / \code{git.unstage()} choose exactly which files go into the next
-commit. Most people never need them.
+\item \code{git.stage()} or \code{git.add()}, and \code{git.unstage()}, choose exactly which
+files go into the next commit, like checking and clearing the Staged boxes
+in the RStudio Git pane. Most people never need them. The two staging
+names are the same command; \code{git.add()} is the name Git itself uses.
 }
 
 \strong{Secrets are protected.} Files such as \code{.Renviron}, \code{.env}, \code{.Rhistory},

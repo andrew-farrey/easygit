@@ -198,7 +198,7 @@ you want to build a commit up in stages, easygit offers each step:
 ```{r stage}
 writeLines("a <- 1", "a.R")
 writeLines("b <- 2", "b.R")
-git.add("a.R")
+git.stage("a.R")
 git.status()
 ```
 
@@ -214,15 +214,17 @@ Changed your mind about a staged file? `git.unstage()` takes it back out of the
 next commit and leaves the file itself alone:
 
 ```{r unstage}
-git.add("b.R")
+git.stage("b.R")
 git.unstage("b.R")
 git.status()
 git.commit("Add b.R")
 ```
 
-`git.add()` with no files stages everything that changed (skipping files that
-look like secrets), and `git.unstage()` with no files unstages everything.
-easygit stages whole files; it cannot stage part of a file.
+`git.stage()` or `git.add()` with no files stages everything that changed
+(skipping files that look like secrets), and `git.unstage()` with no files
+unstages everything. easygit stages whole files; it cannot stage part of a
+file. The two staging names are the same command; `git.add()` is the name Git
+itself uses.
 
 ### Remove or rename a file
 
@@ -382,7 +384,7 @@ picks a side:
 git.conflicts()                   # which files
 git.conflict_view()               # optional: every clash side by side in the Viewer
 git.resolve()                     # asks, clash by clash: mine, theirs, both, or type it
-# (or by hand: edit the files, delete the <<<<<<< and >>>>>>> lines, git.add())
+# (or by hand: edit the files, delete the <<<<<<< and >>>>>>> lines, git.stage() or git.add())
 git.continue()                    # finishes the merge or rebase
 git.push()
 # ... or give up and go back to how it was:

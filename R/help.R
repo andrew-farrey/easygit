@@ -84,8 +84,8 @@ command_catalog <- function() {
     ),
     c(
       "Save your work",
-      "git.add() / git.unstage()",
-      "Choose exactly which files to commit"
+      "git.stage() / git.add() / git.unstage()",
+      "Choose exactly which files to commit (git.add() is git.stage() by Git's name)"
     ),
     c(
       "Save your work",

@@ -125,7 +125,7 @@ print.easygit_status <- function(x, ...) {
 
   if (!is.null(operation) && !is.na(operation)) {
     cli::cat_line(cli::format_inline(
-      "Next: fix each conflicted file, {.code git.add()} it, then {.code git.continue()}"
+      "Next: fix each conflicted file, {.code git.stage()} or {.code git.add()} it, then {.code git.continue()}"
     ))
   } else {
     cli::cat_line(cli::format_inline(

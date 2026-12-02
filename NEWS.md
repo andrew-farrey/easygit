@@ -2,6 +2,10 @@
 
 First release.
 
+* **`git.stage()` stages files, and `git.add()` is the same command.** The
+  RStudio Git pane calls it staging, and so do most people, so `git.stage()` is
+  the name the documentation and messages use. `git.add()` stays for anyone who
+  knows Git's own command.
 * **`git.resolve()` settles conflicts by choosing a side.** For every clashing
   spot in every conflicted file it shows both versions and asks: keep mine, keep
   theirs, keep both, type the text for that spot yourself, edit the file
@@ -175,8 +179,8 @@ First release.
   list until it has found the requested number, instead of filtering one page
   and silently returning fewer results.
 
-* Core workflow: `git.status()`, `git.diff()`, `git.history()`, `git.add()`,
-  `git.unstage()`, `git.commit()`, `git.commit_push()`, `git.discard()`.
+* Core workflow: `git.status()`, `git.diff()`, `git.history()`, `git.stage()`
+  or `git.add()`, `git.unstage()`, `git.commit()`, `git.commit_push()`, `git.discard()`.
 * Collaboration: `git.push()`, `git.pull()`, `git.fetch()`, `git.remote()`,
   `git.remote_add()`, `git.clone()`, `git.init()`, `git.identity()`.
 * Branching: `git.branch()`, `git.branch_new()`, `git.switch()`,

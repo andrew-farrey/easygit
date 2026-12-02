@@ -27,7 +27,7 @@
 #'    ```
 #'    Edit the file so it holds exactly what you want, and delete the three
 #'    marker lines.
-#' 3. Run `git.add()` to tell Git the file is sorted out.
+#' 3. Run `git.stage()` or `git.add()` to tell Git the file is sorted out.
 #' 4. When every file is done, run `git.continue()`.
 #'
 #' `git.continue()` will not carry on while any file still lists a conflict or
@@ -69,7 +69,7 @@ git.continue <- function(repo = ".") {
     )
     cli::cat_bullet(files, bullet = "cross")
     cli::cli_bullets(c(
-      "i" = "Settle them with {.code git.resolve()}, or fix each file yourself and tell Git with {.code git.add()}. Then run {.code git.continue()} again.",
+      "i" = "Settle them with {.code git.resolve()}, or fix each file yourself and tell Git with {.code git.stage()} or {.code git.add()}. Then run {.code git.continue()} again.",
       "i" = "Or go back to how things were: {.code git.abort()}."
     ))
     return(invisible(FALSE))
@@ -82,7 +82,7 @@ git.continue <- function(repo = ".") {
     )
     cli::cat_bullet(marked, bullet = "cross")
     cli::cli_bullets(c(
-      "i" = "{cli::qty(length(marked))}Edit {?it/them} so only the text you want remains, then run {.code git.add()} and {.code git.continue()}.",
+      "i" = "{cli::qty(length(marked))}Edit {?it/them} so only the text you want remains, then run {.code git.stage()} or {.code git.add()}, and then {.code git.continue()}.",
       "i" = "Nothing was committed."
     ))
     return(invisible(FALSE))

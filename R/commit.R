@@ -5,10 +5,13 @@
 #'
 #' * `git.commit()` saves a snapshot. With no `files`, it commits everything
 #'   that changed (new, edited and deleted files), unless you already staged
-#'   specific files with `git.add()`, in which case only those are committed.
+#'   specific files with `git.stage()` or `git.add()`, in which case only those
+#'   are committed.
 #' * `git.commit_push()` commits and then pushes in one step.
-#' * `git.add()` / `git.unstage()` choose exactly which files go into the next
-#'   commit. Most people never need them.
+#' * `git.stage()` or `git.add()`, and `git.unstage()`, choose exactly which
+#'   files go into the next commit, like checking and clearing the Staged boxes
+#'   in the RStudio Git pane. Most people never need them. The two staging
+#'   names are the same command; `git.add()` is the name Git itself uses.
 #'
 #' **Secrets are protected.** Files such as `.Renviron`, `.env`, `.Rhistory`,
 #' `.RData`, private keys and anything with "token", "secret" or "password" in
@@ -32,7 +35,8 @@
 #'
 #' @return `git.commit()` and `git.commit_push()` invisibly return an
 #'   `easygit_commit` object (id, message and files), or `NULL` when there was
-#'   nothing to commit. `git.add()` and `git.unstage()` invisibly return the
+#'   nothing to commit. `git.stage()` or `git.add()`, and `git.unstage()`,
+#'   invisibly return the
 #'   files they changed.
 #' @family saving work
 #' @export
@@ -188,7 +192,7 @@ git.commit_push <- function(
 
 #' @rdname git.commit
 #' @export
-git.add <- function(files = NULL, allow_risky = FALSE, repo = ".") {
+git.stage <- function(files = NULL, allow_risky = FALSE, repo = ".") {
   root <- repo_root(repo)
   staged <- stage_files(root, files, allow_risky = allow_risky)
   if (length(staged)) {
@@ -198,6 +202,10 @@ git.add <- function(files = NULL, allow_risky = FALSE, repo = ".") {
   }
   invisible(staged)
 }
+
+#' @rdname git.commit
+#' @export
+git.add <- git.stage
 
 #' @rdname git.commit
 #' @export

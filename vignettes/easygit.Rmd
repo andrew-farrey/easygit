@@ -143,7 +143,7 @@ tibble::tribble(
   ~`I want to...`,                 ~Run,
   "see what changed",              "git.status()  /  git.diff()",
   "save my work",                  "git.commit(\"message\")",
-  "pick which files to save",      "git.add(\"file.R\")  /  git.unstage(\"file.R\")",
+  "pick which files to save",      "git.stage(\"file.R\")  or  git.add(\"file.R\")  /  git.unstage(\"file.R\")",
   "save and share",                "git.commit_push(\"message\")",
   "get my team's work",            "git.pull()",
   "see recent commits",            "git.history()",

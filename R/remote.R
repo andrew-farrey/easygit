@@ -470,7 +470,7 @@ report_conflicts <- function(conflicts, kind = "merge") {
   what <- switch(kind, rebase = "rebase", revert = "revert", "merge")
   cli::cli_bullets(c(
     "i" = "Pick which version to keep, one clash at a time: {.code git.resolve()}. ({.code git.conflict_view()} shows them side by side first.)",
-    "i" = "Or open each file, look for {.code {marker}} markers, keep what you want and delete the marker lines, then {.code git.add()} it.",
+    "i" = "Or open each file, look for {.code {marker}} markers, keep what you want and delete the marker lines, then {.code git.stage()} or {.code git.add()} it.",
     "i" = "Finish the {what} with {.code git.continue()}, or go back to how things were with {.code git.abort()}."
   ))
   invisible(files)

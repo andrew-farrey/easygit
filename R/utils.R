@@ -153,7 +153,7 @@ first_present <- function(...) {
 }
 
 # gert reports a file that is staged AND edited again afterwards as staged only,
-# which hides the later edits: re-running git.add() would do nothing and a
+# which hides the later edits: re-running git.stage() or git.add() would do nothing and a
 # commit would silently leave them out. Ask the git program which staged files
 # have newer edits and report those as unstaged too.
 full_status <- function(root) {
