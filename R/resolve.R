@@ -14,7 +14,7 @@
 #'   1: Keep mine
 #'   2: Keep theirs
 #'   3: Keep both (mine first)
-#'   4: Edit the file myself
+#'   4: Edit the file myself (both versions are written into it)
 #'   5: Skip this file for now
 #' ```
 #'
@@ -26,6 +26,14 @@
 #' "mine" for a clash does **not** throw away the other side's changes
 #' elsewhere in the file. To take a whole file from one side instead, use
 #' `whole_file = TRUE`.
+#'
+#' @section Editing by hand:
+#' Choosing "Edit the file myself" opens the file with both versions written
+#' into it between three *marker lines*: one starting `<<<<<<<`, a divider of
+#' `=======`, and one starting `>>>>>>>`. Keep the text you want and delete
+#' everything else, markers included. If you make the two versions read the
+#' same, easygit removes the markers for you; if any marker lines are left
+#' otherwise, it tells you which line to look at.
 #'
 #' @section Seeing the clashes first:
 #' `git.conflict_view()` writes a read-only page that lays each clash out side
@@ -229,7 +237,7 @@ resolve_one <- function(root, path, has, keep, whole_file, swap) {
   }
 
   choices <- rep(NA_character_, n)
-  labels <- clash_labels(root)
+  labels <- clash_labels(root, swap)
   if (keep == "ask") {
     k <- 0L
     for (j in seq_along(parts)) {
@@ -244,7 +252,7 @@ resolve_one <- function(root, path, has, keep, whole_file, swap) {
           "Keep mine",
           "Keep theirs",
           "Keep both (mine first)",
-          "Edit the file myself",
+          "Edit the file myself (both versions are written into it)",
           "Skip this file for now"
         ),
         canceled = "Canceled. Files you already settled stay settled; the rest are untouched."
@@ -254,7 +262,7 @@ resolve_one <- function(root, path, has, keep, whole_file, swap) {
       }
       if (pick == 4L) {
         write_resolved(full, parts, choices, lines)
-        return(edit_by_hand(root, path, n))
+        return(edit_by_hand(root, path, n, swap))
       }
       choices[k] <- c("mine", "theirs", "both")[pick]
     }
@@ -310,35 +318,79 @@ take_side <- function(root, path, side, present, swap) {
   }
 }
 
-# Let the person fix the file in their editor, then check it.
-edit_by_hand <- function(root, path, n) {
-  open_in_editor(file.path(root, path))
+# Let the person fix the file in their editor, then check it. A clash whose two
+# sides they have made identical needs no decision, so its marker lines are
+# removed for them.
+edit_by_hand <- function(root, path, n, swap) {
+  full <- file.path(root, path)
+  open_in_editor(full)
+  open_mark <- strrep("<", 7)
+  sep_mark <- strrep("=", 7)
+  close_mark <- strrep(">", 7)
   cli::cli_alert_info(
-    "Fix the clashes in {.file {path}} (delete the marker lines), and save it."
+    "Git wrote both versions into {.file {path}}, with marker lines around them:"
   )
-  read_answer("Press Enter here once it is saved: ")
-  if (path %in% files_with_marker_lines(root, path)) {
-    cli::cli_alert_warning(
-      "{.file {path}} still has conflict markers, so it is left for now."
+  cli::cat_line(
+    "    ",
+    open_mark,
+    "  <- the start; your version follows"
+  )
+  cli::cat_line("    (your version)")
+  cli::cat_line("    ", sep_mark, "  <- the divider")
+  cli::cat_line("    (their version)")
+  cli::cat_line(
+    "    ",
+    close_mark,
+    "  <- the end"
+  )
+  cli::cli_bullets(c(
+    "i" = "Keep the text you want and delete everything else, including those three marker lines. Then save the file.",
+    "i" = "Prefer not to touch markers? Type {.code s} below and run {.code git.resolve()} again."
+  ))
+  repeat {
+    ans <- tolower(trimws(read_answer(
+      "Press Enter once it is saved (or type s to leave it for now): "
+    )))
+    if (identical(ans, "s")) {
+      cli::cli_alert_info("{.file {path}} is left in conflict for now.")
+      return(outcome(path, "skipped", n))
+    }
+    lines <- read_lines_raw(full)
+    parts <- conflict_parts(lines$text, swap)
+    clashes <- Filter(\(p) !is.null(p$mine), parts)
+    strip <- \(x) sub("\r$", "", x)
+    same <- vapply(
+      clashes,
+      \(p) identical(strip(p$mine), strip(p$theirs)),
+      logical(1)
     )
-    return(outcome(path, "skipped", n))
+    if (any(same)) {
+      write_resolved(full, parts, ifelse(same, "mine", NA_character_), lines)
+      cli::cli_alert_info(
+        "{sum(same)} clash{?es} now read{?s/} the same on both sides, so easygit removed the marker lines for you."
+      )
+    }
+    if (all(same)) {
+      git_cli(c("add", "--", path), root)
+      cli::cli_alert_success("{.file {path}}: settled by hand.")
+      return(outcome(path, "edited", n))
+    }
+    where <- vapply(clashes[!same], \(p) p$first, integer(1))
+    cli::cli_alert_warning(
+      "{.file {path}} still has {length(where)} clash{?es} with marker lines, starting at line{?s} {where}. Edit and save, then press Enter again."
+    )
   }
-  git_cli(c("add", "--", path), root)
-  cli::cli_alert_success("{.file {path}}: settled by hand.")
-  outcome(path, "edited", n)
 }
 
-# Thin wrapper so tests do not open an editor.
+# Thin wrapper so tests do not open an editor. RStudio gets the file in its
+# source pane; elsewhere R's own editor opens.
 open_in_editor <- function(path) {
-  utils::file.edit(path)
-}
-
-files_with_marker_lines <- function(root, path) {
-  lines <- read_lines_raw(file.path(root, path))$text
-  if (any(grepl(marker_start, lines)) && any(grepl(marker_end, lines))) {
-    path
+  if (
+    requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()
+  ) {
+    rstudioapi::navigateToFile(path)
   } else {
-    character()
+    utils::file.edit(path)
   }
 }
 
@@ -430,16 +482,28 @@ trim_marker <- function(line, char) {
 
 # Names for the two sides: the marker's own label, except that Git writes HEAD
 # for the side you are standing on.
-clash_labels <- function(root) {
+clash_labels <- function(root, rebase) {
   branch <- repo_info(root)$branch
+  other <- other_side_name(root)
   list(
     mine = if (is.na(branch)) "your work" else branch,
-    theirs = "the other side"
+    theirs = if (rebase) {
+      "the branch you are rebasing onto"
+    } else if (is.na(other)) {
+      "the other side"
+    } else {
+      other
+    }
   )
 }
 
+# Git writes HEAD, or a bare commit id, where a person would want a name.
 side_label <- function(label, default) {
-  if (!nzchar(label) || identical(label, "HEAD")) default else label
+  if (!nzchar(label) || label == "HEAD" || grepl("^[0-9a-f]{40}$", label)) {
+    default
+  } else {
+    label
+  }
 }
 
 show_clash <- function(path, part, k, n, labels) {
@@ -516,7 +580,7 @@ git.conflict_view <- function(files = NULL, open = TRUE, repo = ".") {
     paths <- intersect(rel_to_root(files, root), paths)
   }
   swap <- identical(operation_in_progress(root), "rebase")
-  labels <- clash_labels(root)
+  labels <- clash_labels(root, swap)
   sections <- vapply(
     paths,
     \(path) view_section(root, path, conflicts, swap, labels),
@@ -666,12 +730,12 @@ view_page <- function(repo_name, sections) {
     html_escape(repo_name),
     "</title><style>",
     "body{font-family:system-ui,sans-serif;margin:1rem;color:#1a1a1a;background:#fff}",
-    "table{border-collapse:collapse;width:100%;margin:0 0 1.5rem}",
+    "table{border-collapse:collapse;table-layout:fixed;width:100%;margin:0 0 1.5rem}",
     "caption{text-align:left;font-weight:600;padding:.25rem 0}",
     "th,td{border:1px solid #767676;padding:.15rem .5rem;vertical-align:top;width:50%}",
     "th.mine,td.mine{background:#e3f0fb}th.theirs,td.theirs{background:#fdf0dc}",
     "td.ctx{background:#f2f2f2;color:#444}",
-    "pre{margin:0;font-family:Consolas,monospace;font-size:.9rem;white-space:pre-wrap;word-break:break-word}",
+    "pre{margin:0;font-family:Consolas,monospace;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}",
     "</style></head><body><h1>Conflicts in ",
     html_escape(repo_name),
     "</h1><p>Read-only. Answer in the R console with <code>git.resolve()</code>; ",

@@ -118,10 +118,45 @@ test_that("choosing to edit by hand keeps earlier answers and checks the result"
   # Markers left behind: the file stays in conflict
   repo <- local_clash()
   testthat::local_mocked_bindings(open_in_editor = function(path) NULL)
-  local_answers("4", "")
-  res <- quiet_out(quiet(git.resolve(repo = repo)))
-  expect_equal(res$action, "skipped")
+  local_answers("4", "", "s") # edit, saved nothing, then leave it
+  got <- run_capturing(git.resolve(repo = repo))
+  expect_equal(got$value$action, "skipped")
+  expect_match(got$messages, "still has 2 clashes")
   expect_equal(nrow(quiet(git.conflicts(repo = repo))), 1)
+})
+
+test_that("making both sides identical in the editor settles the clash", {
+  repo <- local_clash()
+  testthat::local_mocked_bindings(
+    open_in_editor = function(path) {
+      got <- readLines(path, warn = FALSE)
+      got <- sub("^main (three|eighteen)$", "same \\1", got)
+      got <- sub("^feature (three|eighteen)$", "same \\1", got)
+      writeLines(got, path) # the marker lines are still there
+    }
+  )
+  local_answers("4", "")
+  got <- run_capturing(git.resolve(repo = repo))
+  expect_equal(got$value$action, "edited")
+  expect_match(got$messages, "read the same on both sides")
+  lines <- lines_of(repo)
+  expect_equal(lines[c(3, 18)], c("same three", "same eighteen"))
+  expect_false(any(grepl("<<<<<<<|=======|>>>>>>>", lines)))
+  expect_equal(nrow(quiet(git.conflicts(repo = repo))), 0)
+})
+
+test_that("the other side is named by its branch, not by a commit id", {
+  repo <- local_clash()
+  withr::local_options(easygit.interactive = FALSE)
+  html <- paste(
+    readLines(quiet(git.conflict_view(repo = repo)), warn = FALSE),
+    collapse = "\n"
+  )
+  expect_match(html, "Theirs (feature)", fixed = TRUE)
+  expect_false(grepl("[0-9a-f]{40}", html))
+  expect_equal(side_label(strrep("a", 40), "feature"), "feature")
+  expect_equal(side_label("HEAD", "main"), "main")
+  expect_equal(side_label("origin/main", "x"), "origin/main")
 })
 
 test_that("whole_file takes the entire file from one side, after asking", {

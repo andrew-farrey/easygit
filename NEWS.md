@@ -12,7 +12,9 @@ First release.
   Files deleted on one side, and binary files, ask which whole version stays.
   `git.conflict_view()` lays the clashes out side by side in the Viewer pane
   (read-only, numbered like the questions), and `git.resolve(view = TRUE)`
-  opens it first. The conflict messages now point at both.
+  opens it first. The conflict messages now point at both. "Edit the file
+  myself" opens the file in the RStudio editor, explains any marker lines
+  still in it, and accepts a clash you have made identical on both sides.
 * **Answering "no" is no longer an error.** Declining a "Continue?" question,
   or cancelling a menu, now ends with a plain "Canceled. Nothing was changed."
   at the console instead of `Error in ...` and a `last_trace()` hint. In

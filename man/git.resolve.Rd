@@ -62,7 +62,7 @@ clash it shows both versions and asks what to keep:
   1: Keep mine
   2: Keep theirs
   3: Keep both (mine first)
-  4: Edit the file myself
+  4: Edit the file myself (both versions are written into it)
   5: Skip this file for now
 }\if{html}{\out{</div>}}
 
@@ -75,6 +75,16 @@ Everything outside a clash is already combined and is left alone, so keeping
 elsewhere in the file. To take a whole file from one side instead, use
 \code{whole_file = TRUE}.
 }
+\section{Editing by hand}{
+
+Choosing "Edit the file myself" opens the file with both versions written
+into it between three \emph{marker lines}: one starting \verb{<<<<<<<}, a divider of
+\verb{=======}, and one starting \verb{>>>>>>>}. Keep the text you want and delete
+everything else, markers included. If you make the two versions read the
+same, easygit removes the markers for you; if any marker lines are left
+otherwise, it tells you which line to look at.
+}
+
 \section{Seeing the clashes first}{
 
 \code{git.conflict_view()} writes a read-only page that lays each clash out side

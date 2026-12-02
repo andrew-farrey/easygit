@@ -178,33 +178,37 @@ files_with_markers <- function(root) {
   hits
 }
 
+# The branch (other than the current one) that points at the commit being
+# merged in, or NA. Git's own markers carry a raw commit id instead.
+other_side_name <- function(root) {
+  head_file <- file.path(git_dir(root), "MERGE_HEAD")
+  if (!file.exists(head_file)) {
+    return(NA_character_)
+  }
+  other <- trimws(readLines(head_file, n = 1L, warn = FALSE))
+  branches <- tryCatch(
+    gert::git_branch_list(local = NULL, repo = root),
+    error = function(e) NULL
+  )
+  if (is.null(branches)) {
+    return(NA_character_)
+  }
+  hits <- setdiff(
+    branches$name[branches$commit == other],
+    repo_info(root)$branch
+  )
+  if (length(hits)) hits[1] else NA_character_
+}
+
 # "Merged origin/main into main": name the other side by a branch that points at
 # it, rather than the raw id libgit2 puts in MERGE_MSG.
 merge_message <- function(root) {
-  gd <- git_dir(root)
-  head_file <- file.path(gd, "MERGE_HEAD")
-  other <- if (file.exists(head_file)) {
-    trimws(readLines(head_file, n = 1L, warn = FALSE))
-  } else {
-    NA_character_
-  }
   info <- repo_info(root)
-  name <- NA_character_
-  if (!is.na(other)) {
-    branches <- tryCatch(
-      gert::git_branch_list(local = NULL, repo = root),
-      error = function(e) NULL
-    )
-    if (!is.null(branches)) {
-      hits <- branches$name[branches$commit == other]
-      hits <- hits[hits != info$branch]
-      if (length(hits)) name <- hits[1]
-    }
-  }
+  name <- other_side_name(root)
   if (!is.na(name) && !is.na(info$branch)) {
     return(paste0("Merged ", name, " into ", info$branch))
   }
-  msg_file <- file.path(gd, "MERGE_MSG")
+  msg_file <- file.path(git_dir(root), "MERGE_MSG")
   msg <- if (file.exists(msg_file)) {
     first_line(readLines(msg_file, n = 1L, warn = FALSE))
   } else {
