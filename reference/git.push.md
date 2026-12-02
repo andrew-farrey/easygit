@@ -145,11 +145,11 @@ Other collaboration:
 repo <- git.sandbox(remote = TRUE)
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis", repo = repo)
-#> ✔ Committed 1879385 on your computer: Add analysis (1 file)
+#> ✔ Committed 03c846e on your computer: Add analysis (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(repo = repo)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 1879385 Add analysis
+#> • 03c846e Add analysis
 #> ✔ Pushed to origin/main. Your commits are now shared.
 git.pull(repo = repo)
 #> ✔ Already up to date.

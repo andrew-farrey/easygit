@@ -79,12 +79,11 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>easygit is not on CRAN yet, so install it from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"easygit"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># or the development version from GitHub:</span></span>
-<span><span class="co"># install.packages("pak")</span></span>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"andrew-farrey/easygit"</span><span class="op">)</span></span></code></pre></div>
+<p><code>remotes::install_github("andrew-farrey/easygit")</code> works too. A CRAN release is planned; until then <code>install.packages("easygit")</code> will not find it.</p>
 <p>easygit uses <a href="https://docs.ropensci.org/gert/" class="external-link">gert</a> (libgit2) for almost everything, so you do not need to install Git to get started. A few features (staged diffs, unstaging) call the <code>git</code> program if it is present, and credential storage uses Git’s credential helpers, so installing <a href="https://git-scm.com/downloads/" class="external-link">Git</a> is still recommended.</p>
 </div>
 <div class="section level2">

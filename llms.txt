@@ -21,14 +21,17 @@ git.pull()                            # get your collaborators' work
 
 ## Installation
 
+easygit is not on CRAN yet, so install it from GitHub:
+
 ``` r
 
-install.packages("easygit")
-
-# or the development version from GitHub:
 # install.packages("pak")
 pak::pak("andrew-farrey/easygit")
 ```
+
+`remotes::install_github("andrew-farrey/easygit")` works too. A CRAN
+release is planned; until then `install.packages("easygit")` will not
+find it.
 
 easygit uses [gert](https://docs.ropensci.org/gert/) (libgit2) for
 almost everything, so you do not need to install Git to get started. A
