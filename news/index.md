@@ -24,7 +24,7 @@ First release.
   type the replacement at the console and easygit writes it in.
 
 - **Answering “no” is no longer an error.** Declining a “Continue?”
-  question, or cancelling a menu, now ends with a plain “Canceled.
+  question, or canceling a menu, now ends with a plain “Canceled.
   Nothing was changed.” at the console instead of `Error in ...` and a
   `last_trace()` hint. In scripts and inside
   [`tryCatch()`](https://rdrr.io/r/base/conditions.html) it is still an

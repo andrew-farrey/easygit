@@ -121,13 +121,13 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("new idea", file.path(repo, "idea.txt"))
 git.commit("Add an idea", repo = repo)
-#> ✔ Committed 723dedc on your computer: Add an idea (1 file)
+#> ✔ Committed afaea27 on your computer: Add an idea (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 git.merge("feature", repo = repo)
 #> ℹ Merging feature into main: 1 new commit, as a simple fast-forward.
-#> • 723dedc Add an idea
+#> • afaea27 Add an idea
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged feature into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.

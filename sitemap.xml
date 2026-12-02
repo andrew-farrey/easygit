@@ -1,7 +1,12 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://andrew-farrey.github.io/easygit/404.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/CODE_OF_CONDUCT.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/CONTRIBUTING.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/LICENSE-text.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/LICENSE.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/PULL_REQUEST_TEMPLATE.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/SECURITY.html</loc></url>
+<url><loc>https://andrew-farrey.github.io/easygit/SUPPORT.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/articles/authentication.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/articles/collaboration.html</loc></url>
 <url><loc>https://andrew-farrey.github.io/easygit/articles/easygit.html</loc></url>

@@ -233,6 +233,29 @@ differently on yours.
 - [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):
   how easygit protects your work
 
+## Getting help and contributing
+
+- Questions and bug reports: [open an
+  issue](https://github.com/andrew-farrey/easygit/issues/new/choose).
+  Please never paste a token or password; see
+  [SUPPORT.md](https://github.com/andrew-farrey/easygit/blob/main/.github/SUPPORT.md).
+- Contributions are welcome. Read the [contributing
+  guide](https://github.com/andrew-farrey/easygit/blob/main/.github/CONTRIBUTING.md)
+  first.
+- Security problems: report them privately, as described in the
+  [security
+  policy](https://github.com/andrew-farrey/easygit/blob/main/.github/SECURITY.md).
+
+This project is released with a [Contributor Code of
+Conduct](https://github.com/andrew-farrey/easygit/blob/main/.github/CODE_OF_CONDUCT.md).
+By participating you agree to abide by its terms.
+
+## Citation
+
+Run `citation("easygit")` in R, or use the
+[CITATION.cff](https://github.com/andrew-farrey/easygit/blob/main/CITATION.cff)
+file (GitHub’s “Cite this repository” button reads it).
+
 ## License
 
 MIT License. Copyright (c) 2026 University of Kentucky. See
