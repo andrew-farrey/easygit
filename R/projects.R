@@ -365,9 +365,7 @@ git.project_delete <- function(
       ") to delete it: "
     )))
     if (!identical(typed, ctx$path)) {
-      cli::cli_abort(
-        "That is not the project's name. Canceled. Nothing was changed."
-      )
+      cancel("That is not the project's name. Canceled. Nothing was changed.")
     }
   }
   endpoint <- paste0(

@@ -269,9 +269,7 @@ git.group_delete <- function(group, host = NULL, confirm = TRUE) {
       ") to delete it: "
     )))
     if (!identical(typed, full_path)) {
-      cli::cli_abort(
-        "That is not the group's path. Canceled. Nothing was changed."
-      )
+      cancel("That is not the group's path. Canceled. Nothing was changed.")
     }
   }
   api_call(

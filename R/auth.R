@@ -758,7 +758,7 @@ token_walkthrough <- function(host, provider, check = TRUE, keep = "git") {
       "i" = "If {host} is spelled wrong, press {.code n}, and run {.code git.auth(\"the-right-name\")}."
     ))
     if (!ask_yes_no("Continue anyway?")) {
-      cli::cli_abort("Canceled. Nothing was changed.")
+      cancel()
     }
   }
 
@@ -1240,7 +1240,7 @@ pick_auth_host <- function(only_signed_in = FALSE, call = rlang::caller_env()) {
     "Server name (for example git.mycompany.com): "
   ))
   if (!nzchar(other)) {
-    cli::cli_abort("Canceled. Nothing was changed.", call = call)
+    cancel()
   }
   other
 }

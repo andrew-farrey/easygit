@@ -102,3 +102,24 @@ test_that("git_cli reports failures readably", {
     TRUE
   )
 })
+
+test_that("declining at the console ends quietly, elsewhere it is still an error", {
+  # Not at the console: an ordinary error, caught like any other
+  err <- expect_error(cancel(), "Canceled")
+  expect_s3_class(err, "easygit_canceled")
+  expect_equal(tryCatch(cancel(), error = \(e) "handled"), "handled")
+
+  # At the console: a note and a return to the prompt, with no error message
+  testthat::local_mocked_bindings(
+    at_console = function() TRUE,
+    signal_cancel = function(cnd) NULL
+  )
+  out <- withRestarts(
+    {
+      msgs <- all_messages(cancel())
+      "not reached"
+    },
+    abort = function() "back at the prompt"
+  )
+  expect_equal(out, "back at the prompt")
+})

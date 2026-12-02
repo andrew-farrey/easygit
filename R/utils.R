@@ -369,7 +369,7 @@ choose_option <- function(question, options, call = rlang::caller_env()) {
   repeat {
     ans <- trimws(read_answer("Number (blank to cancel): "))
     if (!nzchar(ans)) {
-      cli::cli_abort("Canceled. Nothing was changed.", call = call)
+      cancel()
     }
     n <- suppressWarnings(as.integer(ans))
     if (!is.na(n) && n >= 1 && n <= length(options)) {
@@ -377,6 +377,31 @@ choose_option <- function(question, options, call = rlang::caller_env()) {
     }
     cli::cli_alert_info("Please type a number from 1 to {length(options)}.")
   }
+}
+
+# A person saying "no" is not a failure, so at the console it ends quietly with
+# a plain note instead of "Error in ...". The condition is still signaled first
+# (it counts as an error), so code that wraps a step in tryCatch(), and
+# scripts, behave exactly as they would with an error.
+cancel <- function(message = "Canceled. Nothing was changed.") {
+  cnd <- structure(
+    class = c("easygit_canceled", "error", "condition"),
+    list(message = message, call = NULL)
+  )
+  signal_cancel(cnd)
+  if (at_console()) {
+    cli::cli_alert_info(message)
+    invokeRestart("abort")
+  }
+  stop(cnd)
+}
+
+# Thin wrappers so tests can pretend to be a person at the console. (A test
+# runner treats any signaled error as a failure, even one that is handled later.)
+signal_cancel <- function(cnd) signalCondition(cnd)
+
+at_console <- function() {
+  interactive() && !identical(Sys.getenv("TESTTHAT"), "true")
 }
 
 # Ask before doing something that destroys or rewrites work.
@@ -415,13 +440,13 @@ confirm_action <- function(
     cli::cli_alert_danger(pick_quip())
   }
   if (!ask_yes_no("Continue?")) {
-    cli::cli_abort("Canceled. Nothing was changed.", call = call)
+    cancel()
   }
   if (level >= 2L) {
     phrase <- "I understand"
     ans <- trimws(read_answer(paste0("Type '", phrase, "' to proceed: ")))
     if (!identical(ans, phrase)) {
-      cli::cli_abort("Canceled. Nothing was changed.", call = call)
+      cancel()
     }
   }
   invisible(TRUE)
