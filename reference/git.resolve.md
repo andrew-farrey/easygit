@@ -86,7 +86,7 @@ or `"skipped"`) and `clashes` (how many clashing spots it had).
       1: Keep mine
       2: Keep theirs
       3: Keep both (mine first)
-      4: Edit the file myself
+      4: Edit the file myself (both versions are written into it)
       5: Skip this file for now
 
 *Mine* always means your own work and *theirs* the work you are bringing
@@ -97,6 +97,15 @@ Everything outside a clash is already combined and is left alone, so
 keeping "mine" for a clash does **not** throw away the other side's
 changes elsewhere in the file. To take a whole file from one side
 instead, use `whole_file = TRUE`.
+
+## Editing by hand
+
+Choosing "Edit the file myself" opens the file with both versions
+written into it between three *marker lines*: one starting `<<<<<<<`, a
+divider of `=======`, and one starting `>>>>>>>`. Keep the text you want
+and delete everything else, markers included. If you make the two
+versions read the same, easygit removes the markers for you; if any
+marker lines are left otherwise, it tells you which line to look at.
 
 ## Seeing the clashes first
 
@@ -159,17 +168,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed b542ee6 on your computer: Feature edit (1 file)
+#> ✔ Committed 198a00d on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed 409d057 on your computer: Main edit (1 file)
+#> ✔ Committed fd34e96 on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • b542ee6 Feature edit
+#> • 198a00d Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md

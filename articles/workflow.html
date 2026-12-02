@@ -205,7 +205,7 @@ local stand-in for the server.</p>
 </h2>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0Xu4Rl/easygit-sandbox-20266e489348</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1vflWD/easygit-sandbox-21201da7cc62</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -244,12 +244,12 @@ whatever tools you like. easygit only watches what changed.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(dplyr)"</span>, <span class="st">"mtcars |&gt; count(cyl)"</span><span class="op">)</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add the analysis script"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">ac19aaa</span> on your computer: Add the analysis script (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">99f7aeb</span> on your computer: Add the analysis script (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(dplyr)"</span>, <span class="st">"mtcars |&gt; count(cyl, gear)"</span><span class="op">)</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0Xu4Rl/easygit-sandbox-20266e489348</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1vflWD/easygit-sandbox-21201da7cc62</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -273,7 +273,7 @@ whatever tools you like. easygit only watches what changed.</p>
 tibble, so you can summarize it). Save it:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Count by gears as well"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">dbdfdbe</span> on your computer: Count by gears as well (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">b7ec0a0</span> on your computer: Count by gears as well (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>Small commits with clear messages are worth the extra second. Each
 one is a point you can come back to.</p>
@@ -287,7 +287,7 @@ it with everything else that changed:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"# Notes"</span>, <span class="st">"notes.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="st">"scratch.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0Xu4Rl/easygit-sandbox-20266e489348</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1vflWD/easygit-sandbox-21201da7cc62</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -300,10 +300,10 @@ it with everything else that changed:</p>
 those go in:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add notes"</span>, files <span class="op">=</span> <span class="st">"notes.md"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">c9f9756</span> on your computer: Add notes (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">02f4a3f</span> on your computer: Add notes (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0Xu4Rl/easygit-sandbox-20266e489348</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1vflWD/easygit-sandbox-21201da7cc62</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -315,7 +315,7 @@ those go in:</p>
 ready:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a scratch file"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">478c7ad</span> on your computer: Add a scratch file (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">e933595</span> on your computer: Add a scratch file (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>(<code><a href="../reference/git.commit.html">git.add()</a></code> and <code><a href="../reference/git.commit.html">git.unstage()</a></code> choose files
 ahead of time, if you prefer to stage and commit in two steps.)</p>
@@ -329,7 +329,7 @@ ahead of time, if you prefer to stage and commit in two steps.)</p>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="st">"scratch.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0Xu4Rl/easygit-sandbox-20266e489348</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp1vflWD/easygit-sandbox-21201da7cc62</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -345,7 +345,7 @@ ahead of time, if you prefer to stage and commit in two steps.)</p>
 a file that disappeared and an identical one that appeared:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Rename the notes, drop the scratch file"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">538cb91</span> on your computer: Rename the notes, drop the scratch file (2 files)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">185ba05</span> on your computer: Rename the notes, drop the scratch file (2 files)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>One trap: on Windows and macOS, changing only the capital letters of
 a name (<code>notes.md</code> to <code>Notes.md</code>) can go
@@ -356,7 +356,7 @@ from the last commit:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="st">"project-notes.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.amend.html">git.restore</a></span><span class="op">(</span><span class="st">"project-notes.md"</span>, confirm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Restored <span style="color: #0000BB;">project-notes.md</span> from `538cb91`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Restored <span style="color: #0000BB;">project-notes.md</span> from `185ba05`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"project-notes.md"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>A file you deleted and <em>did</em> commit is still in the history.

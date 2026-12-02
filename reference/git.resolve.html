@@ -131,7 +131,7 @@ the path of the page it wrote.</p>
 <span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="dv">1</span><span class="sc">:</span> Keep mine</span>
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="dv">2</span><span class="sc">:</span> Keep theirs</span>
 <span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  <span class="dv">3</span><span class="sc">:</span> Keep <span class="fu">both</span> (mine first)</span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="dv">4</span><span class="sc">:</span> Edit the file myself</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="dv">4</span><span class="sc">:</span> Edit the file <span class="fu">myself</span> (both versions are written into it)</span>
 <span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="dv">5</span><span class="sc">:</span> Skip this file <span class="cf">for</span> now</span></code></pre><p></p></div>
 <p><em>Mine</em> always means your own work and <em>theirs</em> the work you are bringing in,
 for a merge and for a rebase alike (Git itself swaps the two words during a
@@ -140,6 +140,17 @@ rebase; easygit does not).</p>
 "mine" for a clash does <strong>not</strong> throw away the other side's changes
 elsewhere in the file. To take a whole file from one side instead, use
 <code>whole_file = TRUE</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="editing-by-hand">Editing by hand<a class="anchor" aria-label="anchor" href="#editing-by-hand"></a></h2>
+
+
+<p>Choosing "Edit the file myself" opens the file with both versions written
+into it between three <em>marker lines</em>: one starting <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, a divider of
+<code>=======</code>, and one starting <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Keep the text you want and delete
+everything else, markers included. If you make the two versions read the
+same, easygit removes the markers for you; if any marker lines are left
+otherwise, it tells you which line to look at.</p>
     </div>
     <div class="section level2">
     <h2 id="seeing-the-clashes-first">Seeing the clashes first<a class="anchor" aria-label="anchor" href="#seeing-the-clashes-first"></a></h2>
@@ -196,17 +207,17 @@ were with <code><a href="git.continue.html">git.abort()</a></code>.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Created and switched to <span style="color: #00BB00;">feature</span>.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"feature version"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"README.md"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Feature edit"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">b542ee6</span> on your computer: Feature edit (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">198a00d</span> on your computer: Feature edit (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Switched to <span style="color: #00BB00;">main</span>.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"main version"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"README.md"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Main edit"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">409d057</span> on your computer: Main edit (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">fd34e96</span> on your computer: Main edit (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.merge.html">git.merge</a></span><span class="op">(</span><span class="st">"feature"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span> <span class="co"># stops on the conflict</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Merging <span style="color: #00BB00;">feature</span> into <span style="color: #00BB00;">main</span>: 1 new commit, as a merge commit.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • b542ee6 Feature edit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • 198a00d Feature edit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Merge has resulted in merge conflict(s).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> Git found conflicts in 1 file. Nothing was resolved for you.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✖ README.md</span>
