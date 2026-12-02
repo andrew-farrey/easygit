@@ -373,7 +373,7 @@ git.mr_merge <- function(
   if (!is.null(row) && isTRUE(row$draft)) {
     ready <- paste0("git.mr_ready(", id, ")")
     cli::cli_abort(c(
-      "This {noun} ({.val {row$title}}) is a draft, and {ctx$provider} will not merge a draft.",
+      "This {noun} ({.val {row$title}}) is a draft, and {provider_name(ctx$provider)} will not merge a draft.",
       "i" = "A draft means \"not ready for review yet\". When it is, run {.code {ready}}, then merge again."
     ))
   }
@@ -543,9 +543,9 @@ mr_set_draft <- function(
       cli::cli_abort(
         c(
           if (to_draft) {
-            "The title was changed, but {ctx$provider} does not treat this {noun} as a draft."
+            "The title was changed, but {provider_name(ctx$provider)} does not treat this {noun} as a draft."
           } else {
-            "The title was changed, but {ctx$provider} still treats this {noun} as a draft."
+            "The title was changed, but {provider_name(ctx$provider)} still treats this {noun} as a draft."
           },
           "i" = "Change it on the website: {.emph Mark as ready} or {.emph Convert to draft}."
         ),

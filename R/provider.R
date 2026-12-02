@@ -459,6 +459,11 @@ provider_context <- function(
 
 # One HTTP request to the provider. `endpoint` is relative to the API base.
 # as = "json" (default), "text", or "response".
+# "gitlab" -> "GitLab", for messages a person reads.
+provider_name <- function(provider) {
+  c(gitlab = "GitLab", github = "GitHub")[[provider]]
+}
+
 api_call <- function(
   ctx,
   endpoint,
@@ -541,7 +546,11 @@ api_call <- function(
       character()
     )
     cli::cli_abort(
-      c("{ctx$provider} answered HTTP {status}.", "x" = "{detail}", hint),
+      c(
+        "{provider_name(ctx$provider)} answered HTTP {status}.",
+        "x" = "{detail}",
+        hint
+      ),
       call = call
     )
   }

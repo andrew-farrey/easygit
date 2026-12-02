@@ -574,7 +574,9 @@ git.ci.errors <- function(
   jobs <- ci_jobs(ctx, picked$id)
   failed <- jobs[jobs$status == "failed", , drop = FALSE]
   if (nrow(failed) == 0) {
-    cli::cli_alert_success("No failed jobs in {ctx$provider} run {picked$id}.")
+    cli::cli_alert_success(
+      "No failed jobs in {provider_name(ctx$provider)} run {picked$id}."
+    )
     return(structure(empty, class = c("easygit_ci_errors", class(empty))))
   }
   rows <- lapply(seq_len(nrow(failed)), function(i) {
