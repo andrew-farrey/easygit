@@ -2,6 +2,14 @@
 
 First release.
 
+* **`git.update()` catches a branch up in one command.** It fetches the
+  server's newest `main` (or the branch you name) and merges it into the branch
+  you are on, stopping on conflicts for you to fix. A conflicting request's
+  explanation now points at it, so the fix is three steps instead of seven.
+* **An unreachable server is reported as unreachable.** When easygit cannot
+  identify a server because it does not answer at all (usually the VPN is off),
+  it now says so and shows the connection error, instead of asking what kind of
+  server it is and failing on the next line.
 * **A merge the server will not do is explained.** `git.mr_merge()` used to
   pass GitLab's bare "HTTP 405 Method Not Allowed" through when a request had
   conflicts. It now looks at the request first, before asking you to confirm,

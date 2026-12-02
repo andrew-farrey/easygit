@@ -91,7 +91,7 @@ git.commit_push("Add analysis", repo = repo)
 | Save and share in one step           | `git.commit_push("message")`          |
 | Share / receive                      | `git.push()`, `git.pull()`, `git.fetch()` |
 | Work on an idea separately           | `git.branch_new("idea")`, `git.switch("main")` |
-| Combine work                         | `git.merge("idea")`, `git.rebase()`   |
+| Combine work                         | `git.merge("idea")`, `git.update()`, `git.rebase()` |
 | Finish / abandon a conflicted merge  | `git.continue()`, `git.abort()`       |
 | Take something back                  | `git.undo()`, `git.revert()`, `git.reset()` |
 | Create a project on GitHub / GitLab  | `git.project_new(push = TRUE)`        |

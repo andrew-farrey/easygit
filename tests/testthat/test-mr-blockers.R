@@ -33,7 +33,7 @@ test_that("a GitLab request with conflicts is explained before anyone is asked t
   err <- expect_error(git.mr_merge("Conflict B"), "has conflicts with")
   msg <- conditionMessage(err)
   expect_match(msg, "GitLab will not merge it")
-  expect_match(msg, "git.merge")
+  expect_match(msg, "git.update")
   expect_match(msg, "git.mr_merge\\(7\\)")
   expect_length(puts(seen), 0)
 })

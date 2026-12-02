@@ -144,6 +144,11 @@ command_catalog <- function() {
     ),
     c(
       "Branches",
+      "git.update()",
+      "Catch this branch up with the server's main branch"
+    ),
+    c(
+      "Branches",
       "git.rebase()",
       "Replay your commits on top of another branch"
     ),

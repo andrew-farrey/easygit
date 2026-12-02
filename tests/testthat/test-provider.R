@@ -422,9 +422,16 @@ test_that("a server that answers only its sign-in page is still recognized as Gi
   expect_equal(resolve_provider("plain.example.edu"), "other")
 })
 
-test_that("when a person is present and the server is unknown, easygit asks", {
+test_that("when a person is present and the server answers but is unknown, easygit asks", {
   local_config()
-  httr2::local_mocked_responses(function(req) stop("offline"))
+  # Only the home page answers; none of the GitLab or GitHub probes do
+  httr2::local_mocked_responses(function(req) {
+    if (grepl("^https://[^/]+/$", req$url)) {
+      httr2::response(200, body = charToRaw("<html>Welcome</html>"))
+    } else {
+      httr2::response(404)
+    }
+  })
   withr::local_options(easygit.interactive = TRUE)
 
   local_answers("1") # GitLab
@@ -445,6 +452,19 @@ test_that("when a person is present and the server is unknown, easygit asks", {
 
   local_answers("") # cancelled
   expect_error(quiet(resolve_or_ask("cancel.example.edu")), "Canceled")
+})
+
+test_that("a server that does not answer is reported as unreachable, not asked about", {
+  local_config()
+  httr2::local_mocked_responses(function(req) stop("Could not resolve host"))
+  withr::local_options(easygit.interactive = TRUE)
+  local_answers("1") # would be taken as "GitLab" if the question were asked
+  err <- expect_error(resolve_or_ask("offline.example.edu"), "Could not reach")
+  msg <- conditionMessage(err)
+  expect_match(msg, "VPN")
+  expect_match(msg, "Could not resolve host")
+  # Nothing was saved, so the next try with the VPN up asks or detects afresh
+  expect_equal(resolve_provider("offline.example.edu", probe = FALSE), "other")
 })
 
 test_that("unattended, an unknown server is reported rather than guessed", {

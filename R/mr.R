@@ -488,7 +488,8 @@ mr_check_mergeable <- function(ctx, rec, id, call = rlang::caller_env()) {
     pick(rec, "base", "ref", .default = "the target branch")
   }
   fix_conflicts <- c(
-    "i" = "Bring {.field {target}} into your branch and fix the clashes on your computer: {.code git.switch(\"{target}\")}, {.code git.pull()}, {.code git.switch(\"{source}\")}, {.code git.merge(\"{target}\")}, resolve the files {.code git.conflicts()} lists, {.code git.continue()}, then {.code git.push()}.",
+    "i" = "Catch your branch up on your computer: {.code git.switch(\"{source}\")} (if you are not on it), then {.code git.update(\"{target}\")}.",
+    "i" = "Fix the files {.code git.conflicts()} lists, then {.code git.continue()} and {.code git.push()}.",
     "i" = "Then merge again with {.code git.mr_merge({id})}."
   )
   if (gitlab) {

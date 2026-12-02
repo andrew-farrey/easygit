@@ -2,12 +2,15 @@
 % Please edit documentation in R/merge.R
 \name{git.merge}
 \alias{git.merge}
+\alias{git.update}
 \alias{git.merge_abort}
 \alias{git.conflicts}
 \alias{git.rebase}
 \title{Combine branches: merge and rebase}
 \usage{
 git.merge(branch, squash = FALSE, ff = c("auto", "only", "never"), repo = ".")
+
+git.update(branch = NULL, remote = NULL, repo = ".")
 
 git.merge_abort(confirm = TRUE, repo = ".")
 
@@ -16,7 +19,9 @@ git.conflicts(repo = ".")
 git.rebase(onto = NULL, confirm = TRUE, repo = ".")
 }
 \arguments{
-\item{branch}{Branch to merge into the current one.}
+\item{branch}{Branch to merge into the current one. For \code{git.update()}, the
+branch to catch up with; \code{NULL} uses \code{main}, or \code{master} if that is what
+the server has.}
 
 \item{squash}{Combine all of the branch's commits into one (staged, not yet
 committed).}
@@ -26,6 +31,9 @@ when possible and makes a merge commit when it must; \code{"only"} stops unless
 a fast-forward is possible; \code{"never"} always makes a merge commit.}
 
 \item{repo}{Path to the repository.}
+
+\item{remote}{Remote to fetch from in \code{git.update()}. \code{NULL} uses the usual
+one.}
 
 \item{confirm}{Set to \code{FALSE} to skip confirmation questions (scripts).}
 
@@ -41,6 +49,9 @@ replayed (\code{NA} if it stopped on conflicts).
 \description{
 \itemize{
 \item \code{git.merge()} brings another branch's commits into the branch you are on.
+\item \code{git.update()} fetches the server's newest copy of a branch (the main
+branch unless you name another) and merges it into the branch you are on.
+It is the one-command way to catch your branch up.
 \item \code{git.merge_abort()} backs out of a merge that hit conflicts.
 \item \code{git.conflicts()} lists files that still have unresolved conflicts.
 \item \code{git.rebase()} replays your commits on top of another branch (by default
@@ -79,6 +90,9 @@ writeLines("new idea", file.path(repo, "idea.txt"))
 git.commit("Add an idea", repo = repo)
 git.switch("main", repo = repo)
 git.merge("feature", repo = repo)
+
+# On a branch that has fallen behind the server's main branch:
+# git.update()
 }
 \seealso{
 \code{\link[=git.continue]{git.continue()}} and \code{\link[=git.abort]{git.abort()}} to finish or abandon a merge or

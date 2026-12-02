@@ -1,6 +1,9 @@
 #' Combine branches: merge and rebase
 #'
 #' * `git.merge()` brings another branch's commits into the branch you are on.
+#' * `git.update()` fetches the server's newest copy of a branch (the main
+#'   branch unless you name another) and merges it into the branch you are on.
+#'   It is the one-command way to catch your branch up.
 #' * `git.merge_abort()` backs out of a merge that hit conflicts.
 #' * `git.conflicts()` lists files that still have unresolved conflicts.
 #' * `git.rebase()` replays your commits on top of another branch (by default
@@ -26,7 +29,11 @@
 #' can. Use `ff = "only"` to refuse anything but a fast-forward, or
 #' `ff = "never"` to always record a merge commit.
 #'
-#' @param branch Branch to merge into the current one.
+#' @param branch Branch to merge into the current one. For `git.update()`, the
+#'   branch to catch up with; `NULL` uses `main`, or `master` if that is what
+#'   the server has.
+#' @param remote Remote to fetch from in `git.update()`. `NULL` uses the usual
+#'   one.
 #' @param squash Combine all of the branch's commits into one (staged, not yet
 #'   committed).
 #' @param ff How to treat a fast-forward: `"auto"` (the default) fast-forwards
@@ -53,6 +60,9 @@
 #' git.commit("Add an idea", repo = repo)
 #' git.switch("main", repo = repo)
 #' git.merge("feature", repo = repo)
+#'
+#' # On a branch that has fallen behind the server's main branch:
+#' # git.update()
 git.merge <- function(
   branch,
   squash = FALSE,
@@ -147,6 +157,43 @@ git.merge <- function(
     )
   }
   invisible(TRUE)
+}
+
+#' @rdname git.merge
+#' @export
+git.update <- function(branch = NULL, remote = NULL, repo = ".") {
+  root <- repo_root(repo)
+  info <- repo_info(root)
+  remotes <- gert::git_remote_list(repo = root)
+  if (nrow(remotes) == 0) {
+    cli::cli_abort(c(
+      "This repository has no remote to catch up with.",
+      "i" = "Add one with {.code git.remote_add(\"<url>\")}."
+    ))
+  }
+  remote <- remote %||% default_remote(info, remotes)
+  tryCatch(
+    gert_fetch(remote = remote, verbose = FALSE, repo = root),
+    error = function(e) explain_error(e, "check the remote for updates")
+  )
+  prefix <- paste0(remote, "/")
+  known <- gert::git_branch_list(local = FALSE, repo = root)$name
+  known <- substring(known[startsWith(known, prefix)], nchar(prefix) + 1L)
+  if (is.null(branch)) {
+    branch <- intersect(c("main", "master"), known)[1]
+    if (is.na(branch)) {
+      cli::cli_abort(c(
+        "{.field {remote}} has no {.field main} or {.field master} branch.",
+        "i" = "Say which one to catch up with, e.g. {.code git.update(\"develop\")}."
+      ))
+    }
+  } else if (!branch %in% known) {
+    cli::cli_abort(c(
+      "{.field {remote}} has no branch called {.field {branch}}.",
+      "i" = "See the branches with {.code git.branch()}."
+    ))
+  }
+  git.merge(paste0(prefix, branch), repo = root)
 }
 
 #' @rdname git.merge

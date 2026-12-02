@@ -135,18 +135,48 @@ resolve_provider <- function(host, probe = TRUE) {
   found
 }
 
+# Why a server cannot be reached at all (no DNS answer, no connection, no TLS),
+# or NULL when it answers, even with an error page.
+unreachable_reason <- function(host) {
+  req <- httr2::request(paste0("https://", host, "/"))
+  req <- httr2::req_error(
+    httr2::req_timeout(req, 5),
+    is_error = function(resp) FALSE
+  )
+  tryCatch(
+    {
+      httr2::req_perform(req)
+      NULL
+    },
+    error = function(e) conditionMessage(e)
+  )
+}
+
 # As resolve_provider(), but when a person is present and the server cannot be
-# identified (often: off the VPN), ask them instead of giving up.
+# identified, ask them instead of giving up. A server that does not answer at
+# all (usually: off the VPN) is reported as that, not asked about.
 resolve_or_ask <- function(host, probe = TRUE, call = rlang::caller_env()) {
   provider <- resolve_provider(host, probe = probe)
   if (provider != "other" || !is_interactive()) {
     return(provider)
   }
+  reason <- unreachable_reason(host)
+  if (!is.null(reason)) {
+    cli::cli_abort(
+      c(
+        "Could not reach {.field {host}}, so easygit cannot tell what it is.",
+        "x" = "{reason}",
+        "i" = "If it is an internal server, connect to the VPN and try again.",
+        "i" = "Otherwise check the address with {.code git.remote()} and your connection."
+      ),
+      call = call
+    )
+  }
   n <- choose_option(
     paste0(
-      "easygit could not tell what kind of server ",
+      "easygit reached ",
       host,
-      " is. If it is an internal server, is the VPN connected? Otherwise, which is it?"
+      " but could not tell what kind of server it is. Which is it?"
     ),
     c(
       "GitLab (including a university or company GitLab)",
