@@ -66,6 +66,8 @@ computer</strong>. Nothing is shared with anyone until you push (see <code><a hr
 <span>  repo <span class="op">=</span> <span class="st">"."</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">git.stage</span><span class="op">(</span>files <span class="op">=</span> <span class="cn">NULL</span>, allow_risky <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">git.add</span><span class="op">(</span>files <span class="op">=</span> <span class="cn">NULL</span>, allow_risky <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">git.unstage</span><span class="op">(</span>files <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
@@ -114,7 +116,8 @@ refuses. See <code><a href="git.push.html">git.push()</a></code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>git.commit()</code> and <code>git.commit_push()</code> invisibly return an
 <code>easygit_commit</code> object (id, message and files), or <code>NULL</code> when there was
-nothing to commit. <code>git.add()</code> and <code>git.unstage()</code> invisibly return the
+nothing to commit. <code>git.stage()</code> or <code>git.add()</code>, and <code>git.unstage()</code>,
+invisibly return the
 files they changed.</p>
     </div>
     <div class="section level2">
@@ -122,10 +125,13 @@ files they changed.</p>
 
 <ul><li><p><code>git.commit()</code> saves a snapshot. With no <code>files</code>, it commits everything
 that changed (new, edited and deleted files), unless you already staged
-specific files with <code>git.add()</code>, in which case only those are committed.</p></li>
+specific files with <code>git.stage()</code> or <code>git.add()</code>, in which case only those
+are committed.</p></li>
 <li><p><code>git.commit_push()</code> commits and then pushes in one step.</p></li>
-<li><p><code>git.add()</code> / <code>git.unstage()</code> choose exactly which files go into the next
-commit. Most people never need them.</p></li>
+<li><p><code>git.stage()</code> or <code>git.add()</code>, and <code>git.unstage()</code>, choose exactly which
+files go into the next commit, like checking and clearing the Staged boxes
+in the RStudio Git pane. Most people never need them. The two staging
+names are the same command; <code>git.add()</code> is the name Git itself uses.</p></li>
 </ul><p><strong>Secrets are protected.</strong> Files such as <code>.Renviron</code>, <code>.env</code>, <code>.Rhistory</code>,
 <code>.RData</code>, private keys and anything with "token", "secret" or "password" in
 the name are never added automatically. They are skipped with a warning.
@@ -146,11 +152,11 @@ Add one on purpose with <code>allow_risky = TRUE</code> (think twice!).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="git.sandbox.html">git.sandbox</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.commit</span><span class="op">(</span><span class="st">"Add analysis script"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">d6b6f3b</span> on your computer: Add analysis script (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">7c0aeb5</span> on your computer: Add analysis script (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.history.html">git.history</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">d6b6f3b</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">bf544dc</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">7c0aeb5</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">a0f72fd</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

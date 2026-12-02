@@ -65,6 +65,8 @@ do it by hand instead:
     three marker lines.
 
 3.  Run
+    [`git.stage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+    or
     [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
     to tell Git the file is sorted out.
 
@@ -91,24 +93,24 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed f763501 on your computer: Feature edit (1 file)
+#> ✔ Committed 95987bc on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed 6cc9cf3 on your computer: Main edit (1 file)
+#> ✔ Committed ed06d4f on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • f763501 Feature edit
+#> • 95987bc Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md
 #> ℹ Pick which version to keep, one clash at a time: `git.resolve()`.
 #>   (`git.conflict_view()` shows them side by side first.)
 #> ℹ Or open each file, look for `<<<<<<<` markers, keep what you want and delete
-#>   the marker lines, then `git.add()` it.
+#>   the marker lines, then `git.stage()` or `git.add()` it.
 #> ℹ Finish the merge with `git.continue()`, or go back to how things were with
 #>   `git.abort()`.
 git.abort(confirm = FALSE, repo = repo) # ...and we change our mind

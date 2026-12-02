@@ -19,6 +19,8 @@ git.commit_push(
   repo = "."
 )
 
+git.stage(files = NULL, allow_risky = FALSE, repo = ".")
+
 git.add(files = NULL, allow_risky = FALSE, repo = ".")
 
 git.unstage(files = NULL, repo = ".")
@@ -66,20 +68,23 @@ git.unstage(files = NULL, repo = ".")
 
 `git.commit()` and `git.commit_push()` invisibly return an
 `easygit_commit` object (id, message and files), or `NULL` when there
-was nothing to commit. `git.add()` and `git.unstage()` invisibly return
-the files they changed.
+was nothing to commit. `git.stage()` or `git.add()`, and
+`git.unstage()`, invisibly return the files they changed.
 
 ## Details
 
 - `git.commit()` saves a snapshot. With no `files`, it commits
   everything that changed (new, edited and deleted files), unless you
-  already staged specific files with `git.add()`, in which case only
-  those are committed.
+  already staged specific files with `git.stage()` or `git.add()`, in
+  which case only those are committed.
 
 - `git.commit_push()` commits and then pushes in one step.
 
-- `git.add()` / `git.unstage()` choose exactly which files go into the
-  next commit. Most people never need them.
+- `git.stage()` or `git.add()`, and `git.unstage()`, choose exactly
+  which files go into the next commit, like checking and clearing the
+  Staged boxes in the RStudio Git pane. Most people never need them. The
+  two staging names are the same command; `git.add()` is the name Git
+  itself uses.
 
 **Secrets are protected.** Files such as `.Renviron`, `.env`,
 `.Rhistory`, `.RData`, private keys and anything with "token", "secret"
@@ -102,9 +107,9 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis script", repo = repo)
-#> ✔ Committed d6b6f3b on your computer: Add analysis script (1 file)
+#> ✔ Committed 7c0aeb5 on your computer: Add analysis script (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.history(repo = repo)
-#> d6b6f3b  just now      Easy Git          Add analysis script
-#> bf544dc  just now      Easy Git          Start the practice project
+#> 7c0aeb5  just now      Easy Git          Add analysis script
+#> a0f72fd  just now      Easy Git          Start the practice project
 ```

@@ -40,7 +40,7 @@ git.help()
 #> Save your work
 #>   git.commit("message")                                                                                                           Save a snapshot on your computer
 #>   git.commit_push("message")                                                                                                      Save and share in one step
-#>   git.add() / git.unstage()                                                                                                       Choose exactly which files to commit
+#>   git.stage() / git.add() / git.unstage()                                                                                         Choose exactly which files to commit (git.add() is git.stage() by Git's name)
 #>   git.discard()                                                                                                                   Throw away uncommitted edits (asks first)
 #>   git.stash() / git.stash_pop()                                                                                                   Shelve unfinished work, bring it back
 #>   git.stash_list() / git.stash_drop()                                                                                             See or delete what is on the shelf

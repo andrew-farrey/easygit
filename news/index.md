@@ -4,6 +4,16 @@
 
 First release.
 
+- **[`git.stage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  stages files, and
+  [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  is the same command.** The RStudio Git pane calls it staging, and so
+  do most people, so
+  [`git.stage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  is the name the documentation and messages use.
+  [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  stays for anyone who knows Git’s own command.
+
 - **[`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
   settles conflicts by choosing a side.** For every clashing spot in
   every conflicted file it shows both versions and asks: keep mine, keep
@@ -339,6 +349,8 @@ First release.
   [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md),
   [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md),
   [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md),
+  [`git.stage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  or
   [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
   [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
   [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),

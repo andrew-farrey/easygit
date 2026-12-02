@@ -98,7 +98,7 @@ clash and stages the result. To do it by hand instead:</p><ol><li><p>Run <code><
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="sc">&gt;</span><span class="er">&gt;&gt;&gt;&gt;&gt;&gt;</span> theirs</span></code></pre><p></p></div>
 <p>Edit the file so it holds exactly what you want, and delete the three
 marker lines.</p></li>
-<li><p>Run <code><a href="git.commit.html">git.add()</a></code> to tell Git the file is sorted out.</p></li>
+<li><p>Run <code><a href="git.commit.html">git.stage()</a></code> or <code><a href="git.commit.html">git.add()</a></code> to tell Git the file is sorted out.</p></li>
 <li><p>When every file is done, run <code>git.continue()</code>.</p></li>
 </ol><p><code>git.continue()</code> will not carry on while any file still lists a conflict or
 still contains the marker lines, so a half-fixed file cannot be committed by
@@ -121,24 +121,24 @@ accident.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Created and switched to <span style="color: #00BB00;">feature</span>.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"feature version"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"README.md"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Feature edit"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">f763501</span> on your computer: Feature edit (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">95987bc</span> on your computer: Feature edit (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Switched to <span style="color: #00BB00;">main</span>.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"main version"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"README.md"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Main edit"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">6cc9cf3</span> on your computer: Main edit (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">ed06d4f</span> on your computer: Main edit (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.merge.html">git.merge</a></span><span class="op">(</span><span class="st">"feature"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span> <span class="co"># stops on the conflict</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Merging <span style="color: #00BB00;">feature</span> into <span style="color: #00BB00;">main</span>: 1 new commit, as a merge commit.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • f763501 Feature edit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • 95987bc Feature edit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Merge has resulted in merge conflict(s).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> Git found conflicts in 1 file. Nothing was resolved for you.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✖ README.md</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pick which version to keep, one clash at a time: `git.resolve()`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   (`git.conflict_view()` shows them side by side first.)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Or open each file, look for `&lt;&lt;&lt;&lt;&lt;&lt;&lt;` markers, keep what you want and delete</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   the marker lines, then `git.add()` it.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   the marker lines, then `git.stage()` or `git.add()` it.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Finish the merge with `git.continue()`, or go back to how things were with</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   `git.abort()`.</span>
 <span class="r-in"><span><span class="fu">git.abort</span><span class="op">(</span>confirm <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span> <span class="co"># ...and we change our mind</span></span></span>

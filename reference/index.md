@@ -20,6 +20,7 @@ Commit snapshots, choose files, set work aside, undo edits.
 
 - [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  [`git.stage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   : Save your work: stage, commit, and (optionally) push

@@ -44,7 +44,7 @@ Other information:
 repo <- git.sandbox()
 writeLines("new analysis", file.path(repo, "analysis.R"))
 git.status(repo = repo)
-#> Repository: /tmp/RtmplY0zLn/easygit-sandbox-1d753098b2bd
+#> Repository: /tmp/Rtmp7heKcd/easygit-sandbox-1ce1b5cb3d8
 #> Branch: main
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 

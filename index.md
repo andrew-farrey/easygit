@@ -96,7 +96,7 @@ git.commit_push("Add analysis", repo = repo)
 | See what changed | [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md), [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md) |
 | Browse past work | [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md) |
 | Save a snapshot | `git.commit("message")` |
-| Choose what goes in the next commit | `git.add("file")`, `git.unstage("file")` |
+| Choose what goes in the next commit | `git.stage("file")` or `git.add("file")`, `git.unstage("file")` |
 | Save and share in one step | `git.commit_push("message")` |
 | Share / receive | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Work on an idea separately | `git.branch_new("idea")`, `git.switch("main")` |

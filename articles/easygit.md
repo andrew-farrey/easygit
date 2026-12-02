@@ -36,7 +36,7 @@ git.help()
 #> Save your work
 #>   git.commit("message")                                                                                                           Save a snapshot on your computer
 #>   git.commit_push("message")                                                                                                      Save and share in one step
-#>   git.add() / git.unstage()                                                                                                       Choose exactly which files to commit
+#>   git.stage() / git.add() / git.unstage()                                                                                         Choose exactly which files to commit (git.add() is git.stage() by Git's name)
 #>   git.discard()                                                                                                                   Throw away uncommitted edits (asks first)
 #>   git.stash() / git.stash_pop()                                                                                                   Shelve unfinished work, bring it back
 #>   git.stash_list() / git.stash_drop()                                                                                             See or delete what is on the shelf
@@ -165,7 +165,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmp2JpXSi/easygit-sandbox-22d24d11b983
+#> Repository: /tmp/RtmpsRjSvS/easygit-sandbox-223b2b226f7a
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -179,7 +179,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/Rtmp2JpXSi/easygit-sandbox-22d24d11b983
+#> Repository: /tmp/RtmpsRjSvS/easygit-sandbox-223b2b226f7a
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -237,7 +237,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed ee78745 on your computer: Add analysis script (2 files)
+#> ✔ Committed 74f3195 on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -247,7 +247,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmp2JpXSi/easygit-sandbox-22d24d11b983
+#> Repository: /tmp/RtmpsRjSvS/easygit-sandbox-223b2b226f7a
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -260,7 +260,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • ee78745 Add analysis script
+#> • 74f3195 Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -271,8 +271,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> ee78745  just now      Easy Git          Add analysis script
-#> 2578ebe  just now      Easy Git          Start the practice project
+#> 74f3195  just now      Easy Git          Add analysis script
+#> 5e17b96  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -300,7 +300,7 @@ options instead of guessing. See
     #>    <chr>                         <chr>                                          
     #>  1 see what changed              "git.status()  /  git.diff()"                  
     #>  2 save my work                  "git.commit(\"message\")"                      
-    #>  3 pick which files to save      "git.add(\"file.R\")  /  git.unstage(\"file.R\…
+    #>  3 pick which files to save      "git.stage(\"file.R\")  or  git.add(\"file.R\"…
     #>  4 save and share                "git.commit_push(\"message\")"                 
     #>  5 get my team's work            "git.pull()"                                   
     #>  6 see recent commits            "git.history()"                                
@@ -323,7 +323,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 3706661 on your computer: Add more (1 file)
+#> ✔ Committed 16ad322 on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
