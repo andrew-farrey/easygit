@@ -83,11 +83,11 @@ you know what to expect.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="st">"a.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">ca8a9a4</span> on your computer: Add a (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">5b371bd</span> on your computer: Add a (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • ca8a9a4 Add a</span></span>
+<span><span class="co">#&gt; • 5b371bd Add a</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -100,11 +100,11 @@ computer.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 2"</span>, <span class="st">"b.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add b"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">811c0b2</span> on your computer: Add b (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">2ddbf5d</span> on your computer: Add b (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">811c0b2</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">ca8a9a4</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">2ddbf5d</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">5b371bd</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="secrets-are-not-committed">3. Secrets are not committed<a class="anchor" aria-label="anchor" href="#secrets-are-not-committed"></a>
@@ -134,7 +134,7 @@ Git itself reports as a single entry.</p>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add config"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">d5e4144</span> on your computer: Add config (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">8cb0de4</span> on your computer: Add config (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>If you name a secret on purpose, easygit still refuses unless you
 also pass <code>allow_risky = TRUE</code>:</p>

@@ -73,9 +73,11 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/andrew-farrey/easygit" class="external-link">easygit</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span>                          <span class="co"># what changed?</span></span>
+<span><span class="fu"><a href="reference/git.commit.html">git.stage</a></span><span class="op">(</span><span class="op">)</span>                           <span class="co"># optional: choose the files to save (or git.add())</span></span>
 <span><span class="fu"><a href="reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Updated analysis"</span><span class="op">)</span>        <span class="co"># save a snapshot on your computer</span></span>
 <span><span class="fu"><a href="reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span>                            <span class="co"># share it</span></span>
 <span><span class="fu"><a href="reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span>                            <span class="co"># get your collaborators' work</span></span></code></pre></div>
+<p><strong>Staging is optional.</strong> Unlike Git itself, <code><a href="reference/git.commit.html">git.commit()</a></code> stages everything that changed for you, so <code><a href="reference/git.status.html">git.status()</a></code> then <code>git.commit("message")</code> is enough. Use <code><a href="reference/git.commit.html">git.stage()</a></code> (or <code><a href="reference/git.commit.html">git.add()</a></code>) when you want to choose files first, as you would by ticking the Staged boxes in the RStudio Git pane: once something is staged, <code><a href="reference/git.commit.html">git.commit()</a></code> saves only the staged files.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
