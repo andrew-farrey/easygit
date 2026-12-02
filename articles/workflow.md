@@ -117,7 +117,7 @@ local stand-in for the server.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpXA1pu4/easygit-sandbox-2133620ab4c5
+#> Repository: /tmp/RtmpAb0DiB/easygit-sandbox-1fd65df1d2f2
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -164,12 +164,12 @@ tools you like. easygit only watches what changed.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 git.commit("Add the analysis script")
-#> ✔ Committed 79cc8cb on your computer: Add the analysis script (1 file)
+#> ✔ Committed 942cfa4 on your computer: Add the analysis script (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl, gear)"), "analysis.R")
 git.status()
-#> Repository: /tmp/RtmpXA1pu4/easygit-sandbox-2133620ab4c5
+#> Repository: /tmp/RtmpAb0DiB/easygit-sandbox-1fd65df1d2f2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -199,7 +199,7 @@ it). Save it:
 ``` r
 
 git.commit("Count by gears as well")
-#> ✔ Committed 0ddb379 on your computer: Count by gears as well (1 file)
+#> ✔ Committed ba2fc9f on your computer: Count by gears as well (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -217,7 +217,7 @@ includes it with everything else that changed:
 writeLines("# Notes", "notes.md")
 writeLines("x <- 1", "scratch.R")
 git.status()
-#> Repository: /tmp/RtmpXA1pu4/easygit-sandbox-2133620ab4c5
+#> Repository: /tmp/RtmpAb0DiB/easygit-sandbox-1fd65df1d2f2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -234,10 +234,10 @@ go in:
 ``` r
 
 git.commit("Add notes", files = "notes.md")
-#> ✔ Committed 03c1be8 on your computer: Add notes (1 file)
+#> ✔ Committed 806a4f2 on your computer: Add notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.status()
-#> Repository: /tmp/RtmpXA1pu4/easygit-sandbox-2133620ab4c5
+#> Repository: /tmp/RtmpAb0DiB/easygit-sandbox-1fd65df1d2f2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -252,7 +252,7 @@ The file you left out is still waiting. Save it when you are ready:
 ``` r
 
 git.commit("Add a scratch file")
-#> ✔ Committed 5ae5b0d on your computer: Add a scratch file (1 file)
+#> ✔ Committed 97abe27 on your computer: Add a scratch file (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -272,7 +272,7 @@ file.rename("notes.md", "project-notes.md")
 #> [1] TRUE
 unlink("scratch.R")
 git.status()
-#> Repository: /tmp/RtmpXA1pu4/easygit-sandbox-2133620ab4c5
+#> Repository: /tmp/RtmpAb0DiB/easygit-sandbox-1fd65df1d2f2
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -292,7 +292,7 @@ file that disappeared and an identical one that appeared:
 ``` r
 
 git.commit("Rename the notes, drop the scratch file")
-#> ✔ Committed 819b516 on your computer: Rename the notes, drop the scratch file (2 files)
+#> ✔ Committed 97c26e6 on your computer: Rename the notes, drop the scratch file (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -308,7 +308,7 @@ the last commit:
 
 unlink("project-notes.md")
 git.restore("project-notes.md", confirm = FALSE)
-#> ✔ Restored project-notes.md from `819b516`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored project-notes.md from `97c26e6`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 file.exists("project-notes.md")
 #> [1] TRUE
 ```

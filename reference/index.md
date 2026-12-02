@@ -74,6 +74,7 @@ Work on ideas separately, then combine them.
   [`git.branch_delete()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md)
   : Work on separate lines of development: branches
 - [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+  [`git.update()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)

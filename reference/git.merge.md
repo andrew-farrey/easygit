@@ -3,6 +3,10 @@
 - `git.merge()` brings another branch's commits into the branch you are
   on.
 
+- `git.update()` fetches the server's newest copy of a branch (the main
+  branch unless you name another) and merges it into the branch you are
+  on. It is the one-command way to catch your branch up.
+
 - `git.merge_abort()` backs out of a merge that hit conflicts.
 
 - `git.conflicts()` lists files that still have unresolved conflicts.
@@ -16,6 +20,8 @@
 ``` r
 git.merge(branch, squash = FALSE, ff = c("auto", "only", "never"), repo = ".")
 
+git.update(branch = NULL, remote = NULL, repo = ".")
+
 git.merge_abort(confirm = TRUE, repo = ".")
 
 git.conflicts(repo = ".")
@@ -27,7 +33,9 @@ git.rebase(onto = NULL, confirm = TRUE, repo = ".")
 
 - branch:
 
-  Branch to merge into the current one.
+  Branch to merge into the current one. For `git.update()`, the branch
+  to catch up with; `NULL` uses `main`, or `master` if that is what the
+  server has.
 
 - squash:
 
@@ -43,6 +51,10 @@ git.rebase(onto = NULL, confirm = TRUE, repo = ".")
 - repo:
 
   Path to the repository.
+
+- remote:
+
+  Remote to fetch from in `git.update()`. `NULL` uses the usual one.
 
 - confirm:
 
@@ -108,14 +120,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("new idea", file.path(repo, "idea.txt"))
 git.commit("Add an idea", repo = repo)
-#> ✔ Committed 21678d8 on your computer: Add an idea (1 file)
+#> ✔ Committed 6136837 on your computer: Add an idea (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 git.merge("feature", repo = repo)
 #> ℹ Merging feature into main: 1 new commit, as a simple fast-forward.
-#> • 21678d8 Add an idea
+#> • 6136837 Add an idea
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged feature into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
+
+# On a branch that has fallen behind the server's main branch:
+# git.update()
 ```

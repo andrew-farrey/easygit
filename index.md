@@ -93,7 +93,7 @@ git.commit_push("Add analysis", repo = repo)
 | Save and share in one step | `git.commit_push("message")` |
 | Share / receive | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Work on an idea separately | `git.branch_new("idea")`, `git.switch("main")` |
-| Combine work | `git.merge("idea")`, [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
+| Combine work | `git.merge("idea")`, [`git.update()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
 | Finish / abandon a conflicted merge | [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md), [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) |
 | Take something back | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) |
 | Create a project on GitHub / GitLab | `git.project_new(push = TRUE)` |

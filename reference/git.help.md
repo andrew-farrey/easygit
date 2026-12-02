@@ -71,6 +71,7 @@ git.help()
 #>   git.branch_new("name")                                                                                                          Start a branch
 #>   git.switch("name")                                                                                                              Move to another branch
 #>   git.merge("name")                                                                                                               Bring a branch into this one (ff = for fast-forward control)
+#>   git.update()                                                                                                                    Catch this branch up with the server's main branch
 #>   git.rebase()                                                                                                                    Replay your commits on top of another branch
 #>   git.conflicts()                                                                                                                 List files with unresolved merge conflicts
 #>   git.continue() / git.abort()                                                                                                    Finish, or back out of, a merge or rebase that hit conflicts
@@ -147,6 +148,7 @@ git.help("branch")
 #>   git.branch_new("name")                     Start a branch
 #>   git.switch("name")                         Move to another branch
 #>   git.merge("name")                          Bring a branch into this one (ff = for fast-forward control)
+#>   git.update()                               Catch this branch up with the server's main branch
 #>   git.rebase()                               Replay your commits on top of another branch
 #>   git.conflicts()                            List files with unresolved merge conflicts
 #>   git.continue() / git.abort()               Finish, or back out of, a merge or rebase that hit conflicts
