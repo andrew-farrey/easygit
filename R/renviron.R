@@ -16,7 +16,7 @@ renviron_path <- function() {
   if (nzchar(from_env)) from_env else file.path(path.expand("~"), ".Renviron")
 }
 
-# "git.mycompany.com" -> "GIT_MYCOMPANY_COM"
+# "git.mycompany.com" -> "GIT_MYCOMPANY_COM" # nolint: commented_code_linter
 host_slug <- function(host) {
   slug <- toupper(gsub("[^A-Za-z0-9]+", "_", host))
   gsub("^_+|_+$", "", slug)

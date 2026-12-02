@@ -182,7 +182,7 @@ mock_auth_world <- function(..., env = parent.frame()) {
 token_after_first_ask <- function(source = "Git credential manager") {
   asked <- 0L
   function(host) {
-    asked <<- asked + 1L
+    asked <<- asked + 1L # nolint: assignment_linter
     if (asked == 1L) {
       NULL
     } else {

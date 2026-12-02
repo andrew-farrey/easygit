@@ -1,0 +1,63 @@
+name: Server or provider behavior
+description: A command works on one server but not on yours (older GitLab, proxy, SSH setup, GitHub Enterprise).
+title: "[Server]: "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        easygit was developed against a small number of servers, so reports
+        about differences are very useful. **Please do not paste tokens,
+        passwords, or private keys**, and replace private server names with
+        placeholders such as `git.example.com`.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before you submit
+      options:
+        - label: This report contains no token, password, key, or private server name.
+          required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Which kind of server?
+      options:
+        - Self-hosted GitLab
+        - GitLab.com
+        - GitHub Enterprise Server
+        - GitHub.com
+        - Another Git server
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Server version, if you know it
+      description: For GitLab, the number at the bottom of the Help page, for example 17.5. For GitHub Enterprise, the version in the footer.
+  - type: dropdown
+    id: transport
+    attributes:
+      label: How do you connect?
+      multiple: true
+      options:
+        - HTTPS with a token
+        - SSH key
+        - Behind a VPN
+        - Through a proxy
+        - Single sign-on (SAML or OIDC)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-differs
+    attributes:
+      label: What differs from the documentation?
+      description: Which command, what you expected, and what the server did instead (status code, error text).
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Paste the console output, with private names replaced. `git.sitrep()` is a good starting point.
+      render: text

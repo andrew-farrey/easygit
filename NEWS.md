@@ -19,7 +19,7 @@ First release.
   "Type the text for this spot myself" never shows a marker line: you type
   the replacement at the console and easygit writes it in.
 * **Answering "no" is no longer an error.** Declining a "Continue?" question,
-  or cancelling a menu, now ends with a plain "Canceled. Nothing was changed."
+  or canceling a menu, now ends with a plain "Canceled. Nothing was changed."
   at the console instead of `Error in ...` and a `last_trace()` hint. In
   scripts and inside `tryCatch()` it is still an error (class
   `easygit_canceled`), so nothing that relied on it stopping is affected.

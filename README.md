@@ -1,6 +1,11 @@
 # easygit
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/andrew-farrey/easygit/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/andrew-farrey/easygit/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/andrew-farrey/easygit/branch/main/graph/badge.svg)](https://app.codecov.io/gh/andrew-farrey/easygit?branch=main)
+[![pkgdown](https://github.com/andrew-farrey/easygit/actions/workflows/pkgdown.yaml/badge.svg)](https://andrew-farrey.github.io/easygit/)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/andrew-farrey/easygit/blob/main/LICENSE.md)
 <!-- badges: end -->
 
 **Version control from the R console. No terminal, no Git GUI.**
@@ -211,6 +216,22 @@ a live GitHub**. Please report anything that behaves differently on yours.
 - `vignette("happy-git-coverage")`: what easygit covers from *Happy Git with R*, and the known limitations
 - `vignette("gitlab-ci")`: GitLab, merge requests and CI/CD
 - `vignette("safety")`: how easygit protects your work
+
+## Getting help and contributing
+
+- Questions and bug reports: [open an issue](https://github.com/andrew-farrey/easygit/issues/new/choose).
+  Please never paste a token or password; see [SUPPORT.md](https://github.com/andrew-farrey/easygit/blob/main/.github/SUPPORT.md).
+- Contributions are welcome. Read the [contributing guide](https://github.com/andrew-farrey/easygit/blob/main/.github/CONTRIBUTING.md) first.
+- Security problems: report them privately, as described in the [security policy](https://github.com/andrew-farrey/easygit/blob/main/.github/SECURITY.md).
+
+This project is released with a
+[Contributor Code of Conduct](https://github.com/andrew-farrey/easygit/blob/main/.github/CODE_OF_CONDUCT.md).
+By participating you agree to abide by its terms.
+
+## Citation
+
+Run `citation("easygit")` in R, or use the [CITATION.cff](https://github.com/andrew-farrey/easygit/blob/main/CITATION.cff)
+file (GitHub's "Cite this repository" button reads it).
 
 ## License
 

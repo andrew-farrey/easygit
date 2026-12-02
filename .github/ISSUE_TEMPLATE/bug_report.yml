@@ -1,0 +1,90 @@
+name: Bug report
+description: Something easygit does is wrong or surprising.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. **Please do not paste access tokens,
+        passwords, or private keys**, and replace private server names and
+        project paths with placeholders. `git.auth_status()` is safe to paste.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before you submit
+      options:
+        - label: This report contains no token, password, key, or private server name.
+          required: true
+        - label: I read the [contributing guide](https://github.com/andrew-farrey/easygit/blob/main/.github/CONTRIBUTING.md).
+          required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What were you doing?
+      multiple: true
+      options:
+        - Local Git (status, commit, branch, merge, rebase, stash)
+        - Resolving conflicts (git.resolve, git.conflict_view)
+        - Push, pull, fetch, or remotes
+        - Signing in (git.auth)
+        - Merge or pull requests
+        - CI/CD (pipelines, jobs, logs)
+        - Issues or releases
+        - Projects or groups
+        - Undo
+        - Documentation or help
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Which provider?
+      options:
+        - GitHub.com
+        - GitHub Enterprise
+        - GitLab.com
+        - Self-hosted GitLab
+        - Another Git server
+        - Not applicable (local only)
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you running R?
+      options:
+        - RStudio Desktop
+        - Posit Workbench
+        - Positron or VS Code
+        - R in a terminal
+        - Another editor
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Describe the output, error, or message you got and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reprex
+    attributes:
+      label: Minimal reproducible example
+      description: |
+        Code that reproduces the problem. `git.sandbox()` builds a throwaway
+        repository, and the [reprex](https://reprex.tidyverse.org/) package
+        formats the result.
+      render: r
+    validations:
+      required: true
+  - type: textarea
+    id: session
+    attributes:
+      label: Session information
+      description: Paste the output of `sessionInfo()` (it includes the easygit version).
+      render: text
+    validations:
+      required: true

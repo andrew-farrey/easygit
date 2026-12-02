@@ -195,7 +195,7 @@ resolve_or_ask <- function(host, probe = TRUE, call = rlang::caller_env()) {
 
 # Ask the server what it is. Any GitLab answers its API with a JSON "401, sign
 # in required", or serves a sign-in page that says GitLab; GitHub Enterprise
-# answers /api/v3/.
+# answers /api/v3/. # nolint: commented_code_linter
 probe_provider <- function(host) {
   try_get <- function(path) {
     req <- httr2::request(paste0("https://", host, path))
@@ -231,7 +231,7 @@ probe_provider <- function(host) {
 
 # Parse a remote address into host, port and project path.
 #   https://host/group/sub/project.git
-#   git@host:group/project.git
+#   git@host:group/project.git # nolint: commented_code_linter
 #   ssh://git@host:2222/group/project
 parse_remote_url <- function(url) {
   url <- trimws(url)

@@ -4,8 +4,8 @@
 # run them, put these in your ~/.Renviron (never in a file under version
 # control) and be on the network or VPN that reaches the server:
 #
-#   EASYGIT_LIVE_HOST=git.mycompany.com        # the server to test
-#   EASYGIT_LIVE_PROJECT=group/project         # optional: a project you can read
+#   EASYGIT_LIVE_HOST=git.mycompany.com        # the server to test # nolint: commented_code_linter
+#   EASYGIT_LIVE_PROJECT=group/project         # optional: a project you can read # nolint: commented_code_linter
 #
 # You must also be signed in to that server (git.auth(), or the matching
 # GITLAB_PAT_<HOST> / GITHUB_PAT variable). Every test here only READS: nothing

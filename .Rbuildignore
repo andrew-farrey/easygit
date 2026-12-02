@@ -15,3 +15,5 @@
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
 ^\.context$
+^CITATION\.cff$
+^codecov\.yml$

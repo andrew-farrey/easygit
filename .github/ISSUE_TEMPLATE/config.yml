@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://andrew-farrey.github.io/easygit/
+    about: Guides and a reference page for every command.
+  - name: Report a security problem or an accidentally posted secret
+    url: https://github.com/andrew-farrey/easygit/security/policy
+    about: Please use this private route instead of a public issue, and revoke the secret first.

@@ -1,0 +1,49 @@
+name: Feature request
+description: Suggest a new command or an option for an existing one.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. easygit aims to cover the full practical Git
+        workflow with a small vocabulary, so a good request says what you are
+        trying to get done, not only the command you imagine. **Please do not
+        paste tokens, passwords, or private keys.**
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before you submit
+      options:
+        - label: This request contains no token, password, key, or private server name.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the version control or GitHub/GitLab task, and what is hard about it today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like easygit to do?
+      description: Which command would it extend or add, and what would you type and see?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+      description: Any workaround (including a terminal command), or alternatives you considered.
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Could it lose work or rewrite history?
+      description: Commands that can discard changes or rewrite history need a preview and a confirmation.
+      options:
+        - No
+        - Yes
+        - Not sure
+    validations:
+      required: true
