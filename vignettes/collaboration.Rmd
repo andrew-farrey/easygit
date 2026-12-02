@@ -243,6 +243,20 @@ git.stash_list()
 git.stash_pop()
 ```
 
+A stash holds edits to files Git already tracks. To shelve brand-new files too,
+add `untracked = TRUE`:
+
+```{r stash-untracked}
+writeLines("a brand-new idea", "idea.txt")
+git.stash("with a new file", untracked = TRUE)
+git.stash_list()
+git.stash_pop()
+```
+
+Stashes pile up like plates: `git.stash_pop(index = 1)` brings back the second
+newest, and `git.stash_drop()` discards one for good (it asks first, because
+nothing can bring it back).
+
 ## Quick reference
 
 | Situation | Command |
@@ -257,4 +271,4 @@ git.stash_pop()
 | A merge or rebase hit conflicts | `git.conflicts()`, `git.resolve()`, then `git.continue()` (or `git.abort()`) |
 | Tidy history | `git.rebase()` |
 | Take a step back | `git.undo()`, `git.revert()` (see `vignette("undo")`) |
-| Shelve unfinished work | `git.stash()` / `git.stash_pop()` |
+| Shelve unfinished work | `git.stash()` / `git.stash_pop()`; `git.stash_list()` and `git.stash_drop()` manage the shelf |

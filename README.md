@@ -98,6 +98,7 @@ git.commit_push("Add analysis", repo = repo)
 | See what changed                     | `git.status()`, `git.diff()`          |
 | Browse past work                     | `git.history()`                       |
 | Save a snapshot                      | `git.commit("message")`               |
+| Choose what goes in the next commit  | `git.add("file")`, `git.unstage("file")` |
 | Save and share in one step           | `git.commit_push("message")`          |
 | Share / receive                      | `git.push()`, `git.pull()`, `git.fetch()` |
 | Work on an idea separately           | `git.branch_new("idea")`, `git.switch("main")` |
@@ -113,8 +114,9 @@ git.commit_push("Add analysis", repo = repo)
 | Sign in with an SSH key              | `git.ssh_key_new()`, `git.ssh_test()` |
 | Clean up branches on the server      | `git.branch_delete_remote()`          |
 | Track a task                         | `git.issue_new("title")`, `git.issue_show(7)`, `git.issue_edit(7, add_labels = "bug")` |
-| Set unfinished work aside            | `git.stash()`, `git.stash_pop()`      |
+| Set unfinished work aside            | `git.stash()`, `git.stash_list()`, `git.stash_pop()`, `git.stash_drop()` |
 | Throw away edits (asks first)        | `git.discard()`                       |
+| Get an old version of a file back    | `git.restore("file", from = "HEAD~2")` |
 | Sign in                              | `git.auth()`, `git.auth_status()`     |
 | Check CI / why it failed             | `git.ci.status()`, `git.ci.errors()`  |
 | Open / merge a merge request         | `git.mr_new("title")`, `git.mr_ready("title")`, `git.mr_merge("title")` |

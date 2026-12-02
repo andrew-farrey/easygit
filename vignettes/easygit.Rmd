@@ -143,12 +143,14 @@ tibble::tribble(
   ~`I want to...`,                 ~Run,
   "see what changed",              "git.status()  /  git.diff()",
   "save my work",                  "git.commit(\"message\")",
+  "pick which files to save",      "git.add(\"file.R\")  /  git.unstage(\"file.R\")",
   "save and share",                "git.commit_push(\"message\")",
   "get my team's work",            "git.pull()",
   "see recent commits",            "git.history()",
   "undo uncommitted edits",        "git.discard(\"file.R\")   (asks first)",
   "take back my last commit/pull", "git.undo()",
   "set unfinished work aside",     "git.stash()  /  git.stash_pop()",
+  "get an old file version back",  "git.restore(\"file.R\", from = \"HEAD~2\")",
   "try an idea separately",        "git.branch_new(\"idea\")",
   "come back to main",             "git.switch(\"main\")"
 )

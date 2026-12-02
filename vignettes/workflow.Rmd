@@ -189,8 +189,40 @@ The file you left out is still waiting. Save it when you are ready:
 git.commit("Add a scratch file")
 ```
 
-(`git.add()` and `git.unstage()` choose files ahead of time, if you prefer to
-stage and commit in two steps.)
+### Stage files, then commit
+
+Git saves work in two steps: *stage* the files you want, then commit what is
+staged. `git.commit()` does both for you, which is all most people need. When
+you want to build a commit up in stages, easygit offers each step:
+
+```{r stage}
+writeLines("a <- 1", "a.R")
+writeLines("b <- 2", "b.R")
+git.add("a.R")
+git.status()
+```
+
+`git.status()` now lists `a.R` under "Ready to commit (staged)" and `b.R` as a
+new file that is not staged. With anything staged, `git.commit()` saves only the
+staged files:
+
+```{r stage-commit}
+git.commit("Add a.R")
+```
+
+Changed your mind about a staged file? `git.unstage()` takes it back out of the
+next commit and leaves the file itself alone:
+
+```{r unstage}
+git.add("b.R")
+git.unstage("b.R")
+git.status()
+git.commit("Add b.R")
+```
+
+`git.add()` with no files stages everything that changed (skipping files that
+look like secrets), and `git.unstage()` with no files unstages everything.
+easygit stages whole files; it cannot stage part of a file.
 
 ### Remove or rename a file
 
@@ -399,6 +431,11 @@ git.stash("half-finished idea")
 git.pull()
 git.stash_pop()
 ```
+
+The stash is a shelf, and it can hold more than one thing. `git.stash_list()`
+shows what is on it, `git.stash_pop()` brings the newest back (name an older
+one with `index`), and `git.stash(untracked = TRUE)` shelves brand-new files
+too. `git.stash_drop()` throws a stash away for good, so it asks first.
 
 ### The server will not accept a push to `main`
 

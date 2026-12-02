@@ -78,7 +78,9 @@ possible, with the reason.
 | Rename a branch | `git.branch_rename()` here; `git.branch_rename(server = TRUE)` on the server too | Yes |
 | Delete a branch on the server | `git.branch_delete_remote()` | Yes |
 | Change the project's default branch | `git.project_default_branch("main")` | Yes |
-| Park unfinished work | `git.stash()`, or `git.pull(stash = TRUE)` | Yes |
+| Stage and unstage files | `git.add()`, `git.unstage()` | Yes (whole files; staging part of a file is not supported) |
+| Park unfinished work | `git.stash()` (`untracked = TRUE` for new files), `git.stash_list()`, `git.stash_pop()`, `git.stash_drop()`, or `git.pull(stash = TRUE)` | Yes |
+| Get an old version of a file | `git.restore("file", from = "HEAD~2")` | Yes |
 | Resolve conflicts | `git.conflicts()`, `git.resolve()` (pick mine, theirs or both per clash; `git.conflict_view()` shows them side by side), `git.continue()` | Yes |
 | Remotes: list, add, rename, repoint, remove | `git.remote()`, `git.remote_add()`, `git.remote_rename()`, `git.remote_set_url()`, `git.remote_remove()` | Yes |
 | Refs such as `HEAD~1` | Accepted wherever a commit is expected: `git.reset()`, `git.restore()`, `git.diff()`, `git.history()` | Yes |
