@@ -7,7 +7,7 @@
 git.identity(name = NULL, email = NULL, global = TRUE, repo = ".")
 }
 \arguments{
-\item{name}{Your name, for example \code{"Ada Lovelace"}. Leave \code{NULL} to just
+\item{name}{Your name, for example \code{"John Snow"}. Leave \code{NULL} to just
 look.}
 
 \item{email}{Your email address. Leave \code{NULL} to just look.}
@@ -29,7 +29,7 @@ commits to your account.
 \examples{
 repo <- git.sandbox()
 git.identity(repo = repo)
-git.identity("Ada Lovelace", "ada@example.com", global = FALSE, repo = repo)
+git.identity("John Snow", "john@example.com", global = FALSE, repo = repo)
 }
 \seealso{
 Other setup:
