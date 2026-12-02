@@ -99,7 +99,7 @@ git.clone <- function(url, path = NULL, branch = NULL, host = NULL) {
 #' them. Set them once per computer; GitHub and GitLab use the email to link
 #' commits to your account.
 #'
-#' @param name Your name, for example `"John Snow"`. Leave `NULL` to just
+#' @param name Your name, for example `"Ada Lovelace"`. Leave `NULL` to just
 #'   look.
 #' @param email Your email address. Leave `NULL` to just look.
 #' @param global If `TRUE` (default), store the identity for every repository
@@ -113,7 +113,7 @@ git.clone <- function(url, path = NULL, branch = NULL, host = NULL) {
 #' @examples
 #' repo <- git.sandbox()
 #' git.identity(repo = repo)
-#' git.identity("John Snow", "john@example.com", global = FALSE, repo = repo)
+#' git.identity("Ada Lovelace", "ada@example.com", global = FALSE, repo = repo)
 git.identity <- function(name = NULL, email = NULL, global = TRUE, repo = ".") {
   if (is.null(name) && is.null(email)) {
     root <- tryCatch(gert::git_find(repo), error = function(e) NULL)

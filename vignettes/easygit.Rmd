@@ -58,7 +58,7 @@ open.
 Tell Git who you are. Do this once per computer; commits are signed with it.
 
 ```{r identity, eval = FALSE}
-git.identity("John Snow", "john@example.com")
+git.identity("Ada Lovelace", "ada@example.com")
 ```
 
 To start tracking an existing folder use `git.init()`; to download a project use
