@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed 0638a30 on your computer: Draft new figure (1 file)
+#> ✔ Committed f80474f on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,7 +49,7 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a simple fast-forward.
-#> • 0638a30 Draft new figure
+#> • f80474f Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed 75f0978 on your computer: Add notes (1 file)
+#> ✔ Committed 238da30 on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 75f0978 Add notes
+#> • 238da30 Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpTmV0KE/easygit-sandbox-21d419f3a6ac
+#> Repository: /tmp/RtmpkEtyuc/easygit-sandbox-22445f0c8dae
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed d95a767 on your computer: Add my notes (1 file)
+#> ✔ Committed b1b3a0a on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed cd91f42 on your computer: Add more notes (1 file)
+#> ✔ Committed 32c24a5 on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • cd91f42 Add more notes
+#> • 32c24a5 Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • 45eff31 Merged origin/main into main
-#> • d95a767 Add my notes
-#> • 0638a30 Draft new figure
+#> • 47a3809 Merged origin/main into main
+#> • b1b3a0a Add my notes
+#> • f80474f Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed 7a6a386 on your computer: Add a title (1 file)
+#> ✔ Committed a8144ff on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 7a6a386 Add a title
+#> • a8144ff Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed f4be90b on your computer: Edit the title (1 file)
+#> ✔ Committed 9d48ec3 on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • f4be90b Edit the title
+#> • 9d48ec3 Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,7 +229,7 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed 95ff408 on your computer: Change the title again (1 file)
+#> ✔ Committed f3d63c8 on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
@@ -296,8 +296,8 @@ git.continue()
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • df88386 Merged origin/main into main
-#> • 95ff408 Change the title again
+#> • fce9ce6 Merged origin/main into main
+#> • f3d63c8 Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -366,10 +366,34 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written fcb72198f4a27b00c2e53f4734b9c97bf1409b5b
+#> 1     0 On main: half-written 134314b79b068ccb1200260ba4951b61fe53daff
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 ```
+
+A stash holds edits to files Git already tracks. To shelve brand-new
+files too, add `untracked = TRUE`:
+
+``` r
+
+writeLines("a brand-new idea", "idea.txt")
+git.stash("with a new file", untracked = TRUE)
+#> ✔ Shelved your changes. Your folder now matches the last commit.
+#> ℹ Bring them back with `git.stash_pop()`.
+git.stash_list()
+#> # A tibble: 1 × 3
+#>   index message                  oid                                     
+#>   <int> <chr>                    <chr>                                   
+#> 1     0 On main: with a new file 80a33b3d1ecb0765bde6abe1c3fc43dffb5eec26
+git.stash_pop()
+#> ✔ Brought your stashed changes back.
+```
+
+Stashes pile up like plates: `git.stash_pop(index = 1)` brings back the
+second newest, and
+[`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+discards one for good (it asks first, because nothing can bring it
+back).
 
 ## Quick reference
 
@@ -385,4 +409,4 @@ git.stash_pop()
 | A merge or rebase hit conflicts | [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md), then [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) (or [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)) |
 | Tidy history | [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
 | Take a step back | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) (see [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md)) |
-| Shelve unfinished work | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) / [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
+| Shelve unfinished work | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) / [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md); [`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) and [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) manage the shelf |

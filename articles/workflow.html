@@ -205,7 +205,7 @@ local stand-in for the server.</p>
 </h2>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpWgUF52/easygit-sandbox-242021e8d5ff</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -244,12 +244,12 @@ whatever tools you like. easygit only watches what changed.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(dplyr)"</span>, <span class="st">"mtcars |&gt; count(cyl)"</span><span class="op">)</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add the analysis script"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">4764f0b</span> on your computer: Add the analysis script (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">baeb468</span> on your computer: Add the analysis script (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(dplyr)"</span>, <span class="st">"mtcars |&gt; count(cyl, gear)"</span><span class="op">)</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpWgUF52/easygit-sandbox-242021e8d5ff</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -273,7 +273,7 @@ whatever tools you like. easygit only watches what changed.</p>
 tibble, so you can summarize it). Save it:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Count by gears as well"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">cc45bbd</span> on your computer: Count by gears as well (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">29e3cbd</span> on your computer: Count by gears as well (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>Small commits with clear messages are worth the extra second. Each
 one is a point you can come back to.</p>
@@ -287,7 +287,7 @@ it with everything else that changed:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"# Notes"</span>, <span class="st">"notes.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="st">"scratch.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpWgUF52/easygit-sandbox-242021e8d5ff</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -300,10 +300,10 @@ it with everything else that changed:</p>
 those go in:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add notes"</span>, files <span class="op">=</span> <span class="st">"notes.md"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">85612a7</span> on your computer: Add notes (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">09cc4e5</span> on your computer: Add notes (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpWgUF52/easygit-sandbox-242021e8d5ff</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -315,21 +315,77 @@ those go in:</p>
 ready:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a scratch file"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">2a2d29c</span> on your computer: Add a scratch file (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">8063a54</span> on your computer: Add a scratch file (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
-<p>(<code><a href="../reference/git.commit.html">git.add()</a></code> and <code><a href="../reference/git.commit.html">git.unstage()</a></code> choose files
-ahead of time, if you prefer to stage and commit in two steps.)</p>
+</div>
+<div class="section level3">
+<h3 id="stage-files-then-commit">Stage files, then commit<a class="anchor" aria-label="anchor" href="#stage-files-then-commit"></a>
+</h3>
+<p>Git saves work in two steps: <em>stage</em> the files you want, then
+commit what is staged. <code><a href="../reference/git.commit.html">git.commit()</a></code> does both for you,
+which is all most people need. When you want to build a commit up in
+stages, easygit offers each step:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"a &lt;- 1"</span>, <span class="st">"a.R"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"b &lt;- 2"</span>, <span class="st">"b.R"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.commit.html">git.add</a></span><span class="op">(</span><span class="st">"a.R"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Staged 1 file for the next commit.</span></span>
+<span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
+<span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Ready to commit (staged):</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #00BB00;">new      </span> a.R</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">New files (not tracked yet):</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #BB0000;">new      </span> b.R</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Next: `git.commit("describe what you did")`</span></span></code></pre></div>
+<p><code><a href="../reference/git.status.html">git.status()</a></code> now lists <code>a.R</code> under “Ready to
+commit (staged)” and <code>b.R</code> as a new file that is not staged.
+With anything staged, <code><a href="../reference/git.commit.html">git.commit()</a></code> saves only the staged
+files:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a.R"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">a617bca</span> on your computer: Add a.R (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 1 other changed file was left out because you staged files by hand. Use `git.commit("...", all = TRUE)` to include everything.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
+<p>Changed your mind about a staged file? <code><a href="../reference/git.commit.html">git.unstage()</a></code>
+takes it back out of the next commit and leaves the file itself
+alone:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.add</a></span><span class="op">(</span><span class="st">"b.R"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Staged 1 file for the next commit.</span></span>
+<span><span class="fu"><a href="../reference/git.commit.html">git.unstage</a></span><span class="op">(</span><span class="st">"b.R"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Unstaged 1 file. Your edits are untouched.</span></span>
+<span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
+<span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">New files (not tracked yet):</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #BB0000;">new      </span> b.R</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Next: `git.commit("describe what you did")`</span></span>
+<span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add b.R"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">f9aeae6</span> on your computer: Add b.R (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
+<p><code><a href="../reference/git.commit.html">git.add()</a></code> with no files stages everything that changed
+(skipping files that look like secrets), and <code><a href="../reference/git.commit.html">git.unstage()</a></code>
+with no files unstages everything. easygit stages whole files; it cannot
+stage part of a file.</p>
 </div>
 <div class="section level3">
 <h3 id="remove-or-rename-a-file">Remove or rename a file<a class="anchor" aria-label="anchor" href="#remove-or-rename-a-file"></a>
 </h3>
 <p>Delete or rename a file the normal way. Git notices:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.rename</a></span><span class="op">(</span><span class="st">"notes.md"</span>, <span class="st">"project-notes.md"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="st">"scratch.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpWgUF52/easygit-sandbox-242021e8d5ff</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpa58TBF/easygit-sandbox-248e75bae2e4</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">tidy-analysis</span></span></span>
 <span><span class="co">#&gt; ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -343,9 +399,9 @@ ahead of time, if you prefer to stage and commit in two steps.)</p>
 <span><span class="co">#&gt; Next: `git.commit("describe what you did")`</span></span></code></pre></div>
 <p>Commit the removal like any other change. Git recognizes a rename as
 a file that disappeared and an identical one that appeared:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Rename the notes, drop the scratch file"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">af8f261</span> on your computer: Rename the notes, drop the scratch file (2 files)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">bd296b9</span> on your computer: Rename the notes, drop the scratch file (2 files)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>One trap: on Windows and macOS, changing only the capital letters of
 a name (<code>notes.md</code> to <code>Notes.md</code>) can go
@@ -353,10 +409,10 @@ unnoticed, because those systems treat the two as the same file. Rename
 through a temporary name in two steps instead.</p>
 <p>Deleted the wrong file, and have not committed yet? Bring it back
 from the last commit:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="st">"project-notes.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.amend.html">git.restore</a></span><span class="op">(</span><span class="st">"project-notes.md"</span>, confirm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Restored <span style="color: #0000BB;">project-notes.md</span> from `af8f261`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Restored <span style="color: #0000BB;">project-notes.md</span> from `bd296b9`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"project-notes.md"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>A file you deleted and <em>did</em> commit is still in the history.
@@ -369,7 +425,7 @@ from <code><a href="../reference/git.history.html">git.history()</a></code>, a b
 </h3>
 <p>Large data, temporary output and anything private should never be
 committed. List them once:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.ignore.html">git.ignore</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data/raw/"</span>, <span class="st">"*.log"</span><span class="op">)</span>, preset <span class="op">=</span> <span class="st">"r"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Added 11 patterns to .gitignore: <span style="color: #0000BB;">".Rhistory"</span>, <span style="color: #0000BB;">".Rapp.history"</span>, <span style="color: #0000BB;">".RData"</span>, <span style="color: #0000BB;">".Rdata"</span>, <span style="color: #0000BB;">".Ruserdata"</span>, <span style="color: #0000BB;">".Rproj.user/"</span>, <span style="color: #0000BB;">".httr-oauth"</span>, <span style="color: #0000BB;">".Renviron"</span>, <span style="color: #0000BB;">".DS_Store"</span>, <span style="color: #0000BB;">"data/raw/"</span>, and <span style="color: #0000BB;">"*.log"</span></span></span></code></pre></div>
 <p><code>preset = "r"</code> adds the usual R clutter. easygit also
@@ -428,7 +484,7 @@ files</td>
 <div class="section level2">
 <h2 id="share-the-branch">5. Share the branch<a class="anchor" aria-label="anchor" href="#share-the-branch"></a>
 </h2>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Publishing branch <span style="color: #00BB00;">tidy-analysis</span> to <span style="color: #00BB00;">origin</span> for the first time.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/tidy-analysis</span>. Your commits are now shared.</span></span></code></pre></div>
@@ -445,14 +501,14 @@ takes that commit back. Make the branch, then commit again.</p>
 </h2>
 <p>This part needs a real server, so it is shown here, not run. The
 commands are the same on GitHub and GitLab:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.mr.html">git.mr_new</a></span><span class="op">(</span><span class="st">"Count cars by gears"</span>, description <span class="op">=</span> <span class="st">"Adds the gear breakdown."</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr</a></span><span class="op">(</span><span class="op">)</span>                          <span class="co"># the open requests, with their numbers</span></span>
 <span><span class="fu"><a href="../reference/git.ci.html">git.ci.status</a></span><span class="op">(</span><span class="op">)</span>                   <span class="co"># are the automated checks green?</span></span>
 <span><span class="fu"><a href="../reference/git.ci.html">git.ci.errors</a></span><span class="op">(</span><span class="op">)</span>                   <span class="co"># red? see why, fix it, push again</span></span></code></pre></div>
 <p><code><a href="../reference/git.mr.html">git.mr_new()</a></code> asks first, because reviewers are notified.
 If the work is not finished, open it as a draft:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.mr.html">git.mr_new</a></span><span class="op">(</span><span class="st">"Count cars by gears"</span>, draft <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># cannot be merged yet</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_ready</a></span><span class="op">(</span><span class="st">"Count cars by gears"</span><span class="op">)</span>               <span class="co"># when it is ready for review</span></span></code></pre></div>
 <p>A draft means “not ready for review yet”. Colleagues can look and CI
@@ -463,19 +519,19 @@ ready, <code>git.mr_draft("Count cars by gears")</code> puts it
 back.</p>
 <p>Reviewers answer on the server. Read what they said, and reply,
 without leaving R:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.mr.html">git.mr_show</a></span><span class="op">(</span><span class="st">"Count cars by gears"</span><span class="op">)</span>   <span class="co"># description, comments, notes on files</span></span>
 <span><span class="fu"><a href="../reference/git.mr.html">git.mr_comment</a></span><span class="op">(</span><span class="st">"Count cars by gears"</span>, <span class="st">"Fixed the label; ready for another look."</span><span class="op">)</span></span></code></pre></div>
 <p>When it has been reviewed, merge it. A request can be named by its
 number or its exact title:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.mr.html">git.mr_merge</a></span><span class="op">(</span><span class="st">"Count cars by gears"</span>, squash <span class="op">=</span> <span class="cn">TRUE</span>, delete_branch <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span>                        <span class="co"># bring the merged work into your copy</span></span></code></pre></div>
 <p><code>squash = TRUE</code> folds the branch’s commits into one tidy
 commit on <code>main</code>. <code>delete_branch = TRUE</code> removes
 the branch from the server. Delete your local copy too:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.branch.html">git.branch_delete</a></span><span class="op">(</span><span class="st">"tidy-analysis"</span><span class="op">)</span></span></code></pre></div>
 <p>If you decide the work is not wanted,
 <code>git.mr_close("Count cars by gears")</code> closes the request
@@ -492,7 +548,7 @@ without merging it.</p>
 copy and the server have <em>diverged</em>: each has commits the other
 lacks. At the console, <code><a href="../reference/git.push.html">git.push()</a></code> shows both sides, asks
 how to combine them, does it, and pushes. You can choose in advance:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span>if_behind <span class="op">=</span> <span class="st">"merge"</span><span class="op">)</span>     <span class="co"># keep both histories, add one merge commit</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span>rebase <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>           <span class="co"># or: replay my commits on top of theirs</span></span></code></pre></div>
 <p>A <strong>merge</strong> is always safe. A <strong>rebase</strong>
@@ -505,7 +561,7 @@ it on commits nobody else has. When unsure, merge. If you regret it,
 </h3>
 <p>Two people changed the same lines. easygit stops, lists the files,
 and never picks a side:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.merge.html">git.conflicts</a></span><span class="op">(</span><span class="op">)</span>                   <span class="co"># which files</span></span>
 <span><span class="fu"><a href="../reference/git.resolve.html">git.conflict_view</a></span><span class="op">(</span><span class="op">)</span>               <span class="co"># optional: every clash side by side in the Viewer</span></span>
 <span><span class="fu"><a href="../reference/git.resolve.html">git.resolve</a></span><span class="op">(</span><span class="op">)</span>                     <span class="co"># asks, clash by clash: mine, theirs, both, or type it</span></span>
@@ -522,7 +578,7 @@ and never picks a side:</p>
 overlaps yours, so the server cannot merge your request on its own.
 Bring <code>main</code> into your branch, fix the clash, and push; the
 request updates by itself:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"main"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"tidy-analysis"</span><span class="op">)</span></span>
@@ -534,7 +590,7 @@ request updates by itself:</p>
 </h3>
 <p>A rebase replays your commits on top of the latest <code>main</code>,
 so the history reads as one straight line:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"tidy-analysis"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.merge.html">git.rebase</a></span><span class="op">(</span><span class="st">"main"</span><span class="op">)</span>                <span class="co"># asks first: it rewrites your commits</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span>                        <span class="co"># enough if you had not pushed this branch yet</span></span>
@@ -549,12 +605,18 @@ else uses. On a shared branch, merge instead.</p>
 <h3 id="pull-refuses-because-of-unsaved-edits">Pull refuses because of unsaved edits<a class="anchor" aria-label="anchor" href="#pull-refuses-because-of-unsaved-edits"></a>
 </h3>
 <p>Commit them, or set them aside while you pull:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span>stash <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co"># or by hand:</span></span>
 <span><span class="fu"><a href="../reference/git.stash.html">git.stash</a></span><span class="op">(</span><span class="st">"half-finished idea"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.stash.html">git.stash_pop</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The stash is a shelf, and it can hold more than one thing.
+<code><a href="../reference/git.stash.html">git.stash_list()</a></code> shows what is on it,
+<code><a href="../reference/git.stash.html">git.stash_pop()</a></code> brings the newest back (name an older one
+with <code>index</code>), and <code>git.stash(untracked = TRUE)</code>
+shelves brand-new files too. <code><a href="../reference/git.stash.html">git.stash_drop()</a></code> throws a
+stash away for good, so it asks first.</p>
 </div>
 <div class="section level3">
 <h3 id="the-server-will-not-accept-a-push-to-main">The server will not accept a push to <code>main</code><a class="anchor" aria-label="anchor" href="#the-server-will-not-accept-a-push-to-main"></a>
@@ -604,7 +666,7 @@ things that look lost.</p>
 <div class="section level2">
 <h2 id="the-whole-loop-on-one-screen">The whole loop on one screen<a class="anchor" aria-label="anchor" href="#the-whole-loop-on-one-screen"></a>
 </h2>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span>                                      <span class="co"># where am I?</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span>                                        <span class="co"># start fresh</span></span>
 <span><span class="fu"><a href="../reference/git.branch.html">git.branch_new</a></span><span class="op">(</span><span class="st">"my-change"</span><span class="op">)</span>                       <span class="co"># a branch for this piece of work</span></span>

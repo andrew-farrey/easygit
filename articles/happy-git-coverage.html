@@ -385,11 +385,25 @@ files like any other</td>
 <td>Yes</td>
 </tr>
 <tr class="even">
+<td>Stage and unstage files</td>
+<td>
+<code><a href="../reference/git.commit.html">git.add()</a></code>, <code><a href="../reference/git.commit.html">git.unstage()</a></code>
+</td>
+<td>Yes (whole files; staging part of a file is not supported)</td>
+</tr>
+<tr class="odd">
 <td>Park unfinished work</td>
 <td>
-<code><a href="../reference/git.stash.html">git.stash()</a></code>, or
+<code><a href="../reference/git.stash.html">git.stash()</a></code> (<code>untracked = TRUE</code> for new
+files), <code><a href="../reference/git.stash.html">git.stash_list()</a></code>, <code><a href="../reference/git.stash.html">git.stash_pop()</a></code>,
+<code><a href="../reference/git.stash.html">git.stash_drop()</a></code>, or
 <code>git.pull(stash = TRUE)</code>
 </td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Get an old version of a file</td>
+<td><code>git.restore("file", from = "HEAD~2")</code></td>
 <td>Yes</td>
 </tr>
 <tr class="odd">

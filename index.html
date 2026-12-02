@@ -153,6 +153,12 @@ Next: git.commit("describe what you did")</code></pre>
 <td><code>git.commit("message")</code></td>
 </tr>
 <tr>
+<td>Choose what goes in the next commit</td>
+<td>
+<code>git.add("file")</code>, <code>git.unstage("file")</code>
+</td>
+</tr>
+<tr>
 <td>Save and share in one step</td>
 <td><code>git.commit_push("message")</code></td>
 </tr>
@@ -231,12 +237,16 @@ Next: git.commit("describe what you did")</code></pre>
 <tr>
 <td>Set unfinished work aside</td>
 <td>
-<code><a href="reference/git.stash.html">git.stash()</a></code>, <code><a href="reference/git.stash.html">git.stash_pop()</a></code>
+<code><a href="reference/git.stash.html">git.stash()</a></code>, <code><a href="reference/git.stash.html">git.stash_list()</a></code>, <code><a href="reference/git.stash.html">git.stash_pop()</a></code>, <code><a href="reference/git.stash.html">git.stash_drop()</a></code>
 </td>
 </tr>
 <tr>
 <td>Throw away edits (asks first)</td>
 <td><code><a href="reference/git.discard.html">git.discard()</a></code></td>
+</tr>
+<tr>
+<td>Get an old version of a file back</td>
+<td><code>git.restore("file", from = "HEAD~2")</code></td>
 </tr>
 <tr>
 <td>Sign in</td>

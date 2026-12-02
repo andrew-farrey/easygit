@@ -96,6 +96,7 @@ git.commit_push("Add analysis", repo = repo)
 | See what changed | [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md), [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md) |
 | Browse past work | [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md) |
 | Save a snapshot | `git.commit("message")` |
+| Choose what goes in the next commit | `git.add("file")`, `git.unstage("file")` |
 | Save and share in one step | `git.commit_push("message")` |
 | Share / receive | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md), [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Work on an idea separately | `git.branch_new("idea")`, `git.switch("main")` |
@@ -111,8 +112,9 @@ git.commit_push("Add analysis", repo = repo)
 | Sign in with an SSH key | [`git.ssh_key_new()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md), [`git.ssh_test()`](https://andrew-farrey.github.io/easygit/reference/git.ssh_key_new.md) |
 | Clean up branches on the server | [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md) |
 | Track a task | `git.issue_new("title")`, `git.issue_show(7)`, `git.issue_edit(7, add_labels = "bug")` |
-| Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
+| Set unfinished work aside | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md), [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |
 | Throw away edits (asks first) | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
+| Get an old version of a file back | `git.restore("file", from = "HEAD~2")` |
 | Sign in | [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md), [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) |
 | Check CI / why it failed | [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Open / merge a merge request | `git.mr_new("title")`, `git.mr_ready("title")`, `git.mr_merge("title")` |
