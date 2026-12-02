@@ -66,7 +66,8 @@ branch; easygit reports what it said and where to change the setting.
 Other branching:
 [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
 [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
-[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+[`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
 
 ## Examples
 

@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed c7f53b8 on your computer: Draft new figure (1 file)
+#> ✔ Committed 9dd5461 on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,7 +49,7 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a simple fast-forward.
-#> • c7f53b8 Draft new figure
+#> • 9dd5461 Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed a6f7544 on your computer: Add notes (1 file)
+#> ✔ Committed 1ea827a on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • a6f7544 Add notes
+#> • 1ea827a Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpylApbu/easygit-sandbox-1e7d5cfc33cd
+#> Repository: /tmp/RtmpASWAVc/easygit-sandbox-1ddc2999f6a0
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed 67c2bd7 on your computer: Add my notes (1 file)
+#> ✔ Committed 98721c7 on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 2992b74 on your computer: Add more notes (1 file)
+#> ✔ Committed 7040a20 on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 2992b74 Add more notes
+#> • 7040a20 Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • f218f5f Merged origin/main into main
-#> • 67c2bd7 Add my notes
-#> • c7f53b8 Draft new figure
+#> • 7db5f71 Merged origin/main into main
+#> • 98721c7 Add my notes
+#> • 9dd5461 Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed 899d308 on your computer: Add a title (1 file)
+#> ✔ Committed 419ab20 on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 899d308 Add a title
+#> • 419ab20 Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed ef582c2 on your computer: Edit the title (1 file)
+#> ✔ Committed 7236cc2 on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • ef582c2 Edit the title
+#> • 7236cc2 Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,17 +229,18 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed aa6866f on your computer: Change the title again (1 file)
+#> ✔ Committed c5fbc03 on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ title.txt
-#> ℹ Open each file, look for `<<<<<<<` markers, and keep the version you want
-#>   (delete the marker lines).
-#> ℹ Then run `git.add()` on each fixed file, and `git.continue()` to finish the
-#>   merge.
-#> ℹ Or go back to how things were with `git.abort()`.
+#> ℹ Pick which version to keep, one clash at a time: `git.resolve()`.
+#>   (`git.conflict_view()` shows them side by side first.)
+#> ℹ Or open each file, look for `<<<<<<<` markers, keep what you want and delete
+#>   the marker lines, then `git.add()` it.
+#> ℹ Finish the merge with `git.continue()`, or go back to how things were with
+#>   `git.abort()`.
 #> ℹ Your push is waiting. Once the conflicts are sorted out and `git.continue()` has finished, run `git.push()`.
 ```
 
@@ -259,12 +260,21 @@ git.conflicts()
 
 You have two choices.
 
-1.  **Resolve it.** Open the file. Between the `<<<<<<<` and `>>>>>>>`
-    markers are both versions; edit the file so it holds exactly what
-    you want, and delete the marker lines. Then tell Git the file is
-    sorted out with `git.add("title.txt")`, finish with
-    [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
-    and push. (If you forget to delete the markers,
+1.  **Resolve it.** Run
+    [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md).
+    For each spot where the two versions clash it shows both and asks
+    whether to keep yours, keep theirs, keep both, or edit the file
+    yourself.
+    ([`git.conflict_view()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
+    first lays them out side by side in the Viewer pane.) It stages the
+    result, and you finish with
+    [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+    and push. To settle everything one way without questions, use
+    `git.resolve("mine")`, `"theirs"` or `"both"`. You can also do it by
+    hand: between the `<<<<<<<` and `>>>>>>>` markers are both versions,
+    so edit the file to hold exactly what you want, delete the marker
+    lines, and run `git.add("title.txt")`. (If you forget to delete the
+    markers,
     [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
     notices and stops.)
 2.  **Back out.**
@@ -272,20 +282,22 @@ You have two choices.
     returns everything to how it was before you started. Nothing is
     lost.
 
-Here is the first choice:
+Here is the first choice, settled without questions by keeping both
+lines:
 
 ``` r
 
-writeLines("The title is ours", "title.txt")
-git.add("title.txt")
-#> ✔ Staged 1 file for the next commit.
+git.resolve("both")
+#> ✔ title.txt: 1 clash settled (both).
+#> ✔ Settled 1 file and staged it.
+#> ℹ Every conflict is settled. Run `git.continue()` to finish, or `git.abort()` to go back.
 git.continue()
 #> ✔ Merge finished.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • 1e8c01e Merged origin/main into main
-#> • aa6866f Change the title again
+#> • ffd169e Merged origin/main into main
+#> • c5fbc03 Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -354,7 +366,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written 4277fd6de3427042ae58c397993a3d67f0c15315
+#> 1     0 On main: half-written e9d179be76996d8e32e9489bd9a78da4e82b8909
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 ```
@@ -370,7 +382,7 @@ git.stash_pop()
 | Check for teammates’ work | [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Get it | [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md); `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
 | Push when they pushed first | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) offers to combine, then pushes |
-| A merge or rebase hit conflicts | [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), fix, [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md), then [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) (or [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)) |
+| A merge or rebase hit conflicts | [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md), then [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md) (or [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)) |
 | Tidy history | [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md) |
 | Take a step back | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) (see [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md)) |
 | Shelve unfinished work | [`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) / [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md) |

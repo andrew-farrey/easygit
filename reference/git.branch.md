@@ -71,7 +71,8 @@ overwritten, easygit stops and tells you to commit or stash first.
 Other branching:
 [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
 [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
-[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+[`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
 
 ## Examples
 

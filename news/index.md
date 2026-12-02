@@ -4,6 +4,21 @@
 
 First release.
 
+- **[`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
+  settles conflicts by choosing a side.** For every clashing spot in
+  every conflicted file it shows both versions and asks: keep mine, keep
+  theirs, keep both, edit the file yourself, or skip the file. “Mine” is
+  always your own work, in a merge and in a rebase (where Git swaps the
+  words). `git.resolve("mine")`, `"theirs"` or `"both"` settle every
+  clash without questions, keeping the other side’s changes that did not
+  clash; `whole_file = TRUE` takes an entire file from one side, after
+  asking. Files deleted on one side, and binary files, ask which whole
+  version stays.
+  [`git.conflict_view()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
+  lays the clashes out side by side in the Viewer pane (read-only,
+  numbered like the questions), and `git.resolve(view = TRUE)` opens it
+  first. The conflict messages now point at both.
+
 - **Answering “no” is no longer an error.** Declining a “Continue?”
   question, or cancelling a menu, now ends with a plain “Canceled.
   Nothing was changed.” at the console instead of `Error in ...` and a

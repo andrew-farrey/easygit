@@ -82,6 +82,9 @@ Work on ideas separately, then combine them.
 - [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   : Finish or abandon a merge or rebase that stopped on conflicts
+- [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
+  [`git.conflict_view()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
+  : Settle merge conflicts by choosing a side
 - [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md)
   [`git.project_default_branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md)
   : Branches on the server

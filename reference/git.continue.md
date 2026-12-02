@@ -44,6 +44,11 @@ They work for a merge
 
 **Fixing a conflict, step by step**
 
+The quickest way is
+[`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md),
+which asks which version to keep at each clash and stages the result. To
+do it by hand instead:
+
 1.  Run
     [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
     to list the files.
@@ -74,7 +79,8 @@ committed by accident.
 Other branching:
 [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
 [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
-[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+[`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+[`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
 
 ## Examples
 
@@ -85,25 +91,26 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed 49e02af on your computer: Feature edit (1 file)
+#> ✔ Committed 9ad9941 on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed 72c7e7e on your computer: Main edit (1 file)
+#> ✔ Committed 131d550 on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • 49e02af Feature edit
+#> • 9ad9941 Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md
-#> ℹ Open each file, look for `<<<<<<<` markers, and keep the version you want
-#>   (delete the marker lines).
-#> ℹ Then run `git.add()` on each fixed file, and `git.continue()` to finish the
-#>   merge.
-#> ℹ Or go back to how things were with `git.abort()`.
+#> ℹ Pick which version to keep, one clash at a time: `git.resolve()`.
+#>   (`git.conflict_view()` shows them side by side first.)
+#> ℹ Or open each file, look for `<<<<<<<` markers, keep what you want and delete
+#>   the marker lines, then `git.add()` it.
+#> ℹ Finish the merge with `git.continue()`, or go back to how things were with
+#>   `git.abort()`.
 git.abort(confirm = FALSE, repo = repo) # ...and we change our mind
 #> ✔ The merge was abandoned. Everything is back to how it was before you started.
 ```
