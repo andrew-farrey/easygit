@@ -4,6 +4,14 @@
 
 First release.
 
+- **Answering “no” is no longer an error.** Declining a “Continue?”
+  question, or cancelling a menu, now ends with a plain “Canceled.
+  Nothing was changed.” at the console instead of `Error in ...` and a
+  `last_trace()` hint. In scripts and inside
+  [`tryCatch()`](https://rdrr.io/r/base/conditions.html) it is still an
+  error (class `easygit_canceled`), so nothing that relied on it
+  stopping is affected.
+
 - **[`git.update()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   catches a branch up in one command.** It fetches the server’s newest
   `main` (or the branch you name) and merges it into the branch you are
