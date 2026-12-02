@@ -377,38 +377,49 @@ git.mr_merge <- function(
       "i" = "A draft means \"not ready for review yet\". When it is, run {.code {ready}}, then merge again."
     ))
   }
+  gitlab <- ctx$provider == "gitlab"
+  path <- paste0(
+    if (gitlab) "/projects/" else "/repos/",
+    ctx$project_id,
+    if (gitlab) "/merge_requests/" else "/pulls/",
+    id
+  )
+  # Ask the server whether it will take the merge before asking the person to
+  # confirm it, so a doomed merge is explained instead of failing after a "y".
+  current <- api_call(ctx, path)
+  mr_check_mergeable(ctx, current, id)
   confirm_action(
     what = paste0(
-      "merge ",
+      "merge the branch of ",
       noun,
       " ",
       id,
-      " into its target branch on the server of ",
+      " into its target branch in ",
       ctx$path,
       if (squash) " (squashing its commits)"
     ),
-    details = row$title,
+    details = row$title %||% pick(current, "title", .default = NULL),
     confirm = confirm
   )
-  if (ctx$provider == "gitlab") {
-    path <- paste0("/projects/", ctx$project_id, "/merge_requests/", id)
+  if (gitlab) {
     # Say which commit is being merged. Some servers require it (a group setting
     # called "require SHA for merge"), and it is a safeguard anyway: if someone
     # pushed to the branch after you reviewed it, the merge is refused instead of
     # taking in changes nobody looked at.
-    current <- if (!is.null(row)) row$raw[[1]] else api_call(ctx, path)
     body <- list(squash = squash, should_remove_source_branch = delete_branch)
-    sha <- pick(current, "sha", .default = NULL)
+    sha <- pick(current, "sha", .default = NULL) %||%
+      (if (!is.null(row)) pick(row$raw[[1]], "sha", .default = NULL))
     if (is.character(sha) && length(sha) == 1 && !is.na(sha)) {
       body$sha <- sha
     }
-    rec <- api_call(ctx, paste0(path, "/merge"), method = "PUT", body = body)
+    rec <- mr_put_merge(ctx, paste0(path, "/merge"), body, path, id)
   } else {
-    rec <- api_call(
+    rec <- mr_put_merge(
       ctx,
-      paste0("/repos/", ctx$project_id, "/pulls/", id, "/merge"),
-      method = "PUT",
-      body = list(merge_method = if (squash) "squash" else "merge")
+      paste0(path, "/merge"),
+      list(merge_method = if (squash) "squash" else "merge"),
+      path,
+      id
     )
     if (delete_branch) {
       pr <- api_call(ctx, paste0("/repos/", ctx$project_id, "/pulls/", id))
@@ -426,6 +437,119 @@ git.mr_merge <- function(
     "Merged {noun} {id}. Run {.code git.pull()} to bring it into your copy."
   )
   invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
+}
+
+# Servers answer a merge they will not do with a bare 405 ("Method Not Allowed")
+# or 406 / 409 / 422. Read the request's own state to say why, in plain words.
+mr_put_merge <- function(
+  ctx,
+  endpoint,
+  body,
+  path,
+  id,
+  call = rlang::caller_env()
+) {
+  tryCatch(
+    api_call(ctx, endpoint, method = "PUT", body = body),
+    error = function(e) {
+      msg <- rlang::cnd_message(e)
+      if (grepl("HTTP 409", msg)) {
+        cli::cli_abort(
+          c(
+            "The branch changed on the server after easygit looked at it, so nothing was merged.",
+            "i" = "See what is new with {.code git.mr_show({id})}, then run the merge again."
+          ),
+          call = call
+        )
+      }
+      if (grepl("HTTP (405|406|422)", msg)) {
+        mr_check_mergeable(ctx, api_call(ctx, path), id, call = call)
+      }
+      rlang::cnd_signal(e)
+    }
+  )
+}
+
+# Stop with a plain explanation when the server's own record says the request
+# cannot be merged right now. Does nothing when nothing stands in the way, or
+# when the server has not worked it out yet (the merge call then decides).
+mr_check_mergeable <- function(ctx, rec, id, call = rlang::caller_env()) {
+  gitlab <- ctx$provider == "gitlab"
+  noun <- if (gitlab) "merge request" else "pull request"
+  name <- provider_name(ctx$provider)
+  source <- if (gitlab) {
+    pick(rec, "source_branch", .default = "your branch")
+  } else {
+    pick(rec, "head", "ref", .default = "your branch")
+  }
+  target <- if (gitlab) {
+    pick(rec, "target_branch", .default = "the target branch")
+  } else {
+    pick(rec, "base", "ref", .default = "the target branch")
+  }
+  fix_conflicts <- c(
+    "i" = "Bring {.field {target}} into your branch and fix the clashes on your computer: {.code git.switch(\"{target}\")}, {.code git.pull()}, {.code git.switch(\"{source}\")}, {.code git.merge(\"{target}\")}, resolve the files {.code git.conflicts()} lists, {.code git.continue()}, then {.code git.push()}.",
+    "i" = "Then merge again with {.code git.mr_merge({id})}."
+  )
+  if (gitlab) {
+    status <- as.character(pick(rec, "detailed_merge_status", .default = ""))
+    if (
+      isTRUE(pick(rec, "has_conflicts", .default = FALSE)) ||
+        status == "conflict"
+    ) {
+      cli::cli_abort(
+        c(
+          "This {noun} has conflicts with {.field {target}}, so {name} will not merge it.",
+          "x" = "Someone changed the same lines on both branches.",
+          fix_conflicts
+        ),
+        call = call
+      )
+    }
+    reason <- switch(
+      status,
+      not_open = "It is not open any more (it may already be merged or closed).",
+      need_rebase = "The project only allows fast-forward merges, so {.field {source}} must first be rebased onto {.field {target}}. Run {.code git.switch(\"{source}\")}, {.code git.pull(rebase = TRUE)} after updating {.field {target}}, then {.code git.push()}.",
+      ci_must_pass = "The project requires the pipeline to pass first. Check it with {.code git.ci.status()}, and fix failures with {.code git.ci.errors()}.",
+      ci_still_running = "The pipeline is still running. Wait for it with {.code git.ci.status()}.",
+      discussions_not_resolved = "Every discussion on it must be resolved first. Resolve them on the website ({.code git.mr_show({id})} lists them).",
+      not_approved = "It needs approval from a reviewer first.",
+      requested_changes = "A reviewer asked for changes. Look with {.code git.mr_show({id})}.",
+      blocked_status = "Another request or setting blocks it. Open it on the website to see which: {.code git.browse(\"mrs\")}.",
+      NULL
+    )
+    if (!is.null(reason)) {
+      cli::cli_abort(
+        c("{name} will not merge this {noun} yet.", "x" = reason),
+        call = call
+      )
+    }
+    return(invisible(NULL))
+  }
+  state <- as.character(pick(rec, "mergeable_state", .default = ""))
+  if (identical(state, "dirty")) {
+    cli::cli_abort(
+      c(
+        "This {noun} has conflicts with {.field {target}}, so {name} will not merge it.",
+        "x" = "Someone changed the same lines on both branches.",
+        fix_conflicts
+      ),
+      call = call
+    )
+  }
+  reason <- switch(
+    state,
+    blocked = "A required review or check has not passed yet. Look with {.code git.mr_show({id})} and {.code git.ci.status()}.",
+    behind = "The branch is behind {.field {target}} and the project requires it to be up to date. Run {.code git.pull()} on {.field {source}}, then {.code git.push()}.",
+    NULL
+  )
+  if (!is.null(reason)) {
+    cli::cli_abort(
+      c("{name} will not merge this {noun} yet.", "x" = reason),
+      call = call
+    )
+  }
+  invisible(NULL)
 }
 
 #' @rdname git.mr

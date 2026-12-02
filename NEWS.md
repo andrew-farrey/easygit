@@ -2,6 +2,15 @@
 
 First release.
 
+* **A merge the server will not do is explained.** `git.mr_merge()` used to
+  pass GitLab's bare "HTTP 405 Method Not Allowed" through when a request had
+  conflicts. It now looks at the request first, before asking you to confirm,
+  and says why: conflicts (with the steps to fix them on your computer), a
+  pipeline that must pass, a branch that needs rebasing, unresolved
+  discussions, missing approval, and the GitHub equivalents. If the branch
+  changed after easygit looked at it, it says that instead of failing with a 409.
+  The confirmation question also reads better ("merge the branch of merge
+  request 7 into its target branch in group/project").
 * **Read and join a request's discussion.** `git.mr_show(12)` (`git.pr_show()`)
   prints a merge or pull request's description and everything said about it,
   oldest first: comments, reviews (GitHub), and notes attached to a file, with
