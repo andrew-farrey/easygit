@@ -245,7 +245,7 @@ with your project open.</p>
 <p>Tell Git who you are. Do this once per computer; commits are signed
 with it.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.identity.html">git.identity</a></span><span class="op">(</span><span class="st">"John Snow"</span>, <span class="st">"john@example.com"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.identity.html">git.identity</a></span><span class="op">(</span><span class="st">"Ada Lovelace"</span>, <span class="st">"ada@example.com"</span><span class="op">)</span></span></code></pre></div>
 <p>To start tracking an existing folder use <code><a href="../reference/git.init.html">git.init()</a></code>; to
 download a project use
 <code>git.clone("https://github.com/user/project.git")</code>. To sign
@@ -258,7 +258,7 @@ in to GitHub or GitLab see <code><a href="../articles/authentication.html">vigne
 unsure.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0q1YhQ/easygit-sandbox-21e174f7c2b4</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmptxoZuj/easygit-sandbox-22627f63f73c</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -268,7 +268,7 @@ unsure.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(dplyr)"</span>, <span class="st">"mtcars |&gt; count(cyl)"</span><span class="op">)</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"# Practice project"</span>, <span class="st">""</span>, <span class="st">"Now with an analysis."</span><span class="op">)</span>, <span class="st">"README.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0q1YhQ/easygit-sandbox-21e174f7c2b4</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmptxoZuj/easygit-sandbox-22627f63f73c</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -320,14 +320,14 @@ it:</p>
 </h3>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add analysis script"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">39fddb4</span> on your computer: Add analysis script (2 files)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">9b50b04</span> on your computer: Add analysis script (2 files)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>Notice what easygit said: the commit is <strong>saved locally
 only</strong>. Nothing has been sent to GitHub yet. Check where things
 stand:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp0q1YhQ/easygit-sandbox-21e174f7c2b4</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmptxoZuj/easygit-sandbox-22627f63f73c</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ↑ 1 local commit not pushed to <span style="color: #00BB00;">origin/main</span> yet. Run `git.push()`.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -339,7 +339,7 @@ stand:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • 39fddb4 Add analysis script</span></span>
+<span><span class="co">#&gt; • 9b50b04 Add analysis script</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>Or do both in one step next time with
 <code>git.commit_push("message")</code>.</p>
@@ -349,8 +349,8 @@ stand:</p>
 </h3>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">39fddb4</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">ee055f9</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">9b50b04</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">83f0bef</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span></span></code></pre></div>
 <p><code><a href="../reference/git.history.html">git.history()</a></code> returns a tibble: one row per commit, with
 the author, time and message. Commits that exist only on your computer
 are marked <code>[local only]</code>.</p>
@@ -396,7 +396,7 @@ it stops and explains your options instead of guessing. See
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add more"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">31d7bab</span> on your computer: Add more (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">056ec2b</span> on your computer: Add more (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>The script was committed. The secret stayed behind, and easygit said
 so. <code><a href="../articles/safety.html">vignette("safety")</a></code> covers the rest.</p>
