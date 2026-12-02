@@ -13,6 +13,9 @@
 #'
 #' **Fixing a conflict, step by step**
 #'
+#' The quickest way is [git.resolve()], which asks which version to keep at each
+#' clash and stages the result. To do it by hand instead:
+#'
 #' 1. Run `git.conflicts()` to list the files.
 #' 2. Open each file. Git has marked the clashing lines like this:
 #'    ```
@@ -66,7 +69,7 @@ git.continue <- function(repo = ".") {
     )
     cli::cat_bullet(files, bullet = "cross")
     cli::cli_bullets(c(
-      "i" = "Fix each file, then tell Git with {.code git.add()}, then run {.code git.continue()} again.",
+      "i" = "Settle them with {.code git.resolve()}, or fix each file yourself and tell Git with {.code git.add()}. Then run {.code git.continue()} again.",
       "i" = "Or go back to how things were: {.code git.abort()}."
     ))
     return(invisible(FALSE))

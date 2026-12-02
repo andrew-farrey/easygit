@@ -58,6 +58,7 @@ git.project_default_branch("main")
 Other branching:
 \code{\link[=git.branch]{git.branch()}},
 \code{\link[=git.continue]{git.continue()}},
-\code{\link[=git.merge]{git.merge()}}
+\code{\link[=git.merge]{git.merge()}},
+\code{\link[=git.resolve]{git.resolve()}}
 }
 \concept{branching}

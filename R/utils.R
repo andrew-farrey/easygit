@@ -354,7 +354,12 @@ ask_yes_no <- function(question) {
 }
 
 # Let a person pick one of several options by number. Returns the index.
-choose_option <- function(question, options, call = rlang::caller_env()) {
+choose_option <- function(
+  question,
+  options,
+  canceled = "Canceled. Nothing was changed.",
+  call = rlang::caller_env()
+) {
   if (!is_interactive()) {
     cli::cli_abort(
       c(
@@ -369,7 +374,7 @@ choose_option <- function(question, options, call = rlang::caller_env()) {
   repeat {
     ans <- trimws(read_answer("Number (blank to cancel): "))
     if (!nzchar(ans)) {
-      cancel()
+      cancel(canceled)
     }
     n <- suppressWarnings(as.integer(ans))
     if (!is.na(n) && n >= 1 && n <= length(options)) {

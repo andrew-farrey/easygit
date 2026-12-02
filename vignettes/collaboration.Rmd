@@ -175,19 +175,23 @@ git.conflicts()
 
 You have two choices.
 
-1. **Resolve it.** Open the file. Between the `<<<<<<<` and `>>>>>>>` markers
-   are both versions; edit the file so it holds exactly what you want, and
-   delete the marker lines. Then tell Git the file is sorted out with
-   `git.add("title.txt")`, finish with `git.continue()`, and push. (If you
-   forget to delete the markers, `git.continue()` notices and stops.)
+1. **Resolve it.** Run `git.resolve()`. For each spot where the two versions
+   clash it shows both and asks whether to keep yours, keep theirs, keep both,
+   or edit the file yourself. (`git.conflict_view()` first lays them out side
+   by side in the Viewer pane.) It stages the result, and you finish with
+   `git.continue()` and push. To settle everything one way without questions,
+   use `git.resolve("mine")`, `"theirs"` or `"both"`. You can also do it by
+   hand: between the `<<<<<<<` and `>>>>>>>` markers are both versions, so edit
+   the file to hold exactly what you want, delete the marker lines, and run
+   `git.add("title.txt")`. (If you forget to delete the markers,
+   `git.continue()` notices and stops.)
 2. **Back out.** `git.abort()` returns everything to how it was before you
    started. Nothing is lost.
 
-Here is the first choice:
+Here is the first choice, settled without questions by keeping both lines:
 
 ```{r resolve}
-writeLines("The title is ours", "title.txt")
-git.add("title.txt")
+git.resolve("both")
 git.continue()
 git.push()
 ```
@@ -250,7 +254,7 @@ git.stash_pop()
 | Check for teammates' work | `git.fetch()` |
 | Get it | `git.pull()`; `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
 | Push when they pushed first | `git.push()` offers to combine, then pushes |
-| A merge or rebase hit conflicts | `git.conflicts()`, fix, `git.add()`, then `git.continue()` (or `git.abort()`) |
+| A merge or rebase hit conflicts | `git.conflicts()`, `git.resolve()`, then `git.continue()` (or `git.abort()`) |
 | Tidy history | `git.rebase()` |
 | Take a step back | `git.undo()`, `git.revert()` (see `vignette("undo")`) |
 | Shelve unfinished work | `git.stash()` / `git.stash_pop()` |

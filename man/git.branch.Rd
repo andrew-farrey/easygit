@@ -62,6 +62,7 @@ git.switch("main", repo = repo)
 Other branching:
 \code{\link[=git.branch_delete_remote]{git.branch_delete_remote()}},
 \code{\link[=git.continue]{git.continue()}},
-\code{\link[=git.merge]{git.merge()}}
+\code{\link[=git.merge]{git.merge()}},
+\code{\link[=git.resolve]{git.resolve()}}
 }
 \concept{branching}

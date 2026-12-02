@@ -59,6 +59,7 @@ reference:
       - git.branch
       - git.merge
       - git.continue
+      - git.resolve
       - git.branch_delete_remote
   - title: Undo
     desc: Take back a commit, a pull, a merge or a push.

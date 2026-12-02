@@ -34,6 +34,9 @@ They work for a merge (\code{\link[=git.merge]{git.merge()}}, \code{git.pull(mer
 (\code{\link[=git.rebase]{git.rebase()}}, \code{git.pull(rebase = TRUE)}) and a revert (\code{\link[=git.revert]{git.revert()}}).
 
 \strong{Fixing a conflict, step by step}
+
+The quickest way is \code{\link[=git.resolve]{git.resolve()}}, which asks which version to keep at each
+clash and stages the result. To do it by hand instead:
 \enumerate{
 \item Run \code{git.conflicts()} to list the files.
 \item Open each file. Git has marked the clashing lines like this:
@@ -71,6 +74,7 @@ git.abort(confirm = FALSE, repo = repo) # ...and we change our mind
 Other branching:
 \code{\link[=git.branch]{git.branch()}},
 \code{\link[=git.branch_delete_remote]{git.branch_delete_remote()}},
-\code{\link[=git.merge]{git.merge()}}
+\code{\link[=git.merge]{git.merge()}},
+\code{\link[=git.resolve]{git.resolve()}}
 }
 \concept{branching}

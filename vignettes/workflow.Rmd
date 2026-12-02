@@ -348,8 +348,9 @@ picks a side:
 
 ```{r conflict, eval = FALSE}
 git.conflicts()                   # which files
-# Open each file, keep what you want, delete the <<<<<<< and >>>>>>> lines
-git.add("title.txt")
+git.conflict_view()               # optional: every clash side by side in the Viewer
+git.resolve()                     # asks, clash by clash: mine, theirs or both
+# (or by hand: edit the files, delete the <<<<<<< and >>>>>>> lines, git.add())
 git.continue()                    # finishes the merge or rebase
 git.push()
 # ... or give up and go back to how it was:

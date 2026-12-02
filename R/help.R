@@ -159,6 +159,16 @@ command_catalog <- function() {
     ),
     c(
       "Branches",
+      "git.resolve()",
+      "Settle a merge conflict: pick mine, theirs or both at each clash"
+    ),
+    c(
+      "Branches",
+      "git.conflict_view()",
+      "See each merge conflict side by side in the Viewer pane"
+    ),
+    c(
+      "Branches",
       "git.continue() / git.abort()",
       "Finish, or back out of, a merge or rebase that hit conflicts"
     ),
