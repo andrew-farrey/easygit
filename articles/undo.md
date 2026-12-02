@@ -22,7 +22,7 @@ Suppose you commit a scratch file by mistake:
 
 writeLines("scratch <- 1", "scratch.R")
 git.commit("Add analysis")
-#> ✔ Committed 9f3b30b on your computer: Add analysis (1 file)
+#> ✔ Committed 6e3de6f on your computer: Add analysis (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -33,7 +33,7 @@ takes the commit back. It shows you what it will do and asks first (here
 ``` r
 
 git.undo(confirm = FALSE)
-#> ✔ Undone. main is back at `84720ee`.
+#> ✔ Undone. main is back at `35ad751`.
 #> ℹ The changes from that commit are staged in your working folder. Commit them again with `git.commit()`, or look with `git.status()`.
 ```
 
@@ -44,7 +44,7 @@ time.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpBKgGj3/easygit-sandbox-2047236937c8
+#> Repository: /tmp/RtmpsDKNHs/easygit-sandbox-203360765326
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -59,9 +59,9 @@ Commit it again, with a better message this time:
 ``` r
 
 git.commit_push("Add scratch notes")
-#> ✔ Committed aa83511 on your computer: Add scratch notes (1 file)
+#> ✔ Committed 908c7cd on your computer: Add scratch notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • aa83511 Add scratch notes
+#> • 908c7cd Add scratch notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -107,20 +107,20 @@ work.
 
 writeLines("mistake <- TRUE", "mistake.R")
 git.commit_push("Add a file we did not need")
-#> ✔ Committed cfbd238 on your computer: Add a file we did not need (1 file)
+#> ✔ Committed b1a0dd8 on your computer: Add a file we did not need (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • cfbd238 Add a file we did not need
+#> • b1a0dd8 Add a file we did not need
 #> ✔ Pushed to origin/main. Your commits are now shared.
 writeLines("fine <- TRUE", "fine.R")
 git.commit_push("Add a good file")
-#> ✔ Committed 41d50f8 on your computer: Add a good file (1 file)
+#> ✔ Committed 7773cfd on your computer: Add a good file (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 41d50f8 Add a good file
+#> • 7773cfd Add a good file
 #> ✔ Pushed to origin/main. Your commits are now shared.
 git.history(n = 3)
-#> 41d50f8  just now      Easy Git          Add a good file
-#> cfbd238  just now      Easy Git          Add a file we did not need
-#> aa83511  just now      Easy Git          Add scratch notes
+#> 7773cfd  just now      Easy Git          Add a good file
+#> b1a0dd8  just now      Easy Git          Add a file we did not need
+#> 908c7cd  just now      Easy Git          Add scratch notes
 ```
 
 Give
@@ -132,13 +132,13 @@ the id of the commit to cancel (from
 
 bad <- git.history(n = 3)$commit[2]
 git.revert(bad, confirm = FALSE)
-#> ✔ Added a commit that cancels out `cfbd238`.
+#> ✔ Added a commit that cancels out `b1a0dd8`.
 #> ℹ It is saved on your computer only. Run `git.push()` to share it.
 file.exists("mistake.R")
 #> [1] FALSE
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • d04fa14 Revert "Add a file we did not need"
+#> • da0781f Revert "Add a file we did not need"
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -165,13 +165,13 @@ sharp tool, so pick the strength with `mode`:
 
 writeLines("draft <- 1", "draft.R")
 git.commit("A draft I will rethink")
-#> ✔ Committed 96c366c on your computer: A draft I will rethink (1 file)
+#> ✔ Committed cf89cfa on your computer: A draft I will rethink (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.reset("HEAD~1", confirm = FALSE)
-#> ✔ The branch is now at `d04fa14`.
+#> ✔ The branch is now at `da0781f`.
 #> ℹ The commits you moved past are not deleted. `git.undo()` puts things back; `git.reflog()` lists them.
 git.status()
-#> Repository: /tmp/RtmpBKgGj3/easygit-sandbox-2047236937c8
+#> Repository: /tmp/RtmpsDKNHs/easygit-sandbox-203360765326
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -196,12 +196,12 @@ shows it, newest first:
 
 git.reflog(n = 6)
 #> Where your branch has been (newest first):
-#> HEAD@{0}  d04fa14 just now    moved the branch (reset): moving to d04fa14
-#> HEAD@{1}  96c366c just now    saved a commit: A draft I will rethink
-#> HEAD@{2}  d04fa14 just now    saved a commit: Revert "Add a file we did not need"
-#> HEAD@{3}  41d50f8 just now    saved a commit: Add a good file
-#> HEAD@{4}  cfbd238 just now    saved a commit: Add a file we did not need
-#> HEAD@{5}  aa83511 just now    saved a commit: Add scratch notes
+#> HEAD@{0}  da0781f just now    moved the branch (reset): moving to da0781f
+#> HEAD@{1}  cf89cfa just now    saved a commit: A draft I will rethink
+#> HEAD@{2}  da0781f just now    saved a commit: Revert "Add a file we did not need"
+#> HEAD@{3}  7773cfd just now    saved a commit: Add a good file
+#> HEAD@{4}  b1a0dd8 just now    saved a commit: Add a file we did not need
+#> HEAD@{5}  908c7cd just now    saved a commit: Add scratch notes
 #> Move back to any of these with git.reset("HEAD@{n}"). git.undo() steps back one.
 ```
 
