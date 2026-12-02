@@ -43,7 +43,7 @@ settled.}
 }
 \value{
 \code{git.resolve()} invisibly returns a tibble with one row per file: \code{file}, \code{action} (\code{"mine"},
-\code{"theirs"}, \code{"both"}, \code{"mixed"}, \code{"edited"} or \code{"skipped"}) and \code{clashes}
+\code{"theirs"}, \code{"both"}, \code{"mixed"}, \code{"typed"}, \code{"edited"} or \code{"skipped"}) and \code{clashes}
 (how many clashing spots it had). \code{git.conflict_view()} invisibly returns
 the path of the page it wrote.
 }
@@ -62,8 +62,9 @@ clash it shows both versions and asks what to keep:
   1: Keep mine
   2: Keep theirs
   3: Keep both (mine first)
-  4: Edit the file myself (both versions are written into it)
-  5: Skip this file for now
+  4: Type the text for this spot myself
+  5: Edit the file myself (both versions are written into it)
+  6: Skip this file for now
 }\if{html}{\out{</div>}}
 
 \emph{Mine} always means your own work and \emph{theirs} the work you are bringing in,
@@ -75,6 +76,16 @@ Everything outside a clash is already combined and is left alone, so keeping
 elsewhere in the file. To take a whole file from one side instead, use
 \code{whole_file = TRUE}.
 }
+\section{Typing the text yourself}{
+
+Choosing "Type the text for this spot myself" lets you write what the spot
+should say without ever seeing a marker line. easygit asks for the text at
+the console, one line at a time, and an empty line ends it. Whatever you type
+replaces both versions at that spot, and only that spot: the other clashes
+still get their own question. If you type nothing, nothing changes and you
+are asked again.
+}
+
 \section{Editing by hand}{
 
 Choosing "Edit the file myself" opens the file with both versions written

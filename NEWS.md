@@ -4,7 +4,8 @@ First release.
 
 * **`git.resolve()` settles conflicts by choosing a side.** For every clashing
   spot in every conflicted file it shows both versions and asks: keep mine, keep
-  theirs, keep both, edit the file yourself, or skip the file. "Mine" is always
+  theirs, keep both, type the text for that spot yourself, edit the file
+  yourself, or skip the file. "Mine" is always
   your own work, in a merge and in a rebase (where Git swaps the words).
   `git.resolve("mine")`, `"theirs"` or `"both"` settle every clash without
   questions, keeping the other side's changes that did not clash;
@@ -15,6 +16,8 @@ First release.
   opens it first. The conflict messages now point at both. "Edit the file
   myself" opens the file in the RStudio editor, explains any marker lines
   still in it, and accepts a clash you have made identical on both sides.
+  "Type the text for this spot myself" never shows a marker line: you type
+  the replacement at the console and easygit writes it in.
 * **Answering "no" is no longer an error.** Declining a "Continue?" question,
   or cancelling a menu, now ends with a plain "Canceled. Nothing was changed."
   at the console instead of `Error in ...` and a `last_trace()` hint. In

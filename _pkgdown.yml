@@ -1,9 +1,27 @@
 url: https://andrew-farrey.github.io/easygit/
 template:
   bootstrap: 5
+  bootswatch: flatly
+  bslib:
+    # Flatly's stock teal links and success green miss WCAG AA contrast on a
+    # white page, so the accent colors are darkened. Everything else is Flatly.
+    primary: "#1f3a5f"
+    link-color: "#0b5a8f"
+    link-hover-color: "#083f66"
+    success: "#146c43"
+    code-color: "#9a2a5b"
+    font-size-base: 1rem
+    border-radius: 0.375rem
+    headings-font-weight: 600
 
 home:
   title: Git, GitHub and GitLab from simple R console commands
+  description: >
+    Version control from the R console: git.status(), git.commit(), git.push()
+    and the rest, for Git, GitHub and GitLab, with no terminal needed.
+
+development:
+  mode: auto
 
 navbar:
   structure:

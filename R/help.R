@@ -160,7 +160,7 @@ command_catalog <- function() {
     c(
       "Branches",
       "git.resolve()",
-      "Settle a merge conflict: pick mine, theirs or both at each clash"
+      "Settle a merge conflict: pick mine, theirs, both or type it at each clash"
     ),
     c(
       "Branches",

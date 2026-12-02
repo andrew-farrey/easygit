@@ -14,8 +14,9 @@
 #'   1: Keep mine
 #'   2: Keep theirs
 #'   3: Keep both (mine first)
-#'   4: Edit the file myself (both versions are written into it)
-#'   5: Skip this file for now
+#'   4: Type the text for this spot myself
+#'   5: Edit the file myself (both versions are written into it)
+#'   6: Skip this file for now
 #' ```
 #'
 #' *Mine* always means your own work and *theirs* the work you are bringing in,
@@ -26,6 +27,14 @@
 #' "mine" for a clash does **not** throw away the other side's changes
 #' elsewhere in the file. To take a whole file from one side instead, use
 #' `whole_file = TRUE`.
+#'
+#' @section Typing the text yourself:
+#' Choosing "Type the text for this spot myself" lets you write what the spot
+#' should say without ever seeing a marker line. easygit asks for the text at
+#' the console, one line at a time, and an empty line ends it. Whatever you type
+#' replaces both versions at that spot, and only that spot: the other clashes
+#' still get their own question. If you type nothing, nothing changes and you
+#' are asked again.
 #'
 #' @section Editing by hand:
 #' Choosing "Edit the file myself" opens the file with both versions written
@@ -80,7 +89,7 @@
 #' @param repo Path to the repository.
 #'
 #' @return `git.resolve()` invisibly returns a tibble with one row per file: `file`, `action` (`"mine"`,
-#'   `"theirs"`, `"both"`, `"mixed"`, `"edited"` or `"skipped"`) and `clashes`
+#'   `"theirs"`, `"both"`, `"mixed"`, `"typed"`, `"edited"` or `"skipped"`) and `clashes`
 #'   (how many clashing spots it had). `git.conflict_view()` invisibly returns
 #'   the path of the page it wrote.
 #' @family branching
@@ -237,6 +246,7 @@ resolve_one <- function(root, path, has, keep, whole_file, swap) {
   }
 
   choices <- rep(NA_character_, n)
+  typed <- list()
   labels <- clash_labels(root, swap)
   if (keep == "ask") {
     k <- 0L
@@ -246,30 +256,44 @@ resolve_one <- function(root, path, has, keep, whole_file, swap) {
       }
       k <- k + 1L
       show_clash(path, parts[[j]], k, n, labels)
-      pick <- choose_option(
-        "What should this spot say?",
-        c(
-          "Keep mine",
-          "Keep theirs",
-          "Keep both (mine first)",
-          "Edit the file myself (both versions are written into it)",
-          "Skip this file for now"
-        ),
-        canceled = "Canceled. Files you already settled stay settled; the rest are untouched."
-      )
-      if (pick == 5L) {
-        return(outcome(path, "skipped", n))
+      repeat {
+        pick <- choose_option(
+          "What should this spot say?",
+          c(
+            "Keep mine",
+            "Keep theirs",
+            "Keep both (mine first)",
+            "Type the text for this spot myself",
+            "Edit the file myself (both versions are written into it)",
+            "Skip this file for now"
+          ),
+          canceled = "Canceled. Files you already settled stay settled; the rest are untouched."
+        )
+        if (pick == 6L) {
+          return(outcome(path, "skipped", n))
+        }
+        if (pick == 5L) {
+          write_resolved(full, parts, choices, lines, typed)
+          return(edit_by_hand(root, path, n, swap))
+        }
+        if (pick == 4L) {
+          text <- read_typed_text()
+          if (!length(text)) {
+            cli::cli_alert_info("Nothing typed, so this spot is unchanged.")
+            next
+          }
+          typed[[as.character(k)]] <- text
+          choices[k] <- "typed"
+        } else {
+          choices[k] <- c("mine", "theirs", "both")[pick]
+        }
+        break
       }
-      if (pick == 4L) {
-        write_resolved(full, parts, choices, lines)
-        return(edit_by_hand(root, path, n, swap))
-      }
-      choices[k] <- c("mine", "theirs", "both")[pick]
     }
   } else {
     choices[] <- keep
   }
-  write_resolved(full, parts, choices, lines)
+  write_resolved(full, parts, choices, lines, typed)
   git_cli(c("add", "--", path), root)
   action <- if (length(unique(choices)) == 1) choices[1] else "mixed"
   cli::cli_alert_success(
@@ -315,6 +339,22 @@ take_side <- function(root, path, side, present, swap) {
     git_cli(c("add", "--", path), root)
   } else {
     git_cli(c("rm", "-q", "--", path), root)
+  }
+}
+
+# Read replacement text from the console, one line at a time, until an empty
+# line. A character(0) result means nothing was typed.
+read_typed_text <- function() {
+  cli::cli_alert_info(
+    "Type what this spot should say, one line at a time. An empty line ends it."
+  )
+  typed <- character()
+  repeat {
+    line <- read_answer("| ")
+    if (!nzchar(trimws(line))) {
+      return(typed)
+    }
+    typed <- c(typed, line)
   }
 }
 
@@ -534,8 +574,9 @@ show_version <- function(who, label, lines) {
 }
 
 # Rebuild the file. `choices` has one entry per clash: "mine", "theirs",
-# "both", or NA to leave that clash (markers and all) for the person to fix.
-write_resolved <- function(path, parts, choices, lines) {
+# "both", "typed" (the lines in `typed[[k]]`), or NA to leave that clash
+# (markers and all) for the person to fix.
+write_resolved <- function(path, parts, choices, lines, typed = list()) {
   k <- 0L
   out <- character()
   for (p in parts) {
@@ -553,7 +594,8 @@ write_resolved <- function(path, parts, choices, lines) {
           choices[k],
           mine = p$mine,
           theirs = p$theirs,
-          both = c(p$mine, p$theirs)
+          both = c(p$mine, p$theirs),
+          typed = typed_lines(typed[[as.character(k)]], p$raw)
         )
       }
     )
@@ -564,6 +606,14 @@ write_resolved <- function(path, parts, choices, lines) {
   }
   writeBin(charToRaw(txt), path)
   invisible(path)
+}
+
+# Typed text takes the line endings of the clash it replaces, and is stored as
+# the same UTF-8 bytes the rest of the file is handled as.
+typed_lines <- function(text, raw) {
+  text <- enc2utf8(text)
+  Encoding(text) <- "unknown"
+  if (any(endsWith(raw, "\r"))) paste0(text, "\r") else text
 }
 
 #' @rdname git.resolve

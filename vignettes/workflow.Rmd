@@ -349,7 +349,7 @@ picks a side:
 ```{r conflict, eval = FALSE}
 git.conflicts()                   # which files
 git.conflict_view()               # optional: every clash side by side in the Viewer
-git.resolve()                     # asks, clash by clash: mine, theirs or both
+git.resolve()                     # asks, clash by clash: mine, theirs, both, or type it
 # (or by hand: edit the files, delete the <<<<<<< and >>>>>>> lines, git.add())
 git.continue()                    # finishes the merge or rebase
 git.push()

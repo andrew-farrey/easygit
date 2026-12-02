@@ -87,7 +87,7 @@ test_that("asked, it shows each clash and applies the answers one by one", {
 
 test_that("skipping leaves the file in conflict, and cancelling says what stays", {
   repo <- local_clash()
-  local_answers("5")
+  local_answers("6")
   res <- quiet_out(quiet(git.resolve(repo = repo)))
   expect_equal(res$action, "skipped")
   expect_equal(quiet(git.conflicts(repo = repo))$our, "data.txt")
@@ -110,7 +110,7 @@ test_that("choosing to edit by hand keeps earlier answers and checks the result"
       invisible(NULL)
     }
   )
-  local_answers("1", "4", "") # mine, then edit myself, then Enter
+  local_answers("1", "5", "") # mine, then edit myself, then Enter
   res <- quiet_out(quiet(git.resolve(repo = repo)))
   expect_equal(res$action, "edited")
   expect_equal(nrow(quiet(git.conflicts(repo = repo))), 0)
@@ -118,7 +118,7 @@ test_that("choosing to edit by hand keeps earlier answers and checks the result"
   # Markers left behind: the file stays in conflict
   repo <- local_clash()
   testthat::local_mocked_bindings(open_in_editor = function(path) NULL)
-  local_answers("4", "", "s") # edit, saved nothing, then leave it
+  local_answers("5", "", "s") # edit, saved nothing, then leave it
   got <- run_capturing(git.resolve(repo = repo))
   expect_equal(got$value$action, "skipped")
   expect_match(got$messages, "still has 2 clashes")
@@ -135,7 +135,7 @@ test_that("making both sides identical in the editor settles the clash", {
       writeLines(got, path) # the marker lines are still there
     }
   )
-  local_answers("4", "")
+  local_answers("5", "")
   got <- run_capturing(git.resolve(repo = repo))
   expect_equal(got$value$action, "edited")
   expect_match(got$messages, "read the same on both sides")
@@ -328,7 +328,7 @@ test_that("the view escapes file text, and opens when asked in a session", {
   expect_false(exists("opened", envir = seen))
 
   # git.resolve(view = TRUE) opens it too
-  local_answers("5")
+  local_answers("6")
   quiet_out(quiet(git.resolve(view = TRUE, repo = repo)))
   expect_true(exists("opened", envir = seen))
 })
@@ -352,4 +352,42 @@ test_that("a deleted file gets a note in the view instead of a table", {
   )
   expect_match(html, "You deleted this file")
   expect_no_match(html, "<table>")
+})
+
+test_that("typing the text yourself replaces that spot and nothing else", {
+  repo <- local_clash()
+  # clash 1: type two lines, clash 2: keep theirs
+  local_answers("4", "typed one", "typed two", "", "2")
+  got <- run_capturing(git.resolve(repo = repo))
+  expect_equal(got$value$action, "mixed")
+  expect_match(got$output, "clash 2 of 2")
+  lines <- lines_of(repo)
+  expect_equal(lines[3:4], c("typed one", "typed two"))
+  expect_equal(lines[[19]], "feature eighteen")
+  expect_equal(lines[[11]], "feature ten") # the other side's quiet change stays
+  expect_false(any(grepl("<<<<<<<|=======|>>>>>>>", lines)))
+  expect_equal(nrow(quiet(git.conflicts(repo = repo))), 0)
+})
+
+test_that("typing nothing asks the question again", {
+  repo <- local_clash()
+  local_answers("4", "", "1", "4", "only line", "")
+  got <- run_capturing(git.resolve(repo = repo))
+  expect_match(got$messages, "Nothing typed")
+  expect_equal(lines_of(repo)[[3]], "main three")
+  expect_equal(lines_of(repo)[[18]], "only line")
+})
+
+test_that("typing text for every clash reports typed, and keeps Windows line endings", {
+  repo <- local_clash()
+  path <- file.path(repo, "data.txt")
+  txt <- readLines(path, warn = FALSE)
+  writeBin(charToRaw(paste0(paste(txt, collapse = "\r\n"), "\r\n")), path)
+  local_answers("4", "caf\u00e9", "", "4", "next", "")
+  got <- run_capturing(git.resolve(repo = repo))
+  expect_equal(got$value$action, "typed")
+  bytes <- rawToChar(readBin(path, "raw", file.size(path)))
+  expect_match(bytes, "caf\u00e9\r\n", fixed = TRUE)
+  expect_match(bytes, "next\r\n", fixed = TRUE)
+  expect_false(grepl("[^\r]\n", bytes))
 })
