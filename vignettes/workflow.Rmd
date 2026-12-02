@@ -192,8 +192,9 @@ git.commit("Add a scratch file")
 ### Stage files, then commit
 
 Git saves work in two steps: *stage* the files you want, then commit what is
-staged. `git.commit()` does both for you, which is all most people need. When
-you want to build a commit up in stages, easygit offers each step:
+staged. **Staging is optional in easygit:** `git.commit()` does both steps for
+you, which is all most people need. When you want to build a commit up in
+stages, easygit offers each step:
 
 ```{r stage}
 writeLines("a <- 1", "a.R")

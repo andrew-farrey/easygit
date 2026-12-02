@@ -21,10 +21,17 @@ and refuse to silently lose your work.
 library(easygit)
 
 git.status()                          # what changed?
+git.stage()                           # optional: choose the files to save (or git.add())
 git.commit("Updated analysis")        # save a snapshot on your computer
 git.push()                            # share it
 git.pull()                            # get your collaborators' work
 ```
+
+**Staging is optional.** Unlike Git itself, `git.commit()` stages everything that
+changed for you, so `git.status()` then `git.commit("message")` is enough. Use
+`git.stage()` (or `git.add()`) when you want to choose files first, as you would
+by ticking the Staged boxes in the RStudio Git pane: once something is staged,
+`git.commit()` saves only the staged files.
 
 ## Installation
 
