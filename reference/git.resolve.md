@@ -71,9 +71,10 @@ git.conflict_view(files = NULL, open = TRUE, repo = ".")
 ## Value
 
 `git.resolve()` invisibly returns a tibble with one row per file:
-`file`, `action` (`"mine"`, `"theirs"`, `"both"`, `"mixed"`, `"edited"`
-or `"skipped"`) and `clashes` (how many clashing spots it had).
-`git.conflict_view()` invisibly returns the path of the page it wrote.
+`file`, `action` (`"mine"`, `"theirs"`, `"both"`, `"mixed"`, `"typed"`,
+`"edited"` or `"skipped"`) and `clashes` (how many clashing spots it
+had). `git.conflict_view()` invisibly returns the path of the page it
+wrote.
 
 ## Details
 
@@ -86,8 +87,9 @@ or `"skipped"`) and `clashes` (how many clashing spots it had).
       1: Keep mine
       2: Keep theirs
       3: Keep both (mine first)
-      4: Edit the file myself (both versions are written into it)
-      5: Skip this file for now
+      4: Type the text for this spot myself
+      5: Edit the file myself (both versions are written into it)
+      6: Skip this file for now
 
 *Mine* always means your own work and *theirs* the work you are bringing
 in, for a merge and for a rebase alike (Git itself swaps the two words
@@ -97,6 +99,15 @@ Everything outside a clash is already combined and is left alone, so
 keeping "mine" for a clash does **not** throw away the other side's
 changes elsewhere in the file. To take a whole file from one side
 instead, use `whole_file = TRUE`.
+
+## Typing the text yourself
+
+Choosing "Type the text for this spot myself" lets you write what the
+spot should say without ever seeing a marker line. easygit asks for the
+text at the console, one line at a time, and an empty line ends it.
+Whatever you type replaces both versions at that spot, and only that
+spot: the other clashes still get their own question. If you type
+nothing, nothing changes and you are asked again.
 
 ## Editing by hand
 
@@ -168,17 +179,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed 198a00d on your computer: Feature edit (1 file)
+#> ✔ Committed 10f5a2b on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed fd34e96 on your computer: Main edit (1 file)
+#> ✔ Committed b298f3a on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • 198a00d Feature edit
+#> • 10f5a2b Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md

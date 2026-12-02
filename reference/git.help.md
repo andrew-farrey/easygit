@@ -74,7 +74,7 @@ git.help()
 #>   git.update()                                                                                                                    Catch this branch up with the server's main branch
 #>   git.rebase()                                                                                                                    Replay your commits on top of another branch
 #>   git.conflicts()                                                                                                                 List files with unresolved merge conflicts
-#>   git.resolve()                                                                                                                   Settle a merge conflict: pick mine, theirs or both at each clash
+#>   git.resolve()                                                                                                                   Settle a merge conflict: pick mine, theirs, both or type it at each clash
 #>   git.conflict_view()                                                                                                             See each merge conflict side by side in the Viewer pane
 #>   git.continue() / git.abort()                                                                                                    Finish, or back out of, a merge or rebase that hit conflicts
 #>   git.merge_abort()                                                                                                               Back out of a conflicted merge (git.abort() does the same)
@@ -153,7 +153,7 @@ git.help("branch")
 #>   git.update()                               Catch this branch up with the server's main branch
 #>   git.rebase()                               Replay your commits on top of another branch
 #>   git.conflicts()                            List files with unresolved merge conflicts
-#>   git.resolve()                              Settle a merge conflict: pick mine, theirs or both at each clash
+#>   git.resolve()                              Settle a merge conflict: pick mine, theirs, both or type it at each clash
 #>   git.conflict_view()                        See each merge conflict side by side in the Viewer pane
 #>   git.continue() / git.abort()               Finish, or back out of, a merge or rebase that hit conflicts
 #>   git.merge_abort()                          Back out of a conflicted merge (git.abort() does the same)

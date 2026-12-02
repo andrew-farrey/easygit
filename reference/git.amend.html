@@ -25,11 +25,11 @@ review and commit (or discard).
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-primary" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">easygit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,16 +152,16 @@ amend can always be taken back with <code><a href="git.undo.html">git.undo()</a>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="git.sandbox.html">git.sandbox</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Start analysis"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">e7d52ae</span> on your computer: Start analysis (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">30f5a0e</span> on your computer: Start analysis (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 2"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.amend</span><span class="op">(</span>confirm <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span> <span class="co"># same commit, newer contents</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Amended. The commit is now `5364384`: Start analysis</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Amended. The commit is now `aae4cd2`: Start analysis</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Saved on your computer only. Run `git.push()` to share it, or `git.undo()` to go back.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># What did analysis.R look like one commit ago?</span></span></span>
 <span class="r-in"><span><span class="fu">git.restore</span><span class="op">(</span><span class="st">"analysis.R"</span>, from <span class="op">=</span> <span class="st">"HEAD~1"</span>, confirm <span class="op">=</span> <span class="cn">FALSE</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Restored <span style="color: #0000BB;">analysis.R</span> from `0f0d54b`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Restored <span style="color: #0000BB;">analysis.R</span> from `5b0dbd1`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -2,6 +2,9 @@
 
 **Version control from the R console. No terminal, no Git GUI.**
 
+Documentation, guides and the full command reference:
+<https://andrew-farrey.github.io/easygit/>
+
 easygit gives routine Git (and GitHub / GitLab) a small, memorable
 vocabulary of `git.` commands. They print readable output, return
 tibbles you can analyze, and refuse to silently lose your work.
@@ -207,11 +210,12 @@ against a self-hosted GitLab server; the GitHub commands have **not yet
 been run against a live GitHub**. Please report anything that behaves
 differently on yours.
 
-**Not yet:** attaching files to a release, and an interactive conflict
-helper.
+**Not yet:** attaching files to a release.
 
 ## Learn more
 
+- [The documentation site](https://andrew-farrey.github.io/easygit/):
+  guides, the command reference and the changelog
 - [`vignette("easygit")`](https://andrew-farrey.github.io/easygit/articles/easygit.md):
   a beginner’s guide
 - [`vignette("collaboration")`](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
