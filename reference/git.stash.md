@@ -65,7 +65,7 @@ git.stash_list(repo = repo)
 #> # A tibble: 1 × 3
 #>   index message                 oid                                     
 #>   <int> <chr>                   <chr>                                   
-#> 1     0 On main: half-done edit 53cb2ea05469b5a68af9fc60abc59da68d62f280
+#> 1     0 On main: half-done edit 03dbf9dcb2ab1b0e8cbe096371d86fca5240d5d5
 git.stash_pop(repo = repo)
 #> ✔ Brought your stashed changes back.
 ```

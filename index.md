@@ -45,7 +45,7 @@ installing [Git](https://git-scm.com/downloads/) is still recommended.
 
 git.help()                            # the whole vocabulary on one screen
 
-git.identity("Ada Lovelace", "ada@example.com")   # once per computer
+git.identity("John Snow", "john@example.com")   # once per computer
 git.auth()                            # guided sign-in to GitHub (no terminal)
 
 git.clone("https://github.com/user/project.git")  # download a repository

@@ -14,7 +14,7 @@ git.identity(name = NULL, email = NULL, global = TRUE, repo = ".")
 
 - name:
 
-  Your name, for example `"Ada Lovelace"`. Leave `NULL` to just look.
+  Your name, for example `"John Snow"`. Leave `NULL` to just look.
 
 - email:
 
@@ -47,6 +47,6 @@ Other setup:
 repo <- git.sandbox()
 git.identity(repo = repo)
 #> ℹ Commits are signed as Easy Git <easygit@example.com>.
-git.identity("Ada Lovelace", "ada@example.com", global = FALSE, repo = repo)
-#> ✔ Commits will be signed as Ada Lovelace <ada@example.com> for this repository only.
+git.identity("John Snow", "john@example.com", global = FALSE, repo = repo)
+#> ✔ Commits will be signed as John Snow <john@example.com> for this repository only.
 ```
