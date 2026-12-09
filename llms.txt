@@ -480,6 +480,8 @@ vocabulary. The provider is detected from the project’s remote.
   : List and start from institutional templates
 - [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md)
   : Tell Git who you are
+- [`git.setup_libgit2()`](https://andrew-farrey.github.io/easygit/reference/git.setup_libgit2.md)
+  : Build libgit2 for the gert package, for servers that lack it
 - [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
   : Create a throwaway practice repository
 - [`easygit`](https://andrew-farrey.github.io/easygit/reference/easygit-package.md)

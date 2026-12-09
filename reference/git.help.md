@@ -134,6 +134,7 @@ git.help()
 #>   git.identity("Name", "email")                                                                                                   Tell Git who you are (once)
 #>   git.init() / git.clone("url")                                                                                                   Start or download a repository
 #>   git.template() / git.template_new("base", "name")                                                                               List your institution's templates; start a project from one
+#>   git.setup_libgit2()                                                                                                             On a Linux server where gert will not load, build the library it needs in your own folder
 #>   git.sandbox()                                                                                                                   A throwaway practice repository
 #> 
 #> Details for any command: `?git.commit`. Guides: `vignette("easygit")`

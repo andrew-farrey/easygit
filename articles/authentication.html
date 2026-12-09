@@ -333,9 +333,25 @@ this computer with <code>install.packages("gert")</code>. If that fails
 too, ask your administrator to install libgit2 (and its development
 files if R builds packages from source). Nothing in easygit works until
 gert loads.</p>
+<p>If you cannot get an administrator, <code><a href="../reference/git.setup_libgit2.html">git.setup_libgit2()</a></code>
+builds the missing library into a folder you own, with no special
+rights. It needs <code>git</code>, <code>cmake</code>,
+<code>make</code>, a C compiler and the OpenSSL development files, and
+it says what is missing before it starts:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.setup_libgit2.html">git.setup_libgit2</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>It downloads libgit2 from GitHub, checks that it is exactly the
+release easygit expects, compiles it (a few minutes) and installs it in
+R’s per-user data folder for easygit, which survives package updates.
+Use <code>dir =</code> to choose another place, such as
+<code>~/opt/libgit2-1.7.2</code>. It then adds one line,
+<code>EASYGIT_LIBGIT2</code>, to your <code>.Renviron</code>, which
+makes easygit load that copy each time it starts. Run it once. If the
+server has libssh2, SSH remotes work through gert too; if not, only
+HTTPS remotes do.</p>
 <p>Linux has no default place to keep a token, and many servers have
 none configured. <code><a href="../reference/git.auth.html">git.auth_status()</a></code> tells you:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ...</span></span>
 <span><span class="co">#&gt; ⚠ No credential storage is configured on this computer, so a token cannot</span></span>
@@ -387,7 +403,7 @@ paste it.</p>
 <p>Besides Git’s credential store, <code><a href="../reference/git.auth.html">git.auth()</a></code> can keep the
 token in your <code>~/.Renviron</code> file. When it asks where to keep
 a new token, choose the second option, or say so up front:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span>, keep <span class="op">=</span> <span class="st">"renviron"</span><span class="op">)</span>   <span class="co"># .Renviron only</span></span>
 <span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span>, keep <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span>       <span class="co"># .Renviron and Git's credential store</span></span></code></pre></div>
 <p>You paste the token into the usual hidden box, easygit checks it with
@@ -430,7 +446,7 @@ need the token in Git’s credential store too. If it is missing,
 </h2>
 <p>Interactive sign-in needs a person. Unattended, set an environment
 variable instead (for example in a repository secret):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>GITLAB_PAT_GIT_MYCOMPANY_COM <span class="op">=</span> <span class="st">"&lt;token from your secrets store&gt;"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.auth.html">git.auth_status</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Put long-lived tokens in <code>~/.Renviron</code>, never in a script
@@ -441,7 +457,7 @@ or a project file. easygit’s secret-file guard keeps
 <h2 id="ssh-instead-of-tokens">SSH instead of tokens<a class="anchor" aria-label="anchor" href="#ssh-instead-of-tokens"></a>
 </h2>
 <p>If you prefer SSH keys:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"github.com"</span>, method <span class="op">=</span> <span class="st">"ssh"</span><span class="op">)</span></span></code></pre></div>
 <p>easygit looks for a key in <code>~/.ssh</code>, shows the
 <strong>public</strong> half (safe to share) and opens the page where
@@ -454,7 +470,7 @@ remotes.</p>
 <div class="section level2">
 <h2 id="signing-out">Signing out<a class="anchor" aria-label="anchor" href="#signing-out"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth_remove</a></span><span class="op">(</span><span class="st">"github.com"</span><span class="op">)</span></span></code></pre></div>
 <p>This removes the saved credential from your credential manager
 (asking first). It does <strong>not</strong> delete the token on the

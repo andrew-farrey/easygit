@@ -204,6 +204,26 @@ fails too, ask your administrator to install libgit2 (and its
 development files if R builds packages from source). Nothing in easygit
 works until gert loads.
 
+If you cannot get an administrator,
+[`git.setup_libgit2()`](https://andrew-farrey.github.io/easygit/reference/git.setup_libgit2.md)
+builds the missing library into a folder you own, with no special
+rights. It needs `git`, `cmake`, `make`, a C compiler and the OpenSSL
+development files, and it says what is missing before it starts:
+
+``` r
+
+git.setup_libgit2()
+```
+
+It downloads libgit2 from GitHub, checks that it is exactly the release
+easygit expects, compiles it (a few minutes) and installs it in R’s
+per-user data folder for easygit, which survives package updates. Use
+`dir =` to choose another place, such as `~/opt/libgit2-1.7.2`. It then
+adds one line, `EASYGIT_LIBGIT2`, to your `.Renviron`, which makes
+easygit load that copy each time it starts. Run it once. If the server
+has libssh2, SSH remotes work through gert too; if not, only HTTPS
+remotes do.
+
 Linux has no default place to keep a token, and many servers have none
 configured.
 [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
