@@ -131,3 +131,19 @@ test_that("git.history() copes with an empty repository", {
   expect_equal(nrow(h), 0)
   expect_s3_class(h, "tbl_df")
 })
+
+test_that("an empty history prints nothing, and local-only commits get an explanation", {
+  expect_silent(print(structure(
+    tibble::tibble(),
+    class = c("easygit_history", "tbl_df", "tbl", "data.frame")
+  )))
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R")
+  quiet(git.commit("Not pushed", repo = repo))
+  out <- paste(
+    utils::capture.output(print(git.history(repo = repo))),
+    collapse = "\n"
+  )
+  expect_match(out, "local only")
+  expect_match(out, "Run .git.push..")
+})

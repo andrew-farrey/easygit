@@ -249,3 +249,131 @@ test_that("git.stash_drop() confirms before discarding", {
   expect_equal(nrow(quiet(git.stash_list(repo = repo))), 0)
   expect_match(all_messages(git.stash_drop(repo = repo)), "empty")
 })
+
+test_that("a squash merge brings the work in without committing it", {
+  repo <- local_repo()
+  quiet(git.branch_new("feature", repo = repo))
+  write_file(repo, "f.R")
+  quiet(git.commit("Feature work", repo = repo))
+  quiet(git.switch("main", repo = repo))
+  write_file(repo, "m.R")
+  quiet(git.commit("Main work", repo = repo))
+  before <- nrow(gert::git_log(repo = repo))
+  msgs <- all_messages(git.merge("feature", squash = TRUE, repo = repo))
+  expect_match(msgs, "Squashed")
+  expect_true(file.exists(file.path(repo, "f.R")))
+  expect_equal(nrow(gert::git_log(repo = repo)), before)
+})
+
+test_that("git.update() asks which branch when the server has neither main nor master", {
+  d <- local_diverged()
+  quiet(git.branch_new("feature", repo = d$repo))
+  testthat::local_mocked_bindings(
+    git_branch_list = function(local = TRUE, repo = ".") {
+      tibble::tibble(name = "origin/develop")
+    },
+    .package = "gert"
+  )
+  expect_error(git.update(repo = d$repo), "no main or master branch")
+})
+
+test_that("a rebase that fails says whether anything changed", {
+  repo <- local_repo()
+  quiet(git.branch_new("feature", repo = repo))
+  write_file(repo, "f.R")
+  quiet(git.commit("Feature work", repo = repo))
+  quiet(git.switch("main", repo = repo))
+  write_file(repo, "m.R")
+  quiet(git.commit("Main work", repo = repo))
+  quiet(git.switch("feature", repo = repo))
+
+  testthat::local_mocked_bindings(
+    git_rebase_commit = function(...) stop("the rebase blew up"),
+    .package = "gert"
+  )
+  expect_error(
+    quiet(git.rebase("main", confirm = FALSE, repo = repo)),
+    "blew up"
+  )
+  err <- expect_error(
+    quiet(git.rebase("main", confirm = FALSE, repo = repo)),
+    "Nothing was changed"
+  )
+
+  real_id <- gert::git_commit_id
+  moved <- new.env()
+  moved$yes <- FALSE
+  testthat::local_mocked_bindings(
+    git_rebase_commit = function(...) {
+      moved$yes <- TRUE
+      stop("stopped halfway")
+    },
+    git_commit_id = function(ref = "HEAD", ...) {
+      if (moved$yes && identical(ref, "HEAD")) "changed" else real_id(ref, ...)
+    },
+    .package = "gert"
+  )
+  expect_error(
+    quiet(git.rebase("main", confirm = FALSE, repo = repo)),
+    "git.undo"
+  )
+})
+
+test_that("a rebase that needs the git program says so before changing anything", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(git_available = function() FALSE)
+  expect_error(
+    quiet(rebase_with_conflicts(repo, "main")),
+    "needs the .git. program"
+  )
+})
+
+test_that("a stepped rebase reports Git's own failure, or its success", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(
+    git_cli = function(...) {
+      list(status = 1L, stdout = "", stderr = "fatal: no such branch")
+    }
+  )
+  expect_error(
+    quiet(rebase_with_conflicts(repo, "main")),
+    "no such branch"
+  )
+  testthat::local_mocked_bindings(
+    git_cli = function(...) list(status = 0L, stdout = "", stderr = "")
+  )
+  res <- quiet(rebase_with_conflicts(repo, "main"))
+  expect_equal(res$status, "done")
+  expect_true(is.na(res$replayed))
+})
+
+test_that("an empty branch list says how to get started", {
+  empty <- structure(
+    tibble::tibble(name = character()),
+    class = c("easygit_branches", "tbl_df", "tbl", "data.frame")
+  )
+  expect_output(print(empty), "No branches yet")
+})
+
+test_that("the branch list shows where each branch's remote copy is", {
+  repo <- local_repo(remote = TRUE)
+  expect_output(print(git.branch(repo = repo)), "-> origin/main")
+})
+
+test_that("branching and switching need a name, and a first commit", {
+  repo <- local_repo()
+  expect_error(git.branch_new(repo = repo), "name")
+  expect_error(git.switch(repo = repo), "name")
+  empty <- withr::local_tempdir()
+  gert::git_init(empty)
+  expect_error(git.branch_new("topic", repo = empty), "before the first commit")
+})
+
+test_that("switching branches says when uncommitted edits came along", {
+  repo <- local_repo()
+  quiet(git.branch_new("other", repo = repo))
+  quiet(git.switch("main", repo = repo))
+  write_file(repo, "README.md", "edited but not committed")
+  msgs <- all_messages(git.switch("other", repo = repo))
+  expect_match(msgs, "uncommitted changes came with you")
+})

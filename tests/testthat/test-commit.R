@@ -314,3 +314,23 @@ test_that("git.commit_push() keeps the commit when the push fails", {
   )
   expect_equal(git.history(n = 1, repo = repo)$message, "Add a")
 })
+
+test_that("unstaging in a repository with no commits uses 'rm --cached'", {
+  skip_if_not(git_available())
+  repo <- withr::local_tempdir()
+  gert::git_init(repo)
+  write_file(repo, "a.R", "a <- 1")
+  gert::git_add("a.R", repo = repo)
+  quiet(git.unstage("a.R", repo = repo))
+  expect_equal(nrow(gert::git_status(staged = TRUE, repo = repo)), 0)
+})
+
+test_that("paths are made relative to the repository, wherever they came from", {
+  root <- withr::local_tempdir()
+  root <- normalizePath(root, winslash = "/")
+  writeLines("x", file.path(root, "a.R"))
+  outside <- withr::local_tempfile(fileext = ".txt")
+  writeLines("x", outside)
+  got <- rel_to_root(c(file.path(root, "a.R"), outside, "missing.R"), root)
+  expect_equal(unname(got), c("a.R", outside, "missing.R"))
+})

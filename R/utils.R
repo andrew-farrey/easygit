@@ -68,7 +68,7 @@ git_dir <- function(root) {
     return(dot_git)
   }
   pointer <- tryCatch(
-    readLines(dot_git, n = 1L, warn = FALSE),
+    suppressWarnings(readLines(dot_git, n = 1L, warn = FALSE)),
     error = function(e) character()
   )
   if (length(pointer) == 1 && startsWith(pointer, "gitdir: ")) {

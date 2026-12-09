@@ -511,3 +511,94 @@ test_that("an internal GitLab with an unrelated name works end to end once recog
     "^https://cphgit.example.edu/-/user_settings/personal_access_tokens"
   )
 })
+
+test_that("each provider's status words collapse to the same few", {
+  gh <- norm_status(
+    "github",
+    c(
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "in_progress",
+      "queued",
+      "mystery"
+    ),
+    c(
+      "success",
+      "failure",
+      "timed_out",
+      "cancelled",
+      "skipped",
+      "neutral",
+      "surprise",
+      NA,
+      NA,
+      NA
+    )
+  )
+  expect_equal(
+    gh,
+    c(
+      "success",
+      "failed",
+      "failed",
+      "canceled",
+      "skipped",
+      "skipped",
+      "other",
+      "running",
+      "pending",
+      "other"
+    )
+  )
+  gl <- norm_status(
+    "gitlab",
+    c("created", "canceling", "skipped", "manual", "weird")
+  )
+  expect_equal(gl, c("pending", "canceled", "skipped", "manual", "other"))
+})
+
+test_that("every status has a symbol, and unknown ones get a bullet", {
+  sym <- as.character(status_symbol(c(
+    "running",
+    "pending",
+    "canceled",
+    "manual",
+    "weird"
+  )))
+  expect_equal(
+    sym,
+    c(
+      cli::symbol$play,
+      cli::symbol$ellipsis,
+      cli::symbol$line,
+      cli::symbol$pointer,
+      cli::symbol$bullet
+    )
+  )
+})
+
+test_that("git.browse() keeps a non-standard port and leaves the branch off when there is none", {
+  repo <- local_repo()
+  quiet(git.remote_add(
+    "https://git.example.com:8443/lab/proj.git",
+    repo = repo
+  ))
+  withr::local_options(easygit.providers = c(`git.example.com` = "gitlab"))
+  url <- quiet(git.browse("commits", repo = repo))
+  expect_match(
+    url,
+    "https://git.example.com:8443/lab/proj/-/commits/",
+    fixed = TRUE
+  )
+})
+
+test_that("an address that is not a Git remote is reported, not guessed at", {
+  repo <- local_repo()
+  gert::git_remote_add("nonsense", "origin", repo = repo)
+  expect_error(remote_source(repo, "origin"), "Could not make sense")
+})

@@ -322,3 +322,113 @@ test_that("git.reflog() shows a rebase as one step", {
   expect_equal(nrow(rebases), 1L)
   expect_gt(rebases$step, 0L - 1L)
 })
+
+test_that("step_kind() recognises reverts, cherry-picks and the shape of unlabeled steps", {
+  repo <- local_repo()
+  fake <- strrep("a", 40)
+  expect_equal(step_kind(repo, fake, fake, "revert: Undo it"), "revert")
+  expect_equal(step_kind(repo, fake, fake, "cherry-pick: Add x"), "cherry-pick")
+  # No label, ids Git cannot find: not a forward move, so a rewrite.
+  expect_equal(step_kind(repo, fake, strrep("b", 40), ""), "rewrite")
+})
+
+test_that("a step with no label is a merge when the result has two parents", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(
+    git_commit_descendant_of = function(...) FALSE,
+    git_commit_info = function(...) list(parents = c("p1", "p2")),
+    .package = "gert"
+  )
+  expect_equal(step_kind(repo, "a", "b", "pull origin"), "merge")
+})
+
+test_that("the reflog is empty when Git has not written one yet", {
+  repo <- local_repo()
+  log <- file.path(git_dir(repo), "logs", "HEAD")
+  unlink(log)
+  expect_equal(nrow(reflog_entries(repo)), 0)
+  expect_equal(undo_plan(repo)$kind, "none")
+  writeLines(character(), log)
+  expect_equal(nrow(reflog_entries(repo)), 0)
+  msgs <- all_messages({
+    res <- git.reflog(repo = repo)
+  })
+  expect_match(msgs, "No history of branch movements")
+  expect_equal(nrow(res), 0)
+  expect_named(res, c("step", "commit", "when", "action", "detail"))
+})
+
+test_that("git.undo() says so when the last step changed nothing", {
+  repo <- local_repo()
+  write_file(repo, "a.R", "a <- 1")
+  quiet(git.commit("One", repo = repo))
+  head_id <- gert::git_commit_id("HEAD", repo = repo)
+  testthat::local_mocked_bindings(
+    undo_plan = function(root) {
+      list(
+        kind = "commit",
+        to = head_id,
+        from = head_id,
+        message = "commit: One"
+      )
+    }
+  )
+  msgs <- all_messages({
+    res <- git.undo(repo = repo)
+  })
+  expect_false(res)
+  expect_match(msgs, "did not change anything")
+})
+
+test_that("git.revert() passes on a failure that is not a conflict", {
+  repo <- local_repo()
+  write_file(repo, "a.R", "a <- 1")
+  quiet(git.commit("One", repo = repo))
+  testthat::local_mocked_bindings(
+    git_revert = function(...) stop("the disk is on fire"),
+    .package = "gert"
+  )
+  expect_error(
+    quiet(git.revert("HEAD", confirm = FALSE, repo = repo)),
+    "disk is on fire"
+  )
+})
+
+test_that("git.revert() stops cleanly on a conflict when there is no git program", {
+  repo <- local_repo()
+  write_file(repo, "a.R", "a <- 1")
+  quiet(git.commit("One", repo = repo))
+  testthat::local_mocked_bindings(
+    git_revert = function(...) stop("revert caused a conflict"),
+    .package = "gert"
+  )
+  testthat::local_mocked_bindings(git_available = function() FALSE)
+  expect_error(
+    quiet(git.revert("HEAD", confirm = FALSE, repo = repo)),
+    "needs the .git. program"
+  )
+})
+
+test_that("git.reset() will not start while another operation is half done", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(operation_in_progress = function(root) {
+    "merge"
+  })
+  expect_error(git.reset("HEAD~1", confirm = FALSE, repo = repo), "half done")
+})
+
+test_that("commits_after() and is_pushed() cope with a history they cannot read", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(
+    git_log = function(...) stop("unreadable"),
+    .package = "gert"
+  )
+  expect_equal(nrow(commits_after(repo, "HEAD")), 0)
+
+  testthat::local_mocked_bindings(
+    git_commit_id = function(...) stop("no such ref"),
+    .package = "gert"
+  )
+  expect_false(is_pushed(repo, list(upstream = NA_character_), "abc"))
+  expect_false(is_pushed(repo, list(upstream = "origin/main"), "abc"))
+})

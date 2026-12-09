@@ -136,3 +136,104 @@ test_that("example, sample and template copies of env files are not secrets", {
   expect_length(risky_files(safe), 0)
   expect_setequal(risky_files(real), real)
 })
+
+test_that("read_answer() reads a line from the console", {
+  testthat::local_mocked_bindings(
+    readline = function(prompt) "typed",
+    .package = "base"
+  )
+  expect_equal(read_answer("Say something: "), "typed")
+})
+
+test_that("repo_info() gives NA fields for a repository with no commits", {
+  testthat::local_mocked_bindings(
+    git_info = function(...) stop("no commits"),
+    .package = "gert"
+  )
+  info <- repo_info(".")
+  expect_named(
+    info,
+    c("branch", "upstream", "upstream_ref", "remote", "commit")
+  )
+  expect_true(all(is.na(unlist(info))))
+})
+
+test_that("git_dir() follows the pointer a linked worktree keeps in .git", {
+  root <- withr::local_tempdir()
+  expect_equal(git_dir(root), file.path(root, ".git"))
+
+  writeLines("gitdir: /elsewhere/.git/worktrees/w", file.path(root, ".git"))
+  expect_equal(git_dir(root), "/elsewhere/.git/worktrees/w")
+
+  writeLines("gitdir: C:/elsewhere/.git/worktrees/w", file.path(root, ".git"))
+  expect_equal(git_dir(root), "C:/elsewhere/.git/worktrees/w")
+
+  writeLines("gitdir: ../main/.git/worktrees/w", file.path(root, ".git"))
+  expect_equal(git_dir(root), file.path(root, "../main/.git/worktrees/w"))
+
+  writeLines("not a pointer", file.path(root, ".git"))
+  expect_equal(git_dir(root), file.path(root, ".git"))
+})
+
+test_that("operation_in_progress() recognises a cherry-pick", {
+  repo <- local_repo()
+  file.create(file.path(git_dir(repo), "CHERRY_PICK_HEAD"))
+  expect_equal(operation_in_progress(repo), "cherry-pick")
+})
+
+test_that("git_cli() explains itself when the git program is missing", {
+  testthat::local_mocked_bindings(git_available = function() FALSE)
+  expect_error(git_cli("status", "."), "needs the .git. program")
+})
+
+test_that("a clash with local changes is explained", {
+  err <- simpleError("local changes would conflict with the checkout")
+  expect_error(explain_error(err, "switch branches"), "git.stash")
+})
+
+test_that("ask_yes_no() asks again until it gets a yes or a no", {
+  local_answers("maybe", "yes")
+  msgs <- all_messages({
+    res <- ask_yes_no("Sure?")
+  })
+  expect_match(msgs, "Please answer")
+  expect_true(res)
+})
+
+test_that("cancel() ends quietly at the console and as an error elsewhere", {
+  testthat::local_mocked_bindings(signal_cancel = function(cnd) invisible())
+  expect_error(cancel("Stopped."), "Stopped.", class = "easygit_canceled")
+
+  testthat::local_mocked_bindings(at_console = function() TRUE)
+  out <- withRestarts(
+    {
+      msgs <- all_messages(cancel("Stopped."))
+      "not reached"
+    },
+    abort = function() "restarted"
+  )
+  expect_equal(out, "restarted")
+})
+
+test_that("at_console() is false while tests run", {
+  expect_false(at_console())
+})
+
+test_that("a long list of details is cut after fifteen", {
+  local_answers("y")
+  out <- paste(
+    utils::capture.output(quiet(
+      confirm_action("do a lot", details = paste("file", 1:20))
+    )),
+    collapse = "
+"
+  )
+  expect_match(out, "and 5 more")
+  expect_false(grepl("file 16", out, fixed = TRUE))
+})
+
+test_that("times further back than two weeks are shown as dates", {
+  now <- as.POSIXct("2026-12-09 12:00:00", tz = "UTC")
+  expect_equal(fmt_ago(now - 86400 * 20, now), "2026-11-19")
+  expect_true(is.na(fmt_ago(NA, now)))
+})

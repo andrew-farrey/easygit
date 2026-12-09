@@ -347,3 +347,46 @@ test_that("the capitals hint names the real spelling and stays silent otherwise"
   expect_match(case_hint(files, "notes.md"), "Notes.md", fixed = TRUE)
   expect_equal(case_hint(files, "other.md"), "")
 })
+
+test_that("a template.yml that is not a list of settings is refused", {
+  dir <- withr::local_tempdir()
+  write_manifest(dir, "just some words")
+  expect_error(read_template_manifest(dir), "must be a list of settings")
+  write_manifest(dir, c("- skip", "- rename"))
+  expect_error(read_template_manifest(dir), "must be a list of settings")
+})
+
+test_that("a rename whose source is not there warns and carries on", {
+  dir <- make_project()
+  m <- no_rules(rename = c("nothing.txt" = "other.txt"))
+  expect_warning(
+    apply_template_manifest(dir, m, "p"),
+    "renames.*nothing.txt.*which is not in the template"
+  )
+  expect_false(file.exists(file.path(dir, "other.txt")))
+  expect_true(file.exists(file.path(dir, "README.md")))
+})
+
+test_that("a rename that would overwrite a file stops and leaves both alone", {
+  dir <- withr::local_tempdir()
+  write_file(dir, "a.txt", "from a")
+  write_file(dir, "b.txt", "from b")
+  m <- no_rules(rename = c("a.txt" = "b.txt"))
+  expect_error(
+    apply_template_manifest(dir, m, "p"),
+    "would overwrite a file that is already there"
+  )
+  expect_equal(readLines(file.path(dir, "a.txt")), "from a")
+  expect_equal(readLines(file.path(dir, "b.txt")), "from b")
+})
+
+test_that("a replace aimed at a file that is not there warns and names it", {
+  dir <- make_project()
+  m <- no_rules(
+    replace = list("missing.R" = list(list(find = "a", with = "b")))
+  )
+  expect_warning(
+    apply_template_manifest(dir, m, "p"),
+    "missing.R.*which is not in the project"
+  )
+})

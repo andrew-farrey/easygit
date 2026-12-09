@@ -528,3 +528,337 @@ test_that("git.remote_protocol() explains a remote that is a folder, not a serve
     "not a server address"
   )
 })
+
+test_that("git.fork_sync() has nothing to sync before the first commit", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(
+    repo_info = function(root) list(branch = NA_character_)
+  )
+  expect_error(git.fork_sync(repo = repo), "nothing to sync")
+})
+
+test_that("git.fork_sync() looks the original up when there is no upstream remote yet", {
+  upstream_repo <- local_repo(remote = TRUE)
+  fork <- local_clone(upstream_repo)
+  url <- git.remote(repo = fork)$url[1]
+  asked <- new.env()
+  testthat::local_mocked_bindings(
+    add_upstream_remote = function(root, info, remotes, upstream, ...) {
+      asked$upstream <- upstream
+      gert::git_remote_add(url = url, name = upstream, repo = root)
+    }
+  )
+  expect_match(
+    all_messages(git.fork_sync(repo = fork)),
+    "already has everything"
+  )
+  expect_equal(asked$upstream, "upstream")
+})
+
+test_that("git.fork_sync() explains a failed check, and a branch the original lacks", {
+  upstream_repo <- local_repo(remote = TRUE)
+  fork <- local_clone(upstream_repo)
+  quiet(git.remote_rename("origin", "upstream", repo = fork))
+  quiet(git.branch_new("my-branch", repo = fork))
+  expect_error(
+    quiet(git.fork_sync(repo = fork)),
+    "no branch called"
+  )
+  testthat::local_mocked_bindings(
+    gert_fetch = function(...) stop("could not resolve host")
+  )
+  expect_error(
+    quiet(git.fork_sync(repo = fork)),
+    "check the original project for updates"
+  )
+})
+
+test_that("git.fork_sync(push = TRUE) also updates the fork on the server", {
+  upstream_repo <- local_repo(remote = TRUE)
+  fork <- local_clone(upstream_repo)
+  maintainer <- local_clone(upstream_repo)
+  quiet(git.remote_add(git.remote(repo = fork)$url[1], "upstream", repo = fork))
+  write_file(maintainer, "new.R")
+  quiet(git.commit_push("Maintainer work", repo = maintainer))
+  pushed <- new.env()
+  testthat::local_mocked_bindings(
+    git.push = function(...) {
+      pushed$yes <- TRUE
+    }
+  )
+  quiet(git.fork_sync(confirm = FALSE, push = TRUE, repo = fork))
+  expect_true(pushed$yes)
+})
+
+test_that("the original project's address comes from the server, or from its name", {
+  repo <- local_repo()
+  quiet(git.remote_add("https://github.com/me/proj.git", repo = repo))
+  withr::local_dir(repo)
+  local_signed_in()
+  root <- repo_root(repo)
+  add_with <- function(record, name) {
+    mock_api(list("GET /repos/me/proj" = json(record)))
+    quiet(add_upstream_remote(
+      root,
+      repo_info(root),
+      gert::git_remote_list(repo = root),
+      name
+    ))
+  }
+  add_with(
+    list(
+      fork = TRUE,
+      parent = list(
+        full_name = "orig/proj",
+        clone_url = "https://github.com/orig/proj.git"
+      )
+    ),
+    "up1"
+  )
+  add_with(list(fork = TRUE, parent = list(full_name = "orig/proj")), "up2")
+  remotes <- git.remote(repo = repo)
+  expect_equal(
+    remotes$url[remotes$name == "up1"],
+    "https://github.com/orig/proj.git"
+  )
+  expect_equal(
+    remotes$url[remotes$name == "up2"],
+    "https://github.com/orig/proj.git"
+  )
+})
+
+test_that("git.mr_checkout() picks the remote that matches the project", {
+  repo <- local_repo(remote = TRUE)
+  url <- git.remote(repo = repo)$url[1]
+  quiet(git.remote_add(url, "mirror", repo = repo))
+  other <- local_clone(repo)
+  quiet(git.branch_new("feature", repo = other))
+  write_file(other, "feature.R", "feature <- TRUE")
+  quiet(git.commit("Feature work", repo = other))
+  git_cli(c("push", url, "HEAD:refs/pull/5/head"), other)
+  testthat::local_mocked_bindings(
+    provider_context = function(repo, remote, call) {
+      list(provider = "github", url = url)
+    }
+  )
+  expect_equal(quiet(git.pr_checkout(5, repo = repo)), "pr-5")
+  quiet(git.switch("main", repo = repo))
+  expect_equal(
+    quiet(git.pr_checkout(5, remote = "mirror", repo = repo)),
+    "pr-5"
+  )
+})
+
+test_that("amend needs a commit, a sensible message, and no half-done operation", {
+  empty <- withr::local_tempdir()
+  gert::git_init(empty)
+  expect_error(git.amend(repo = empty), "no commit to amend")
+
+  repo <- local_repo()
+  expect_error(
+    git.amend(message = c("a", "b"), repo = repo),
+    "short description"
+  )
+  expect_error(git.amend(message = "  ", repo = repo), "short description")
+
+  testthat::local_mocked_bindings(operation_in_progress = function(root) {
+    "merge"
+  })
+  expect_error(check_nothing_in_progress(repo), "merge is in progress")
+})
+
+test_that("Git's personal ignore file is found, or set up, once", {
+  testthat::local_mocked_bindings(
+    git_config_global_get = function(name) "~/my-ignore",
+    .package = "gert"
+  )
+  expect_equal(global_ignore_file(), path.expand("~/my-ignore"))
+
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    git_config_global_get = function(name) stop("not set"),
+    git_config_global_set = function(name, value) {
+      rec$name <- name
+      rec$value <- value
+    },
+    .package = "gert"
+  )
+  msgs <- all_messages({
+    path <- global_ignore_file()
+  })
+  expect_equal(path, path.expand("~/.gitignore_global"))
+  expect_equal(rec$name, "core.excludesfile")
+  expect_match(msgs, "personal ignore file")
+})
+
+test_that("git.init(), git.clone() and git.identity() check what they are given", {
+  expect_error(
+    git.init(withr::local_tempdir(), branch = "bad name!"),
+    "plain branch name"
+  )
+  expect_error(git.clone(), "must be the address")
+  expect_error(git.identity("Only Name"), "both")
+})
+
+test_that("git.identity() reports a missing identity, and uses the global file outside a repository", {
+  testthat::local_mocked_bindings(
+    git_find = function(...) stop("not a repository"),
+    git_config_global = function() {
+      tibble::tibble(name = character(), value = character())
+    },
+    .package = "gert"
+  )
+  msgs <- all_messages({
+    res <- git.identity()
+  })
+  expect_true(is.na(res$name))
+  expect_match(msgs, "does not have your name and email")
+})
+
+test_that("git.clone() names the folder after the project", {
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    gert_clone = function(url, path, ...) {
+      rec$path <- path
+      dir.create(path)
+    }
+  )
+  withr::local_dir(withr::local_tempdir())
+  quiet(git.clone("https://git.example.com/lab/analysis.git"))
+  expect_equal(rec$path, "analysis")
+})
+
+test_that("stashing needs a first commit, and a staged diff works before one", {
+  empty <- withr::local_tempdir()
+  gert::git_init(empty)
+  expect_error(git.stash(repo = empty), "before the first commit")
+  skip_if_not(git_available())
+  write_file(empty, "a.R", "a <- 1")
+  gert::git_add("a.R", repo = empty)
+  staged <- quiet_out(quiet(git.diff(what = "staged", repo = empty)))
+  expect_equal(staged$file, "a.R")
+  expect_equal(staged$additions, 1L)
+})
+
+test_that("the situation report copes with no identity and no commits", {
+  x <- structure(
+    tibble::tibble(),
+    class = c("easygit_sitrep", "tbl_df", "tbl", "data.frame"),
+    identity = list(name = NA_character_, email = NULL),
+    default_branch_setting = "trunk",
+    branch = NA_character_
+  )
+  out <- paste(utils::capture.output(print(x)), collapse = "\n")
+  expect_match(out, "(not set) <(not set)>", fixed = TRUE)
+  expect_match(out, "New repositories start on: trunk", fixed = TRUE)
+  expect_match(out, "No commits yet")
+})
+
+test_that("a release with no notes and no files says so", {
+  x <- structure(
+    tibble::tibble(name = character(), size = numeric()),
+    class = c("easygit_release_files", "tbl_df", "tbl", "data.frame"),
+    release = list(
+      tag = "v1",
+      title = "v1",
+      draft = FALSE,
+      prerelease = FALSE,
+      author = "ada",
+      created = as.POSIXct(NA),
+      url = "https://example.com/v1",
+      notes = ""
+    )
+  )
+  out <- paste(utils::capture.output(print(x)), collapse = "\n")
+  expect_match(out, "(no notes)", fixed = TRUE)
+  expect_match(out, "No files attached")
+})
+
+test_that("release files list their sizes", {
+  x <- structure(
+    tibble::tibble(name = c("a.zip", "b.zip"), size = c(2500000, NA)),
+    class = c("easygit_release_files", "tbl_df", "tbl", "data.frame"),
+    release = list(
+      tag = "v1",
+      title = "First",
+      draft = TRUE,
+      prerelease = TRUE,
+      author = "ada",
+      created = as.POSIXct("2026-12-01", tz = "UTC"),
+      url = "https://example.com/v1",
+      notes = "Some notes"
+    )
+  )
+  out <- paste(utils::capture.output(print(x)), collapse = "\n")
+  expect_match(out, "a.zip")
+  expect_match(out, "Mb|MB")
+  expect_match(out, "draft")
+  expect_match(format_size(2500000), "Mb|MB")
+})
+
+test_that("a group list shows descriptions", {
+  x <- structure(
+    tibble::tibble(
+      group = "lab",
+      visibility = "private",
+      description = "The lab"
+    ),
+    class = c("easygit_groups", "tbl_df", "tbl", "data.frame")
+  )
+  expect_output(print(x), "The lab")
+})
+
+test_that("branch rename and upstream need a branch, and a failure names the fix", {
+  empty <- withr::local_tempdir()
+  gert::git_init(empty)
+  expect_error(git.branch_rename("new", repo = empty), "no branch to rename")
+  expect_error(git.upstream(to = "origin/main", repo = empty), "no branch yet")
+
+  repo <- local_repo(remote = TRUE)
+  testthat::local_mocked_bindings(
+    git_branch_set_upstream = function(...) stop("no such remote branch"),
+    .package = "gert"
+  )
+  expect_error(
+    git.upstream(to = "origin/ghost", repo = repo),
+    "git.fetch"
+  )
+})
+
+test_that("a remote name that does not exist lists the ones that do, or says there are none", {
+  expect_error(
+    check_remote_name("x", tibble::tibble(name = character())),
+    "no remotes yet"
+  )
+  expect_error(
+    check_remote_name("x", tibble::tibble(name = "origin")),
+    "origin"
+  )
+})
+
+test_that("git.default_branch() sets the name for new repositories", {
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    git_config_global_get = function(name) stop("not set"),
+    git_config_global_set = function(name, value) {
+      rec$value <- value
+    },
+    .package = "gert"
+  )
+  res <- quiet(git.default_branch("trunk"))
+  expect_equal(rec$value, "trunk")
+  expect_equal(res, "trunk")
+})
+
+test_that("git.identity() can set the name for every repository", {
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    git_config_global_set = function(name, value) {
+      rec[[name]] <- value
+    },
+    .package = "gert"
+  )
+  quiet(git.identity("Ada Lovelace", "ada@example.com"))
+  expect_equal(rec$user.name, "Ada Lovelace")
+  expect_equal(rec$user.email, "ada@example.com")
+})

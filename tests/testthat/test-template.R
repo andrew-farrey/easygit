@@ -998,3 +998,169 @@ test_that("more than 100 templates, and more than 100 top-level files, are all s
   expect_equal(nrow(out), 130)
   expect_true(out$manifest[out$name == "t001"])
 })
+
+# Coverage of the edges --------------------------------------------------------
+
+test_that("an empty template list says so", {
+  empty <- structure(
+    tibble::tibble(name = character()),
+    class = c("easygit_templates", "tbl_df", "tbl", "data.frame")
+  )
+  expect_match(
+    paste(utils::capture.output(print(empty)), collapse = "\n"),
+    "No templates found"
+  )
+})
+
+test_that("print shows a template's description", {
+  local_signed_in()
+  mock_api(list(
+    "GET /groups/lab%2Ftpl/projects" = json(list(
+      gl_template_project(
+        "base",
+        1,
+        group = "lab/tpl",
+        description = "Plain start"
+      )
+    )),
+    "GET /projects/1/repository/tree" = tree_response("R")
+  ))
+  out <- git.template(source = "lab/tpl", host = "gitlab.example.com")
+  expect_match(
+    paste(utils::capture.output(print(out)), collapse = "\n"),
+    "Plain start"
+  )
+})
+
+test_that("a server error while listing is passed on, not read as 'no templates'", {
+  local_signed_in()
+  mock_api(list(
+    "GET /groups/lab%2Ftpl/projects" = json(list(message = "boom"), 500)
+  ))
+  expect_error(
+    git.template(source = "lab/tpl", host = "gitlab.example.com"),
+    "500"
+  )
+})
+
+test_that("a server error while reading a template's files is passed on", {
+  local_signed_in()
+  mock_api(list(
+    "GET /groups/lab%2Ftpl/projects" = json(list(
+      gl_template_project("base", 1, group = "lab/tpl")
+    )),
+    "GET /projects/1/repository/tree" = json(list(message = "boom"), 500)
+  ))
+  expect_error(
+    git.template(source = "lab/tpl", host = "gitlab.example.com"),
+    "500"
+  )
+})
+
+test_that("git.template_new() asks for a template and a usable name", {
+  expect_error(git.template_new(), "must say which template")
+  expect_error(git.template_new(""), "must say which template")
+  expect_error(git.template_new("base"), "not a usable project name")
+})
+
+test_that("a template that cannot be downloaded says so and leaves nothing", {
+  testthat::local_mocked_bindings(
+    gert_clone = function(...) stop("Could not resolve host: git.example.com")
+  )
+  dest <- file.path(withr::local_tempdir(), "p")
+  expect_error(
+    quiet(git.template_new(
+      "https://git.example.com/lab/base.git",
+      "p",
+      path = dest,
+      confirm = FALSE
+    )),
+    "download the template"
+  )
+  expect_false(dir.exists(dest))
+})
+
+test_that("an empty folder that was already there is emptied, not removed, on failure", {
+  local_identity()
+  tpl <- local_template(list(.Renviron = "KEY=1", `.env` = "A=1"))
+  dest <- file.path(withr::local_tempdir(), "p")
+  dir.create(dest)
+  msgs <- all_messages(suppressWarnings(expect_error(
+    git.template_new(tpl, "p", path = dest, confirm = FALSE),
+    "secret"
+  )))
+  expect_match(msgs, "Emptied the unfinished folder", fixed = TRUE)
+  expect_true(dir.exists(dest))
+  expect_length(list.files(dest, all.files = TRUE, no.. = TRUE), 0)
+})
+
+test_that("a template branch with an unusual name falls back to main", {
+  expect_equal(template_branch(withr::local_tempdir()), "main")
+  local_identity()
+  tpl <- local_template(base_files(), branch = "release/2026")
+  dest <- file.path(withr::local_tempdir(), "p")
+  quiet(git.template_new(tpl, "p", path = dest, confirm = FALSE))
+  expect_equal(gert::git_branch(repo = dest), "main")
+})
+
+test_that("clone_when_ready clears a half-made folder before it tries again", {
+  withr::local_options(easygit.template_wait = 0)
+  calls <- new.env()
+  calls$n <- 0
+  testthat::local_mocked_bindings(
+    gert_clone = function(url, path, ...) {
+      calls$n <- calls$n + 1
+      dir.create(path, showWarnings = FALSE)
+      if (calls$n == 1) {
+        writeLines("partial", file.path(path, "partial.txt"))
+        stop("repository not found")
+      }
+      path
+    }
+  )
+  dest <- file.path(withr::local_tempdir(), "x")
+  clone_when_ready("https://github.com/a/b.git", dest)
+  expect_equal(calls$n, 2)
+  expect_false(file.exists(file.path(dest, "partial.txt")))
+})
+
+test_that("method = native uses GitHub's own generate and stops if it cannot ask", {
+  local_identity()
+  local_signed_in()
+  tpl <- local_template(base_files(), base_manifest())
+  local_fake_download(tpl)
+  mock_api(list(
+    "GET /repos/acme/base" = json(gh_template_repo("base", is_template = TRUE)),
+    "POST /repos/acme/base/generate" = json(
+      gh_template_repo("ems-link", is_template = FALSE),
+      201
+    )
+  ))
+  dest <- file.path(withr::local_tempdir(), "ems-link")
+  out <- quiet(git.template_new(
+    "acme/base",
+    "ems-link",
+    path = dest,
+    host = "github.com",
+    create = TRUE,
+    group = "acme",
+    method = "native",
+    confirm = FALSE
+  ))
+  expect_equal(out$method, "native")
+
+  mock_api(list("GET /repos/acme/base" = not_found()))
+  expect_error(
+    quiet(git.template_new(
+      "acme/base",
+      "other",
+      path = file.path(withr::local_tempdir(), "other"),
+      host = "github.com",
+      create = TRUE,
+      group = "acme",
+      method = "native",
+      confirm = FALSE
+    )),
+    "404"
+  )
+})

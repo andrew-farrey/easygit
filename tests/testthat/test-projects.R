@@ -402,3 +402,66 @@ test_that("git.push() to a second remote publishes there without moving the upst
   )
   expect_equal(repo_info(repo)$remote, "origin")
 })
+
+test_that("an internal GitHub Enterprise repository is created in an organization", {
+  local_signed_in()
+  seen <- mock_api(list(
+    "POST /orgs/lab/repos" = json(
+      list(
+        full_name = "lab/analysis",
+        name = "analysis",
+        html_url = "https://github.corp.example.com/lab/analysis",
+        clone_url = "https://github.corp.example.com/lab/analysis.git",
+        private = TRUE,
+        visibility = "internal"
+      ),
+      201
+    )
+  ))
+  quiet(git.project_new(
+    "analysis",
+    group = "lab",
+    visibility = "internal",
+    host = "github.corp.example.com",
+    confirm = FALSE,
+    repo = tempdir()
+  ))
+  post <- Filter(\(r) r$method == "POST", seen$log)[[1]]
+  expect_equal(post$body$visibility, "internal")
+})
+
+test_that("a GitHub organization's repositories are listed through its own endpoint", {
+  local_signed_in()
+  seen <- mock_api(list(
+    "GET /orgs/lab/repos" = json(list(gh_template_repo("tool", owner = "lab")))
+  ))
+  out <- quiet(git.project_list(group = "lab", host = "github.com"))
+  expect_equal(nrow(out), 1)
+  expect_match(seen$log[[1]]$url, "/orgs/lab/repos", fixed = TRUE)
+})
+
+test_that("a server easygit cannot classify is explained, and one is picked when none is named", {
+  local_signed_in()
+  testthat::local_mocked_bindings(
+    resolve_or_ask = function(host, ...) "other",
+    pick_auth_host = function(only_signed_in = FALSE, call) "git.example.com"
+  )
+  expect_error(server_context(), "could not tell whether")
+})
+
+test_that("a project name or other text must be a single string", {
+  expect_error(check_text(c("a", "b"), "title"), "single piece of text")
+  expect_error(check_text(NA_character_, "title"), "single piece of text")
+  expect_silent(check_text("fine", "title"))
+})
+
+test_that("a new project with no commits has nothing to push yet", {
+  repo <- local_repo()
+  path <- withr::local_tempdir()
+  gert::git_init(path)
+  msgs <- all_messages({
+    res <- push_new_project(path, "origin", "git.example.com")
+  })
+  expect_false(res)
+  expect_match(msgs, "no commits")
+})

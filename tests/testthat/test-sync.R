@@ -361,3 +361,102 @@ test_that("a file deleted on one side and edited on the other is reported, not a
   expect_equal(operation_in_progress(repo), "merge")
   expect_true(quiet(git.abort(confirm = FALSE, repo = repo)))
 })
+
+test_that("git.pull() has nothing to pull into before the first commit", {
+  repo <- local_repo(remote = TRUE)
+  testthat::local_mocked_bindings(
+    repo_info = function(root) {
+      list(branch = NA_character_, upstream = NA_character_)
+    }
+  )
+  expect_error(git.pull(repo = repo), "nothing to pull into")
+})
+
+test_that("git.pull() reminds you of commits that are not pushed yet", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "mine.R", "mine <- 1")
+  quiet(git.commit("My work", repo = repo))
+  msgs <- all_messages({
+    res <- git.pull(repo = repo)
+  })
+  expect_false(res)
+  expect_match(msgs, "Already up to date")
+  expect_match(msgs, "1 local commit not pushed yet")
+})
+
+test_that("choosing 'wait' when pulling changes nothing", {
+  d <- local_diverged()
+  before <- head_id(d$repo)
+  local_answers("3")
+  msgs <- all_messages({
+    res <- quiet_out(git.pull(repo = d$repo))
+  })
+  expect_false(res)
+  expect_match(msgs, "Nothing was changed")
+  expect_equal(head_id(d$repo), before)
+})
+
+test_that("a long list of new commits is cut short when both sides are shown", {
+  d <- local_diverged()
+  for (i in 1:7) {
+    write_file(d$other, paste0("t", i, ".R"), "x <- 1")
+    quiet(git.commit_push(paste("Their work", i), repo = d$other))
+    write_file(d$repo, paste0("m", i, ".R"), "x <- 1")
+    quiet(git.commit(paste("My work", i), repo = d$repo))
+  }
+  local_answers("3")
+  out <- paste(
+    utils::capture.output(quiet(git.pull(repo = d$repo))),
+    collapse = "\n"
+  )
+  expect_match(out, "and 2 more")
+})
+
+test_that("a pull that finds nothing to combine stops without error", {
+  d <- local_diverged()
+  testthat::local_mocked_bindings(
+    integrate_upstream = function(...) "nothing"
+  )
+  expect_false(quiet(git.pull(merge = TRUE, repo = d$repo)))
+})
+
+test_that("the remote used is the branch's own, then origin, then the first listed", {
+  remotes <- tibble::tibble(name = c("backup", "origin"))
+  expect_equal(default_remote(list(remote = "fork"), remotes), "fork")
+  expect_equal(default_remote(list(remote = NA_character_), remotes), "origin")
+  expect_equal(
+    default_remote(
+      list(remote = NA_character_),
+      tibble::tibble(name = c("a", "b"))
+    ),
+    "a"
+  )
+})
+
+test_that("a failed look at the remote warns and lets the push try anyway", {
+  repo <- local_repo(remote = TRUE)
+  testthat::local_mocked_bindings(
+    gert_fetch = function(...) stop("connection refused")
+  )
+  expect_warning(
+    fetch_quietly(repo, "origin"),
+    "Could not check the remote for updates"
+  )
+})
+
+test_that("git.remote_add() asks for an address", {
+  repo <- local_repo()
+  expect_error(git.remote_add(repo = repo), "address|url")
+})
+
+test_that("shelved edits stay shelved while a merge is still half done", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(operation_in_progress = function(root) {
+    "merge"
+  })
+  msgs <- all_messages({
+    res <- restore_stash(repo)
+  })
+  expect_false(res)
+  expect_match(msgs, "git.stash_pop")
+})

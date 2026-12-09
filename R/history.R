@@ -90,7 +90,7 @@ print.easygit_history <- function(x, ...) {
       tag
     )
   }
-  if (any(isFALSE(x$pushed))) {
+  if (any(!x$pushed, na.rm = TRUE)) {
     cli::cat_line()
     cli::cat_line(cli::format_inline(
       "{cli::symbol$info} Commits marked {.emph local only} are saved on your computer. Run {.code git.push()} to share them."

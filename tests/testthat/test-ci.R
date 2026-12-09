@@ -424,3 +424,159 @@ test_that("a project can be inspected without cloning it", {
   )
   expect_false(grepl("ref=", seen$log[[1]]$url)) # no current branch to filter on
 })
+
+# The edges ---------------------------------------------------------------------
+
+empty_of <- function(class) {
+  structure(tibble::tibble(), class = c(class, "tbl_df", "tbl", "data.frame"))
+}
+
+test_that("empty histories, job lists and artifact lists say so", {
+  expect_output(print(empty_of("easygit_ci_history")), "No pipelines found")
+  expect_output(print(empty_of("easygit_ci_jobs")), "No jobs")
+  expect_output(
+    print(empty_of("easygit_ci_artifacts")),
+    "No artifacts for this run"
+  )
+  expect_silent(print(empty_of("easygit_ci_errors")))
+})
+
+test_that("every status filter is translated for GitHub", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  seen <- mock_api(github_ci_routes())
+  expected <- c(
+    success = "success",
+    running = "in_progress",
+    pending = "queued",
+    canceled = "cancelled"
+  )
+  for (status in names(expected)) {
+    git.ci.history(status = status)
+    expect_match(
+      seen$log[[length(seen$log)]]$url,
+      paste0("status=", expected[[status]]),
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("a job with no timing prints without a duration, and artifacts show their size", {
+  repo <- local_provider_repo()
+  routes <- gitlab_ci_routes()
+  routes[["GET /pipelines/101/jobs"]] <- json(list(
+    utils::modifyList(
+      gl_job(1, "lint", "check", "success"),
+      list(duration = NULL)
+    )
+  ))
+  mock_api(routes)
+  out <- paste(
+    utils::capture.output(print(git.ci.jobs(run = 101))),
+    collapse = "\n"
+  )
+  expect_match(out, "lint")
+  expect_false(grepl("[0-9]s$", out))
+})
+
+test_that("ci_pick_job() finds a job by number or name and explains a miss", {
+  jobs <- tibble::tibble(
+    id = c(1, 2, 3),
+    name = c("lint", "tests", "deploy"),
+    status = c("success", "failed", "success"),
+    allow_failure = c(FALSE, FALSE, FALSE)
+  )
+  expect_equal(ci_pick_job(jobs, 3)$name, "deploy")
+  expect_equal(ci_pick_job(jobs, "2")$name, "tests")
+  expect_equal(ci_pick_job(jobs, "lint")$id, 1)
+  expect_error(ci_pick_job(jobs, "nope"), "No job")
+  expect_error(ci_pick_job(jobs[0, ], NULL), "no jobs")
+})
+
+test_that("ci_pick_job() takes the first failure, even an allowed one, else the last job", {
+  allowed <- tibble::tibble(
+    id = c(1, 2),
+    name = c("a", "b"),
+    status = c("success", "failed"),
+    allow_failure = c(FALSE, TRUE)
+  )
+  expect_equal(ci_pick_job(allowed, NULL)$name, "b")
+  green <- allowed
+  green$status <- "success"
+  expect_equal(ci_pick_job(green, NULL)$name, "b")
+})
+
+test_that("downloading artifacts says when there are none, and when some expired", {
+  repo <- local_provider_repo()
+  routes <- gitlab_ci_routes()
+  routes[["GET /pipelines/101/jobs"]] <- json(list(
+    gl_job(1, "lint", "check", "success")
+  ))
+  mock_api(routes)
+  dest <- withr::local_tempdir()
+  expect_match(
+    all_messages(git.ci.artifacts(to = dest)),
+    "No artifacts to download"
+  )
+
+  routes[["GET /pipelines/101/jobs"]] <- json(list(
+    utils::modifyList(
+      gl_job(2, "unit-tests", "test", "failed", artifact = "report.zip"),
+      list(artifacts_expire_at = "2000-01-01T00:00:00.000Z")
+    )
+  ))
+  mock_api(routes)
+  expect_match(
+    all_messages(git.ci.artifacts(to = dest)),
+    "expired artifact"
+  )
+})
+
+test_that("an artifact list prints sizes, expiry and where each file went", {
+  x <- structure(
+    tibble::tibble(
+      name = c("a", "b"),
+      job = c("build", NA),
+      size = c(NA, 2500000),
+      expired = c(FALSE, TRUE),
+      file = c("a.zip", NA)
+    ),
+    class = c("easygit_ci_artifacts", "tbl_df", "tbl", "data.frame")
+  )
+  out <- paste(utils::capture.output(print(x)), collapse = "\n")
+  expect_match(out, "a  (job: build)  ? MB", fixed = TRUE)
+  expect_match(out, "2.50 MB")
+  expect_match(out, "expired")
+  expect_match(out, "-> a.zip", fixed = TRUE)
+})
+
+test_that("git.ci.run() needs a branch when the project has none checked out", {
+  testthat::local_mocked_bindings(
+    provider_context = function(repo, remote) {
+      list(provider = "gitlab", branch = NA_character_)
+    }
+  )
+  expect_error(git.ci.run(confirm = FALSE), "which branch to run")
+})
+
+test_that("GitHub workflow inputs are sent as text", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  seen <- mock_api(list(
+    "POST /actions/workflows/ci.yml/dispatches" = httr2::response(
+      status_code = 204
+    ),
+    "GET /actions/runs" = json(list(workflow_runs = list(gh_run(5001))))
+  ))
+  quiet(git.ci.run(
+    workflow = "ci.yml",
+    variables = c(level = 3),
+    confirm = FALSE
+  ))
+  post <- Filter(\(r) r$method == "POST", seen$log)[[1]]
+  expect_equal(post$body$inputs$level, "3")
+})
+
+test_that("a GitHub project with no runs points at the workflow folder", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  mock_api(list("GET /actions/runs" = json(list(workflow_runs = list()))))
+  expect_match(all_messages(git.ci.jobs()), "workflow in")
+})

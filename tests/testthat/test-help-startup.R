@@ -60,3 +60,14 @@ test_that("the load message reports the state of the current repository", {
     "on branch main, 1 uncommitted change"
   )
 })
+
+test_that("the load message counts commits that are not pushed", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R")
+  quiet(git.commit("One", repo = repo))
+  write_file(repo, "b.R")
+  quiet(git.commit("Two", repo = repo))
+  withr::local_dir(repo)
+  withr::local_options(easygit.quiet = FALSE)
+  expect_message(.onAttach("lib", "easygit"), "2 commits not pushed")
+})

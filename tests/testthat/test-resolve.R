@@ -391,3 +391,271 @@ test_that("typing text for every clash reports typed, and keeps Windows line end
   expect_match(bytes, "next\r\n", fixed = TRUE)
   expect_false(grepl("[^\r]\n", bytes))
 })
+
+test_that("git.continue() reports a rebase step that fails for another reason", {
+  repo <- local_repo()
+  empty <- tibble::tibble()
+  testthat::local_mocked_bindings(
+    operation_in_progress = function(root) "rebase",
+    conflict_table = function(root) empty,
+    files_with_markers = function(root) character(),
+    git_cli = function(...) {
+      list(status = 1L, stdout = "", stderr = "fatal: cannot continue")
+    }
+  )
+  expect_error(quiet(git.continue(repo = repo)), "cannot continue")
+})
+
+test_that("git.continue() stops again when the next rebase step has conflicts too", {
+  repo <- local_repo()
+  calls <- new.env()
+  calls$n <- 0
+  testthat::local_mocked_bindings(
+    operation_in_progress = function(root) "rebase",
+    conflict_table = function(root) {
+      calls$n <- calls$n + 1
+      if (calls$n == 1) tibble::tibble() else tibble::tibble(file = "a.R")
+    },
+    files_with_markers = function(root) character(),
+    git_cli = function(...) list(status = 1L, stdout = "", stderr = ""),
+    report_conflicts = function(...) invisible()
+  )
+  msgs <- all_messages({
+    res <- git.continue(repo = repo)
+  })
+  expect_false(res)
+  expect_match(msgs, "next one has conflicts too")
+})
+
+test_that("files_with_markers() skips files that are gone or too big to read", {
+  repo <- local_repo()
+  write_file(repo, "gone.R", "x")
+  big <- file.path(repo, "big.txt")
+  writeLines(strrep("a", 1000), big)
+  con <- file(big, "ab")
+  for (i in seq_len(2100)) {
+    writeLines(strrep("b", 1000), con)
+  }
+  close(con)
+  quiet(git.stage(c("gone.R", "big.txt"), repo = repo))
+  unlink(file.path(repo, "gone.R"))
+  expect_gt(file.size(big), 2e6)
+  expect_equal(files_with_markers(repo), character())
+})
+
+test_that("merge_message() uses Git's own text, or a plain 'Merge'", {
+  repo <- local_repo()
+  expect_true(is.na(other_side_name(repo)))
+  expect_equal(merge_message(repo), "Merge")
+  writeLines(
+    c("Merge branch 'topic'", "", "details"),
+    file.path(git_dir(repo), "MERGE_MSG")
+  )
+  expect_equal(merge_message(repo), "Merge branch 'topic'")
+})
+
+test_that("git.resolve() refuses a file that is not in conflict", {
+  repo <- local_clash()
+  expect_error(
+    quiet(git.resolve("mine", files = "other.txt", repo = repo)),
+    "not in conflict"
+  )
+})
+
+test_that("a file whose markers were already removed is marked as settled", {
+  repo <- local_clash()
+  write_file(repo, "data.txt", "all settled by hand")
+  res <- run_capturing(git.resolve("mine", repo = repo))
+  expect_match(res$messages, "no conflict markers left")
+  expect_equal(res$value$action, "edited")
+})
+
+test_that("a file the person skips is left alone", {
+  repo <- local_clash()
+  testthat::local_mocked_bindings(
+    is_binary_file = function(path) TRUE,
+    ask_side = function(path, has, keep) NA_character_
+  )
+  res <- quiet(git.resolve("both", repo = repo))
+  expect_equal(res$action, "skipped")
+  expect_equal(nrow(quiet(git.conflicts(repo = repo))), 1)
+})
+
+test_that("ask_side() explains each kind of one-sided conflict", {
+  pick <- function(n) {
+    testthat::local_mocked_bindings(
+      choose_option = function(...) n,
+      .env = parent.frame()
+    )
+  }
+  pick(3L)
+  expect_true(is.na(quiet(ask_side(
+    "a.R",
+    c(mine = FALSE, theirs = TRUE),
+    "ask"
+  ))))
+  expect_match(
+    all_messages(ask_side("a.R", c(mine = FALSE, theirs = TRUE), "ask")),
+    "You deleted it"
+  )
+  expect_match(
+    all_messages(ask_side("a.R", c(mine = TRUE, theirs = FALSE), "ask")),
+    "The other side deleted it"
+  )
+  expect_match(
+    all_messages(ask_side("a.png", c(mine = TRUE, theirs = TRUE), "both")),
+    "cannot hold both versions"
+  )
+  pick(2L)
+  expect_equal(
+    quiet(ask_side("a.R", c(mine = TRUE, theirs = TRUE), "ask")),
+    "theirs"
+  )
+})
+
+test_that("an editor is chosen by where the session runs", {
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    file.edit = function(file, ...) {
+      rec$edited <- file
+    },
+    .package = "utils"
+  )
+  if (requireNamespace("rstudioapi", quietly = TRUE)) {
+    testthat::local_mocked_bindings(
+      isAvailable = function(...) FALSE,
+      .package = "rstudioapi"
+    )
+  }
+  open_in_editor("notes.txt")
+  expect_equal(rec$edited, "notes.txt")
+
+  skip_if_not_installed("rstudioapi")
+  testthat::local_mocked_bindings(
+    isAvailable = function(...) TRUE,
+    navigateToFile = function(file, ...) {
+      rec$navigated <- file
+    },
+    .package = "rstudioapi"
+  )
+  open_in_editor("notes.txt")
+  expect_equal(rec$navigated, "notes.txt")
+})
+
+test_that("show_page() uses the viewer when there is one, and a browser otherwise", {
+  seen <- new.env()
+  withr::local_options(
+    viewer = function(path) {
+      seen$viewer <- path
+    }
+  )
+  show_page("page.html")
+  expect_equal(seen$viewer, "page.html")
+
+  withr::local_options(viewer = NULL)
+  testthat::local_mocked_bindings(
+    browseURL = function(url, ...) {
+      seen$browser <- url
+    },
+    .package = "utils"
+  )
+  show_page("page.html")
+  expect_equal(seen$browser, "page.html")
+})
+
+test_that("a conflict that is never closed is treated as plain text", {
+  parts <- conflict_parts(c("a", "<<<<<<< HEAD", "x", "=======", "y"), FALSE)
+  expect_false(any(vapply(parts, \(p) !is.null(p$mine), logical(1))))
+})
+
+test_that("both sides are shown, with a note when one side removed the lines", {
+  out <- paste(
+    utils::capture.output(show_version("Mine", "main", character())),
+    collapse = "\n"
+  )
+  expect_match(out, "this side removed these lines")
+  out <- paste(
+    utils::capture.output(show_version("Mine", "main", paste("line", 1:20))),
+    collapse = "\n"
+  )
+  expect_match(out, "and 8 more lines")
+})
+
+test_that("typed lines keep a Windows line ending when the file had one", {
+  expect_equal(typed_lines("a", "a\r"), "a\r")
+  expect_equal(typed_lines("a", "a"), "a")
+})
+
+test_that("clash_labels() names the other side, or says 'the other side'", {
+  repo <- local_repo()
+  testthat::local_mocked_bindings(other_side_name = function(root) {
+    NA_character_
+  })
+  expect_equal(clash_labels(repo, FALSE)$theirs, "the other side")
+  expect_equal(
+    clash_labels(repo, TRUE)$theirs,
+    "the branch you are rebasing onto"
+  )
+})
+
+test_that("the view explains a file that cannot be compared, and one with no markers left", {
+  repo <- local_clash()
+  conflicts <- conflict_table(repo)
+  labels <- list(mine = "main", theirs = "feature")
+  gone <- conflicts
+  gone$their[1] <- NA
+  expect_match(
+    view_section(repo, "data.txt", gone, FALSE, labels),
+    "other side deleted this file"
+  )
+  gone <- conflicts
+  gone$our[1] <- NA
+  expect_match(
+    view_section(repo, "data.txt", gone, FALSE, labels),
+    "You deleted this file"
+  )
+  testthat::local_mocked_bindings(is_binary_file = function(path) TRUE)
+  expect_match(
+    view_section(repo, "data.txt", conflicts, FALSE, labels),
+    "not a text file"
+  )
+  testthat::local_mocked_bindings(is_binary_file = function(path) FALSE)
+  write_file(repo, "data.txt", "settled by hand")
+  expect_match(
+    view_section(repo, "data.txt", conflicts, FALSE, labels),
+    "No conflict markers are left"
+  )
+})
+
+test_that("a clash where both sides are empty still draws a row", {
+  p <- list(
+    mine = character(),
+    theirs = character(),
+    mine_label = "",
+    theirs_label = ""
+  )
+  html <- view_clash(
+    p,
+    1,
+    1,
+    character(),
+    character(),
+    list(mine = "a", theirs = "b")
+  )
+  expect_match(
+    html,
+    "<td class='mine'></td><td class='theirs'></td>",
+    fixed = TRUE
+  )
+})
+
+test_that("git.conflict_view() says so when there is nothing to show", {
+  repo <- local_repo()
+  expect_match(
+    all_messages({
+      res <- git.conflict_view(repo = repo)
+    }),
+    "No conflicts to show"
+  )
+  expect_null(res)
+})

@@ -666,21 +666,9 @@ template_start_native <- function(
 }
 
 # Stage everything and commit. easygit never stages files that look like
-# secrets, and that includes placeholders such as `.Renviron.example`, which a
-# template ships on purpose. Those are staged by name; a real `.Renviron` is
-# still left out, with a warning.
+# secrets, so a real `.Renviron` in a template is left out, with a warning.
+# Placeholders such as `.Renviron.example` are not secrets and are staged.
 commit_template <- function(path, message) {
-  files <- list.files(path, recursive = TRUE, all.files = TRUE, no.. = TRUE)
-  files <- files[!startsWith(files, ".git/")]
-  placeholders <- intersect(
-    files[grepl("[.](example|sample|template)$", files)],
-    risky_files(files)
-  )
-  if (length(placeholders)) {
-    suppressWarnings(suppressMessages(
-      git.stage(placeholders, allow_risky = TRUE, repo = path)
-    ))
-  }
   suppressMessages(git.stage(repo = path))
   if (nrow(gert::git_status(staged = TRUE, repo = path)) == 0) {
     cli::cli_abort(c(

@@ -50,9 +50,6 @@ git.diff <- function(
     unstaged = NULL,
     staged = "--cached"
   )
-  if (what == "staged" && !head_exists) {
-    base <- "--cached"
-  }
   paths <- if (length(file)) c("--", file) else character()
   args_for <- function(mode) c("diff", "--no-color", mode, base, paths)
 

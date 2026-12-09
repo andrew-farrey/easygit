@@ -513,3 +513,23 @@ test_that("GitHub merges use merge methods and can delete the branch", {
     logical(1)
   )))
 })
+
+test_that("an empty request list says so", {
+  empty <- structure(
+    tibble::tibble(),
+    class = c("easygit_mr", "tbl_df", "tbl", "data.frame")
+  )
+  expect_output(print(empty), "No requests found")
+})
+
+test_that("a new request needs a branch to merge from", {
+  testthat::local_mocked_bindings(
+    provider_context = function(repo, remote) {
+      list(provider = "gitlab", branch = NA_character_, root = NULL)
+    }
+  )
+  expect_error(
+    git.mr_new("Title", confirm = FALSE),
+    "which branch to merge from"
+  )
+})

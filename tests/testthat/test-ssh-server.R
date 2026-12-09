@@ -333,3 +333,151 @@ test_that("a rename on a server easygit cannot ask leaves the old name, and says
     "no remote"
   )
 })
+
+test_that("a passphrase key asks twice and refuses a mismatch before anything is made", {
+  dir <- local_ssh_home()
+  testthat::local_mocked_bindings(
+    find_ssh_tool = function(name, call) "ssh-keygen"
+  )
+  rec <- new.env()
+  rec$answers <- c("one", "two")
+  testthat::local_mocked_bindings(
+    read_secret = function(prompt) {
+      out <- rec$answers[1]
+      rec$answers <- rec$answers[-1]
+      out
+    }
+  )
+  expect_error(
+    quiet(git.ssh_key_new(upload = FALSE, passphrase = TRUE, confirm = FALSE)),
+    "did not match"
+  )
+  expect_length(list.files(dir), 0)
+})
+
+test_that("a passphrase is passed to ssh-keygen, and the key folder is made if missing", {
+  home <- withr::local_tempdir()
+  testthat::local_mocked_bindings(
+    ssh_dir = function() file.path(home, "new", ".ssh"),
+    find_ssh_tool = function(name, call) "ssh-keygen",
+    read_secret = function(prompt) "open sesame"
+  )
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    run_tool = function(command, args, timeout) {
+      rec$args <- args
+      writeLines(
+        "ssh-ed25519 AAAA test",
+        paste0(args[which(args == "-f") + 1], ".pub")
+      )
+      list(status = 0L, stdout = "", stderr = "")
+    }
+  )
+  pub <- quiet(git.ssh_key_new(
+    upload = FALSE,
+    passphrase = TRUE,
+    confirm = FALSE
+  ))
+  expect_equal(rec$args[which(rec$args == "-N") + 1], "open sesame")
+  expect_true(dir.exists(file.path(home, "new", ".ssh")))
+  expect_true(file.exists(pub))
+})
+
+test_that("a failed ssh-keygen is reported with what it said", {
+  local_ssh_home()
+  testthat::local_mocked_bindings(
+    find_ssh_tool = function(name, call) "ssh-keygen",
+    run_tool = function(command, args, timeout) {
+      list(status = 1L, stdout = "", stderr = "no space left on device")
+    }
+  )
+  expect_error(
+    quiet(git.ssh_key_new(upload = FALSE, confirm = FALSE)),
+    "no space left on device"
+  )
+})
+
+test_that("git.ssh_test() tells a network problem from a rejected key", {
+  testthat::local_mocked_bindings(find_ssh_tool = function(name, call) "ssh")
+  reply_with <- function(text) {
+    testthat::local_mocked_bindings(
+      run_tool = function(command, args, timeout) {
+        list(status = 255L, stdout = "", stderr = text)
+      },
+      .env = parent.frame()
+    )
+  }
+  reply_with("ssh: Could not resolve hostname git.example.com")
+  expect_match(all_messages(git.ssh_test("git.example.com")), "VPN")
+  reply_with("something odd happened")
+  expect_match(
+    all_messages(git.ssh_test("git.example.com")),
+    "See the message above"
+  )
+})
+
+test_that("ssh tools are found next to Git when they are not on the path", {
+  root <- withr::local_tempdir()
+  exe <- if (.Platform$OS.type == "windows") ".exe" else ""
+  dir.create(file.path(root, "cmd"))
+  dir.create(file.path(root, "usr", "bin"), recursive = TRUE)
+  file.create(file.path(root, "cmd", paste0("git", exe)))
+  tool <- file.path(root, "usr", "bin", paste0("ssh-keygen", exe))
+  file.create(tool)
+  testthat::local_mocked_bindings(
+    Sys.which = function(names) {
+      stats::setNames(
+        if (names == "git") file.path(root, "cmd", paste0("git", exe)) else "",
+        names
+      )
+    },
+    .package = "base"
+  )
+  expect_equal(
+    normalizePath(find_ssh_tool("ssh-keygen"), winslash = "/"),
+    normalizePath(tool, winslash = "/")
+  )
+  expect_error(find_ssh_tool("ssh-nothing"), "which was not found")
+})
+
+test_that("a server branch cannot be deleted from a repository with no remote", {
+  repo <- local_repo()
+  expect_error(
+    git.branch_delete_remote("old", confirm = FALSE, repo = repo),
+    "no remote"
+  )
+})
+
+test_that("a default branch name must be a single string", {
+  s <- local_branch_server()
+  mock_api(list(
+    "GET /projects/team%2Fproject" = json(list(default_branch = "main"))
+  ))
+  expect_error(
+    git.project_default_branch(c("a", "b"), repo = s$repo),
+    "must be a branch name"
+  )
+})
+
+test_that("a renamed branch that was never on the server has nothing to delete there", {
+  s <- local_branch_server()
+  quiet(git.branch_new("local-only", repo = s$repo))
+  msgs <- all_messages({
+    res <- rename_on_server(s$repo, "origin", "ghost", "local-only")
+  })
+  expect_false(res)
+  expect_match(msgs, "nothing to delete there")
+})
+
+test_that("a server that refuses to delete a branch is reported, not fatal", {
+  s <- local_branch_server()
+  testthat::local_mocked_bindings(gert_push = function(...) {
+    stop("protected branch")
+  })
+  msgs <- all_messages({
+    res <- delete_server_branch(s$repo, "origin", "main")
+  })
+  expect_false(res)
+  expect_match(msgs, "protected branch")
+  expect_match(msgs, "default branch")
+})

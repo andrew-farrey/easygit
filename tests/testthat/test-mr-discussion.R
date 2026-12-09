@@ -248,3 +248,34 @@ test_that("git.pr_draft() uses GitHub's convertPullRequestToDraft", {
   expect_match(body$query, "convertPullRequestToDraft")
   expect_equal(body$variables$id, "PR_kwDOABC")
 })
+
+test_that("a merged or closed pull request is shown as such", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  pr <- function(state, merged_at = NULL) {
+    list(
+      number = 9,
+      title = "Add figure",
+      state = state,
+      merged_at = merged_at,
+      draft = FALSE,
+      body = "Please review.",
+      user = list(login = "ada"),
+      head = list(ref = "feat"),
+      base = list(ref = "main"),
+      labels = list(),
+      created_at = "2026-11-20T10:00:00Z",
+      html_url = "https://github.com/acme/widgets/pull/9"
+    )
+  }
+  state_of <- function(record) {
+    mock_api(list(
+      "GET /repos/acme/widgets/pulls/9/reviews" = json(list()),
+      "GET /repos/acme/widgets/pulls/9/comments" = json(list()),
+      "GET /repos/acme/widgets/issues/9/comments" = json(list()),
+      "GET /repos/acme/widgets/pulls/9" = json(record)
+    ))
+    attr(quiet_out(quiet(git.pr_show(9))), "request")$state
+  }
+  expect_equal(state_of(pr("closed", "2026-11-21T10:00:00Z")), "merged")
+  expect_equal(state_of(pr("closed")), "closed")
+})
