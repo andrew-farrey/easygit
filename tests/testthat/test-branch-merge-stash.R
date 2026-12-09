@@ -98,7 +98,9 @@ test_that("git.merge() fast-forwards and previews incoming commits", {
   quiet(git.commit("Add f", repo = repo))
   quiet(git.switch("main", repo = repo))
 
-  msgs <- all_messages(res <- git.merge("feature", repo = repo))
+  msgs <- all_messages({
+    res <- git.merge("feature", repo = repo)
+  })
   expect_true(res)
   expect_match(msgs, "1 new commit")
   expect_match(msgs, "fast-forward")
@@ -119,7 +121,9 @@ test_that("git.merge() makes a merge commit when histories diverge", {
   quiet(git.commit("Add m", repo = repo))
 
   expect_match(
-    all_messages(res <- git.merge("feature", repo = repo)),
+    all_messages({
+      res <- git.merge("feature", repo = repo)
+    }),
     "merge commit"
   )
   expect_true(res)
@@ -147,7 +151,9 @@ test_that("conflicts are reported, never resolved, and can be aborted", {
   write_file(repo, "README.md", "main version")
   quiet(git.commit("Main edit", repo = repo))
 
-  msgs <- all_messages(res <- git.merge("feature", repo = repo))
+  msgs <- all_messages({
+    res <- git.merge("feature", repo = repo)
+  })
   expect_false(res)
   expect_match(msgs, "conflicts in 1 file")
   expect_match(msgs, "git.abort")
@@ -217,7 +223,12 @@ test_that("git.stash() shelves and restores uncommitted work", {
 
 test_that("git.stash() handles clean folders and untracked files", {
   repo <- local_repo()
-  expect_match(all_messages(res <- git.stash(repo = repo)), "Nothing to stash")
+  expect_match(
+    all_messages({
+      res <- git.stash(repo = repo)
+    }),
+    "Nothing to stash"
+  )
   expect_false(res)
   write_file(repo, "new.R")
   expect_match(all_messages(git.stash(repo = repo)), "Nothing to stash")

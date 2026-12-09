@@ -4,7 +4,7 @@ test_that("git.project_new() creates a GitLab project and connects the repositor
   seen <- mock_api(list(
     "POST /projects" = json(gl_new_project(), 201)
   ))
-  msgs <- all_messages(
+  msgs <- all_messages({
     out <- git.project_new(
       "analysis",
       description = "Epi analysis",
@@ -12,7 +12,7 @@ test_that("git.project_new() creates a GitLab project and connects the repositor
       confirm = FALSE,
       repo = repo
     )
-  )
+  })
   expect_equal(seen$log[[1]]$method, "POST")
   expect_equal(seen$log[[1]]$body$name, "analysis")
   expect_equal(seen$log[[1]]$body$visibility, "private")
@@ -349,9 +349,9 @@ test_that("git.project_delete() asks twice and makes you type the name", {
   expect_length(seen$log, 0)
 
   local_answers("y", "I understand", "lab/old")
-  msgs <- all_messages(
+  msgs <- all_messages({
     res <- git.project_delete("lab/old", host = "gitlab.example.com")
-  )
+  })
   expect_true(res)
   expect_equal(seen$log[[1]]$method, "DELETE")
   expect_match(msgs, "Deleted")

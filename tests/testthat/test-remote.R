@@ -4,12 +4,16 @@ test_that("git.push() uploads commits and then reports nothing to push", {
   quiet(git.commit("Add a", repo = repo))
   expect_equal(attr(git.status(repo = repo), "ahead"), 1L)
 
-  msgs <- all_messages(res <- git.push(repo = repo))
+  msgs <- all_messages({
+    res <- git.push(repo = repo)
+  })
   expect_true(res)
   expect_match(msgs, "Pushed")
   expect_equal(attr(git.status(repo = repo), "ahead"), 0L)
 
-  msgs <- all_messages(res <- git.push(repo = repo))
+  msgs <- all_messages({
+    res <- git.push(repo = repo)
+  })
   expect_false(res)
   expect_match(msgs, "Nothing to push")
 })
@@ -76,11 +80,18 @@ test_that("git.pull() fast-forwards new remote commits", {
   expect_equal(quiet(git.fetch(repo = repo)), 1L)
   expect_output(print(git.status(repo = repo)), "1 new commit")
 
-  msgs <- all_messages(res <- git.pull(repo = repo))
+  msgs <- all_messages({
+    res <- git.pull(repo = repo)
+  })
   expect_true(res)
   expect_match(msgs, "Pulled 1 new commit")
   expect_true(file.exists(file.path(repo, "theirs.R")))
-  expect_match(all_messages(res <- git.pull(repo = repo)), "Already up to date")
+  expect_match(
+    all_messages({
+      res <- git.pull(repo = repo)
+    }),
+    "Already up to date"
+  )
   expect_false(res)
 })
 
@@ -93,7 +104,9 @@ test_that("git.pull() will not merge diverged branches unless asked", {
   quiet(git.commit("My work", repo = repo))
   before <- gert::git_info(repo)$commit
 
-  msgs <- all_messages(res <- git.pull(repo = repo))
+  msgs <- all_messages({
+    res <- git.pull(repo = repo)
+  })
   expect_false(res)
   expect_match(msgs, "both moved on")
   expect_match(msgs, "merge = TRUE")
@@ -113,7 +126,9 @@ test_that("git.pull(merge = TRUE) stops on conflicts and leaves them for you", {
   write_file(repo, "README.md", "my version")
   quiet(git.commit("My edit", repo = repo))
 
-  msgs <- all_messages(res <- git.pull(merge = TRUE, repo = repo))
+  msgs <- all_messages({
+    res <- git.pull(merge = TRUE, repo = repo)
+  })
   expect_false(res)
   expect_match(msgs, "conflicts")
   expect_equal(quiet(git.conflicts(repo = repo))$our, "README.md")

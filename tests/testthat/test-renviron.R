@@ -155,13 +155,13 @@ test_that("saving says plainly that it is permanent, and never shows the token",
   withr::local_envvar(GITLAB_PAT_CPHGIT_EXAMPLE_EDU = NA)
   token <- paste0("glpat-", strrep("Z", 20))
 
-  msgs <- all_messages(
+  msgs <- all_messages({
     replaced <- renviron_save(
       "GITLAB_PAT_CPHGIT_EXAMPLE_EDU",
       token,
       "cphgit.example.edu"
     )
-  )
+  })
   expect_false(replaced)
   expect_match(msgs, "Saved")
   expect_match(msgs, "stays there")
@@ -173,13 +173,13 @@ test_that("saving says plainly that it is permanent, and never shows the token",
   expect_equal(Sys.getenv("GITLAB_PAT_CPHGIT_EXAMPLE_EDU"), token) # usable immediately
   expect_true(any(grepl(token, readLines(path), fixed = TRUE)))
 
-  msgs <- all_messages(
+  msgs <- all_messages({
     replaced <- renviron_save(
       "GITLAB_PAT_CPHGIT_EXAMPLE_EDU",
       paste0(token, "2"),
       "cphgit.example.edu"
     )
-  )
+  })
   expect_true(replaced)
   expect_match(msgs, "Replaced")
 
@@ -294,22 +294,25 @@ test_that("the menu text names the trade-off", {
 good_token <- function(ch = "g") paste0("glpat-", strrep(ch, 30))
 
 test_that("a token pasted for .Renviron is checked first, then saved, and never echoed", {
+  rec <- new.env()
   path <- local_renviron()
   withr::local_envvar(GITLAB_PAT_CPHGIT_EXAMPLE_EDU = NA)
   token <- good_token()
-  saved_to_store <- FALSE
+  rec$saved_to_store <- FALSE
   mock_auth_world(
     read_secret = function(prompt) token,
-    store_token = function(...) saved_to_store <<- TRUE,
+    store_token = function(...) {
+      rec$saved_to_store <- TRUE
+    },
     api_user = function(host, provider, token) {
       list(ok = TRUE, user = "tanuki", scopes = c("api", "write_repository"))
     }
   )
-  out <- capture.output(
-    msgs <- all_messages(
+  out <- capture.output({
+    msgs <- all_messages({
       res <- store_and_verify("cphgit.example.edu", "gitlab", keep = "renviron")
-    )
-  )
+    })
+  })
   all_out <- paste(c(out, msgs), collapse = "\n")
   expect_true(res)
   expect_true(any(grepl(
@@ -317,31 +320,32 @@ test_that("a token pasted for .Renviron is checked first, then saved, and never 
     readLines(path),
     fixed = TRUE
   )))
-  expect_false(saved_to_store) # .Renviron only, as asked
+  expect_false(rec$saved_to_store) # .Renviron only, as asked
   expect_match(all_out, "accepted it")
   expect_match(all_out, "stays there")
   expect_false(grepl(token, all_out, fixed = TRUE))
 })
 
 test_that("a bad paste never reaches the file, and can be retried", {
+  rec <- new.env()
   path <- local_renviron()
   withr::local_envvar(GITLAB_PAT_CPHGIT_EXAMPLE_EDU = NA)
   pastes <- list("two words here", good_token())
-  i <- 0L
+  rec$i <- 0L
   mock_auth_world(
     read_secret = function(prompt) {
-      i <<- i + 1L
-      pastes[[i]]
+      rec$i <- rec$i + 1L
+      pastes[[rec$i]]
     }
   )
   local_answers("y")
-  out <- capture.output(
-    msgs <- all_messages(
+  out <- capture.output({
+    msgs <- all_messages({
       res <- store_and_verify("cphgit.example.edu", "gitlab", keep = "renviron")
-    )
-  )
+    })
+  })
   expect_true(res)
-  expect_equal(i, 2L)
+  expect_equal(rec$i, 2L)
   lines <- readLines(path)
   expect_false(any(grepl("two words", lines, fixed = TRUE)))
   expect_true(any(grepl(good_token(), lines, fixed = TRUE)))
@@ -357,9 +361,9 @@ test_that("a token the server rejects is not written", {
     }
   )
   local_answers("n")
-  quiet(capture.output(
+  quiet(capture.output({
     res <- store_and_verify("cphgit.example.edu", "gitlab", keep = "renviron")
-  ))
+  }))
   expect_false(res)
   expect_false(file.exists(path))
 })
@@ -368,37 +372,40 @@ test_that("an empty paste is reported, not saved", {
   path <- local_renviron()
   mock_auth_world(read_secret = function(prompt) "")
   local_answers("n")
-  msgs <- all_messages(
+  msgs <- all_messages({
     res <- store_and_verify("cphgit.example.edu", "gitlab", keep = "renviron")
-  )
+  })
   expect_false(res)
   expect_match(msgs, "Nothing was pasted")
   expect_false(file.exists(path))
 })
 
 test_that("'both' saves to .Renviron and to Git's credential store", {
+  rec <- new.env()
   path <- local_renviron()
   withr::local_envvar(GITLAB_PAT_CPHGIT_EXAMPLE_EDU = NA)
-  stored <- NULL
-  helper_checked <- FALSE
+  rec$stored <- NULL
+  rec$helper_checked <- FALSE
   mock_auth_world(
     read_secret = function(prompt) good_token(),
     store_token = function(host, user, token) {
-      stored <<- list(host = host, user = user, token = token)
+      rec$stored <- list(host = host, user = user, token = token)
     },
-    ensure_credential_helper = function(...) helper_checked <<- TRUE,
+    ensure_credential_helper = function(...) {
+      rec$helper_checked <- TRUE
+    },
     api_user = function(host, provider, token) {
       list(ok = TRUE, user = "tanuki", scopes = c("api", "write_repository"))
     }
   )
-  msgs <- all_messages(
+  msgs <- all_messages({
     res <- store_and_verify("cphgit.example.edu", "gitlab", keep = "both")
-  )
+  })
   expect_true(res)
-  expect_equal(stored$host, "cphgit.example.edu")
-  expect_equal(stored$user, "tanuki")
-  expect_equal(stored$token, good_token())
-  expect_true(helper_checked)
+  expect_equal(rec$stored$host, "cphgit.example.edu")
+  expect_equal(rec$stored$user, "tanuki")
+  expect_equal(rec$stored$token, good_token())
+  expect_true(rec$helper_checked)
   expect_true(any(grepl(
     "GITLAB_PAT_CPHGIT_EXAMPLE_EDU=",
     readLines(path),
@@ -438,9 +445,9 @@ test_that("git.auth(keep = 'renviron') gets an internal GitLab token into .Renvi
     }
   )
   quiet(git.provider("cphgit.example.edu", "gitlab"))
-  out <- capture.output(
+  out <- capture.output({
     msgs <- all_messages(git.auth("cphgit.example.edu", keep = "renviron"))
-  )
+  })
   all_out <- paste(c(out, msgs), collapse = "\n")
   expect_true(any(grepl(
     paste0("GITLAB_PAT_CPHGIT_EXAMPLE_EDU=", token),
@@ -458,16 +465,17 @@ test_that("git.auth() rejects a keep value it does not know", {
 # Taking it out again ---------------------------------------------------------------------
 
 test_that("git.auth_remove() deletes a token easygit wrote to .Renviron", {
+  rec <- new.env()
   path <- local_renviron(c(
     "A=1",
     "GITLAB_PAT_CPHGIT_EXAMPLE_EDU=tok-to-remove-12345"
   ))
   withr::local_envvar(GITLAB_PAT_CPHGIT_EXAMPLE_EDU = "tok-to-remove-12345")
-  asked <- 0L
+  rec$asked <- 0L
   mock_auth_world(
     auth_token = function(host) {
-      asked <<- asked + 1L
-      if (asked == 1L) {
+      rec$asked <- rec$asked + 1L
+      if (rec$asked == 1L) {
         list(
           token = "t",
           source = "environment variable GITLAB_PAT_CPHGIT_EXAMPLE_EDU"
@@ -481,7 +489,7 @@ test_that("git.auth_remove() deletes a token easygit wrote to .Renviron", {
   expect_error(git.auth_remove("cphgit.example.edu"), "needs a human") # asks first
   expect_true(renviron_has("GITLAB_PAT_CPHGIT_EXAMPLE_EDU"))
 
-  asked <- 0L
+  rec$asked <- 0L
   msgs <- all_messages(git.auth_remove("cphgit.example.edu", confirm = FALSE))
   expect_match(msgs, "Removed")
   expect_equal(readLines(path), "A=1")
@@ -489,14 +497,15 @@ test_that("git.auth_remove() deletes a token easygit wrote to .Renviron", {
 })
 
 test_that("git.auth_remove() points at the other copy when there is one", {
+  rec <- new.env()
   local_renviron(c("GITHUB_PAT=abc"))
   withr::local_envvar(GITHUB_PAT = "abc")
   mock_auth_world(
     auth_token = local({
-      n <- 0L
+      rec$n <- 0L
       function(host) {
-        n <<- n + 1L
-        if (n == 1L) {
+        rec$n <- rec$n + 1L
+        if (rec$n == 1L) {
           list(token = "t", source = "environment variable GITHUB_PAT")
         } else {
           list(token = "t2", source = "Git credential manager")

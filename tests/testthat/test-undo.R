@@ -12,7 +12,9 @@ test_that("git.undo() takes back the last commit and keeps the work", {
   expect_false(identical(head_id(repo), before))
 
   local_answers("y")
-  msgs <- all_messages(res <- git.undo(repo = repo))
+  msgs <- all_messages({
+    res <- git.undo(repo = repo)
+  })
   expect_true(res)
   expect_match(msgs, "Undone")
   expect_equal(head_id(repo), before)
@@ -47,11 +49,18 @@ test_that("after undoing a commit, committing again puts it back", {
 
 test_that("git.undo() has nothing to undo at the very start, and explains a branch switch", {
   repo <- local_repo()
-  expect_match(all_messages(res <- git.undo(repo = repo)), "Nothing to undo")
+  expect_match(
+    all_messages({
+      res <- git.undo(repo = repo)
+    }),
+    "Nothing to undo"
+  )
   expect_false(res)
 
   quiet(git.branch_new("feature", repo = repo))
-  msgs <- all_messages(res <- git.undo(repo = repo))
+  msgs <- all_messages({
+    res <- git.undo(repo = repo)
+  })
   expect_false(res)
   expect_match(msgs, "switching branches")
   expect_match(msgs, "git.switch")
@@ -148,7 +157,9 @@ test_that("git.revert() adds a commit that cancels an earlier one", {
   withr::local_options(easygit.interactive = FALSE)
   expect_error(quiet(git.revert(mistake, repo = repo)), "needs a human")
   local_answers("y")
-  msgs <- all_messages(res <- git.revert(mistake, repo = repo))
+  msgs <- all_messages({
+    res <- git.revert(mistake, repo = repo)
+  })
   expect_true(res)
   expect_match(msgs, "git.push")
   expect_false(file.exists(file.path(repo, "mistake.R")))
@@ -253,9 +264,9 @@ test_that("a hard reset asks twice and says what it will lose", {
   expect_equal(head_id(repo), before)
 
   local_answers("y", "I understand")
-  out <- utils::capture.output(
+  out <- utils::capture.output({
     msgs <- all_messages(git.reset("HEAD~1", mode = "hard", repo = repo))
-  )
+  })
   expect_match(paste(out, collapse = " "), "Add a")
   expect_false(identical(head_id(repo), before))
   expect_false(file.exists(file.path(repo, "a.R")))

@@ -30,7 +30,8 @@ Imports:
     rlang (>= 1.1.0),
     tibble,
     utils,
-    withr
+    withr,
+    yaml (>= 2.3.0)
 Suggests:
     jsonlite,
     knitr,

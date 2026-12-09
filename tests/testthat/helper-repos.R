@@ -30,12 +30,13 @@ local_clone <- function(repo, env = parent.frame()) {
 # Script the answers a person would type at confirmation prompts, and pretend
 # the session is interactive.
 local_answers <- function(..., env = parent.frame()) {
-  queue <- c(...)
+  state <- new.env()
+  state$queue <- c(...)
   withr::local_options(easygit.interactive = TRUE, .local_envir = env)
   testthat::local_mocked_bindings(
     read_answer = function(prompt) {
-      answer <- queue[1]
-      queue <<- queue[-1]
+      answer <- state$queue[1]
+      state$queue <- state$queue[-1]
       if (is.na(answer)) {
         stop("easygit asked a question the test did not expect: ", prompt)
       }
@@ -85,7 +86,9 @@ n_parents <- function(repo, ref = "HEAD") {
 # Run code, throwing away anything it prints to the console (bullet lists and
 # the like) but keeping its messages and its value.
 quiet_out <- function(x) {
-  utils::capture.output(res <- x)
+  utils::capture.output({
+    res <- x
+  })
   invisible(res)
 }
 

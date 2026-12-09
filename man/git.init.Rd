@@ -43,6 +43,7 @@ git.status(repo = dir)
 Other setup:
 \code{\link[=git.identity]{git.identity()}},
 \code{\link[=git.ignore]{git.ignore()}},
-\code{\link[=git.sandbox]{git.sandbox()}}
+\code{\link[=git.sandbox]{git.sandbox()}},
+\code{\link[=git.template]{git.template()}}
 }
 \concept{setup}

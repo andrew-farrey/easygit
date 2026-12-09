@@ -1,10 +1,20 @@
 test_that("git.help() lists the vocabulary and filters by topic", {
-  expect_output(res <- git.help(), "git.status")
+  expect_output(
+    {
+      res <- git.help()
+    },
+    "git.status"
+  )
   expect_s3_class(res, "tbl_df")
   expect_named(res, c("group", "command", "description"))
   expect_true(all(c("git.commit(\"message\")", "git.auth()") %in% res$command))
 
-  expect_output(res <- git.help("branch"), "git.branch_new")
+  expect_output(
+    {
+      res <- git.help("branch")
+    },
+    "git.branch_new"
+  )
   expect_true(all(grepl(
     "branch|merge|rebase",
     paste(res$command, res$description),

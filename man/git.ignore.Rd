@@ -56,6 +56,7 @@ readLines(file.path(repo, ".gitignore"))
 Other setup:
 \code{\link[=git.identity]{git.identity()}},
 \code{\link[=git.init]{git.init()}},
-\code{\link[=git.sandbox]{git.sandbox()}}
+\code{\link[=git.sandbox]{git.sandbox()}},
+\code{\link[=git.template]{git.template()}}
 }
 \concept{setup}

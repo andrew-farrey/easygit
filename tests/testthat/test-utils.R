@@ -123,3 +123,16 @@ test_that("declining at the console ends quietly, elsewhere it is still an error
   )
   expect_equal(out, "back at the prompt")
 })
+
+test_that("example, sample and template copies of env files are not secrets", {
+  safe <- c(
+    ".Renviron.example",
+    ".env.example",
+    ".env.sample",
+    ".Renviron.template",
+    "config/.Renviron.example"
+  )
+  real <- c(".Renviron", ".env", ".env.local", ".Renviron.local", "x/.env")
+  expect_length(risky_files(safe), 0)
+  expect_setequal(risky_files(real), real)
+})

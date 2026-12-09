@@ -403,7 +403,9 @@ test_that("git.mr_checkout() downloads a request's code as a local branch", {
       list(provider = "github", url = git.remote(repo = repo)$url[1])
     }
   )
-  msgs <- all_messages(res <- git.pr_checkout(5, repo = repo))
+  msgs <- all_messages({
+    res <- git.pr_checkout(5, repo = repo)
+  })
   expect_equal(res, "pr-5")
   expect_match(msgs, "pull request 5")
   expect_equal(repo_info(repo)$branch, "pr-5")
@@ -435,7 +437,9 @@ test_that("git.pull(stash = TRUE) shelves, pulls and restores uncommitted edits"
   err <- expect_error(quiet(git.pull(repo = repo)), "uncommitted")
   expect_match(conditionMessage(err), "stash = TRUE")
 
-  msgs <- all_messages(res <- git.pull(stash = TRUE, repo = repo))
+  msgs <- all_messages({
+    res <- git.pull(stash = TRUE, repo = repo)
+  })
   expect_true(res)
   expect_match(msgs, "Put your uncommitted edits back")
   expect_true(file.exists(file.path(repo, "theirs.R")))
@@ -494,24 +498,25 @@ test_that("git.init() warns about nesting a repository inside another", {
 })
 
 test_that("git.browse() knows the extra pages on both providers", {
-  seen <- character()
+  rec <- new.env()
+  rec$seen <- character()
   testthat::local_mocked_bindings(browse_url = function(url) {
-    seen <<- c(seen, url)
+    rec$seen <- c(rec$seen, url)
   })
   repo <- local_provider_repo()
   quiet(git.browse("issues", repo = repo))
   quiet(git.browse("commits", repo = repo))
   quiet(git.browse("tags", repo = repo))
-  expect_match(seen[1], "gitlab.example.com/team/sub/project/-/issues$")
-  expect_match(seen[2], "/-/commits/main$")
-  expect_match(seen[3], "/-/tags$")
+  expect_match(rec$seen[1], "gitlab.example.com/team/sub/project/-/issues$")
+  expect_match(rec$seen[2], "/-/commits/main$")
+  expect_match(rec$seen[3], "/-/tags$")
 
   repo2 <- local_provider_repo("https://github.com/me/proj.git")
-  seen <- character()
+  rec$seen <- character()
   quiet(git.browse("issues", repo = repo2))
   quiet(git.browse("tags", repo = repo2))
   expect_equal(
-    seen,
+    rec$seen,
     c("https://github.com/me/proj/issues", "https://github.com/me/proj/tags")
   )
 })

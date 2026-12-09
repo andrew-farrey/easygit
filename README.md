@@ -130,6 +130,7 @@ git.commit_push("Add analysis", repo = repo)
 | Read and join its discussion         | `git.mr_show(12)`, `git.mr_comment(12, "text")` |
 | Announce a version                   | `git.tag_new("v1.0", push = TRUE)`, `git.release_new("v1.0")` |
 | Start or download a repository       | `git.init()`, `git.clone("url")`      |
+| Start from your institution's template | `git.template()`, `git.template_new("base", "name")` |
 
 Everything is discoverable from the console: type `git.` and press Tab.
 

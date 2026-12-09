@@ -109,12 +109,19 @@ test_that("with remotes on several servers easygit asks once, then remembers", {
 
   # Unattended: fall back to the default remote and say so
   withr::local_options(easygit.interactive = FALSE)
-  expect_match(all_messages(src <- remote_source(repo)), "several servers")
+  expect_match(
+    all_messages({
+      src <- remote_source(repo)
+    }),
+    "several servers"
+  )
   expect_equal(src$host, "gitlab.example.com")
 
   # A person picks "github" (listed first, alphabetically); the choice sticks
   local_answers("1")
-  quiet(src <- remote_source(repo))
+  quiet({
+    src <- remote_source(repo)
+  })
   expect_equal(src$host, "github.com")
   withr::local_options(easygit.interactive = FALSE)
   expect_equal(remote_source(repo)$host, "github.com")
@@ -163,7 +170,8 @@ test_that("choose_option() validates input and refuses unattended", {
 })
 
 test_that("git.auth_remove() with no host chooses among signed-in servers", {
-  removed <- NULL
+  rec <- new.env()
+  rec$removed <- NULL
   testthat::local_mocked_bindings(
     auth_token = function(host) {
       if (host %in% c("github.com", "gitlab.com")) {
@@ -173,14 +181,14 @@ test_that("git.auth_remove() with no host chooses among signed-in servers", {
       }
     },
     remove_credential = function(host) {
-      removed <<- host
+      rec$removed <- host
       invisible(TRUE)
     },
     repo_hosts = function() character()
   )
   local_answers("2", "y")
   quiet(git.auth_remove())
-  expect_equal(removed, "gitlab.com")
+  expect_equal(rec$removed, "gitlab.com")
 
   testthat::local_mocked_bindings(auth_token = function(host) NULL)
   expect_error(git.auth_remove(), "not signed in")
@@ -298,6 +306,7 @@ test_that("timestamps parse in the formats providers use", {
 })
 
 test_that("git.project() and git.browse() work for GitLab and GitHub", {
+  rec <- new.env()
   repo <- local_provider_repo()
   mock_api(list(
     "GET /projects/team%2Fsub%2Fproject" = json(list(
@@ -311,25 +320,27 @@ test_that("git.project() and git.browse() work for GitLab and GitHub", {
   expect_equal(p$visibility, "internal")
   expect_equal(p$provider, "gitlab")
 
-  opened <- NULL
-  testthat::local_mocked_bindings(browse_url = function(url) opened <<- url)
+  rec$opened <- NULL
+  testthat::local_mocked_bindings(browse_url = function(url) {
+    rec$opened <- url
+  })
   quiet(git.browse("pipelines"))
   expect_equal(
-    opened,
+    rec$opened,
     "https://gitlab.example.com/team/sub/project/-/pipelines"
   )
   quiet(git.browse("mrs"))
   expect_equal(
-    opened,
+    rec$opened,
     "https://gitlab.example.com/team/sub/project/-/merge_requests"
   )
   quiet(git.browse("branch"))
   expect_equal(
-    opened,
+    rec$opened,
     "https://gitlab.example.com/team/sub/project/-/tree/main"
   )
   quiet(git.browse())
-  expect_equal(opened, "https://gitlab.example.com/team/sub/project")
+  expect_equal(rec$opened, "https://gitlab.example.com/team/sub/project")
 
   gh <- local_provider_repo("git@github.com:acme/widgets.git")
   withr::local_dir(gh)
@@ -343,9 +354,9 @@ test_that("git.project() and git.browse() work for GitLab and GitHub", {
   p <- git.project()
   expect_equal(p$visibility, "private")
   quiet(git.browse("pipelines"))
-  expect_equal(opened, "https://github.com/acme/widgets/actions")
+  expect_equal(rec$opened, "https://github.com/acme/widgets/actions")
   quiet(git.browse("mrs"))
-  expect_equal(opened, "https://github.com/acme/widgets/pulls")
+  expect_equal(rec$opened, "https://github.com/acme/widgets/pulls")
 })
 
 # Remembering what kind of server a host is --------------------------------------
@@ -435,7 +446,9 @@ test_that("when a person is present and the server answers but is unknown, easyg
   withr::local_options(easygit.interactive = TRUE)
 
   local_answers("1") # GitLab
-  msgs <- all_messages(res <- resolve_or_ask("offline.example.edu"))
+  msgs <- all_messages({
+    res <- resolve_or_ask("offline.example.edu")
+  })
   expect_equal(res, "gitlab")
   expect_match(msgs, "Saved in")
   # ... and it is remembered: no second question, no network
@@ -443,7 +456,9 @@ test_that("when a person is present and the server answers but is unknown, easyg
   expect_equal(resolve_or_ask("offline.example.edu"), "gitlab")
 
   local_answers("2") # GitHub Enterprise
-  quiet(res <- resolve_or_ask("ghe-offline.example.edu"))
+  quiet({
+    res <- resolve_or_ask("ghe-offline.example.edu")
+  })
   expect_equal(res, "github")
 
   local_answers("3") # something else: nothing is saved

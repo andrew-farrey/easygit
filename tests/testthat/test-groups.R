@@ -20,7 +20,7 @@ test_that("a subgroup is created inside its parent, with a path made from the na
     "GET /groups/lab" = json(gl_group(3, "lab", "Lab")),
     "POST /groups" = json(gl_group(), 201)
   ))
-  msgs <- all_messages(
+  msgs <- all_messages({
     out <- git.group_new(
       "Field Team",
       parent = "lab",
@@ -28,7 +28,7 @@ test_that("a subgroup is created inside its parent, with a path made from the na
       host = "gitlab.example.com",
       confirm = FALSE
     )
-  )
+  })
   post <- Filter(function(r) r$method == "POST", seen$log)[[1]]
   expect_equal(post$body$name, "Field Team")
   expect_equal(post$body$path, "field-team")
@@ -206,11 +206,11 @@ test_that("deleting a group asks twice, names what goes with it, and needs the p
   expect_length(deletes(), 0)
 
   local_answers("y", "I understand", "lab/field-team")
-  out <- capture.output(
+  out <- capture.output({
     msgs <- all_messages(
       git.group_delete("lab/field-team", host = "gitlab.example.com")
     )
-  )
+  })
   expect_length(deletes(), 1)
   expect_match(flat(msgs), "every subgroup and project")
   expect_match(msgs, "Deleted")

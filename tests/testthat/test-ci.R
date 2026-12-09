@@ -79,12 +79,16 @@ test_that("a project with no pipelines is explained, not treated as a failure", 
   repo <- local_provider_repo()
   mock_api(list("GET /pipelines" = json(list())))
   for (fn in list(git.ci.status, git.ci.jobs, git.ci.logs, git.ci.artifacts)) {
-    msgs <- all_messages(res <- fn())
+    msgs <- all_messages({
+      res <- fn()
+    })
     expect_match(msgs, "No pipelines found")
     expect_match(msgs, "gitlab-ci.yml")
     expect_null(res)
   }
-  msgs <- all_messages(res <- git.ci.errors())
+  msgs <- all_messages({
+    res <- git.ci.errors()
+  })
   expect_match(msgs, "No pipelines found")
   expect_equal(nrow(res), 0)
 })
@@ -171,7 +175,12 @@ test_that("git.ci.errors() falls back to the log tail and handles green runs", {
     ))),
     "GET /pipelines" = json(list(gl_pipeline(100, 6, "success")))
   ))
-  expect_match(all_messages(e <- git.ci.errors()), "No failed jobs")
+  expect_match(
+    all_messages({
+      e <- git.ci.errors()
+    }),
+    "No failed jobs"
+  )
   expect_equal(nrow(e), 0)
 })
 
@@ -196,7 +205,9 @@ test_that("git.ci.artifacts() lists and downloads, never overwriting", {
   expect_output(print(a), "report.zip")
 
   dest <- withr::local_tempdir()
-  msgs <- all_messages(d <- git.ci.artifacts(to = dest))
+  msgs <- all_messages({
+    d <- git.ci.artifacts(to = dest)
+  })
   expect_match(msgs, "Downloaded 1 artifact")
   expect_true(file.exists(d$file))
   expect_equal(readBin(d$file, "raw", 4), as.raw(c(0x50, 0x4b, 3, 4)))
@@ -388,7 +399,9 @@ test_that("GitHub needs to be told which workflow to start", {
     ))
   ))
   expect_error(git.ci.run(confirm = FALSE), "which workflow")
-  msgs <- all_messages(id <- git.ci.run(workflow = "ci.yml", confirm = FALSE))
+  msgs <- all_messages({
+    id <- git.ci.run(workflow = "ci.yml", confirm = FALSE)
+  })
   expect_true(is.na(id))
   expect_match(msgs, "git.ci.status")
   expect_equal(quiet(git.ci.retry(confirm = FALSE)), "5001")

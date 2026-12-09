@@ -151,7 +151,7 @@ test_that("git.mr_new() opens a GitLab merge request from the current branch", {
     logical(1)
   )))
 
-  msgs <- all_messages(
+  msgs <- all_messages({
     res <- git.mr_new(
       "Add figure",
       description = "Closes #3",
@@ -159,7 +159,7 @@ test_that("git.mr_new() opens a GitLab merge request from the current branch", {
       confirm = FALSE,
       remote = "gitlab"
     )
-  )
+  })
   post <- Filter(function(r) r$method == "POST", seen$log)[[1]]
   sent <- if (is.character(post$body)) {
     jsonlite::fromJSON(post$body, simplifyVector = FALSE)

@@ -12,7 +12,9 @@ test_that("git.commit() saves everything that changed and says it is local", {
   write_file(repo, "README.md", "edited")
   write_file(repo, "new.R", "x <- 1")
 
-  msgs <- all_messages(res <- git.commit("Edit and add", repo = repo))
+  msgs <- all_messages({
+    res <- git.commit("Edit and add", repo = repo)
+  })
   expect_match(msgs, "Committed")
   expect_match(msgs, "Saved locally only")
   expect_s3_class(res, "easygit_commit")
@@ -30,7 +32,9 @@ test_that("git.commit() on a repo with no remote says so", {
 
 test_that("git.commit() with nothing to commit does nothing", {
   repo <- local_repo()
-  msgs <- all_messages(res <- git.commit("Nothing", repo = repo))
+  msgs <- all_messages({
+    res <- git.commit("Nothing", repo = repo)
+  })
   expect_null(res)
   expect_match(msgs, "Nothing to commit")
 })
@@ -49,7 +53,9 @@ test_that("git.commit() never auto-stages secret-looking files", {
   write_file(repo, "analysis.R", "x <- 1")
 
   expect_warning(
-    res <- suppressMessages(git.commit("Add analysis", repo = repo)),
+    {
+      res <- suppressMessages(git.commit("Add analysis", repo = repo))
+    },
     "like secrets"
   )
   expect_equal(res$files, "analysis.R")
@@ -66,7 +72,9 @@ test_that("secrets hidden inside a brand-new folder are caught too", {
   write_file(repo, "config/deep/api_token.txt", "abc")
 
   expect_warning(
-    res <- suppressMessages(git.commit("Add config", repo = repo)),
+    {
+      res <- suppressMessages(git.commit("Add config", repo = repo))
+    },
     "like secrets"
   )
   expect_equal(res$files, "config/settings.yml")
@@ -78,11 +86,13 @@ test_that("secrets hidden inside a brand-new folder are caught too", {
   write_file(repo2, "config/settings.yml", "ok: true")
   write_file(repo2, "config/.env", "TOKEN=abc")
   expect_warning(
-    res2 <- suppressMessages(git.commit(
-      "Add config",
-      files = "config",
-      repo = repo2
-    )),
+    {
+      res2 <- suppressMessages(git.commit(
+        "Add config",
+        files = "config",
+        repo = repo2
+      ))
+    },
     "like secrets"
   )
   expect_equal(res2$files, "config/settings.yml")
@@ -149,7 +159,9 @@ test_that("already-staged files are respected unless all = TRUE", {
   write_file(repo, "b.R")
   quiet(git.add("a.R", repo = repo))
 
-  msgs <- all_messages(res <- git.commit("Only a", repo = repo))
+  msgs <- all_messages({
+    res <- git.commit("Only a", repo = repo)
+  })
   expect_equal(res$files, "a.R")
   expect_match(msgs, "left out")
   expect_equal(git.status(repo = repo)$file, "b.R")

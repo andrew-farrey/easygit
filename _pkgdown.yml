@@ -37,6 +37,7 @@ articles:
     contents:
       - easygit
       - workflow
+      - templates
       - collaboration
       - undo
       - github-gitlab
@@ -110,6 +111,7 @@ reference:
   - title: Set up and practice
     contents:
       - git.init
+      - git.template
       - git.identity
       - git.sandbox
       - easygit-package

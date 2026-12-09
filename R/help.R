@@ -413,6 +413,11 @@ command_catalog <- function() {
       "git.init() / git.clone(\"url\")",
       "Start or download a repository"
     ),
+    c(
+      "Set up",
+      "git.template() / git.template_new(\"base\", \"name\")",
+      "List your institution's templates; start a project from one"
+    ),
     c("Set up", "git.sandbox()", "A throwaway practice repository"),
     c(
       "Sign in",

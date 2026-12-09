@@ -302,6 +302,12 @@ explain_error <- function(e, action, call = rlang::caller_env()) {
 # Files that should never be committed by accident. Matches on the basename.
 risky_files <- function(paths) {
   base <- basename(paths)
+  # `.Renviron.example` and friends are the documented way to share which
+  # variables a project needs. They hold names, not values.
+  placeholder <- grepl(
+    "^[.](Renviron|env)([.].*)?[.](example|sample|template)$",
+    base
+  )
   patterns <- c(
     "^\\.Renviron",
     "^\\.Rprofile$",
@@ -323,7 +329,7 @@ risky_files <- function(paths) {
     },
     logical(1)
   )
-  unname(paths[hit])
+  unname(paths[hit & !placeholder])
 }
 
 # "Are you sure?" prompts ------------------------------------------------------

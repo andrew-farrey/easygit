@@ -23,6 +23,11 @@
 #' git.init(dir)
 #' git.status(repo = dir)
 git.init <- function(path = ".", branch = "main") {
+  if (!is.null(branch) && !grepl("^[A-Za-z0-9._/-]+$", branch)) {
+    cli::cli_abort(
+      "{.arg branch} must be a plain branch name such as {.val main}, not {.val {branch}}."
+    )
+  }
   if (!dir.exists(path)) {
     dir.create(path, recursive = TRUE)
   }
@@ -45,11 +50,12 @@ git.init <- function(path = ".", branch = "main") {
   warn_synced_folder(path)
   gert::git_init(path)
   root <- normalizePath(path, winslash = "/")
-  if (git_available() && !is.null(branch)) {
-    git_cli(
-      c("symbolic-ref", "HEAD", paste0("refs/heads/", branch)),
-      root,
-      ok_fail = TRUE
+  if (!is.null(branch)) {
+    # Point HEAD at the branch the first commit will create. Writing the file
+    # directly needs no git program.
+    writeLines(
+      paste0("ref: refs/heads/", branch),
+      file.path(root, ".git", "HEAD")
     )
   }
   cli::cli_alert_success("Started a new Git repository in {.path {root}}")

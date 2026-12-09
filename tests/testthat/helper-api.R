@@ -180,10 +180,11 @@ mock_auth_world <- function(..., env = parent.frame()) {
 # Returns NULL the first time it is asked about a host, then a working token:
 # "nothing stored yet" followed by "stored by the sign-in flow".
 token_after_first_ask <- function(source = "Git credential manager") {
-  asked <- 0L
+  state <- new.env()
+  state$asked <- 0L
   function(host) {
-    asked <<- asked + 1L # nolint: assignment_linter
-    if (asked == 1L) {
+    state$asked <- state$asked + 1L
+    if (state$asked == 1L) {
       NULL
     } else {
       list(token = paste0("new-secret-", strrep("y", 30)), source = source)

@@ -110,7 +110,9 @@ test_that("git.ssh_test() reports who the server thinks you are", {
       )
     }
   )
-  msgs <- all_messages(res <- git.ssh_test("github.com"))
+  msgs <- all_messages({
+    res <- git.ssh_test("github.com")
+  })
   expect_true(res)
   expect_match(msgs, "ada")
 
@@ -130,27 +132,30 @@ test_that("git.ssh_test() reports who the server thinks you are", {
       )
     }
   )
-  msgs <- all_messages(res <- git.ssh_test("github.com"))
+  msgs <- all_messages({
+    res <- git.ssh_test("github.com")
+  })
   expect_false(res)
   expect_match(msgs, "git.ssh_key_add")
 })
 
 test_that("git.auth(method = 'ssh') can create and register a key for you", {
+  rec <- new.env()
   withr::local_options(easygit.interactive = TRUE)
   testthat::local_mocked_bindings(
     current_credential_helper = function() "manager",
     ssh_public_keys = function() character()
   )
-  made <- NULL
+  rec$made <- NULL
   testthat::local_mocked_bindings(
     git.ssh_key_new = function(host, ...) {
-      made <<- host
+      rec$made <- host
       "key.pub"
     }
   )
   local_answers("y")
   quiet_out(git.auth("github.com", method = "ssh"))
-  expect_equal(made, "github.com")
+  expect_equal(rec$made, "github.com")
 })
 
 test_that("key_material() ignores the comment", {
