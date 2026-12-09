@@ -13,11 +13,11 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed fb761eb on your computer: Add a (1 file)
+#> ✔ Committed fa431f8 on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • fb761eb Add a
+#> • fa431f8 Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -34,11 +34,11 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed 3ce7500 on your computer: Add b (1 file)
+#> ✔ Committed aed28f8 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> 3ce7500  just now      Easy Git          Add b  [local only]
-#> fb761eb  just now      Easy Git          Add a
+#> aed28f8  just now      Easy Git          Add b  [local only]
+#> fa431f8  just now      Easy Git          Add a
 ```
 
 ## 3. Secrets are not committed
@@ -64,7 +64,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 51dd365 on your computer: Add config (1 file)
+#> ✔ Committed 85f9ca1 on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
