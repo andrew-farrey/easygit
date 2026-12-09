@@ -71,3 +71,24 @@ test_that("the load message counts commits that are not pushed", {
   withr::local_options(easygit.quiet = FALSE)
   expect_message(.onAttach("lib", "easygit"), "2 commits not pushed")
 })
+
+test_that("the load message says why when the gert package cannot be loaded", {
+  real <- base::loadNamespace
+  testthat::local_mocked_bindings(
+    loadNamespace = function(package, ...) {
+      if (identical(package, "gert")) {
+        stop(
+          "unable to load shared object 'gert.so':\n  libgit2.so.1.7: cannot open shared object file"
+        )
+      }
+      real(package, ...)
+    },
+    .package = "base"
+  )
+  withr::local_options(easygit.quiet = FALSE)
+  msgs <- all_messages(.onAttach("lib", "easygit"))
+  expect_match(msgs, "gert", fixed = TRUE)
+  expect_match(msgs, "libgit2.so.1.7", fixed = TRUE)
+  expect_match(msgs, "install.packages", fixed = TRUE)
+  expect_false(grepl("Repository ", msgs, fixed = TRUE))
+})
