@@ -92,3 +92,32 @@ test_that("the load message says why when the gert package cannot be loaded", {
   expect_match(msgs, "install.packages", fixed = TRUE)
   expect_false(grepl("Repository ", msgs, fixed = TRUE))
 })
+
+test_that("the load message warns when gert is older than easygit needs", {
+  testthat::local_mocked_bindings(
+    packageVersion = function(pkg, ...) package_version("2.0.1"),
+    .package = "utils"
+  )
+  expect_match(gert_outdated(), "2.0.1", fixed = TRUE)
+  expect_match(gert_outdated(), gert_floor, fixed = TRUE)
+  withr::local_options(easygit.quiet = FALSE)
+  msgs <- all_messages(.onAttach("lib", "easygit"))
+  expect_match(msgs, "older than", fixed = TRUE)
+})
+
+test_that("a current gert raises no warning", {
+  testthat::local_mocked_bindings(
+    packageVersion = function(pkg, ...) package_version(gert_floor),
+    .package = "utils"
+  )
+  expect_true(is.na(gert_outdated()))
+})
+
+test_that("DESCRIPTION asks for the same gert version the load check does", {
+  imports <- utils::packageDescription("easygit", fields = "Imports")
+  expect_match(
+    imports,
+    paste0("gert (>= ", gert_floor, ")"),
+    fixed = TRUE
+  )
+})

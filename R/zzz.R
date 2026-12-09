@@ -1,3 +1,9 @@
+# Runs before anything can use gert, so a libgit2 that git.setup_libgit2() built
+# into the user's folder is already loaded when gert looks for it.
+.onLoad <- function(libname, pkgname) {
+  load_libgit2()
+}
+
 .onAttach <- function(libname, pkgname) {
   if (isTRUE(getOption("easygit.quiet"))) {
     return(invisible())
@@ -10,14 +16,8 @@
 
   # Every command needs gert. A copy built for another system (a missing
   # libgit2, say) fails here, so say so now rather than on the first command.
-  problem <- tryCatch(
-    {
-      loadNamespace("gert")
-      NULL
-    },
-    error = function(e) conditionMessage(e)
-  )
-  if (!is.null(problem)) {
+  problem <- gert_problem()
+  if (!is.na(problem)) {
     packageStartupMessage(paste(
       c(
         lines[[1]],
@@ -31,13 +31,18 @@
             fixed = TRUE
           )[[1]]
         ),
-        "Reinstall it on this computer with install.packages(\"gert\").",
-        "If it still fails and the message names libgit2, ask your administrator to install libgit2 (see vignette(\"authentication\"))."
+        "On a Linux server, git.setup_libgit2() can build the missing library into your own folder.",
+        "Otherwise reinstall gert with install.packages(\"gert\"), or ask your administrator to install libgit2."
       ),
       collapse = "
 "
     ))
     return(invisible())
+  }
+
+  outdated <- gert_outdated()
+  if (!is.na(outdated)) {
+    lines <- c(lines, outdated)
   }
 
   # If we are inside a repository, say where we are. Local-only, so it is fast.

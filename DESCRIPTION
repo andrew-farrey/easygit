@@ -23,12 +23,13 @@ Depends:
 Imports:
     askpass,
     cli (>= 3.6.0),
-    gert (>= 2.0.0),
+    gert (>= 2.4.0),
     gitcreds,
     httr2 (>= 1.0.0),
     processx,
     rlang (>= 1.1.0),
     tibble,
+    tools,
     utils,
     withr,
     yaml (>= 2.3.0)

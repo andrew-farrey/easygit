@@ -16,6 +16,14 @@ First release.
   always on GitLab, easygit downloads the template. A new guide,
   `vignette("templates")`, covers both using templates and writing
   `template.yml`.
+* `git.setup_libgit2()` builds libgit2 into R's per-user data folder for easygit (or a `dir` you choose) on a Linux server where the gert package will not load because the
+  system lacks the library it needs, and registers it in `.Renviron` so every
+  session finds it. No administrator rights are needed.
+* easygit now asks for gert 2.4.0 or newer, which it always needed:
+  `git.history(file =)`, `git.revert()`, `git.discard()` and the
+  default-branch and global-ignore settings call functions that older gert releases lack and
+  failed there with "unused argument". Loading easygit warns if the installed
+  gert is older.
 * Loading easygit now says so when the gert package cannot be loaded (for
   example a missing system libgit2 on a server), with the reason and what to
   do, instead of staying silent and failing later.

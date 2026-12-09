@@ -78,7 +78,7 @@ renviron_shadowed_by <- function() {
 
 # Add or replace one line, leaving every other line exactly as it was. Returns
 # TRUE if an existing line was replaced.
-renviron_set <- function(var, value, host = NULL) {
+renviron_set <- function(var, value, host = NULL, note = NULL) {
   stopifnot(grepl("^[A-Za-z_][A-Za-z0-9_]*$", var), !grepl("[\r\n]", value))
   path <- renviron_path()
   lines <- read_renviron_lines()
@@ -90,8 +90,9 @@ renviron_set <- function(var, value, host = NULL) {
     if (length(hit) > 1) lines <- lines[-hit[-1]]
   } else {
     note <- paste0(
-      "# easygit: sign-in token",
-      if (!is.null(host)) paste0(" for ", host),
+      "# easygit: ",
+      note %||%
+        paste0("sign-in token", if (!is.null(host)) paste0(" for ", host)),
       ", added ",
       format(Sys.Date()),
       ". Permanent until you change or delete the line below."
@@ -122,7 +123,7 @@ renviron_unset <- function(var) {
   drop <- hit
   above <- hit - 1L
   note <- above[
-    above >= 1L & grepl("^# easygit: sign-in token", lines[pmax(above, 1L)])
+    above >= 1L & grepl("^# easygit: ", lines[pmax(above, 1L)])
   ]
   drop <- c(drop, note)
   writeLines(lines[-drop], renviron_path())

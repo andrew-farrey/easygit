@@ -418,6 +418,11 @@ command_catalog <- function() {
       "git.template() / git.template_new(\"base\", \"name\")",
       "List your institution's templates; start a project from one"
     ),
+    c(
+      "Set up",
+      "git.setup_libgit2()",
+      "On a Linux server where gert will not load, build the library it needs in your own folder"
+    ),
     c("Set up", "git.sandbox()", "A throwaway practice repository"),
     c(
       "Sign in",
