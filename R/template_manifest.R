@@ -123,10 +123,29 @@ check_manifest <- function(manifest, name, call = rlang::caller_env()) {
   invisible(manifest)
 }
 
-# Symbolic links inside a project (never `.git`). On Linux and macOS a link in a
-# template could point at a file outside it, such as a person's `~/.Renviron`,
-# and copying would pull that file in. Windows reports none.
-find_symlinks <- function(root, readlink = Sys.readlink) {
+# Where each path points, or "" for an ordinary file. Windows has no
+# `Sys.readlink()`, so a link there shows up as a path that resolves somewhere
+# other than where it sits (`normalizePath()` follows symbolic links and
+# junctions). Only the last part is compared, so a link higher up is reported
+# once, as itself.
+link_targets <- function(paths) {
+  if (.Platform$OS.type != "windows") {
+    return(Sys.readlink(paths))
+  }
+  resolved <- normalizePath(paths, winslash = "/", mustWork = FALSE)
+  here <- file.path(
+    normalizePath(dirname(paths), winslash = "/", mustWork = FALSE),
+    basename(paths)
+  )
+  moved <- tolower(resolved) != tolower(here)
+  resolved[!moved] <- ""
+  resolved
+}
+
+# Symbolic links inside a project (never `.git`). A link in a template could
+# point at a file outside it, such as a person's `~/.Renviron`, and copying
+# would pull that file in.
+find_symlinks <- function(root, readlink = link_targets) {
   files <- list.files(
     root,
     recursive = TRUE,
@@ -141,7 +160,7 @@ find_symlinks <- function(root, readlink = Sys.readlink) {
 
 refuse_symlinks <- function(
   root,
-  readlink = Sys.readlink,
+  readlink = link_targets,
   call = rlang::caller_env()
 ) {
   links <- find_symlinks(root, readlink)

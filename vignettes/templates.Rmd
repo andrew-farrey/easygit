@@ -77,8 +77,8 @@ refuses to write into a folder that already has files in it.
 If something goes wrong halfway, easygit removes only what it created, so a
 failed attempt leaves no half-built folder behind. It also checks the template
 (and every path in its `template.yml`) before it writes anything. A template
-that holds symbolic links is refused, because on Linux and macOS a link could
-pull in a file from outside the template.
+that holds symbolic links is refused, because a link could pull in a file from
+outside the template.
 
 If the new folder would sit inside a folder that is already a Git repository,
 easygit says so, because the outer repository will see the new folder too.

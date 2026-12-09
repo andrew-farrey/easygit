@@ -206,6 +206,27 @@ test_that("a real symbolic link stops the manifest where the system allows one",
   expect_error(apply_template_manifest(dir, no_rules(), "p"), "symbolic link")
 })
 
+test_that("links are found on Windows, where Sys.readlink reports none", {
+  skip_if_not(.Platform$OS.type == "windows", "Windows only")
+  dir <- make_project()
+  made <- system2(
+    "cmd",
+    c(
+      "/c",
+      "mklink",
+      "/J",
+      shQuote(normalizePath(file.path(dir, "jump"), mustWork = FALSE)),
+      shQuote(normalizePath(file.path(dir, "a")))
+    ),
+    stdout = FALSE,
+    stderr = FALSE
+  )
+  skip_if_not(identical(made, 0L), "this system will not make junctions")
+  expect_true("jump" %in% find_symlinks(dir))
+  expect_error(refuse_symlinks(dir), "symbolic link")
+  expect_false("a" %in% find_symlinks(dir))
+})
+
 test_that("template.yml cannot run R code", {
   withr::local_options(yaml.eval.expr = TRUE)
   withr::local_envvar(EGIT_EVAL_TEST = "")
