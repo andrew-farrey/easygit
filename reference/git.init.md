@@ -48,19 +48,20 @@ The path to the repository, invisibly.
 Other setup:
 [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md),
 [`git.ignore()`](https://andrew-farrey.github.io/easygit/reference/git.ignore.md),
-[`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
+[`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md),
+[`git.template()`](https://andrew-farrey.github.io/easygit/reference/git.template.md)
 
 ## Examples
 
 ``` r
 dir <- file.path(tempdir(), "my-project")
 git.init(dir)
-#> ✔ Started a new Git repository in /tmp/RtmpT7SPmy/my-project
+#> ✔ Started a new Git repository in /tmp/RtmpX6Swu6/my-project
 #> ℹ Next: add some files, then run `git.commit("First commit")`.
 #> ℹ To put it on GitHub or GitLab, run `git.project_new(push = TRUE)`, or connect
 #>   an existing project with `git.remote_add("<url>")`.
 git.status(repo = dir)
-#> Repository: /tmp/RtmpT7SPmy/my-project
+#> Repository: /tmp/RtmpX6Swu6/my-project
 #> Branch: (no commits yet)
 #> 
 #> ✔ Nothing to commit. Your working folder is clean.

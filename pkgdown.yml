@@ -9,9 +9,10 @@ articles:
   gitlab-ci: gitlab-ci.html
   happy-git-coverage: happy-git-coverage.html
   safety: safety.html
+  templates: templates.html
   undo: undo.html
   workflow: workflow.html
-last_built: 2026-12-02T22:57Z
+last_built: 2026-12-09T07:15Z
 urls:
   reference: https://andrew-farrey.github.io/easygit/reference
   article: https://andrew-farrey.github.io/easygit/articles

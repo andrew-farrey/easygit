@@ -133,6 +133,7 @@ git.help()
 #>   git.default_branch("main")                                                                                                      Name the first branch of every new repository
 #>   git.identity("Name", "email")                                                                                                   Tell Git who you are (once)
 #>   git.init() / git.clone("url")                                                                                                   Start or download a repository
+#>   git.template() / git.template_new("base", "name")                                                                               List your institution's templates; start a project from one
 #>   git.sandbox()                                                                                                                   A throwaway practice repository
 #> 
 #> Details for any command: `?git.commit`. Guides: `vignette("easygit")`

@@ -64,7 +64,8 @@ state with
 Other setup:
 [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md),
 [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md),
-[`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
+[`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md),
+[`git.template()`](https://andrew-farrey.github.io/easygit/reference/git.template.md)
 
 ## Examples
 

@@ -135,6 +135,7 @@ git.commit_push("Add analysis", repo = repo)
 | Read and join its discussion | `git.mr_show(12)`, `git.mr_comment(12, "text")` |
 | Announce a version | `git.tag_new("v1.0", push = TRUE)`, `git.release_new("v1.0")` |
 | Start or download a repository | [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md), `git.clone("url")` |
+| Start from your institution’s template | [`git.template()`](https://andrew-farrey.github.io/easygit/reference/git.template.md), `git.template_new("base", "name")` |
 
 Everything is discoverable from the console: type `git.` and press Tab.
 
@@ -474,6 +475,9 @@ vocabulary. The provider is detected from the project’s remote.
 - [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   : Start or download a repository
+- [`git.template()`](https://andrew-farrey.github.io/easygit/reference/git.template.md)
+  [`git.template_new()`](https://andrew-farrey.github.io/easygit/reference/git.template.md)
+  : List and start from institutional templates
 - [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md)
   : Tell Git who you are
 - [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
@@ -490,6 +494,8 @@ vocabulary. The provider is detected from the project’s remote.
   easygit](https://andrew-farrey.github.io/easygit/articles/easygit.md):
 - [A typical workflow, start to finish (GitHub and
   GitLab)](https://andrew-farrey.github.io/easygit/articles/workflow.md):
+- [Start a project from your institution's
+  template](https://andrew-farrey.github.io/easygit/articles/templates.md):
 - [Branches, merging and working with a
   team](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
 - [Taking things back: undo, revert and

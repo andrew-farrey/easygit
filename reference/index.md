@@ -192,6 +192,9 @@ vocabulary. The provider is detected from the project’s remote.
 - [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   : Start or download a repository
+- [`git.template()`](https://andrew-farrey.github.io/easygit/reference/git.template.md)
+  [`git.template_new()`](https://andrew-farrey.github.io/easygit/reference/git.template.md)
+  : List and start from institutional templates
 - [`git.identity()`](https://andrew-farrey.github.io/easygit/reference/git.identity.md)
   : Tell Git who you are
 - [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)

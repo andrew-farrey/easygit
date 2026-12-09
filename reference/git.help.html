@@ -23,6 +23,7 @@ filter."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="../articles/templates.html">Start a project from your institution's template</a></li>
     <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
     <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
     <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
@@ -187,6 +188,7 @@ invisibly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.default_branch("main")                                                                                                      Name the first branch of every new repository</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.identity("Name", "email")                                                                                                   Tell Git who you are (once)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.init() / git.clone("url")                                                                                                   Start or download a repository</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   git.template() / git.template_new("base", "name")                                                                               List your institution's templates; start a project from one</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   git.sandbox()                                                                                                                   A throwaway practice repository</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Details for any command: `?git.commit`. Guides: `vignette("easygit")`</span>
