@@ -324,6 +324,15 @@ Windows, the Keychain on macOS), so setup is just:</p>
 <div class="section level3">
 <h3 id="on-posit-workbench-or-another-linux-server">On Posit Workbench or another Linux server<a class="anchor" aria-label="anchor" href="#on-posit-workbench-or-another-linux-server"></a>
 </h3>
+<p>If loading easygit says the <strong>gert package would not
+load</strong>, and the message names a file such as
+<code>libgit2.so.1.7</code>, the copy of gert in your library was built
+for a different system than the one you are on, so it cannot find
+libgit2, the system library that does the Git work. Reinstall gert on
+this computer with <code>install.packages("gert")</code>. If that fails
+too, ask your administrator to install libgit2 (and its development
+files if R builds packages from source). Nothing in easygit works until
+gert loads.</p>
 <p>Linux has no default place to keep a token, and many servers have
 none configured. <code><a href="../reference/git.auth.html">git.auth_status()</a></code> tells you:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">

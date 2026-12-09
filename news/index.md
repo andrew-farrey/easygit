@@ -25,6 +25,14 @@ First release.
   [`vignette("templates")`](https://andrew-farrey.github.io/easygit/articles/templates.md),
   covers both using templates and writing `template.yml`.
 
+- Loading easygit now says so when the gert package cannot be loaded
+  (for example a missing system libgit2 on a server), with the reason
+  and what to do, instead of staying silent and failing later.
+
+- [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
+  explains “local only” commits whenever more than one commit is shown;
+  the note never appeared before.
+
 - [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   sets the first branch’s name without needing the `git` program, and
   rejects names that are not plain branch names.

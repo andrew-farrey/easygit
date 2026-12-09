@@ -195,6 +195,15 @@ git.auth_status()                               # confirm it worked
 
 ### On Posit Workbench or another Linux server
 
+If loading easygit says the **gert package would not load**, and the
+message names a file such as `libgit2.so.1.7`, the copy of gert in your
+library was built for a different system than the one you are on, so it
+cannot find libgit2, the system library that does the Git work.
+Reinstall gert on this computer with `install.packages("gert")`. If that
+fails too, ask your administrator to install libgit2 (and its
+development files if R builds packages from source). Nothing in easygit
+works until gert loads.
+
 Linux has no default place to keep a token, and many servers have none
 configured.
 [`git.auth_status()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
