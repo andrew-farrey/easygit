@@ -2,9 +2,18 @@
 #
 # The gert package does the Git work through libgit2. On Windows and macOS gert
 # ships its own copy. On Linux it expects the system's, and a gert built for
-# another system (a prebuilt binary, say) fails with "libgit2.so.1.7: cannot
-# open shared object file". git.setup_libgit2() builds that one library into a
-# folder the user owns, then easygit loads it before gert needs it.
+# another system (a prebuilt binary, say) fails to load with the full message
+#
+#   libgit2.so.1.7: cannot open shared object file: No such file or directory
+#
+# This can happen even though gert looks as if it installed successfully:
+# install.packages("gert") of a binary only unpacks files and reports DONE. The
+# system library is not looked for until gert.so is loaded, which is the first
+# library("gert") or loadNamespace("gert"), so the failure shows up later and
+# somewhere else (here, when easygit loads). gert_problem() reports it.
+#
+# git.setup_libgit2() builds that one library into a folder the user owns, then
+# easygit loads it before gert needs it.
 #
 # Why preload instead of setting LD_LIBRARY_PATH in .Renviron: the system loader
 # reads that variable once, when R starts, which is before R reads .Renviron.
@@ -144,10 +153,13 @@ libgit2_run <- function(command, args, wd = NULL, what) {
 #' easygit does its Git work through the 'gert' package, and gert needs the
 #' libgit2 library. On Windows and macOS gert brings its own. On Linux it uses
 #' the one the system provides, so a gert installed as a ready-made binary can
-#' fail to load with a message such as
-#' `libgit2.so.1.7: cannot open shared object file`. That happens on shared
-#' servers such as Posit Workbench when the binary was built on a system with a
-#' newer libgit2 than the server has.
+#' fail to load with the message
+#' `libgit2.so.1.7: cannot open shared object file: No such file or directory`.
+#' That happens on shared servers such as Posit Workbench when the binary was
+#' built on a system with a newer libgit2 than the server has. It can happen
+#' even though `install.packages("gert")` appeared to succeed: installing a
+#' binary only unpacks it, and the missing library is not noticed until gert is
+#' first loaded.
 #'
 #' `git.setup_libgit2()` fixes that without administrator rights. It downloads
 #' libgit2 (version 1.7.2, checked against its known commit), compiles it, and
