@@ -25,6 +25,23 @@ First release.
   [`vignette("templates")`](https://andrew-farrey.github.io/easygit/articles/templates.md),
   covers both using templates and writing `template.yml`.
 
+- A new guide,
+  [`vignette("workbench")`](https://andrew-farrey.github.io/easygit/articles/workbench.md),
+  covers Posit Workbench and other Linux servers: installing, the “gert
+  would not load” message,
+  [`git.setup_libgit2()`](https://andrew-farrey.github.io/easygit/reference/git.setup_libgit2.md)
+  and signing in. The README no longer carries a Status section; the
+  known limitations, including that files cannot yet be attached to a
+  release, are listed in
+  [`vignette("happy-git-coverage")`](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md).
+
+- easygit loads the libgit2 that
+  [`git.setup_libgit2()`](https://andrew-farrey.github.io/easygit/reference/git.setup_libgit2.md)
+  built from its default folder without any `.Renviron` setting, so a
+  project-level `.Renviron` cannot hide it. A custom `dir` is still
+  found through the `EASYGIT_LIBGIT2` line, and setup warns when a
+  project `.Renviron` would hide that line.
+
 - [`git.setup_libgit2()`](https://andrew-farrey.github.io/easygit/reference/git.setup_libgit2.md)
   builds libgit2 into R’s per-user data folder for easygit (or a `dir`
   you choose) on a Linux server where the gert package will not load

@@ -135,11 +135,22 @@ These are things easygit does not do, and why.
     website.
 5.  **Pushing into someone else’s pull request** is not supported.
 6.  **Software installation and operating-system fixes** (installing
-    Git, PATH, Xcode license) are outside what R can do.
+    Git, PATH, Xcode license) are outside what R can do. The one
+    exception is libgit2 on a Linux server:
+    [`git.setup_libgit2()`](https://andrew-farrey.github.io/easygit/reference/git.setup_libgit2.md)
+    builds it into your own folder (see
+    [`vignette("workbench")`](https://andrew-farrey.github.io/easygit/articles/workbench.md)).
 7.  **R Markdown rendering and RStudio Project creation** belong to
     rmarkdown and usethis.
-8.  **Mostly tested against recorded server responses.** The GitHub and
-    GitLab commands are tested with simulated replies. The GitLab
-    commands have also been run by hand against a self-hosted server;
-    the GitHub commands have not yet been run against a live GitHub.
-    Please report any difference you meet on your own server.
+8.  **Server features are mostly tested against recorded responses.**
+    The GitHub and GitLab commands for projects, merge requests, issues,
+    releases and CI are tested with simulated replies. The GitLab
+    commands have also been run by hand against a self-hosted server.
+    Committing and pushing to GitHub is in everyday use, but the GitHub
+    API commands have not yet been checked against a live server. Please
+    report any difference you meet on your own server.
+9.  **Files cannot be attached to a release.**
+    [`git.release_new()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+    creates the release and
+    [`git.release_show()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
+    lists its files, but uploading files to it is not supported yet.

@@ -43,6 +43,7 @@
     <li><a class="dropdown-item" href="articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
     <li><a class="dropdown-item" href="articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
     <li><a class="dropdown-item" href="articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
+    <li><a class="dropdown-item" href="articles/workbench.html">Using easygit on Posit Workbench and other Linux servers</a></li>
     <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="articles/safety.html">How easygit protects your work</a></li>
   </ul>
@@ -87,12 +88,20 @@
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"andrew-farrey/easygit"</span><span class="op">)</span></span></code></pre></div>
 <p><code>remotes::install_github("andrew-farrey/easygit")</code> works too. A CRAN release is planned; until then <code>install.packages("easygit")</code> will not find it.</p>
-<p>easygit uses <a href="https://docs.ropensci.org/gert/" class="external-link">gert</a> (libgit2) for almost everything, so you do not need to install Git to get started. A few features (staged diffs, unstaging) call the <code>git</code> program if it is present, and credential storage uses Git’s credential helpers, so installing <a href="https://git-scm.com/downloads/" class="external-link">Git</a> is still recommended.</p>
+<p>easygit does its Git work through <a href="https://docs.ropensci.org/gert/" class="external-link">gert</a> (version 2.4.0 or newer, which installs automatically) and its bundled libgit2 library. A handful of features, such as showing staged changes and unstaging, call the <code>git</code> program, and credential storage uses Git’s credential helpers, so installing <a href="https://git-scm.com/downloads/" class="external-link">Git</a> is still recommended. easygit tells you when a command needs it.</p>
+<div class="section level3">
+<h3 id="linux-servers-and-posit-workbench">Linux servers and Posit Workbench<a class="anchor" aria-label="anchor" href="#linux-servers-and-posit-workbench"></a>
+</h3>
+<p>On a Linux server, <code>gert</code> can fail to load because the system lacks the libgit2 it was built against (<code>libgit2.so.1.7: cannot open shared object file</code>). easygit says so when it loads, and can fix it without an administrator:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/git.setup_libgit2.html">git.setup_libgit2</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># builds libgit2 into your own folder, once</span></span></code></pre></div>
+<p>It downloads a pinned, checked release, compiles it into R’s per-user data folder (or a <code>dir</code> you choose), and makes easygit load it from then on. It needs <code>git</code>, <code>cmake</code>, <code>make</code>, a C compiler and the OpenSSL development files, and lists anything missing first. See <code><a href="articles/workbench.html">vignette("workbench")</a></code>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="a-five-minute-tour">A five-minute tour<a class="anchor" aria-label="anchor" href="#a-five-minute-tour"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/git.help.html">git.help</a></span><span class="op">(</span><span class="op">)</span>                            <span class="co"># the whole vocabulary on one screen</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/git.identity.html">git.identity</a></span><span class="op">(</span><span class="st">"Ada Lovelace"</span>, <span class="st">"ada@example.com"</span><span class="op">)</span>   <span class="co"># once per computer</span></span>
@@ -112,7 +121,7 @@ New files (not tracked yet):
 
 Next: git.commit("describe what you did")</code></pre>
 <p>Every informational command returns a tibble when you assign it:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">st</span><span class="op">$</span><span class="va">file</span><span class="op">[</span><span class="va">st</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"modified"</span><span class="op">]</span></span>
 <span></span>
@@ -122,10 +131,19 @@ Next: git.commit("describe what you did")</code></pre>
 <h3 id="practice-safely">Practice safely<a class="anchor" aria-label="anchor" href="#practice-safely"></a>
 </h3>
 <p>No GitHub account yet? <code><a href="reference/git.sandbox.html">git.sandbox()</a></code> builds a throwaway repository (with a local “remote” if you ask) so you can try every command without risk:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/git.sandbox.html">git.sandbox</a></span><span class="op">(</span>remote <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add analysis"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="start-from-your-institutions-template">Start from your institution’s template<a class="anchor" aria-label="anchor" href="#start-from-your-institutions-template"></a>
+</h3>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>easygit.template_source <span class="op">=</span> <span class="st">"git.mycompany.com/group/templates"</span><span class="op">)</span>  <span class="co"># once</span></span>
+<span><span class="fu"><a href="reference/git.template.html">git.template</a></span><span class="op">(</span><span class="op">)</span>                        <span class="co"># list the templates</span></span>
+<span><span class="fu"><a href="reference/git.template.html">git.template_new</a></span><span class="op">(</span><span class="st">"base"</span>, <span class="st">"my-project"</span><span class="op">)</span>  <span class="co"># download, rename, make the first commit</span></span></code></pre></div>
+<p>See <code><a href="articles/templates.html">vignette("templates")</a></code>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -317,7 +335,7 @@ Next: git.commit("describe what you did")</code></pre>
 <h2 id="gitlab-github-and-cicd">GitLab, GitHub and CI/CD<a class="anchor" aria-label="anchor" href="#gitlab-github-and-cicd"></a>
 </h2>
 <p>easygit reads the project’s remote and works out whether it is <strong>GitLab</strong> (gitlab.com or your organization’s server) or <strong>GitHub</strong>, so the same commands work on either. If a project has remotes on both, it asks which to use.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/git.ci.html">git.ci.status</a></span><span class="op">(</span><span class="op">)</span>      <span class="co"># is my branch green?</span></span>
 <span><span class="fu"><a href="reference/git.ci.html">git.ci.errors</a></span><span class="op">(</span><span class="op">)</span>      <span class="co"># why not? error lines from every failed job</span></span>
 <span><span class="fu"><a href="reference/git.ci.html">git.ci.logs</a></span><span class="op">(</span><span class="op">)</span>        <span class="co"># a job's log, cleaned up</span></span>
@@ -338,7 +356,7 @@ Next: git.commit("describe what you did")</code></pre>
 <div class="section level2">
 <h2 id="authentication">Authentication<a class="anchor" aria-label="anchor" href="#authentication"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/git.auth.html">git.auth_check</a></span><span class="op">(</span><span class="op">)</span>                <span class="co"># what is set up? changes nothing</span></span>
 <span><span class="fu"><a href="reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="op">)</span>                      <span class="co"># checks, then fixes only what is missing</span></span>
 <span><span class="fu"><a href="reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="st">"gitlab.com"</span><span class="op">)</span>          <span class="co"># GitLab</span></span>
@@ -353,13 +371,6 @@ Next: git.commit("describe what you did")</code></pre>
 <p>easygit prints a short message when it loads, including where you are if the working directory is a repository, so a startup file is never silent. Silence it with <code>options(easygit.quiet = TRUE)</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a>
-</h2>
-<p>easygit is young. It covers the core local workflow, collaboration with remotes, branches, merging, stashing, authentication, GitLab CI and GitHub Actions, and merge / pull requests, with an extensive test suite built on synthetic repositories and mocked API responses.</p>
-<p>The server-side features (projects, merge requests, issues, CI) are tested against hand-written mock responses modeled on the GitLab and GitHub API documentation. The GitLab commands have also been run by hand against a self-hosted GitLab server; the GitHub commands have <strong>not yet been run against a live GitHub</strong>. Please report anything that behaves differently on yours.</p>
-<p><strong>Not yet:</strong> attaching files to a release.</p>
-</div>
-<div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
 <ul>
@@ -367,6 +378,12 @@ Next: git.commit("describe what you did")</code></pre>
 <a href="https://andrew-farrey.github.io/easygit/">The documentation site</a>: guides, the command reference and the changelog</li>
 <li>
 <code><a href="articles/easygit.html">vignette("easygit")</a></code>: a beginner’s guide</li>
+<li>
+<code><a href="articles/workflow.html">vignette("workflow")</a></code>: a typical workflow, start to finish</li>
+<li>
+<code><a href="articles/templates.html">vignette("templates")</a></code>: start a project from your institution’s template</li>
+<li>
+<code><a href="articles/workbench.html">vignette("workbench")</a></code>: Posit Workbench and other Linux servers, including libgit2</li>
 <li>
 <code><a href="articles/collaboration.html">vignette("collaboration")</a></code>: branches, merging and conflicts</li>
 <li>

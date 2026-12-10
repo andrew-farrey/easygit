@@ -39,6 +39,7 @@
     <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
     <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
     <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
+    <li><a class="dropdown-item" href="../articles/workbench.html">Using easygit on Posit Workbench and other Linux servers</a></li>
     <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
     <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
   </ul>
@@ -639,16 +640,26 @@ live on the website.</li>
 supported.</li>
 <li>
 <strong>Software installation and operating-system fixes</strong>
-(installing Git, PATH, Xcode license) are outside what R can do.</li>
+(installing Git, PATH, Xcode license) are outside what R can do. The one
+exception is libgit2 on a Linux server: <code><a href="../reference/git.setup_libgit2.html">git.setup_libgit2()</a></code>
+builds it into your own folder (see
+<code><a href="../articles/workbench.html">vignette("workbench")</a></code>).</li>
 <li>
 <strong>R Markdown rendering and RStudio Project creation</strong>
 belong to rmarkdown and usethis.</li>
 <li>
-<strong>Mostly tested against recorded server responses.</strong>
-The GitHub and GitLab commands are tested with simulated replies. The
-GitLab commands have also been run by hand against a self-hosted server;
-the GitHub commands have not yet been run against a live GitHub. Please
-report any difference you meet on your own server.</li>
+<strong>Server features are mostly tested against recorded
+responses.</strong> The GitHub and GitLab commands for projects, merge
+requests, issues, releases and CI are tested with simulated replies. The
+GitLab commands have also been run by hand against a self-hosted server.
+Committing and pushing to GitHub is in everyday use, but the GitHub API
+commands have not yet been checked against a live server. Please report
+any difference you meet on your own server.</li>
+<li>
+<strong>Files cannot be attached to a release.</strong>
+<code><a href="../reference/git.release.html">git.release_new()</a></code> creates the release and
+<code><a href="../reference/git.release.html">git.release_show()</a></code> lists its files, but uploading files to
+it is not supported yet.</li>
 </ol>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

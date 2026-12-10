@@ -18,6 +18,8 @@
   covers](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md):
 - [Signing in to GitHub, GitLab and enterprise
   servers](https://andrew-farrey.github.io/easygit/articles/authentication.md):
+- [Using easygit on Posit Workbench and other Linux
+  servers](https://andrew-farrey.github.io/easygit/articles/workbench.md):
 - [GitLab, merge requests and
   CI/CD](https://andrew-farrey.github.io/easygit/articles/gitlab-ci.md):
 - [How easygit protects your

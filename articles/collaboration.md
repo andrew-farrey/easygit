@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed fb14d8a on your computer: Draft new figure (1 file)
+#> ✔ Committed 5f3dc2d on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,7 +49,7 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a simple fast-forward.
-#> • fb14d8a Draft new figure
+#> • 5f3dc2d Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed dbfedd8 on your computer: Add notes (1 file)
+#> ✔ Committed adf36fe on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • dbfedd8 Add notes
+#> • adf36fe Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/Rtmp3GMuaX/easygit-sandbox-20da74b244b1
+#> Repository: /tmp/Rtmp2cD19y/easygit-sandbox-223354f81ab5
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed a940b77 on your computer: Add my notes (1 file)
+#> ✔ Committed 67cebeb on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 730bbe4 on your computer: Add more notes (1 file)
+#> ✔ Committed b76222a on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 730bbe4 Add more notes
+#> • b76222a Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • 318dae7 Merged origin/main into main
-#> • a940b77 Add my notes
-#> • fb14d8a Draft new figure
+#> • 437c469 Merged origin/main into main
+#> • 67cebeb Add my notes
+#> • 5f3dc2d Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed 7763c11 on your computer: Add a title (1 file)
+#> ✔ Committed 3480909 on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 7763c11 Add a title
+#> • 3480909 Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed cf693b6 on your computer: Edit the title (1 file)
+#> ✔ Committed 3f2be21 on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • cf693b6 Edit the title
+#> • 3f2be21 Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,7 +229,7 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed 4ac5303 on your computer: Change the title again (1 file)
+#> ✔ Committed 18bd9a0 on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
@@ -296,8 +296,8 @@ git.continue()
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • 340e6b3 Merged origin/main into main
-#> • 4ac5303 Change the title again
+#> • edcfd9e Merged origin/main into main
+#> • 18bd9a0 Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -366,7 +366,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written 4f9eb4f32fdc18d5af2bf0d523d2d2c383fa7513
+#> 1     0 On main: half-written f8445bed6c2cc77c9368d9c4f417454416d64556
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 ```
@@ -384,7 +384,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message                  oid                                     
 #>   <int> <chr>                    <chr>                                   
-#> 1     0 On main: with a new file a6db699d3dddc1c7d9375c64f8599787057663d4
+#> 1     0 On main: with a new file 2d0306d90d59a1baca2ea39fe86df4efe6b92b4c
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 ```
