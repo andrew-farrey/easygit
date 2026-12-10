@@ -32,6 +32,12 @@ greeting:
       unable to load shared object '.../gert/libs/gert.so':
         libgit2.so.1.7: cannot open shared object file: No such file or directory
 
+The installation of `gert` itself looked fine, and that is what makes
+this confusing. Installing a binary only unpacks files, so
+`install.packages("gert")` reports success. The missing system library
+is not noticed until `gert` is first loaded, which is when easygit
+loads.
+
 **What it means.** `gert` does its Git work through a C library called
 libgit2. Windows and macOS builds of `gert` carry their own copy. On
 Linux, `gert` uses the one installed on the system. Package Manager

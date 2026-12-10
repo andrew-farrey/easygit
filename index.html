@@ -92,7 +92,7 @@
 <div class="section level3">
 <h3 id="linux-servers-and-posit-workbench">Linux servers and Posit Workbench<a class="anchor" aria-label="anchor" href="#linux-servers-and-posit-workbench"></a>
 </h3>
-<p>On a Linux server, <code>gert</code> can fail to load because the system lacks the libgit2 it was built against (<code>libgit2.so.1.7: cannot open shared object file</code>). easygit says so when it loads, and can fix it without an administrator:</p>
+<p>On a Linux server, <code>gert</code> can fail to load because the system lacks the libgit2 it was built against (<code>libgit2.so.1.7: cannot open shared object file: No such file or directory</code>), even though <code>install.packages("gert")</code> appeared to succeed. easygit says so when it loads, and can fix it without an administrator:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/git.setup_libgit2.html">git.setup_libgit2</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># builds libgit2 into your own folder, once</span></span></code></pre></div>
 <p>It downloads a pinned, checked release, compiles it into R’s per-user data folder (or a <code>dir</code> you choose), and makes easygit load it from then on. It needs <code>git</code>, <code>cmake</code>, <code>make</code>, a C compiler and the OpenSSL development files, and lists anything missing first. See <code><a href="articles/workbench.html">vignette("workbench")</a></code>.</p>

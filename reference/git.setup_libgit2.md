@@ -3,10 +3,13 @@
 easygit does its Git work through the 'gert' package, and gert needs the
 libgit2 library. On Windows and macOS gert brings its own. On Linux it
 uses the one the system provides, so a gert installed as a ready-made
-binary can fail to load with a message such as
-`libgit2.so.1.7: cannot open shared object file`. That happens on shared
-servers such as Posit Workbench when the binary was built on a system
-with a newer libgit2 than the server has.
+binary can fail to load with the message
+`libgit2.so.1.7: cannot open shared object file: No such file or directory`.
+That happens on shared servers such as Posit Workbench when the binary
+was built on a system with a newer libgit2 than the server has. It can
+happen even though `install.packages("gert")` appeared to succeed:
+installing a binary only unpacks it, and the missing library is not
+noticed until gert is first loaded.
 
 ## Usage
 

@@ -100,6 +100,11 @@ greeting:</p>
 easygit cannot work yet: the gert package would not load.
   unable to load shared object '.../gert/libs/gert.so':
     libgit2.so.1.7: cannot open shared object file: No such file or directory</code></pre>
+<p>The installation of <code>gert</code> itself looked fine, and that is
+what makes this confusing. Installing a binary only unpacks files, so
+<code>install.packages("gert")</code> reports success. The missing
+system library is not noticed until <code>gert</code> is first loaded,
+which is when easygit loads.</p>
 <p><strong>What it means.</strong> <code>gert</code> does its Git work
 through a C library called libgit2. Windows and macOS builds of
 <code>gert</code> carry their own copy. On Linux, <code>gert</code> uses

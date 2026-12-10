@@ -59,8 +59,9 @@ easygit tells you when a command needs it.
 
 On a Linux server, `gert` can fail to load because the system lacks the
 libgit2 it was built against
-(`libgit2.so.1.7: cannot open shared object file`). easygit says so when
-it loads, and can fix it without an administrator:
+(`libgit2.so.1.7: cannot open shared object file: No such file or directory`),
+even though `install.packages("gert")` appeared to succeed. easygit says
+so when it loads, and can fix it without an administrator:
 
 ``` r
 
