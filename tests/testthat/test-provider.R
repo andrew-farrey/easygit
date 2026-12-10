@@ -582,7 +582,11 @@ test_that("every status has a symbol, and unknown ones get a bullet", {
   )
 })
 
-test_that("git.browse() keeps a non-standard port and leaves the branch off when there is none", {
+test_that("git.browse() keeps a non-standard port and opens the branch's history", {
+  rec <- new.env()
+  testthat::local_mocked_bindings(browse_url = function(url) {
+    rec$opened <- url
+  })
   repo <- local_repo()
   quiet(git.remote_add(
     "https://git.example.com:8443/lab/proj.git",
@@ -590,11 +594,29 @@ test_that("git.browse() keeps a non-standard port and leaves the branch off when
   ))
   withr::local_options(easygit.providers = c(`git.example.com` = "gitlab"))
   url <- quiet(git.browse("commits", repo = repo))
-  expect_match(
-    url,
-    "https://git.example.com:8443/lab/proj/-/commits/",
-    fixed = TRUE
+  expect_equal(url, "https://git.example.com:8443/lab/proj/-/commits/main")
+  expect_equal(rec$opened, url)
+})
+
+test_that("git.browse() leaves the branch off when there is none", {
+  rec <- new.env()
+  testthat::local_mocked_bindings(
+    browse_url = function(url) {
+      rec$opened <- url
+    },
+    remote_source = function(repo, remote) {
+      list(
+        host = "git.example.com",
+        port = "8443",
+        path = "lab/proj",
+        branch = NA_character_
+      )
+    }
   )
+  withr::local_options(easygit.providers = c(`git.example.com` = "gitlab"))
+  url <- quiet(git.browse("commits"))
+  expect_equal(url, "https://git.example.com:8443/lab/proj/-/commits/")
+  expect_equal(rec$opened, url)
 })
 
 test_that("an address that is not a Git remote is reported, not guessed at", {
