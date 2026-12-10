@@ -16,6 +16,15 @@ First release.
   always on GitLab, easygit downloads the template. A new guide,
   `vignette("templates")`, covers both using templates and writing
   `template.yml`.
+* A new guide, `vignette("workbench")`, covers Posit Workbench and other Linux
+  servers: installing, the "gert would not load" message, `git.setup_libgit2()`
+  and signing in. The README no longer carries a Status section; the known
+  limitations, including that files cannot yet be attached to a release, are
+  listed in `vignette("happy-git-coverage")`.
+* easygit loads the libgit2 that `git.setup_libgit2()` built from its default
+  folder without any `.Renviron` setting, so a project-level `.Renviron` cannot
+  hide it. A custom `dir` is still found through the `EASYGIT_LIBGIT2` line, and
+  setup warns when a project `.Renviron` would hide that line.
 * `git.setup_libgit2()` builds libgit2 into R's per-user data folder for easygit (or a `dir` you choose) on a Linux server where the gert package will not load because the
   system lacks the library it needs, and registers it in `.Renviron` so every
   session finds it. No administrator rights are needed.

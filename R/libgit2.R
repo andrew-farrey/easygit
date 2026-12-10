@@ -28,10 +28,16 @@ libgit2_dir <- function() {
   file.path(tools::R_user_dir("easygit", "data"), "libgit2")
 }
 
-# Called when easygit loads, before anything uses gert. Never stops the load:
-# if the file is bad, gert's own failure is reported by .onAttach().
+# Called when easygit loads, before anything uses gert. EASYGIT_LIBGIT2 names a
+# library kept somewhere custom; otherwise the default install folder is tried,
+# so the usual case needs no setting at all (and a project .Renviron cannot hide
+# it). Never stops the load: if the file is bad, gert's own failure is reported
+# by .onAttach().
 load_libgit2 <- function() {
   path <- Sys.getenv("EASYGIT_LIBGIT2", "")
+  if (!nzchar(path)) {
+    path <- file.path(libgit2_dir(), "lib", libgit2_soname)
+  }
   if (!file.exists(path)) {
     return(FALSE)
   }
@@ -291,12 +297,22 @@ git.setup_libgit2 <- function(confirm = TRUE, dir = libgit2_dir()) {
   }
 
   renviron_set("EASYGIT_LIBGIT2", lib, note = "libgit2 for gert")
+  hiding <- renviron_shadowed_by()
+  custom <- !identical(
+    normalizePath(dir, winslash = "/", mustWork = FALSE),
+    normalizePath(libgit2_dir(), winslash = "/", mustWork = FALSE)
+  )
   cli::cli_alert_success(
     "libgit2 {libgit2_version} is installed in {.file {dir}}, and gert now works."
   )
   cli::cli_alert_info(
     "Saved {.code EASYGIT_LIBGIT2} in {.file {renviron_path()}}, so new R sessions find it too."
   )
+  if (!is.null(hiding) && custom) {
+    cli::cli_alert_warning(
+      "{.file {hiding}} in this folder hides that file when R starts here. Add {.code EASYGIT_LIBGIT2={lib}} to it too, or install into the default folder."
+    )
+  }
   if (!ssh) {
     cli::cli_alert_info(
       "It was built without SSH support, so gert can use HTTPS remotes only."

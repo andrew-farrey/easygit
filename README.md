@@ -45,11 +45,27 @@ pak::pak("andrew-farrey/easygit")
 `remotes::install_github("andrew-farrey/easygit")` works too. A CRAN release is
 planned; until then `install.packages("easygit")` will not find it.
 
-easygit uses [gert](https://docs.ropensci.org/gert/) (libgit2) for almost
-everything, so you do not need to install Git to get started. A few features
-(staged diffs, unstaging) call the `git` program if it is present, and
-credential storage uses Git's credential helpers, so installing
-[Git](https://git-scm.com/downloads/) is still recommended.
+easygit does its Git work through [gert](https://docs.ropensci.org/gert/) (version
+2.4.0 or newer, which installs automatically) and its bundled libgit2 library. A
+handful of features, such as showing staged changes and unstaging, call the `git`
+program, and credential storage uses Git's credential helpers, so installing
+[Git](https://git-scm.com/downloads/) is still recommended. easygit tells you
+when a command needs it.
+
+### Linux servers and Posit Workbench
+
+On a Linux server, `gert` can fail to load because the system lacks the libgit2
+it was built against (`libgit2.so.1.7: cannot open shared object file`). easygit
+says so when it loads, and can fix it without an administrator:
+
+```r
+git.setup_libgit2()   # builds libgit2 into your own folder, once
+```
+
+It downloads a pinned, checked release, compiles it into R's per-user data
+folder (or a `dir` you choose), and makes easygit load it from then on. It needs
+`git`, `cmake`, `make`, a C compiler and the OpenSSL development files, and lists
+anything missing first. See `vignette("workbench")`.
 
 ## A five-minute tour
 
@@ -97,6 +113,16 @@ repo <- git.sandbox(remote = TRUE)
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit_push("Add analysis", repo = repo)
 ```
+
+### Start from your institution's template
+
+```r
+options(easygit.template_source = "git.mycompany.com/group/templates")  # once
+git.template()                        # list the templates
+git.template_new("base", "my-project")  # download, rename, make the first commit
+```
+
+See `vignette("templates")`.
 
 ## The vocabulary
 
@@ -202,25 +228,13 @@ easygit prints a short message when it loads, including where you are if the
 working directory is a repository, so a startup file is never silent. Silence
 it with `options(easygit.quiet = TRUE)`.
 
-## Status
-
-easygit is young. It covers the core local workflow, collaboration with
-remotes, branches, merging, stashing, authentication, GitLab CI and GitHub
-Actions, and merge / pull requests, with an extensive test suite built on
-synthetic repositories and mocked API responses.
-
-The server-side features (projects, merge requests, issues, CI) are tested
-against hand-written mock responses modeled on the GitLab and GitHub API
-documentation. The GitLab commands have also been run by hand against a
-self-hosted GitLab server; the GitHub commands have **not yet been run against
-a live GitHub**. Please report anything that behaves differently on yours.
-
-**Not yet:** attaching files to a release.
-
 ## Learn more
 
 - [The documentation site](https://andrew-farrey.github.io/easygit/): guides, the command reference and the changelog
 - `vignette("easygit")`: a beginner's guide
+- `vignette("workflow")`: a typical workflow, start to finish
+- `vignette("templates")`: start a project from your institution's template
+- `vignette("workbench")`: Posit Workbench and other Linux servers, including libgit2
 - `vignette("collaboration")`: branches, merging and conflicts
 - `vignette("authentication")`: signing in to GitHub, GitLab and enterprise hosts
 - `vignette("undo")`: taking back a commit, a pull, a merge or a push

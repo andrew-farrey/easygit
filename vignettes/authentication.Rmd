@@ -191,30 +191,9 @@ git.auth_status()                               # confirm it worked
 
 ### On Posit Workbench or another Linux server
 
-If loading easygit says the **gert package would not load**, and the message
-names a file such as `libgit2.so.1.7`, the copy of gert in your library was
-built for a different system than the one you are on, so it cannot find
-libgit2, the system library that does the Git work. Reinstall gert on this
-computer with `install.packages("gert")`. If that fails too, ask your
-administrator to install libgit2 (and its development files if R builds
-packages from source). Nothing in easygit works until gert loads.
-
-If you cannot get an administrator, `git.setup_libgit2()` builds the missing
-library into a folder you own, with no special rights. It needs `git`, `cmake`,
-`make`, a C compiler and the OpenSSL development files, and it says what is
-missing before it starts:
-
-```{r setup-libgit2, eval = FALSE}
-git.setup_libgit2()
-```
-
-It downloads libgit2 from GitHub, checks that it is exactly the release
-easygit expects, compiles it (a few minutes) and installs it in R's per-user data folder for
-easygit, which survives package updates. Use `dir =` to choose another place,
-such as `~/opt/libgit2-1.7.2`. It then adds one line,
-`EASYGIT_LIBGIT2`, to your `.Renviron`, which makes easygit load that copy each
-time it starts. Run it once. If the server has libssh2, SSH remotes work
-through gert too; if not, only HTTPS remotes do.
+If loading easygit says the **gert package would not load**, that is a
+server setup problem rather than a sign-in one; `vignette("workbench")`
+explains it and shows how to fix it without an administrator.
 
 Linux has no default place to keep a token, and many servers have none
 configured. `git.auth_status()` tells you:

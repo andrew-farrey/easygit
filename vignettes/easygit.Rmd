@@ -189,5 +189,7 @@ has new work, the message says what happened and which command to run next.
 - `vignette("collaboration")`: branches, merging, conflicts and working with a team.
 - `vignette("undo")`: taking back a commit, a pull, a merge or something you pushed.
 - `vignette("authentication")`: signing in to GitHub, GitLab and company servers.
+- `vignette("workbench")`: Posit Workbench and other Linux servers, including what to do if easygit says the gert package would not load.
+- `vignette("templates")`: starting a new project from your institution's template.
 - `vignette("safety")`: exactly how easygit protects your work.
 - `?git.commit`, `?git.push`: every command is documented with examples.

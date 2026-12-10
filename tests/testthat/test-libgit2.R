@@ -58,6 +58,8 @@ test_that("load_libgit2() does nothing when no library is registered", {
     },
     .package = "base"
   )
+  empty <- withr::local_tempdir()
+  testthat::local_mocked_bindings(libgit2_dir = function() empty)
   withr::local_envvar(EASYGIT_LIBGIT2 = NA)
   expect_false(load_libgit2())
   withr::local_envvar(EASYGIT_LIBGIT2 = file.path(tempdir(), "gone.so"))
@@ -80,6 +82,23 @@ test_that("load_libgit2() loads the registered file for every later library", {
   expect_true(load_libgit2())
   expect_equal(rec$x, lib)
   expect_false(rec$local)
+})
+
+test_that("load_libgit2() finds the default install even with no variable set", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "lib"))
+  file.create(file.path(dir, "lib", libgit2_soname))
+  rec <- new.env()
+  testthat::local_mocked_bindings(libgit2_dir = function() dir)
+  testthat::local_mocked_bindings(
+    dyn.load = function(x, ...) {
+      rec$x <- x
+    },
+    .package = "base"
+  )
+  withr::local_envvar(EASYGIT_LIBGIT2 = NA)
+  expect_true(load_libgit2())
+  expect_equal(rec$x, file.path(dir, "lib", libgit2_soname))
 })
 
 test_that("load_libgit2() never stops the package from loading", {
@@ -322,4 +341,28 @@ test_that("a development library is found by its header when pkg-config is absen
   )
   expect_true(openssl_headers())
   expect_false(libssh2_available())
+})
+
+test_that("a project .Renviron that hides the registration is pointed out", {
+  rec <- local_build_world()
+  testthat::local_mocked_bindings(
+    renviron_shadowed_by = function() "/work/project/.Renviron"
+  )
+  msgs <- all_messages({
+    git.setup_libgit2(confirm = FALSE, dir = rec$dir)
+  })
+  expect_match(msgs, "/work/project/.Renviron", fixed = TRUE)
+  expect_match(msgs, "EASYGIT_LIBGIT2=", fixed = TRUE)
+})
+
+test_that("the default install needs no .Renviron line, so no warning", {
+  rec <- local_build_world()
+  testthat::local_mocked_bindings(
+    libgit2_dir = function() rec$dir,
+    renviron_shadowed_by = function() "/work/project/.Renviron"
+  )
+  msgs <- all_messages({
+    git.setup_libgit2(confirm = FALSE)
+  })
+  expect_false(grepl("/work/project", msgs, fixed = TRUE))
 })

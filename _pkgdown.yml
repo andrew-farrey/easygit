@@ -43,6 +43,7 @@ articles:
       - github-gitlab
       - happy-git-coverage
       - authentication
+      - workbench
       - gitlab-ci
       - safety
 
