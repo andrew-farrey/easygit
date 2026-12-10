@@ -8,9 +8,11 @@ signing in.
 
 ## Install
 
+If you do not have the pak package yet, run `install.packages("pak")`
+first.
+
 ``` r
 
-# install.packages("pak")
 pak::pak("andrew-farrey/easygit")
 ```
 
