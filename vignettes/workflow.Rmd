@@ -211,6 +211,16 @@ staged files:
 git.commit("Add a.R")
 ```
 
+You can also name the files to commit, as in
+`git.commit("Fix b", files = "b.R")`. Anything you had already staged still goes
+into that commit, because staging is a promise that you meant to save it, and
+easygit lists the files that came along so nothing slips by. When you want
+`files` to mean exactly those files, use `files_only = TRUE`. Then easygit
+refuses, before changing anything, if some other file is staged, and tells you
+how to proceed. To make that your rule for every session, put
+`options(easygit.files_only = TRUE)` in your `.Rprofile`. A name that matches no
+changed file never commits anything else.
+
 Changed your mind about a staged file? `git.unstage()` takes it back out of the
 next commit and leaves the file itself alone:
 

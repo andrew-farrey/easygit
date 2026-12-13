@@ -1,5 +1,15 @@
 # Helpers for testing the GitLab / GitHub API layer without a network.
 
+# The method a request will use. httr2::req_get_method() only exists from
+# httr2 1.2.0, and DESCRIPTION allows 1.0.0, so read it the way httr2 decides:
+# an explicit method if one was set, otherwise POST with a body and GET without.
+request_method <- function(req) {
+  if (!is.null(req$method)) {
+    return(req$method)
+  }
+  if (is.null(req$body)) "GET" else "POST"
+}
+
 # Route mocked HTTP requests. `routes` is a named list: names are
 # "METHOD url-fragment", values are httr2 responses or functions(req).
 # Earlier routes win, so list specific ones first. Returns an environment whose
@@ -9,7 +19,7 @@ mock_api <- function(routes, env = parent.frame()) {
   seen$log <- list()
   httr2::local_mocked_responses(
     function(req) {
-      method <- httr2::req_get_method(req)
+      method <- request_method(req)
       url <- req$url
       body <- tryCatch(req$body$data, error = function(e) NULL)
       seen$log[[length(seen$log) + 1L]] <- list(

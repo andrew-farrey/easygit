@@ -6,7 +6,8 @@
 #' * `git.commit()` saves a snapshot. With no `files`, it commits everything
 #'   that changed (new, edited and deleted files), unless you already staged
 #'   specific files with `git.stage()` or `git.add()`, in which case only those
-#'   are committed.
+#'   are committed. With `files`, those files are committed along with anything
+#'   you had already staged; see `files_only` to commit the named files alone.
 #' * `git.commit_push()` commits and then pushes in one step.
 #' * `git.stage()` or `git.add()`, and `git.unstage()`, choose exactly which
 #'   files go into the next commit, like checking and clearing the Staged boxes
@@ -24,6 +25,12 @@
 #'   repository root) to include. `NULL` means "everything that changed".
 #' @param all If `TRUE`, stage everything that changed even if some files are
 #'   already staged.
+#' @param files_only Only matters when you name `files`. By default, anything
+#'   you had already staged comes along with the files you name, and easygit
+#'   tells you which files those were. Set `files_only = TRUE` to make `files`
+#'   binding: if anything staged is outside `files`, easygit refuses before
+#'   changing anything and names the extra files. Set it for every session with
+#'   `options(easygit.files_only = TRUE)`, for example in your `.Rprofile`.
 #' @param allow_risky If `TRUE`, allow files that look like secrets.
 #' @param remote Remote to push to ([git.commit_push()] only). `NULL` uses the
 #'   branch's own remote.
@@ -50,9 +57,18 @@ git.commit <- function(
   files = NULL,
   all = FALSE,
   allow_risky = FALSE,
+  files_only = getOption("easygit.files_only", FALSE),
   repo = "."
 ) {
-  commit_changes(message, files, all, allow_risky, repo, chained = FALSE)
+  commit_changes(
+    message,
+    files,
+    all,
+    allow_risky,
+    files_only,
+    repo,
+    chained = FALSE
+  )
 }
 
 # The work of git.commit(). `chained` is TRUE when a push follows straight away
@@ -63,6 +79,7 @@ commit_changes <- function(
   files,
   all,
   allow_risky,
+  files_only,
   repo,
   chained,
   call = rlang::caller_env()
@@ -82,6 +99,7 @@ commit_changes <- function(
       call = call
     )
   }
+  rlang::check_bool(files_only, call = call)
   root <- repo_root(repo)
   check_identity(root, call = call)
 
@@ -89,6 +107,25 @@ commit_changes <- function(
   keep_staged_only <- is.null(files) && !all && nrow(staged_now) > 0
   skipped <- NULL
   edited_since <- NULL
+  # What was already staged when the user named `files`: the part that is
+  # inside the selection, and the part that would ride along.
+  named <- !is.null(files) && !identical(files, ".")
+  held <- if (named) {
+    in_selection(staged_now$file, rel_to_root(files, root))
+  } else {
+    rep(FALSE, nrow(staged_now))
+  }
+  extra <- if (named) staged_now$file[!held] else character()
+  if (files_only && length(extra)) {
+    cli::cli_abort(
+      c(
+        "{length(extra)} staged file{?s} {?is/are} outside {.arg files}, and {.code files_only = TRUE} means only the files you name may be committed: {.file {extra}}",
+        "i" = "Name {cli::qty(length(extra))}{?it/them} in {.arg files}, run {.code git.unstage()} to take {?it/them} out of the next commit, or use {.code files_only = FALSE} to commit {?it/them} too.",
+        "i" = "Nothing was committed or changed."
+      ),
+      call = call
+    )
+  }
   if (keep_staged_only) {
     all_pending <- full_status(root)
     skipped <- setdiff(all_pending$file[!all_pending$staged], staged_now$file)
@@ -97,7 +134,18 @@ commit_changes <- function(
       staged_now$file
     )
   } else {
-    stage_files(root, files, allow_risky = allow_risky)
+    newly <- stage_files(
+      root,
+      files,
+      allow_risky = allow_risky,
+      staged = staged_now$file[held]
+    )
+    if (named && length(newly) == 0 && !any(held) && length(extra)) {
+      cli::cli_alert_info(
+        "Nothing to commit for the files you named. {length(extra)} other file{?s} {?is/are} staged ({.file {extra}}). To commit {?it/them}, run {.code git.commit(\"...\")} without {.arg files}."
+      )
+      return(invisible(NULL))
+    }
   }
 
   staged <- gert::git_status(staged = TRUE, repo = root)
@@ -116,6 +164,11 @@ commit_changes <- function(
   cli::cli_alert_success(
     "Committed {.field {short_id(id)}} on your computer: {first_line(message)} ({n} file{?s})"
   )
+  if (length(extra)) {
+    cli::cli_alert_warning(
+      "Also committed {length(extra)} file{?s} you had staged earlier but did not name: {.file {extra}}. To commit only the files you name, use {.code files_only = TRUE} or {.code options(easygit.files_only = TRUE)}."
+    )
+  }
   if (length(skipped)) {
     cli::cli_alert_info(
       "{length(skipped)} other changed file{?s} {?was/were} left out because you staged files by hand. Use {.code git.commit(\"...\", all = TRUE)} to include everything."
@@ -167,6 +220,7 @@ git.commit_push <- function(
   allow_risky = FALSE,
   remote = NULL,
   if_behind = c("ask", "merge", "rebase", "stop"),
+  files_only = getOption("easygit.files_only", FALSE),
   repo = "."
 ) {
   if_behind <- rlang::arg_match(if_behind)
@@ -175,6 +229,7 @@ git.commit_push <- function(
     files = files,
     all = all,
     allow_risky = allow_risky,
+    files_only = files_only,
     repo = repo,
     chained = TRUE
   )
@@ -233,10 +288,13 @@ git.unstage <- function(files = NULL, repo = ".") {
 }
 
 # Stage files, protecting secrets. Returns the files that were staged.
+# `staged` lists files that are already staged: naming one of them is not a
+# mistake, so it does not trigger the "nothing to stage" warning.
 stage_files <- function(
   root,
   files = NULL,
   allow_risky = FALSE,
+  staged = character(),
   call = rlang::caller_env()
 ) {
   st <- full_status(root)
@@ -249,20 +307,10 @@ stage_files <- function(
 
   if (explicit) {
     rel <- rel_to_root(files, root)
-    targets <- unique(unlist(lapply(rel, function(f) {
-      f <- sub("/+$", "", f)
-      pending$file[pending$file == f | startsWith(pending$file, paste0(f, "/"))]
-    })))
-    targets <- as.character(targets)
+    targets <- unique(pending$file[in_selection(pending$file, rel)])
+    known <- c(pending$file, staged)
     unmatched <- rel[
-      !vapply(
-        rel,
-        function(f) {
-          f <- sub("/+$", "", f)
-          any(pending$file == f | startsWith(pending$file, paste0(f, "/")))
-        },
-        logical(1)
-      )
+      !vapply(rel, \(f) any(in_selection(known, f)), logical(1))
     ]
     if (length(unmatched)) {
       cli::cli_warn(
@@ -306,6 +354,17 @@ stage_files <- function(
     gert::git_rm(deleted, repo = root)
   }
   invisible(targets)
+}
+
+# Which of `paths` fall inside the files or folders named in `selection`.
+in_selection <- function(paths, selection) {
+  selection <- sub("/+$", "", selection)
+  vapply(
+    paths,
+    \(p) any(p == selection | startsWith(p, paste0(selection, "/"))),
+    logical(1),
+    USE.NAMES = FALSE
+  )
 }
 
 # Replace untracked-folder entries ("dir/") with the files inside them, minus

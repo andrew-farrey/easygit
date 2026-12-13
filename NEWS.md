@@ -2,6 +2,27 @@
 
 First release.
 
+* **`git.commit()` and `git.commit_push()` now say when files you had staged
+  earlier came along with the `files` you named, and `files_only = TRUE` makes
+  `files` binding.** By default nothing changes about what is committed:
+  staging is a promise, so staged files are included. The message lists them and
+  points to the opt-out. With `files_only = TRUE`, or
+  `options(easygit.files_only = TRUE)` for every session, easygit refuses before
+  touching anything when a staged file is outside `files`, and names the files
+  and the ways out. In either mode, a `files` selection that matches no changed
+  file (a typo, say) no longer commits other staged work; it says that nothing
+  matched. Naming a file that is already staged no longer warns that there was
+  nothing to stage.
+* Fixed: `git.history(file = )` could mark a commit as "local only" when it was
+  already pushed, because it compared against a capped log of the whole branch.
+  Each commit is now checked against the remote branch directly, and the answer
+  is `NA`, not `FALSE`, when that check cannot be made.
+* Fixed: `git.default_branch()` and `git.sitrep()` returned `NA` right after
+  `git.default_branch("trunk")` saved a name, because libgit2 lists the setting
+  in lowercase. `git.init()` now starts on the saved name (or `"main"` when none
+  is saved), which is what `git.default_branch()` has always said it does. An
+  explicit `branch =` still wins, and the practice project from `git.sandbox()`
+  stays on `main`.
 * **`git.template()` and `git.template_new()` start a project from your
   institution's template.** Tell easygit once where the templates live with
   `options(easygit.template_source = "git.mycompany.com/group/templates")`.

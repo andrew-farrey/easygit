@@ -5,7 +5,7 @@
 \alias{git.clone}
 \title{Start or download a repository}
 \usage{
-git.init(path = ".", branch = "main")
+git.init(path = ".", branch = NULL)
 
 git.clone(url, path = NULL, branch = NULL, host = NULL)
 }
@@ -14,9 +14,10 @@ git.clone(url, path = NULL, branch = NULL, host = NULL)
 needed). For \code{git.clone()}: where to put the download; \code{NULL} uses the
 repository's name in the current folder.}
 
-\item{branch}{For \code{git.init()}: name of the first branch (default
-\code{"main"}). For \code{git.clone()}: which branch to check out (\code{NULL} for the
-remote's default).}
+\item{branch}{For \code{git.init()}: name of the first branch. \code{NULL}, the
+default, uses the name you saved with \code{\link[=git.default_branch]{git.default_branch()}}, or \code{"main"}
+if you have not saved one. For \code{git.clone()}: which branch to check out
+(\code{NULL} for the remote's default).}
 
 \item{url}{Web address or SSH address of the repository to download, or just
 \code{"owner/name"} (GitHub) or \code{"group/name"} (GitLab), completed using \code{host}.}

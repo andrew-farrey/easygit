@@ -67,7 +67,8 @@ know what to pull.
 \code{main}.
 \item \code{git.default_branch()} shows or sets the name Git gives the first branch
 of every \emph{new} repository on this computer (the modern default is
-\code{"main"}).
+\code{"main"}). \code{\link[=git.init]{git.init()}} follows it too, and starts on \code{"main"} when none
+is saved.
 }
 }
 \section{Renaming on the server}{

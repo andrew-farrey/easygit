@@ -49,13 +49,7 @@ git.history <- function(n = 20, file = NULL, branch = "HEAD", repo = ".") {
   pushed <- rep(NA, nrow(log))
   info <- repo_info(root)
   if (identical(branch, "HEAD") && !is.na(info$upstream_ref)) {
-    ab <- ahead_behind(root)
-    reach <- n + sum(ab, na.rm = TRUE) + 50L
-    up_ids <- tryCatch(
-      gert::git_log(ref = info$upstream_ref, max = reach, repo = root)$commit,
-      error = function(e) character()
-    )
-    pushed <- log$commit %in% up_ids
+    pushed <- reachable_from(root, log$commit, info$upstream_ref)
   }
 
   out <- tibble::tibble(
@@ -69,6 +63,37 @@ git.history <- function(n = 20, file = NULL, branch = "HEAD", repo = ".") {
     id = log$commit
   )
   structure(out, class = c("easygit_history", class(out)))
+}
+
+# For each commit id: is it part of `ref`'s history? Asked of the commit graph
+# one commit at a time, so it does not matter how far back the commit is or
+# whether the log was filtered to one file. `NA` means "could not tell".
+reachable_from <- function(root, ids, ref) {
+  tip <- tryCatch(
+    gert::git_commit_id(ref, repo = root),
+    error = function(e) NA_character_
+  )
+  vapply(
+    ids,
+    \(id) {
+      if (is.na(tip)) {
+        return(NA)
+      }
+      if (identical(id, tip)) {
+        return(TRUE)
+      }
+      tryCatch(
+        isTRUE(gert::git_commit_descendant_of(
+          ancestor = id,
+          ref = tip,
+          repo = root
+        )),
+        error = function(e) NA
+      )
+    },
+    logical(1),
+    USE.NAMES = FALSE
+  )
 }
 
 #' @export

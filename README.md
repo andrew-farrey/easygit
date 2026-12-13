@@ -31,7 +31,11 @@ git.pull()                            # get your collaborators' work
 changed for you, so `git.status()` then `git.commit("message")` is enough. Use
 `git.stage()` (or `git.add()`) when you want to choose files first, as you would
 by ticking the Staged boxes in the RStudio Git pane: once something is staged,
-`git.commit()` saves only the staged files.
+`git.commit()` saves only the staged files. Naming files, as in
+`git.commit("message", files = "b.R")`, saves those files plus anything you had
+already staged, and says which files came along. If you would rather `files`
+mean exactly those files, add `files_only = TRUE`, or set
+`options(easygit.files_only = TRUE)` once in your `.Rprofile`.
 
 ## Installation
 

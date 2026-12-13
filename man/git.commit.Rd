@@ -8,7 +8,14 @@
 \alias{git.unstage}
 \title{Save your work: stage, commit, and (optionally) push}
 \usage{
-git.commit(message, files = NULL, all = FALSE, allow_risky = FALSE, repo = ".")
+git.commit(
+  message,
+  files = NULL,
+  all = FALSE,
+  allow_risky = FALSE,
+  files_only = getOption("easygit.files_only", FALSE),
+  repo = "."
+)
 
 git.commit_push(
   message,
@@ -17,6 +24,7 @@ git.commit_push(
   allow_risky = FALSE,
   remote = NULL,
   if_behind = c("ask", "merge", "rebase", "stop"),
+  files_only = getOption("easygit.files_only", FALSE),
   repo = "."
 )
 
@@ -37,6 +45,13 @@ repository root) to include. \code{NULL} means "everything that changed".}
 already staged.}
 
 \item{allow_risky}{If \code{TRUE}, allow files that look like secrets.}
+
+\item{files_only}{Only matters when you name \code{files}. By default, anything
+you had already staged comes along with the files you name, and easygit
+tells you which files those were. Set \code{files_only = TRUE} to make \code{files}
+binding: if anything staged is outside \code{files}, easygit refuses before
+changing anything and names the extra files. Set it for every session with
+\code{options(easygit.files_only = TRUE)}, for example in your \code{.Rprofile}.}
 
 \item{repo}{Path to the repository.}
 
@@ -64,7 +79,8 @@ computer}. Nothing is shared with anyone until you push (see \code{\link[=git.pu
 \item \code{git.commit()} saves a snapshot. With no \code{files}, it commits everything
 that changed (new, edited and deleted files), unless you already staged
 specific files with \code{git.stage()} or \code{git.add()}, in which case only those
-are committed.
+are committed. With \code{files}, those files are committed along with anything
+you had already staged; see \code{files_only} to commit the named files alone.
 \item \code{git.commit_push()} commits and then pushes in one step.
 \item \code{git.stage()} or \code{git.add()}, and \code{git.unstage()}, choose exactly which
 files go into the next commit, like checking and clearing the Staged boxes

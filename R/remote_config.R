@@ -16,7 +16,8 @@
 #'   `main`.
 #' * `git.default_branch()` shows or sets the name Git gives the first branch
 #'   of every *new* repository on this computer (the modern default is
-#'   `"main"`).
+#'   `"main"`). [git.init()] follows it too, and starts on `"main"` when none
+#'   is saved.
 #'
 #' @param name,old,new Names of remotes or branches.
 #' @param url A repository address.
@@ -289,11 +290,7 @@ git.branch_rename <- function(
 #' @rdname git.remote_rename
 #' @export
 git.default_branch <- function(name = NULL) {
-  current <- tryCatch(
-    gert::git_config_global_get("init.defaultBranch"),
-    error = function(e) NULL
-  )
-  current <- if (is.null(current) || is.na(current)) NA_character_ else current
+  current <- global_default_branch()
   if (is.null(name)) {
     if (is.na(current)) {
       cli::cli_alert_info(
@@ -308,6 +305,16 @@ git.default_branch <- function(name = NULL) {
     "New repositories on this computer will start on {.field {name}}."
   )
   invisible(name)
+}
+
+# The branch name new repositories start on, from the global Git configuration,
+# or NA when none is saved. libgit2 lists every key in lowercase and gert's
+# single-key getter matches the case exactly, so asking for the usual spelling
+# (init.defaultBranch) finds nothing. Read the list and compare ignoring case.
+global_default_branch <- function() {
+  cfg <- tryCatch(gert::git_config_global(), error = function(e) NULL)
+  hit <- cfg$value[tolower(cfg$name) == "init.defaultbranch"]
+  if (length(hit)) hit[[length(hit)]] else NA_character_
 }
 
 check_remote_name <- function(name, remotes, call = rlang::caller_env()) {

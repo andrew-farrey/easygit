@@ -144,6 +144,171 @@ test_that("git.commit() with `files` commits only those files", {
   )
 })
 
+test_that("by default, files you staged earlier come along and you are told", {
+  repo <- local_staged_a_edited_b()
+  msgs <- all_messages({
+    res <- git.commit("Fix b", files = "b.R", repo = repo)
+  })
+  expect_setequal(res$files, c("a.R", "b.R"))
+  expect_match(flat(msgs), "Also committed 1 file you had staged earlier")
+  expect_match(flat(msgs), "a.R", fixed = TRUE)
+  expect_match(flat(msgs), "files_only = TRUE", fixed = TRUE)
+  expect_match(flat(msgs), "options(easygit.files_only = TRUE)", fixed = TRUE)
+})
+
+test_that("files_only = TRUE refuses and leaves everything untouched", {
+  repo <- local_staged_a_edited_b()
+  before <- repo_snapshot(repo)
+  err <- expect_error(
+    quiet(git.commit("Fix b", files = "b.R", files_only = TRUE, repo = repo)),
+    "outside"
+  )
+  msg <- flat(conditionMessage(err))
+  expect_match(msg, "a.R", fixed = TRUE)
+  expect_match(msg, "git.unstage", fixed = TRUE)
+  expect_match(msg, "files_only = FALSE", fixed = TRUE)
+  expect_identical(repo_snapshot(repo), before)
+})
+
+test_that("the easygit.files_only option does the same, and the argument wins", {
+  repo <- local_staged_a_edited_b()
+  withr::local_options(easygit.files_only = TRUE)
+  before <- repo_snapshot(repo)
+  expect_error(
+    quiet(git.commit("Fix b", files = "b.R", repo = repo)),
+    "outside"
+  )
+  expect_identical(repo_snapshot(repo), before)
+
+  res <- quiet(git.commit(
+    "Fix b",
+    files = "b.R",
+    files_only = FALSE,
+    repo = repo
+  ))
+  expect_setequal(res$files, c("a.R", "b.R"))
+})
+
+test_that("files_only = TRUE is fine when everything staged was named", {
+  repo <- local_staged_a_edited_b()
+  msgs <- all_messages({
+    res <- git.commit(
+      "Both",
+      files = c("a.R", "b.R"),
+      files_only = TRUE,
+      repo = repo
+    )
+  })
+  expect_setequal(res$files, c("a.R", "b.R"))
+  expect_no_match(msgs, "Also committed")
+
+  repo2 <- local_staged_a_edited_b()
+  res2 <- quiet(git.commit(
+    "Just a",
+    files = "a.R",
+    files_only = TRUE,
+    repo = repo2
+  ))
+  expect_equal(res2$files, "a.R")
+  expect_equal(git.status(repo = repo2)$file, "b.R")
+})
+
+test_that("files_only counts folders by what is inside them", {
+  repo <- local_repo()
+  write_file(repo, "dir/c.R")
+  write_file(repo, "other.R")
+  quiet(git.add(c("dir/c.R", "other.R"), repo = repo))
+  before <- repo_snapshot(repo)
+  expect_error(
+    quiet(git.commit("Dir", files = "dir", files_only = TRUE, repo = repo)),
+    "other.R"
+  )
+  expect_identical(repo_snapshot(repo), before)
+
+  res <- quiet(git.commit(
+    "Dir and other",
+    files = c("dir", "other.R"),
+    files_only = TRUE,
+    repo = repo
+  ))
+  expect_setequal(res$files, c("dir/c.R", "other.R"))
+})
+
+test_that("a file that is already staged is not reported as missing", {
+  repo <- local_staged_a_edited_b()
+  expect_no_warning(
+    res <- quiet(git.commit("Just a", files = "a.R", repo = repo))
+  )
+  expect_equal(res$files, "a.R")
+})
+
+test_that("a selection that matches nothing never commits other staged work", {
+  repo <- local_staged_a_edited_b()
+  before <- repo_snapshot(repo)
+  msgs <- all_messages(
+    expect_warning(
+      res <- git.commit("Typo", files = "missing.R", repo = repo),
+      "Nothing to stage"
+    )
+  )
+  expect_null(res)
+  expect_match(flat(msgs), "Nothing to commit for the files you named")
+  expect_match(flat(msgs), "a.R", fixed = TRUE)
+  expect_identical(repo_snapshot(repo), before)
+})
+
+test_that("with files_only, a selection that matches nothing is refused too", {
+  repo <- local_staged_a_edited_b()
+  before <- repo_snapshot(repo)
+  expect_error(
+    quiet(git.commit(
+      "Typo",
+      files = "missing.R",
+      files_only = TRUE,
+      repo = repo
+    )),
+    "outside"
+  )
+  expect_identical(repo_snapshot(repo), before)
+})
+
+test_that("files_only must be TRUE or FALSE", {
+  repo <- local_staged_a_edited_b()
+  expect_error(
+    git.commit("x", files = "b.R", files_only = "yes", repo = repo),
+    "files_only"
+  )
+  expect_error(
+    git.commit_push("x", files = "b.R", files_only = NA, repo = repo),
+    "files_only"
+  )
+})
+
+test_that("git.commit_push() refuses before committing or pushing", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R", "a <- 1")
+  write_file(repo, "b.R", "b <- 1")
+  quiet_out(quiet(git.commit_push("Add a and b", repo = repo)))
+  write_file(repo, "a.R", "a <- 2")
+  quiet(git.add("a.R", repo = repo))
+  write_file(repo, "b.R", "b <- 2")
+  before <- repo_snapshot(repo)
+  expect_error(
+    quiet(git.commit_push(
+      "Fix b",
+      files = "b.R",
+      files_only = TRUE,
+      repo = repo
+    )),
+    "outside"
+  )
+  expect_identical(repo_snapshot(repo), before)
+  expect_equal(unname(ahead_behind(repo)["ahead"]), 0L)
+
+  res <- quiet_out(quiet(git.commit_push("Fix b", files = "b.R", repo = repo)))
+  expect_setequal(res$files, c("a.R", "b.R"))
+})
+
 test_that("git.stage() stages files, and git.add() is the same command", {
   repo <- local_repo()
   write_file(repo, "a.R")

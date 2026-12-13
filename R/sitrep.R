@@ -83,10 +83,7 @@ git.sitrep <- function(check = TRUE, repo = ".") {
     identity = who,
     branch = info$branch,
     upstream = info$upstream,
-    default_branch_setting = tryCatch(
-      gert::git_config_global_get("init.defaultBranch"),
-      error = function(e) NA_character_
-    )
+    default_branch_setting = global_default_branch()
   )
 }
 

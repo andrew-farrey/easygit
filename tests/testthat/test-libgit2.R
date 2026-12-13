@@ -2,39 +2,71 @@
 # gert package cannot find the system one. Nothing here touches the network or
 # compiles anything: the external commands are replaced with recorders.
 
+#
+# `rec$trace` is the ordered list of steps the setup took. The library file is
+# created only when the pretend "install" step runs, as the real one would, so
+# a setup that loads or registers it too early would find nothing there.
+# `installs = FALSE` makes the install leave no library behind.
 local_build_world <- function(
   env = parent.frame(),
   problems = c("libgit2.so.1.7: cannot open shared object file", NA),
   ssh = FALSE,
-  head = libgit2_commit
+  head = libgit2_commit,
+  installs = TRUE
 ) {
   rec <- new.env()
   rec$calls <- list()
+  rec$trace <- character()
   rec$asked <- 0L
   rec$loaded <- character()
+  rec$present_at_load <- logical()
   dir <- withr::local_tempdir(.local_envir = env)
-  dir.create(file.path(dir, "lib"))
-  file.create(file.path(dir, "lib", "libgit2.so.1.7"))
+  lib <- file.path(dir, "lib", "libgit2.so.1.7")
   withr::local_options(
     easygit.renviron = withr::local_tempfile(.local_envir = env),
     .local_envir = env
   )
   withr::local_envvar(EASYGIT_LIBGIT2 = NA, .local_envir = env)
+  step <- function(name) rec$trace <- c(rec$trace, name)
+  real_renviron_set <- renviron_set
   testthat::local_mocked_bindings(
     is_linux = function() TRUE,
     missing_build_tools = function() character(),
     libssh2_available = function() ssh,
     libgit2_run = function(command, args, wd = NULL, what) {
       rec$calls[[length(rec$calls) + 1L]] <- c(command, args)
-      if (identical(args[1:2], c("rev-parse", "HEAD"))) head else ""
+      if (identical(command, "git") && identical(args[1], "clone")) {
+        step("clone")
+      } else if (identical(args[1:2], c("rev-parse", "HEAD"))) {
+        step("verify")
+        return(head)
+      } else if (identical(args[1], "-S")) {
+        step("configure")
+      } else if (identical(args[1], "--build")) {
+        step("build")
+      } else if (identical(args[1], "--install")) {
+        step("install")
+        if (installs) {
+          dir.create(dirname(lib), showWarnings = FALSE)
+          file.create(lib)
+        }
+      }
+      ""
     },
     gert_problem = function() {
+      step("probe")
       rec$asked <- rec$asked + 1L
       problems[min(rec$asked, length(problems))] |> as.character()
     },
     load_libgit2 = function() {
+      step("load")
       rec$loaded <- c(rec$loaded, Sys.getenv("EASYGIT_LIBGIT2"))
+      rec$present_at_load <- c(rec$present_at_load, file.exists(lib))
       TRUE
+    },
+    renviron_set = function(...) {
+      step("register")
+      real_renviron_set(...)
     },
     .env = env
   )
@@ -211,6 +243,7 @@ test_that("a download that is not the pinned release is refused", {
     "does not match"
   )
   expect_false(called(rec, "cmake"))
+  expect_equal(rec$trace, c("probe", "clone", "verify"))
   expect_equal(Sys.getenv("EASYGIT_LIBGIT2"), "")
 })
 
@@ -220,6 +253,25 @@ test_that("it builds, loads and registers the library, in that order", {
     res <- git.setup_libgit2(confirm = FALSE, dir = rec$dir)
   })
   lib <- file.path(rec$dir, "lib", "libgit2.so.1.7")
+
+  # Ask first whether gert works, then download, check the download, configure,
+  # compile and install; only then load the library, ask gert again, and write
+  # the .Renviron line.
+  expect_equal(
+    rec$trace,
+    c(
+      "probe",
+      "clone",
+      "verify",
+      "configure",
+      "build",
+      "install",
+      "load",
+      "probe",
+      "register"
+    )
+  )
+  expect_true(rec$present_at_load)
 
   expect_called <- \(pattern) expect_true(called(rec, pattern), info = pattern)
   expect_called(
@@ -256,6 +308,8 @@ test_that("a library that still does not let gert load is not registered", {
     "still broken"
   )
   expect_equal(Sys.getenv("EASYGIT_LIBGIT2"), "")
+  expect_false("register" %in% rec$trace)
+  expect_equal(utils::tail(rec$trace, 2), c("load", "probe"))
   expect_false(
     file.exists(renviron_path()) &&
       any(grepl(
@@ -267,12 +321,14 @@ test_that("a library that still does not let gert load is not registered", {
 })
 
 test_that("a build that left no library file is reported", {
-  rec <- local_build_world()
-  unlink(file.path(rec$dir, "lib", "libgit2.so.1.7"))
+  rec <- local_build_world(installs = FALSE)
   expect_error(
     quiet(git.setup_libgit2(confirm = FALSE, dir = rec$dir)),
     "libgit2.so.1.7"
   )
+  expect_equal(utils::tail(rec$trace, 1), "install")
+  expect_length(rec$loaded, 0)
+  expect_false("register" %in% rec$trace)
 })
 
 test_that("the registered line can be removed like the token lines", {

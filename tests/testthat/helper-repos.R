@@ -72,7 +72,64 @@ local_diverged <- function(conflict = FALSE, env = parent.frame()) {
   list(repo = repo, other = other)
 }
 
+# A pretend global Git configuration that behaves the way gert 2.5.0 does with
+# libgit2: keys are listed in lowercase, whatever case they were written in,
+# and the single-value getter matches the key literally. Starts with `values`.
+# Nothing here can reach the real ~/.gitconfig.
+local_global_config <- function(values = list(), env = parent.frame()) {
+  store <- new.env()
+  for (key in names(values)) {
+    store[[tolower(key)]] <- values[[key]]
+  }
+  testthat::local_mocked_bindings(
+    git_config_global = function() {
+      keys <- sort(ls(store))
+      tibble::tibble(
+        name = keys,
+        value = vapply(keys, \(k) store[[k]], character(1), USE.NAMES = FALSE),
+        level = rep("global", length(keys))
+      )
+    },
+    git_config_global_get = function(name) store[[name]],
+    git_config_global_set = function(name, value) {
+      store[[tolower(name)]] <- value
+    },
+    .package = "gert",
+    .env = env
+  )
+  store
+}
+
 head_id <- function(repo) gert::git_commit_id("HEAD", repo = repo)
+
+# Everything a refusal must leave alone: the commit HEAD points at, what is
+# staged and what is not, and the text of every working file.
+repo_snapshot <- function(repo) {
+  st <- as.data.frame(gert::git_status(repo = repo))
+  files <- list.files(repo, recursive = TRUE)
+  list(
+    head = head_id(repo),
+    status = st[order(st$file, st$staged), , drop = FALSE],
+    content = vapply(
+      files,
+      \(f) paste(readLines(file.path(repo, f)), collapse = "\n"),
+      character(1)
+    )
+  )
+}
+
+# A repository where a.R is staged with a new edit, b.R has an unstaged edit,
+# and dir/c.R is a brand-new file nobody has staged.
+local_staged_a_edited_b <- function(env = parent.frame()) {
+  repo <- local_repo(env = env)
+  write_file(repo, "a.R", "a <- 1")
+  write_file(repo, "b.R", "b <- 1")
+  quiet(git.commit("Add a and b", repo = repo))
+  write_file(repo, "a.R", "a <- 2")
+  quiet(git.add("a.R", repo = repo))
+  write_file(repo, "b.R", "b <- 2")
+  repo
+}
 
 n_parents <- function(repo, ref = "HEAD") {
   length(

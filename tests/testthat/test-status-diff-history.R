@@ -123,6 +123,60 @@ test_that("git.history() marks commits that are only local", {
   expect_true(all(git.history(repo = repo)$pushed))
 })
 
+test_that("a filtered history still knows an old commit was pushed", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "stable.R", "stable <- 1")
+  quiet(git.commit("Add stable", repo = repo))
+  for (i in 1:55) {
+    write_file(repo, "busy.R", paste("busy <-", i))
+    quiet(git.commit(paste("Busy", i), repo = repo))
+  }
+  quiet_out(quiet(git.push(repo = repo)))
+  write_file(repo, "stable.R", "stable <- 2")
+  quiet(git.commit("Change stable locally", repo = repo))
+
+  h <- git.history(n = 2, file = "stable.R", repo = repo)
+  expect_equal(h$message, c("Change stable locally", "Add stable"))
+  # The old commit is 56 commits behind the pushed tip, far past any log cap
+  expect_equal(h$pushed, c(FALSE, TRUE))
+  expect_equal(git.history(n = 1, repo = repo)$pushed, FALSE)
+})
+
+test_that("history says unknown, not local only, when pushed status cannot be checked", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R")
+  quiet(git.commit("Add a", repo = repo))
+  testthat::local_mocked_bindings(
+    git_commit_descendant_of = function(...) stop("cannot walk the graph"),
+    .package = "gert"
+  )
+  h <- git.history(repo = repo)
+  # The upstream tip needs no graph walk; the commit above it cannot be checked
+  expect_equal(h$pushed, c(NA, TRUE))
+  expect_no_match(
+    paste(utils::capture.output(print(h)), collapse = "\n"),
+    "local only"
+  )
+})
+
+test_that("history says unknown when the remote branch cannot be found", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, "a.R")
+  quiet(git.commit("Add a", repo = repo))
+  real_commit_id <- gert::git_commit_id
+  testthat::local_mocked_bindings(
+    git_commit_id = function(ref = "HEAD", repo = ".") {
+      if (grepl("origin", ref, fixed = TRUE)) {
+        stop("no such reference")
+      }
+      real_commit_id(ref, repo = repo)
+    },
+    .package = "gert"
+  )
+  h <- git.history(repo = repo)
+  expect_true(all(is.na(h$pushed)))
+})
+
 test_that("git.history() copes with an empty repository", {
   empty <- tempfile("empty-")
   quiet(git.init(empty))

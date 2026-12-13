@@ -837,17 +837,85 @@ test_that("a remote name that does not exist lists the ones that do, or says the
 })
 
 test_that("git.default_branch() sets the name for new repositories", {
-  rec <- new.env()
-  testthat::local_mocked_bindings(
-    git_config_global_get = function(name) stop("not set"),
-    git_config_global_set = function(name, value) {
-      rec$value <- value
-    },
-    .package = "gert"
-  )
+  store <- local_global_config()
   res <- quiet(git.default_branch("trunk"))
-  expect_equal(rec$value, "trunk")
+  expect_equal(store$init.defaultbranch, "trunk")
   expect_equal(res, "trunk")
+})
+
+test_that("git.default_branch() reads back what it just saved", {
+  local_global_config()
+  expect_true(is.na(quiet(git.default_branch())))
+  quiet(git.default_branch("trunk"))
+  expect_equal(quiet(git.default_branch()), "trunk")
+  quiet(git.default_branch("develop"))
+  expect_equal(quiet(git.default_branch()), "develop")
+})
+
+test_that("git.default_branch() reads a value that was set outside easygit", {
+  local_global_config(list(init.defaultBranch = "main"))
+  expect_equal(quiet(git.default_branch()), "main")
+})
+
+test_that("git.sitrep() reports the same default branch", {
+  local_global_config()
+  repo <- local_repo()
+  quiet(git.default_branch("trunk"))
+  s <- git.sitrep(check = FALSE, repo = repo)
+  expect_equal(attr(s, "default_branch_setting"), "trunk")
+  expect_output(print(s), "New repositories start on: trunk", fixed = TRUE)
+})
+
+test_that("git.init() starts on the branch git.default_branch() saved", {
+  local_global_config()
+  quiet(git.default_branch("trunk"))
+  dir <- withr::local_tempdir()
+  quiet(git.init(dir))
+  expect_equal(
+    readLines(file.path(dir, ".git", "HEAD")),
+    "ref: refs/heads/trunk"
+  )
+})
+
+test_that("an explicit branch beats the saved default, and main is the fallback", {
+  local_global_config(list(init.defaultBranch = "trunk"))
+  dir <- withr::local_tempdir()
+  quiet(git.init(dir, branch = "develop"))
+  expect_equal(
+    readLines(file.path(dir, ".git", "HEAD")),
+    "ref: refs/heads/develop"
+  )
+
+  local_global_config()
+  dir2 <- withr::local_tempdir()
+  quiet(git.init(dir2))
+  expect_equal(
+    readLines(file.path(dir2, ".git", "HEAD")),
+    "ref: refs/heads/main"
+  )
+
+  local_global_config(list(init.defaultBranch = "not a branch!"))
+  dir3 <- withr::local_tempdir()
+  quiet(git.init(dir3))
+  expect_equal(
+    readLines(file.path(dir3, ".git", "HEAD")),
+    "ref: refs/heads/main"
+  )
+})
+
+test_that("the practice project is always on main", {
+  local_global_config(list(init.defaultBranch = "trunk"))
+  repo <- local_repo()
+  expect_equal(repo_info(repo)$branch, "main")
+})
+
+test_that("tests cannot write the real global Git configuration", {
+  # Without local_global_config(), the suite-wide guard is what answers
+  expect_error(
+    gert::git_config_global_set("easygit.test", "x"),
+    "real global Git configuration"
+  )
+  expect_equal(nrow(gert::git_config_global()), 0L)
 })
 
 test_that("git.identity() can set the name for every repository", {

@@ -6,9 +6,10 @@
 #' @param path For `git.init()`: the folder to start tracking (created if
 #'   needed). For `git.clone()`: where to put the download; `NULL` uses the
 #'   repository's name in the current folder.
-#' @param branch For `git.init()`: name of the first branch (default
-#'   `"main"`). For `git.clone()`: which branch to check out (`NULL` for the
-#'   remote's default).
+#' @param branch For `git.init()`: name of the first branch. `NULL`, the
+#'   default, uses the name you saved with [git.default_branch()], or `"main"`
+#'   if you have not saved one. For `git.clone()`: which branch to check out
+#'   (`NULL` for the remote's default).
 #' @param url Web address or SSH address of the repository to download, or just
 #'   `"owner/name"` (GitHub) or `"group/name"` (GitLab), completed using `host`.
 #' @param host Server for an `"owner/name"` shorthand, for example
@@ -22,8 +23,11 @@
 #' dir <- file.path(tempdir(), "my-project")
 #' git.init(dir)
 #' git.status(repo = dir)
-git.init <- function(path = ".", branch = "main") {
-  if (!is.null(branch) && !grepl("^[A-Za-z0-9._/-]+$", branch)) {
+git.init <- function(path = ".", branch = NULL) {
+  if (is.null(branch)) {
+    saved <- global_default_branch()
+    branch <- if (!is.na(saved) && plain_branch_name(saved)) saved else "main"
+  } else if (!plain_branch_name(branch)) {
     cli::cli_abort(
       "{.arg branch} must be a plain branch name such as {.val main}, not {.val {branch}}."
     )
@@ -50,20 +54,24 @@ git.init <- function(path = ".", branch = "main") {
   warn_synced_folder(path)
   gert::git_init(path)
   root <- normalizePath(path, winslash = "/")
-  if (!is.null(branch)) {
-    # Point HEAD at the branch the first commit will create. Writing the file
-    # directly needs no git program.
-    writeLines(
-      paste0("ref: refs/heads/", branch),
-      file.path(root, ".git", "HEAD")
-    )
-  }
+  # Point HEAD at the branch the first commit will create. Writing the file
+  # directly needs no git program.
+  writeLines(
+    paste0("ref: refs/heads/", branch),
+    file.path(root, ".git", "HEAD")
+  )
   cli::cli_alert_success("Started a new Git repository in {.path {root}}")
   cli::cli_bullets(c(
     "i" = "Next: add some files, then run {.code git.commit(\"First commit\")}.",
     "i" = "To put it on GitHub or GitLab, run {.code git.project_new(push = TRUE)}, or connect an existing project with {.code git.remote_add(\"<url>\")}."
   ))
   invisible(path)
+}
+
+# Letters, digits and . _ / - only: names that are safe in HEAD and on every
+# server.
+plain_branch_name <- function(x) {
+  is.character(x) && length(x) == 1 && grepl("^[A-Za-z0-9._/-]+$", x)
 }
 
 #' @rdname git.init
@@ -189,7 +197,7 @@ git.sandbox <- function(remote = FALSE) {
   dir.create(root)
   root <- normalizePath(root, winslash = "/")
   quiet <- function(x) suppressMessages(x)
-  quiet(git.init(root))
+  quiet(git.init(root, branch = "main"))
   gert::git_config_set("user.name", "Easy Git", repo = root)
   gert::git_config_set("user.email", "easygit@example.com", repo = root)
   writeLines(
