@@ -117,7 +117,7 @@ local stand-in for the server.
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -164,12 +164,12 @@ tools you like. easygit only watches what changed.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 git.commit("Add the analysis script")
-#> ✔ Committed c9e5e84 on your computer: Add the analysis script (1 file)
+#> ✔ Committed 82c3ecb on your computer: Add the analysis script (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl, gear)"), "analysis.R")
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -199,7 +199,7 @@ it). Save it:
 ``` r
 
 git.commit("Count by gears as well")
-#> ✔ Committed 0990bb7 on your computer: Count by gears as well (1 file)
+#> ✔ Committed edc01c0 on your computer: Count by gears as well (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -217,7 +217,7 @@ includes it with everything else that changed:
 writeLines("# Notes", "notes.md")
 writeLines("x <- 1", "scratch.R")
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -234,10 +234,10 @@ go in:
 ``` r
 
 git.commit("Add notes", files = "notes.md")
-#> ✔ Committed af7c6e1 on your computer: Add notes (1 file)
+#> ✔ Committed fb78be7 on your computer: Add notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -252,7 +252,7 @@ The file you left out is still waiting. Save it when you are ready:
 ``` r
 
 git.commit("Add a scratch file")
-#> ✔ Committed 4a70fcb on your computer: Add a scratch file (1 file)
+#> ✔ Committed 2b27ed8 on your computer: Add a scratch file (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -271,7 +271,7 @@ writeLines("b <- 2", "b.R")
 git.stage("a.R")
 #> ✔ Staged 1 file for the next commit.
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -293,10 +293,21 @@ saves only the staged files:
 ``` r
 
 git.commit("Add a.R")
-#> ✔ Committed 6f0f609 on your computer: Add a.R (1 file)
+#> ✔ Committed 7cc05f2 on your computer: Add a.R (1 file)
 #> ℹ 1 other changed file was left out because you staged files by hand. Use `git.commit("...", all = TRUE)` to include everything.
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
+
+You can also name the files to commit, as in
+`git.commit("Fix b", files = "b.R")`. Anything you had already staged
+still goes into that commit, because staging is a promise that you meant
+to save it, and easygit lists the files that came along so nothing slips
+by. When you want `files` to mean exactly those files, use
+`files_only = TRUE`. Then easygit refuses, before changing anything, if
+some other file is staged, and tells you how to proceed. To make that
+your rule for every session, put `options(easygit.files_only = TRUE)` in
+your `.Rprofile`. A name that matches no changed file never commits
+anything else.
 
 Changed your mind about a staged file?
 [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
@@ -309,7 +320,7 @@ git.stage("b.R")
 git.unstage("b.R")
 #> ✔ Unstaged 1 file. Your edits are untouched.
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -318,7 +329,7 @@ git.status()
 #> 
 #> Next: `git.commit("describe what you did")`
 git.commit("Add b.R")
-#> ✔ Committed c5e36fc on your computer: Add b.R (1 file)
+#> ✔ Committed 5757023 on your computer: Add b.R (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -343,7 +354,7 @@ file.rename("notes.md", "project-notes.md")
 #> [1] TRUE
 unlink("scratch.R")
 git.status()
-#> Repository: /tmp/Rtmp7X8ObC/easygit-sandbox-23b83b444f83
+#> Repository: /tmp/RtmpOneEM8/easygit-sandbox-238f510614dc
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -363,7 +374,7 @@ file that disappeared and an identical one that appeared:
 ``` r
 
 git.commit("Rename the notes, drop the scratch file")
-#> ✔ Committed 091afc5 on your computer: Rename the notes, drop the scratch file (2 files)
+#> ✔ Committed edaa2c1 on your computer: Rename the notes, drop the scratch file (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -379,7 +390,7 @@ the last commit:
 
 unlink("project-notes.md")
 git.restore("project-notes.md", confirm = FALSE)
-#> ✔ Restored project-notes.md from `091afc5`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored project-notes.md from `edaa2c1`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 file.exists("project-notes.md")
 #> [1] TRUE
 ```

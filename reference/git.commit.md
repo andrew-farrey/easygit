@@ -7,7 +7,14 @@ computer**. Nothing is shared with anyone until you push (see
 ## Usage
 
 ``` r
-git.commit(message, files = NULL, all = FALSE, allow_risky = FALSE, repo = ".")
+git.commit(
+  message,
+  files = NULL,
+  all = FALSE,
+  allow_risky = FALSE,
+  files_only = getOption("easygit.files_only", FALSE),
+  repo = "."
+)
 
 git.commit_push(
   message,
@@ -16,6 +23,7 @@ git.commit_push(
   allow_risky = FALSE,
   remote = NULL,
   if_behind = c("ask", "merge", "rebase", "stop"),
+  files_only = getOption("easygit.files_only", FALSE),
   repo = "."
 )
 
@@ -47,6 +55,16 @@ git.unstage(files = NULL, repo = ".")
 
   If `TRUE`, allow files that look like secrets.
 
+- files_only:
+
+  Only matters when you name `files`. By default, anything you had
+  already staged comes along with the files you name, and easygit tells
+  you which files those were. Set `files_only = TRUE` to make `files`
+  binding: if anything staged is outside `files`, easygit refuses before
+  changing anything and names the extra files. Set it for every session
+  with `options(easygit.files_only = TRUE)`, for example in your
+  `.Rprofile`.
+
 - repo:
 
   Path to the repository.
@@ -76,7 +94,9 @@ was nothing to commit. `git.stage()` or `git.add()`, and
 - `git.commit()` saves a snapshot. With no `files`, it commits
   everything that changed (new, edited and deleted files), unless you
   already staged specific files with `git.stage()` or `git.add()`, in
-  which case only those are committed.
+  which case only those are committed. With `files`, those files are
+  committed along with anything you had already staged; see `files_only`
+  to commit the named files alone.
 
 - `git.commit_push()` commits and then pushes in one step.
 
@@ -107,9 +127,9 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis script", repo = repo)
-#> ✔ Committed 6f861f9 on your computer: Add analysis script (1 file)
+#> ✔ Committed 17f4565 on your computer: Add analysis script (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.history(repo = repo)
-#> 6f861f9  just now      Easy Git          Add analysis script
-#> 66a9b50  just now      Easy Git          Start the practice project
+#> 17f4565  just now      Easy Git          Add analysis script
+#> 3e0ab6c  just now      Easy Git          Start the practice project
 ```

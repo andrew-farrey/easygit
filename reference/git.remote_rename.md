@@ -88,6 +88,8 @@ return the remote or branch name.
 - `git.default_branch()` shows or sets the name Git gives the first
   branch of every *new* repository on this computer (the modern default
   is `"main"`).
+  [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
+  follows it too, and starts on `"main"` when none is saved.
 
 ## Renaming on the server
 

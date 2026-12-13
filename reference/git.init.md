@@ -8,7 +8,7 @@
 ## Usage
 
 ``` r
-git.init(path = ".", branch = "main")
+git.init(path = ".", branch = NULL)
 
 git.clone(url, path = NULL, branch = NULL, host = NULL)
 ```
@@ -23,9 +23,11 @@ git.clone(url, path = NULL, branch = NULL, host = NULL)
 
 - branch:
 
-  For `git.init()`: name of the first branch (default `"main"`). For
-  `git.clone()`: which branch to check out (`NULL` for the remote's
-  default).
+  For `git.init()`: name of the first branch. `NULL`, the default, uses
+  the name you saved with
+  [`git.default_branch()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md),
+  or `"main"` if you have not saved one. For `git.clone()`: which branch
+  to check out (`NULL` for the remote's default).
 
 - url:
 
@@ -56,12 +58,12 @@ Other setup:
 ``` r
 dir <- file.path(tempdir(), "my-project")
 git.init(dir)
-#> ✔ Started a new Git repository in /tmp/RtmpmYug7D/my-project
+#> ✔ Started a new Git repository in /tmp/RtmpohaRg6/my-project
 #> ℹ Next: add some files, then run `git.commit("First commit")`.
 #> ℹ To put it on GitHub or GitLab, run `git.project_new(push = TRUE)`, or connect
 #>   an existing project with `git.remote_add("<url>")`.
 git.status(repo = dir)
-#> Repository: /tmp/RtmpmYug7D/my-project
+#> Repository: /tmp/RtmpohaRg6/my-project
 #> Branch: (no commits yet)
 #> 
 #> ✔ Nothing to commit. Your working folder is clean.

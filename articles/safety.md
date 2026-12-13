@@ -13,11 +13,11 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed a174e62 on your computer: Add a (1 file)
+#> ✔ Committed d989033 on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • a174e62 Add a
+#> • d989033 Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -34,11 +34,11 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed 524b20e on your computer: Add b (1 file)
+#> ✔ Committed dff9a01 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> 524b20e  just now      Easy Git          Add b  [local only]
-#> a174e62  just now      Easy Git          Add a
+#> dff9a01  just now      Easy Git          Add b  [local only]
+#> d989033  just now      Easy Git          Add a
 #> 
 #> ℹ Commits marked local only are saved on your computer. Run `git.push()` to share them.
 ```
@@ -66,7 +66,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed b698647 on your computer: Add config (1 file)
+#> ✔ Committed c74d6b6 on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -76,7 +76,7 @@ pass `allow_risky = TRUE`:
 ``` r
 
 try(git.commit("Oops", files = "config/.Renviron"))
-#> Error in commit_changes(message, files, all, allow_risky, repo, chained = FALSE) : 
+#> Error in commit_changes(message, files, all, allow_risky, files_only,  : 
 #>   easygit will not stage files that look like secrets: config/.Renviron
 #> ℹ Add them to .gitignore instead, or use `allow_risky = TRUE` if you are sure.
 ```
