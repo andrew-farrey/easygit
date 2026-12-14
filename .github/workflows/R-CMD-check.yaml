@@ -75,13 +75,23 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          extra-packages: >-
-            any::rcmdcheck,
-            httr2@1.0.0,
-            cli@3.6.0,
-            rlang@1.1.0,
-            yaml@2.3.0,
-            testthat@3.2.0
+          extra-packages: any::rcmdcheck
           needs: check
+
+      # Install everything current first, then step the two packages whose
+      # declared floors this job can honestly test back to those floors. Pinning
+      # them inside the dependency solve fails, because the Suggests of every
+      # pinned package (covr, knitr, testthat) demand newer cli, rlang and httr2.
+      # cli, rlang and testthat stay current: testthat itself needs a newer cli
+      # and rlang than DESCRIPTION's floors, so those floors cannot be exercised
+      # beside the test tooling.
+      - name: Install the declared minimum versions
+        shell: Rscript {0}
+        run: |
+          pak::pkg_install(c("httr2@1.0.0", "yaml@2.3.0"), dependencies = FALSE)
+          stopifnot(
+            packageVersion("httr2") == "1.0.0",
+            packageVersion("yaml") == "2.3.0"
+          )
 
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
