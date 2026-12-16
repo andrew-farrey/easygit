@@ -32,7 +32,7 @@ Imports:
     tools,
     utils,
     withr,
-    yaml (>= 2.3.0)
+    yaml (>= 2.3.4)
 Suggests:
     jsonlite,
     knitr,

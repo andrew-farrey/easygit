@@ -88,10 +88,10 @@ jobs:
       - name: Install the declared minimum versions
         shell: Rscript {0}
         run: |
-          pak::pkg_install(c("httr2@1.0.0", "yaml@2.3.0"), dependencies = FALSE)
+          pak::pkg_install(c("httr2@1.0.0", "yaml@2.3.4"), dependencies = FALSE)
           stopifnot(
             packageVersion("httr2") == "1.0.0",
-            packageVersion("yaml") == "2.3.0"
+            packageVersion("yaml") == "2.3.4"
           )
 
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
