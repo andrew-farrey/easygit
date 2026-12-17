@@ -22,7 +22,8 @@ git.stash_drop(index = 0, confirm = TRUE, repo = ".")
 
 \item{repo}{Path to the repository.}
 
-\item{index}{Which stash to use. \code{0} is the most recent one.}
+\item{index}{Which stash to use, as numbered by \code{git.stash_list()}. \code{0} is
+the newest one.}
 
 \item{confirm}{Set to \code{FALSE} to skip confirmation questions (scripts).}
 }
@@ -31,10 +32,28 @@ git.stash_drop(index = 0, confirm = TRUE, repo = ".")
 invisibly (\code{TRUE} when something happened).
 }
 \description{
-A \emph{stash} is a shelf for unfinished work. \code{git.stash()} puts your
-uncommitted changes on the shelf and gives you a clean folder, which is
-handy before pulling or switching branches. \code{git.stash_pop()} puts the
-latest stash back.
+A \emph{stash} is a shelf for unfinished work. \code{git.stash()} takes the edits you
+have made since your last commit, saves them on the shelf, and puts your
+files back the way they were at that commit. The edits are \strong{not deleted}.
+They stay on the shelf until you ask for them back, which makes this the safe
+way to clear your folder before \code{git.pull()} or before switching branches.
+(\code{git.pull(stash = TRUE)} does the shelving, pulling and restoring for you.)
+}
+\details{
+The four functions work like this:
+\itemize{
+\item \code{git.stash()} puts your current edits on the shelf.
+\item \code{git.stash_list()} shows what is on the shelf. Each stash has a number
+(\code{index}, with \code{0} the newest) and the label you gave it.
+\item \code{git.stash_pop()} takes a stash off the shelf and puts its edits back into
+your files. ("Pop" is Git's word for take it off the shelf and use it.)
+Once the edits are back, that stash is gone from the shelf.
+\item \code{git.stash_drop()} throws a stash away \strong{without} restoring it. Those
+edits are lost for good, so easygit asks first.
+}
+
+If you just want your edits to disappear and have no plan to use them again,
+use \code{\link[=git.discard]{git.discard()}} instead. A stash is for edits you want to keep.
 }
 \examples{
 repo <- git.sandbox()
@@ -44,6 +63,8 @@ git.stash_list(repo = repo)
 git.stash_pop(repo = repo)
 }
 \seealso{
+\code{\link[=git.glossary]{git.glossary()}} for the meaning of other Git words.
+
 Other saving work:
 \code{\link[=git.amend]{git.amend()}},
 \code{\link[=git.commit]{git.commit()}},

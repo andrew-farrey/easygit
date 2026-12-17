@@ -6,7 +6,8 @@
 #' silently lose work.
 #'
 #' Start with [git.help()] for the whole vocabulary, or read
-#' `vignette("easygit")`.
+#' `vignette("easygit")`. If a word on the console or in a help page is new to
+#' you, [git.glossary()] explains it without leaving R.
 #'
 #' @section The five commands most people need:
 #' * [git.status()]: what changed?

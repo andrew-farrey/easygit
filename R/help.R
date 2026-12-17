@@ -45,7 +45,7 @@ git.help <- function(topic = NULL) {
     cli::cat_line()
   }
   cli::cat_line(cli::format_inline(
-    "Details for any command: {.code ?git.commit}. Guides: {.code vignette(\"easygit\")}"
+    "Details for any command: {.code ?git.commit}. Guides: {.code vignette(\"easygit\")}. Not sure what a word means? {.code git.glossary(\"stash\")}"
   ))
   invisible(cat_)
 }
@@ -56,6 +56,11 @@ command_catalog <- function() {
       "Look around",
       "git.status()",
       "What changed? Branch, unpushed commits, files"
+    ),
+    c(
+      "Look around",
+      "git.glossary(\"word\")",
+      "What does this Git word mean? Plain-language definitions"
     ),
     c(
       "Look around",
@@ -115,12 +120,12 @@ command_catalog <- function() {
     c(
       "Save your work",
       "git.stash() / git.stash_pop()",
-      "Shelve unfinished work, bring it back"
+      "Shelve your edits (kept, not deleted); pop puts them back"
     ),
     c(
       "Save your work",
       "git.stash_list() / git.stash_drop()",
-      "See or delete what is on the shelf"
+      "See what is on the shelf; drop throws a stash away for good"
     ),
     c("Share", "git.push()", "Upload your commits"),
     c(

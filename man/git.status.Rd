@@ -37,6 +37,7 @@ st$file
 \seealso{
 Other information:
 \code{\link[=git.diff]{git.diff()}},
+\code{\link[=git.glossary]{git.glossary()}},
 \code{\link[=git.help]{git.help()}},
 \code{\link[=git.history]{git.history()}}
 }

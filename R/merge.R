@@ -102,7 +102,7 @@ git.merge <- function(
   can_fast_forward <- "fastforward" %in% analysis
   if (ff == "only" && !can_fast_forward) {
     cli::cli_abort(c(
-      "{.field {branch}} cannot be fast-forwarded: both branches have commits the other lacks.",
+      "{.field {branch}} cannot be fast-forwarded: both branches have commits the other lacks. (A fast-forward just moves a branch forward to catch up, which only works when it has nothing the other branch lacks.)",
       "i" = "Combine them with a merge commit: {.code git.merge(\"{branch}\")}.",
       "i" = "Or replay your commits on top of it first: {.code git.rebase(\"{branch}\")}."
     ))
@@ -116,7 +116,7 @@ git.merge <- function(
     new <- incoming[!incoming$commit %in% mine, , drop = FALSE]
     n_new <- nrow(new)
     kind <- if (can_fast_forward && ff != "never") {
-      "a simple fast-forward"
+      "a fast-forward (your branch just moves forward, with no new merge commit)"
     } else {
       "a merge commit"
     }

@@ -2,6 +2,14 @@
 
 First release.
 
+* **`git.glossary()` explains the Git words easygit uses, in plain language.**
+  Run `git.glossary("stash")` to look one up, or `git.glossary()` for all of
+  them. The stash help page now says what stash, pop, drop and list each do,
+  and what to use instead when you only want your edits gone (`git.discard()`).
+  Messages that used `HEAD~2` or "fast-forward" now say what those mean, and
+  `git.stash_list()`, `git.stash_pop()` and `git.stash_drop()` explain what
+  happened to your edits.
+
 * **`git.commit()` and `git.commit_push()` now say when files you had staged
   earlier came along with the `files` you named, and `files_only = TRUE` makes
   `files` binding.** By default nothing changes about what is committed:

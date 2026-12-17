@@ -126,7 +126,7 @@ diff_between <- function(root, file, from, to) {
     if (is.null(ok)) {
       cli::cli_abort(c(
         "{.val {r}} is not a commit easygit can find.",
-        "i" = "Use an id from {.code git.history()}, a branch or tag name, or {.val HEAD~2}."
+        "i" = "Use an id from {.code git.history()}, a branch or tag name, or {.val HEAD~2}, which means two commits before the one you are on."
       ))
     }
   }

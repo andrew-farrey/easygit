@@ -445,10 +445,20 @@ git.pull()
 git.stash_pop()
 ```
 
-The stash is a shelf, and it can hold more than one thing. `git.stash_list()`
-shows what is on it, `git.stash_pop()` brings the newest back (name an older
-one with `index`), and `git.stash(untracked = TRUE)` shelves brand-new files
-too. `git.stash_drop()` throws a stash away for good, so it asks first.
+The stash is a shelf. `git.stash()` saves your edits there and returns your
+files to how they were at the last commit. Nothing is deleted; the edits wait
+on the shelf until you want them. The shelf can hold more than one stash:
+
+* `git.stash_list()` shows what is on it, numbered with the newest as `0`.
+* `git.stash_pop()` takes the newest stash off the shelf and puts its edits
+  back into your files. Name an older one with `index`. ("Pop" is Git's word
+  for take it off and use it.)
+* `git.stash_drop()` throws a stash away without restoring it. Those edits are
+  gone for good, so it asks first.
+* `git.stash(untracked = TRUE)` shelves brand-new files too.
+
+If you only want your edits to go away and never come back, use
+`git.discard()` instead. A stash is for edits you intend to keep.
 
 ### The server will not accept a push to `main`
 

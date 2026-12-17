@@ -13,7 +13,8 @@ silently lose work.
 }
 \details{
 Start with \code{\link[=git.help]{git.help()}} for the whole vocabulary, or read
-\code{vignette("easygit")}.
+\code{vignette("easygit")}. If a word on the console or in a help page is new to
+you, \code{\link[=git.glossary]{git.glossary()}} explains it without leaving R.
 }
 \section{The five commands most people need}{
 

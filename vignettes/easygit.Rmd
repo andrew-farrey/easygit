@@ -47,6 +47,13 @@ tells you which one just happened.
 git.help()
 ```
 
+Meet a word you do not know, such as stash, upstream or HEAD? `git.glossary()`
+explains it in plain language, and `git.glossary("stash")` looks up one word.
+
+```{r glossary}
+git.glossary("stash")
+```
+
 ## Your first session
 
 This guide runs in a practice repository. In your own project you would just

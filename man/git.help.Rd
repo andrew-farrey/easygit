@@ -26,6 +26,7 @@ git.help("branch")
 \seealso{
 Other information:
 \code{\link[=git.diff]{git.diff()}},
+\code{\link[=git.glossary]{git.glossary()}},
 \code{\link[=git.history]{git.history()}},
 \code{\link[=git.status]{git.status()}}
 }

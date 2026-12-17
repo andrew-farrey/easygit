@@ -127,7 +127,7 @@ git.restore <- function(file, from = "HEAD", confirm = TRUE, repo = ".") {
   ) {
     cli::cli_abort(c(
       "Say which file to restore.",
-      "i" = "For example {.code git.restore(\"analysis.R\", from = \"HEAD~2\")}."
+      "i" = "For example {.code git.restore(\"analysis.R\", from = \"HEAD~2\")}, where {.code HEAD~2} means two commits before the one you are on. {.code git.glossary(\"HEAD\")} explains more."
     ))
   }
   id <- tryCatch(
@@ -135,7 +135,7 @@ git.restore <- function(file, from = "HEAD", confirm = TRUE, repo = ".") {
     error = function(e) {
       cli::cli_abort(c(
         "{.val {from}} is not a commit easygit can find.",
-        "i" = "Copy an id from {.code git.history()}, or try {.val HEAD~1}."
+        "i" = "Copy an id from {.code git.history()}, or try {.val HEAD~1}, which means one commit before the one you are on."
       ))
     }
   )

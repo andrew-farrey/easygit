@@ -76,6 +76,7 @@ anything missing first. See `vignette("workbench")`.
 
 ```r
 git.help()                            # the whole vocabulary on one screen
+git.glossary("stash")                 # what does this Git word mean?
 
 git.identity("Ada Lovelace", "ada@example.com")   # once per computer
 git.auth()                            # guided sign-in to GitHub (no terminal)

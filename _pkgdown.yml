@@ -57,6 +57,7 @@ reference:
       - git.diff
       - git.history
       - git.help
+      - git.glossary
   - title: Save your work
     desc: Commit snapshots, choose files, set work aside, undo edits.
     contents:
