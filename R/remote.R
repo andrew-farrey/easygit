@@ -321,7 +321,7 @@ git.pull <- function(
       "Pulled {behind} new commit{?s} from {.field {info$upstream}} and merged them with your {ahead}."
     )
     cli::cli_alert_info(
-      "The merge is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}."
+      "The merge is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()} moves your branch back to where it was before."
     )
   } else {
     cli::cli_alert_success(

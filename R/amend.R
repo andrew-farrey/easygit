@@ -110,7 +110,7 @@ git.amend <- function(
     "Amended. The commit is now {.code {short_id(id)}}: {first_line(message %||% old)}"
   )
   cli::cli_alert_info(
-    "Saved on your computer only. Run {.code git.push()} to share it, or {.code git.undo()} to go back."
+    "Saved on your computer only. Run {.code git.push()} to share it, or {.code git.undo()} to move your branch back to where it was before."
   )
   invisible(id)
 }

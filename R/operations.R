@@ -119,7 +119,7 @@ git.continue <- function(repo = ".") {
   info <- repo_info(root)
   if (!is.na(info$upstream)) {
     cli::cli_alert_info(
-      "This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}."
+      "This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()} moves your branch back to where it was before."
     )
   }
   invisible(TRUE)

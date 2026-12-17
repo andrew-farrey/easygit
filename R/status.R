@@ -54,7 +54,7 @@ print.easygit_status <- function(x, ...) {
   operation <- attr(x, "operation")
   if (!is.null(operation) && !is.na(operation)) {
     cli::cat_line(cli::format_inline(
-      "{cli::symbol$warning} A {operation} is in progress. Fix any conflicts and run {.code git.continue()}, or go back with {.code git.abort()}."
+      "{cli::symbol$warning} A {operation} is in progress. Fix any conflicts and run {.code git.continue()} to finish it, or run {.code git.abort()} to cancel it and put everything back as it was."
     ))
   }
   if (is.na(branch)) {
@@ -125,7 +125,7 @@ print.easygit_status <- function(x, ...) {
 
   if (!is.null(operation) && !is.na(operation)) {
     cli::cat_line(cli::format_inline(
-      "Next: fix each conflicted file, {.code git.stage()} or {.code git.add()} it, then {.code git.continue()}"
+      "Next: fix each conflicted file, mark it as fixed with {.code git.stage()} (or {.code git.add()}), then run {.code git.continue()} to finish"
     ))
   } else {
     cli::cat_line(cli::format_inline(

@@ -458,7 +458,10 @@ on the shelf until you want them. The shelf can hold more than one stash:
 * `git.stash(untracked = TRUE)` shelves brand-new files too.
 
 If you only want your edits to go away and never come back, use
-`git.discard()` instead. A stash is for edits you intend to keep.
+`git.discard()` instead. It permanently throws away your unsaved edits and
+puts your files back the way they were at your last commit. Nothing is kept
+and nothing can bring them back, so easygit shows what will be lost and asks
+first. A stash is for edits you intend to keep.
 
 ### The server will not accept a push to `main`
 

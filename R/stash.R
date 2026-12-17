@@ -19,7 +19,10 @@
 #'   edits are lost for good, so easygit asks first.
 #'
 #' If you just want your edits to disappear and have no plan to use them again,
-#' use [git.discard()] instead. A stash is for edits you want to keep.
+#' use [git.discard()] instead. It **permanently throws away** your unsaved
+#' edits and puts your files back the way they were at your last commit.
+#' Nothing is kept and nothing can bring them back, so easygit shows what
+#' will be lost and asks first. A stash is for edits you want to keep.
 #'
 #' @param message Optional label to remember what is on the shelf.
 #' @param untracked Also stash brand-new files that Git is not tracking yet.

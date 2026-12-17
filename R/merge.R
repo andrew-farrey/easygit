@@ -153,7 +153,7 @@ git.merge <- function(
       "Merged {.field {branch}} into {.field {info$branch}}."
     )
     cli::cli_alert_info(
-      "This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()}."
+      "This is saved on your computer only. Run {.code git.push()} to share it. Changed your mind? {.code git.undo()} moves your branch back to where it was before."
     )
   }
   invisible(TRUE)
@@ -381,7 +381,7 @@ check_nothing_pending <- function(root, what, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "A {op} is already in progress, so a new {what} cannot start.",
-        "i" = "Fix any conflicts, then run {.code git.continue()}. Or go back with {.code git.abort()}."
+        "i" = "Fix any conflicts, then run {.code git.continue()} to finish it. Or run {.code git.abort()} to cancel it and put everything back as it was."
       ),
       call = call
     )

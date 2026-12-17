@@ -175,7 +175,7 @@ git.upstream <- function(branch = NULL, to = NULL, repo = ".") {
         cli::cli_abort(c(
           "Could not make {.field {branch}} follow {.field {to}}.",
           "x" = conditionMessage(e),
-          "i" = "Has the remote branch been fetched? Try {.code git.fetch()} first."
+          "i" = "Has the remote branch been fetched? Try {.code git.fetch()} first (it downloads the server's latest branch list without touching your files)."
         ))
       }
     )
