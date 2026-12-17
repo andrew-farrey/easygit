@@ -24,6 +24,7 @@ A tibble with columns `group`, `command` and `description`, invisibly.
 
 Other information:
 [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md),
+[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md),
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md),
 [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
 
@@ -33,6 +34,7 @@ Other information:
 git.help()
 #> Look around
 #>   git.status()                                                                                                                    What changed? Branch, unpushed commits, files
+#>   git.glossary("word")                                                                                                            What does this Git word mean? Plain-language definitions
 #>   git.diff()                                                                                                                      Line-by-line changes (what = all/staged/unstaged)
 #>   git.history()                                                                                                                   Recent commits; flags ones not pushed yet
 #>   git.help()                                                                                                                      Print this list (git.help("branch") filters it)
@@ -42,8 +44,8 @@ git.help()
 #>   git.commit_push("message")                                                                                                      Save and share in one step
 #>   git.stage() / git.add() / git.unstage()                                                                                         Choose exactly which files to commit (git.add() is git.stage() by Git's name)
 #>   git.discard()                                                                                                                   Throw away uncommitted edits (asks first)
-#>   git.stash() / git.stash_pop()                                                                                                   Shelve unfinished work, bring it back
-#>   git.stash_list() / git.stash_drop()                                                                                             See or delete what is on the shelf
+#>   git.stash() / git.stash_pop()                                                                                                   Shelve your edits (kept, not deleted); pop puts them back
+#>   git.stash_list() / git.stash_drop()                                                                                             See what is on the shelf; drop throws a stash away for good
 #>   git.amend()                                                                                                                     Fold new edits into your last unpushed commit
 #>   git.restore("file", from = "HEAD~2")                                                                                            Bring back a file as it was in an earlier commit
 #>   git.tag() / git.tag_new("v1.0") / git.tag_delete()                                                                              Name a moment in history (release, submission)
@@ -137,7 +139,7 @@ git.help()
 #>   git.setup_libgit2()                                                                                                             On a Linux server where gert will not load, build the library it needs in your own folder
 #>   git.sandbox()                                                                                                                   A throwaway practice repository
 #> 
-#> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
+#> Details for any command: `?git.commit`. Guides: `vignette("easygit")`. Not sure what a word means? `git.glossary("stash")`
 git.help("branch")
 #> Look around
 #>   git.status()                               What changed? Branch, unpushed commits, files
@@ -180,5 +182,5 @@ git.help("branch")
 #> Set up
 #>   git.default_branch("main")                 Name the first branch of every new repository
 #> 
-#> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
+#> Details for any command: `?git.commit`. Guides: `vignette("easygit")`. Not sure what a word means? `git.glossary("stash")`
 ```

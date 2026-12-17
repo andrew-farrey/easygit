@@ -40,6 +40,7 @@ and `id` (the full commit hash).
 
 Other information:
 [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md),
+[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md),
 [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md),
 [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
 
@@ -48,7 +49,7 @@ Other information:
 ``` r
 repo <- git.sandbox()
 git.history(repo = repo)
-#> 6daabb3  just now      Easy Git          Start the practice project
+#> 3f5321e  just now      Easy Git          Start the practice project
 
 h <- git.history(n = 5, repo = repo)
 h$message

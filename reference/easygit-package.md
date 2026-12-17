@@ -11,6 +11,9 @@ Start with
 [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md)
 for the whole vocabulary, or read
 [`vignette("easygit")`](https://andrew-farrey.github.io/easygit/articles/easygit.md).
+If a word on the console or in a help page is new to you,
+[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
+explains it without leaving R.
 
 ## The five commands most people need
 

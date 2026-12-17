@@ -29,6 +29,7 @@ easygit always tells you which one just happened.
 git.help()
 #> Look around
 #>   git.status()                                                                                                                    What changed? Branch, unpushed commits, files
+#>   git.glossary("word")                                                                                                            What does this Git word mean? Plain-language definitions
 #>   git.diff()                                                                                                                      Line-by-line changes (what = all/staged/unstaged)
 #>   git.history()                                                                                                                   Recent commits; flags ones not pushed yet
 #>   git.help()                                                                                                                      Print this list (git.help("branch") filters it)
@@ -38,8 +39,8 @@ git.help()
 #>   git.commit_push("message")                                                                                                      Save and share in one step
 #>   git.stage() / git.add() / git.unstage()                                                                                         Choose exactly which files to commit (git.add() is git.stage() by Git's name)
 #>   git.discard()                                                                                                                   Throw away uncommitted edits (asks first)
-#>   git.stash() / git.stash_pop()                                                                                                   Shelve unfinished work, bring it back
-#>   git.stash_list() / git.stash_drop()                                                                                             See or delete what is on the shelf
+#>   git.stash() / git.stash_pop()                                                                                                   Shelve your edits (kept, not deleted); pop puts them back
+#>   git.stash_list() / git.stash_drop()                                                                                             See what is on the shelf; drop throws a stash away for good
 #>   git.amend()                                                                                                                     Fold new edits into your last unpushed commit
 #>   git.restore("file", from = "HEAD~2")                                                                                            Bring back a file as it was in an earlier commit
 #>   git.tag() / git.tag_new("v1.0") / git.tag_delete()                                                                              Name a moment in history (release, submission)
@@ -133,7 +134,38 @@ git.help()
 #>   git.setup_libgit2()                                                                                                             On a Linux server where gert will not load, build the library it needs in your own folder
 #>   git.sandbox()                                                                                                                   A throwaway practice repository
 #> 
-#> Details for any command: `?git.commit`. Guides: `vignette("easygit")`
+#> Details for any command: `?git.commit`. Guides: `vignette("easygit")`. Not sure what a word means? `git.glossary("stash")`
+```
+
+Meet a word you do not know, such as stash, upstream or HEAD?
+[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
+explains it in plain language, and `git.glossary("stash")` looks up one
+word.
+
+``` r
+
+git.glossary("stash")
+#> stash
+#>   A shelf for unfinished work. Stashing saves your uncommitted edits there
+#>   and puts your files back to the last commit. The edits are kept, not
+#>   deleted, until you ask for them back. Handy before a pull.
+#>   Try: `git.stash()`
+#> 
+#> pop (stash pop)
+#>   Take the newest stash off the shelf and put its edits back into your
+#>   files. Once restored, that stash is gone from the shelf.
+#>   Try: `git.stash_pop()`
+#> 
+#> drop (stash drop)
+#>   Throw a stash away without restoring it. The shelved edits are lost for
+#>   good, so easygit asks first.
+#>   Try: `git.stash_drop()`
+#> 
+#> discard
+#>   Throw away your uncommitted edits and put files back the way they were at
+#>   the last commit. Unlike a stash, nothing is kept, and it cannot be
+#>   undone.
+#>   Try: `git.discard()`
 ```
 
 ## Your first session
@@ -167,7 +199,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpQt7onX/easygit-sandbox-233c67c343b
+#> Repository: /tmp/Rtmp9BWUs6/easygit-sandbox-224447875774
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -181,7 +213,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpQt7onX/easygit-sandbox-233c67c343b
+#> Repository: /tmp/Rtmp9BWUs6/easygit-sandbox-224447875774
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -239,7 +271,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed 5718c99 on your computer: Add analysis script (2 files)
+#> ✔ Committed a5a0f21 on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -249,7 +281,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpQt7onX/easygit-sandbox-233c67c343b
+#> Repository: /tmp/Rtmp9BWUs6/easygit-sandbox-224447875774
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -262,7 +294,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 5718c99 Add analysis script
+#> • a5a0f21 Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -273,8 +305,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> 5718c99  just now      Easy Git          Add analysis script
-#> d9f6cbc  just now      Easy Git          Start the practice project
+#> a5a0f21  just now      Easy Git          Add analysis script
+#> fc7e248  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -325,7 +357,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 66016bd on your computer: Add more (1 file)
+#> ✔ Committed 6a9d3b4 on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 

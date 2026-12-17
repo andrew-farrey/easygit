@@ -4,6 +4,22 @@
 
 First release.
 
+- **[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
+  explains the Git words easygit uses, in plain language.** Run
+  `git.glossary("stash")` to look one up, or
+  [`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
+  for all of them. The stash help page now says what stash, pop, drop
+  and list each do, and what to use instead when you only want your
+  edits gone
+  ([`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md)).
+  Messages that used `HEAD~2` or “fast-forward” now say what those mean,
+  and
+  [`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md),
+  [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+  and
+  [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+  explain what happened to your edits.
+
 - **[`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
   and
   [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)

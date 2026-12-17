@@ -35,6 +35,7 @@ it gives a friendly summary.
 
 Other information:
 [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md),
+[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md),
 [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md),
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
 
@@ -44,7 +45,7 @@ Other information:
 repo <- git.sandbox()
 writeLines("new analysis", file.path(repo, "analysis.R"))
 git.status(repo = repo)
-#> Repository: /tmp/RtmpiN5MKc/easygit-sandbox-1e63601ac6fd
+#> Repository: /tmp/RtmpnCfKbF/easygit-sandbox-1d5c6cb91a32
 #> Branch: main
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 

@@ -53,6 +53,7 @@ to see them.
 ## See also
 
 Other information:
+[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md),
 [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md),
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md),
 [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)

@@ -13,6 +13,8 @@ summary.
   : Browse the commit history
 - [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md)
   : The easygit vocabulary at a glance
+- [`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
+  : What the Git words mean
 
 ## Save your work
 

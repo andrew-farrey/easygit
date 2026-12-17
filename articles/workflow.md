@@ -117,7 +117,7 @@ local stand-in for the server.
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -164,12 +164,12 @@ tools you like. easygit only watches what changed.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 git.commit("Add the analysis script")
-#> ✔ Committed f2ca00f on your computer: Add the analysis script (1 file)
+#> ✔ Committed f9d0ef2 on your computer: Add the analysis script (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl, gear)"), "analysis.R")
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -199,7 +199,7 @@ it). Save it:
 ``` r
 
 git.commit("Count by gears as well")
-#> ✔ Committed fccc3ac on your computer: Count by gears as well (1 file)
+#> ✔ Committed db87bff on your computer: Count by gears as well (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -217,7 +217,7 @@ includes it with everything else that changed:
 writeLines("# Notes", "notes.md")
 writeLines("x <- 1", "scratch.R")
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -234,10 +234,10 @@ go in:
 ``` r
 
 git.commit("Add notes", files = "notes.md")
-#> ✔ Committed 1c72e3e on your computer: Add notes (1 file)
+#> ✔ Committed 9180bce on your computer: Add notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -252,7 +252,7 @@ The file you left out is still waiting. Save it when you are ready:
 ``` r
 
 git.commit("Add a scratch file")
-#> ✔ Committed b114da1 on your computer: Add a scratch file (1 file)
+#> ✔ Committed 9732bad on your computer: Add a scratch file (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -271,7 +271,7 @@ writeLines("b <- 2", "b.R")
 git.stage("a.R")
 #> ✔ Staged 1 file for the next commit.
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -293,7 +293,7 @@ saves only the staged files:
 ``` r
 
 git.commit("Add a.R")
-#> ✔ Committed d5f65d9 on your computer: Add a.R (1 file)
+#> ✔ Committed 2d84a41 on your computer: Add a.R (1 file)
 #> ℹ 1 other changed file was left out because you staged files by hand. Use `git.commit("...", all = TRUE)` to include everything.
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
@@ -320,7 +320,7 @@ git.stage("b.R")
 git.unstage("b.R")
 #> ✔ Unstaged 1 file. Your edits are untouched.
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -329,7 +329,7 @@ git.status()
 #> 
 #> Next: `git.commit("describe what you did")`
 git.commit("Add b.R")
-#> ✔ Committed eac1e52 on your computer: Add b.R (1 file)
+#> ✔ Committed eb4f28f on your computer: Add b.R (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -354,7 +354,7 @@ file.rename("notes.md", "project-notes.md")
 #> [1] TRUE
 unlink("scratch.R")
 git.status()
-#> Repository: /tmp/Rtmp1xaNM3/easygit-sandbox-2553429777ef
+#> Repository: /tmp/Rtmpdtb0Ze/easygit-sandbox-245c1d9ad33a
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -374,7 +374,7 @@ file that disappeared and an identical one that appeared:
 ``` r
 
 git.commit("Rename the notes, drop the scratch file")
-#> ✔ Committed 54c654b on your computer: Rename the notes, drop the scratch file (2 files)
+#> ✔ Committed f2b8b07 on your computer: Rename the notes, drop the scratch file (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -390,7 +390,7 @@ the last commit:
 
 unlink("project-notes.md")
 git.restore("project-notes.md", confirm = FALSE)
-#> ✔ Restored project-notes.md from `54c654b`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored project-notes.md from `f2b8b07`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 file.exists("project-notes.md")
 #> [1] TRUE
 ```
@@ -602,14 +602,26 @@ git.pull()
 git.stash_pop()
 ```
 
-The stash is a shelf, and it can hold more than one thing.
-[`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
-shows what is on it,
-[`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
-brings the newest back (name an older one with `index`), and
-`git.stash(untracked = TRUE)` shelves brand-new files too.
-[`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
-throws a stash away for good, so it asks first.
+The stash is a shelf.
+[`git.stash()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+saves your edits there and returns your files to how they were at the
+last commit. Nothing is deleted; the edits wait on the shelf until you
+want them. The shelf can hold more than one stash:
+
+- [`git.stash_list()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+  shows what is on it, numbered with the newest as `0`.
+- [`git.stash_pop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+  takes the newest stash off the shelf and puts its edits back into your
+  files. Name an older one with `index`. (“Pop” is Git’s word for take
+  it off and use it.)
+- [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
+  throws a stash away without restoring it. Those edits are gone for
+  good, so it asks first.
+- `git.stash(untracked = TRUE)` shelves brand-new files too.
+
+If you only want your edits to go away and never come back, use
+[`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md)
+instead. A stash is for edits you intend to keep.
 
 ### The server will not accept a push to `main`
 

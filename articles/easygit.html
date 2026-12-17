@@ -131,6 +131,7 @@ push shares it. easygit always tells you which one just happened.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.help.html">git.help</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">Look around</span></span></span>
 <span><span class="co">#&gt;   git.status()                                                                                                                    What changed? Branch, unpushed commits, files</span></span>
+<span><span class="co">#&gt;   git.glossary("word")                                                                                                            What does this Git word mean? Plain-language definitions</span></span>
 <span><span class="co">#&gt;   git.diff()                                                                                                                      Line-by-line changes (what = all/staged/unstaged)</span></span>
 <span><span class="co">#&gt;   git.history()                                                                                                                   Recent commits; flags ones not pushed yet</span></span>
 <span><span class="co">#&gt;   git.help()                                                                                                                      Print this list (git.help("branch") filters it)</span></span>
@@ -140,8 +141,8 @@ push shares it. easygit always tells you which one just happened.</p>
 <span><span class="co">#&gt;   git.commit_push("message")                                                                                                      Save and share in one step</span></span>
 <span><span class="co">#&gt;   git.stage() / git.add() / git.unstage()                                                                                         Choose exactly which files to commit (git.add() is git.stage() by Git's name)</span></span>
 <span><span class="co">#&gt;   git.discard()                                                                                                                   Throw away uncommitted edits (asks first)</span></span>
-<span><span class="co">#&gt;   git.stash() / git.stash_pop()                                                                                                   Shelve unfinished work, bring it back</span></span>
-<span><span class="co">#&gt;   git.stash_list() / git.stash_drop()                                                                                             See or delete what is on the shelf</span></span>
+<span><span class="co">#&gt;   git.stash() / git.stash_pop()                                                                                                   Shelve your edits (kept, not deleted); pop puts them back</span></span>
+<span><span class="co">#&gt;   git.stash_list() / git.stash_drop()                                                                                             See what is on the shelf; drop throws a stash away for good</span></span>
 <span><span class="co">#&gt;   git.amend()                                                                                                                     Fold new edits into your last unpushed commit</span></span>
 <span><span class="co">#&gt;   git.restore("file", from = "HEAD~2")                                                                                            Bring back a file as it was in an earlier commit</span></span>
 <span><span class="co">#&gt;   git.tag() / git.tag_new("v1.0") / git.tag_delete()                                                                              Name a moment in history (release, submission)</span></span>
@@ -235,7 +236,33 @@ push shares it. easygit always tells you which one just happened.</p>
 <span><span class="co">#&gt;   git.setup_libgit2()                                                                                                             On a Linux server where gert will not load, build the library it needs in your own folder</span></span>
 <span><span class="co">#&gt;   git.sandbox()                                                                                                                   A throwaway practice repository</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Details for any command: `?git.commit`. Guides: `vignette("easygit")`</span></span></code></pre></div>
+<span><span class="co">#&gt; Details for any command: `?git.commit`. Guides: `vignette("easygit")`. Not sure what a word means? `git.glossary("stash")`</span></span></code></pre></div>
+<p>Meet a word you do not know, such as stash, upstream or HEAD?
+<code><a href="../reference/git.glossary.html">git.glossary()</a></code> explains it in plain language, and
+<code>git.glossary("stash")</code> looks up one word.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.glossary.html">git.glossary</a></span><span class="op">(</span><span class="st">"stash"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">stash</span></span></span>
+<span><span class="co">#&gt;   A shelf for unfinished work. Stashing saves your uncommitted edits there</span></span>
+<span><span class="co">#&gt;   and puts your files back to the last commit. The edits are kept, not</span></span>
+<span><span class="co">#&gt;   deleted, until you ask for them back. Handy before a pull.</span></span>
+<span><span class="co">#&gt;   Try: `git.stash()`</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">pop (stash pop)</span></span></span>
+<span><span class="co">#&gt;   Take the newest stash off the shelf and put its edits back into your</span></span>
+<span><span class="co">#&gt;   files. Once restored, that stash is gone from the shelf.</span></span>
+<span><span class="co">#&gt;   Try: `git.stash_pop()`</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">drop (stash drop)</span></span></span>
+<span><span class="co">#&gt;   Throw a stash away without restoring it. The shelved edits are lost for</span></span>
+<span><span class="co">#&gt;   good, so easygit asks first.</span></span>
+<span><span class="co">#&gt;   Try: `git.stash_drop()`</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">discard</span></span></span>
+<span><span class="co">#&gt;   Throw away your uncommitted edits and put files back the way they were at</span></span>
+<span><span class="co">#&gt;   the last commit. Unlike a stash, nothing is kept, and it cannot be</span></span>
+<span><span class="co">#&gt;   undone.</span></span>
+<span><span class="co">#&gt;   Try: `git.discard()`</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="your-first-session">Your first session<a class="anchor" aria-label="anchor" href="#your-first-session"></a>
@@ -248,7 +275,7 @@ with your project open.</p>
 </h3>
 <p>Tell Git who you are. Do this once per computer; commits are signed
 with it.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.identity.html">git.identity</a></span><span class="op">(</span><span class="st">"Ada Lovelace"</span>, <span class="st">"ada@example.com"</span><span class="op">)</span></span></code></pre></div>
 <p>To start tracking an existing folder use <code><a href="../reference/git.init.html">git.init()</a></code>; to
 download a project use
@@ -260,19 +287,19 @@ in to GitHub or GitLab see <code><a href="../articles/authentication.html">vigne
 </h3>
 <p><code><a href="../reference/git.status.html">git.status()</a></code> is the command to run whenever you are
 unsure.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpQt7onX/easygit-sandbox-233c67c343b</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp9BWUs6/easygit-sandbox-224447875774</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ✔ Nothing to commit. Your working folder is clean.</span></span></code></pre></div>
 <p>Let’s do some work.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"library(dplyr)"</span>, <span class="st">"mtcars |&gt; count(cyl)"</span><span class="op">)</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"# Practice project"</span>, <span class="st">""</span>, <span class="st">"Now with an analysis."</span><span class="op">)</span>, <span class="st">"README.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpQt7onX/easygit-sandbox-233c67c343b</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp9BWUs6/easygit-sandbox-224447875774</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ✔ Up to date with <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -289,7 +316,7 @@ knows.</p>
 <div class="section level3">
 <h3 id="look-at-the-changes">Look at the changes<a class="anchor" aria-label="anchor" href="#look-at-the-changes"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.diff.html">git.diff</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">1 file changed</span>: <span style="color: #00BB00;">+1</span> <span style="color: #BB0000;">-1</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -304,7 +331,7 @@ knows.</p>
 <span><span class="co">#&gt; <span style="color: #00BB00;">+Now with an analysis.</span></span></span></code></pre></div>
 <p><code><a href="../reference/git.diff.html">git.diff()</a></code> returns a tibble, so you can summarize
 it:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/git.diff.html">git.diff</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"file"</span>, <span class="st">"additions"</span>, <span class="st">"deletions"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">1 file changed</span>: <span style="color: #00BB00;">+1</span> <span style="color: #BB0000;">-1</span></span></span>
@@ -322,16 +349,16 @@ it:</p>
 <div class="section level3">
 <h3 id="save-a-snapshot">Save a snapshot<a class="anchor" aria-label="anchor" href="#save-a-snapshot"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add analysis script"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">5718c99</span> on your computer: Add analysis script (2 files)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">a5a0f21</span> on your computer: Add analysis script (2 files)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>Notice what easygit said: the commit is <strong>saved locally
 only</strong>. Nothing has been sent to GitHub yet. Check where things
 stand:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpQt7onX/easygit-sandbox-233c67c343b</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmp9BWUs6/easygit-sandbox-224447875774</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ↑ 1 local commit not pushed to <span style="color: #00BB00;">origin/main</span> yet. Run `git.push()`.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -340,10 +367,10 @@ stand:</p>
 <div class="section level3">
 <h3 id="share-it">Share it<a class="anchor" aria-label="anchor" href="#share-it"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • 5718c99 Add analysis script</span></span>
+<span><span class="co">#&gt; • a5a0f21 Add analysis script</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>Or do both in one step next time with
 <code>git.commit_push("message")</code>.</p>
@@ -351,10 +378,10 @@ stand:</p>
 <div class="section level3">
 <h3 id="review-the-history">Review the history<a class="anchor" aria-label="anchor" href="#review-the-history"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">5718c99</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">d9f6cbc</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">a5a0f21</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">fc7e248</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span></span></code></pre></div>
 <p><code><a href="../reference/git.history.html">git.history()</a></code> returns a tibble: one row per commit, with
 the author, time and message. Commits that exist only on your computer
 are marked <code>[local only]</code>.</p>
@@ -362,7 +389,7 @@ are marked <code>[local only]</code>.</p>
 <div class="section level3">
 <h3 id="getting-other-peoples-work">Getting other people’s work<a class="anchor" aria-label="anchor" href="#getting-other-peoples-work"></a>
 </h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Already up to date.</span></span></code></pre></div>
 <p><code><a href="../reference/git.push.html">git.pull()</a></code> only brings in new commits when that is
@@ -396,19 +423,19 @@ it stops and explains your options instead of guessing. See
 <p>easygit never commits files that look like secrets, such as
 <code>.Renviron</code>, <code>.env</code>, <code>.Rhistory</code>,
 <code>.RData</code> and private keys.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"API_KEY=do-not-share"</span>, <span class="st">".Renviron"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 2"</span>, <span class="st">"more.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add more"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">66016bd</span> on your computer: Add more (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">6a9d3b4</span> on your computer: Add more (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>The script was committed. The secret stayed behind, and easygit said
 so. <code><a href="../articles/safety.html">vignette("safety")</a></code> covers the rest.</p>
 <p>It also asks before throwing anything away. Discarded edits cannot be
 recovered, so easygit shows you what is at stake first:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.discard.html">git.discard</a></span><span class="op">(</span><span class="st">"analysis.R"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ! This will permanently throw away your uncommitted edits to the files below.</span></span>
 <span><span class="co">#&gt; • analysis.R</span></span>
