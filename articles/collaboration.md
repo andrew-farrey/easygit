@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed 0303609 on your computer: Draft new figure (1 file)
+#> ✔ Committed 41ad65f on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,10 +49,10 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).
-#> • 0303609 Draft new figure
+#> • 41ad65f Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
-#> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
+#> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
 file.exists("figure.R")
 #> [1] TRUE
 ```
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed 1b445e4 on your computer: Add notes (1 file)
+#> ✔ Committed fa30e33 on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 1b445e4 Add notes
+#> • fa30e33 Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpizAOC2/easygit-sandbox-21ba41f94d22
+#> Repository: /tmp/RtmpFndMPM/easygit-sandbox-1d162b98089a
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed 339e859 on your computer: Add my notes (1 file)
+#> ✔ Committed a82b931 on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 43055cc on your computer: Add more notes (1 file)
+#> ✔ Committed 049c6a0 on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 43055cc Add more notes
+#> • 049c6a0 Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • bc26c0c Merged origin/main into main
-#> • 339e859 Add my notes
-#> • 0303609 Draft new figure
+#> • 9697642 Merged origin/main into main
+#> • a82b931 Add my notes
+#> • 41ad65f Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed 125eb5e on your computer: Add a title (1 file)
+#> ✔ Committed d70ea45 on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 125eb5e Add a title
+#> • d70ea45 Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed f9f037f on your computer: Edit the title (1 file)
+#> ✔ Committed 22b25fe on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • f9f037f Edit the title
+#> • 22b25fe Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,7 +229,7 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed ac3262b on your computer: Change the title again (1 file)
+#> ✔ Committed c433b2d on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
@@ -293,11 +293,11 @@ git.resolve("both")
 #> ℹ Every conflict is settled. Run `git.continue()` to finish, or `git.abort()` to go back.
 git.continue()
 #> ✔ Merge finished.
-#> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()`.
+#> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • 6b4e1b2 Merged origin/main into main
-#> • ac3262b Change the title again
+#> • 0551184 Merged origin/main into main
+#> • c433b2d Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -367,7 +367,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written 8a0b969fe6a70e9fcb0315f5024ec208d0034626
+#> 1     0 On main: half-written 42575a8030dce924379a0b33ad975f7803cca9c2
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -387,7 +387,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message                  oid                                     
 #>   <int> <chr>                    <chr>                                   
-#> 1     0 On main: with a new file d9aa7dc457db9b12a213a5808d420035dc9f55fe
+#> 1     0 On main: with a new file f5e7cd877978fb7a9cfa52083fbd48d2e0dcf879
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.

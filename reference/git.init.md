@@ -58,12 +58,12 @@ Other setup:
 ``` r
 dir <- file.path(tempdir(), "my-project")
 git.init(dir)
-#> ✔ Started a new Git repository in /tmp/RtmpnCfKbF/my-project
+#> ✔ Started a new Git repository in /tmp/Rtmph8Gb1D/my-project
 #> ℹ Next: add some files, then run `git.commit("First commit")`.
 #> ℹ To put it on GitHub or GitLab, run `git.project_new(push = TRUE)`, or connect
 #>   an existing project with `git.remote_add("<url>")`.
 git.status(repo = dir)
-#> Repository: /tmp/RtmpnCfKbF/my-project
+#> Repository: /tmp/Rtmph8Gb1D/my-project
 #> Branch: (no commits yet)
 #> 
 #> ✔ Nothing to commit. Your working folder is clean.

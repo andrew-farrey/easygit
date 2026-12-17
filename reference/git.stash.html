@@ -118,7 +118,10 @@ Once the edits are back, that stash is gone from the shelf.</p></li>
 <li><p><code>git.stash_drop()</code> throws a stash away <strong>without</strong> restoring it. Those
 edits are lost for good, so easygit asks first.</p></li>
 </ul><p>If you just want your edits to disappear and have no plan to use them again,
-use <code><a href="git.discard.html">git.discard()</a></code> instead. A stash is for edits you want to keep.</p>
+use <code><a href="git.discard.html">git.discard()</a></code> instead. It <strong>permanently throws away</strong> your unsaved
+edits and puts your files back the way they were at your last commit.
+Nothing is kept and nothing can bring them back, so easygit shows what
+will be lost and asks first. A stash is for edits you want to keep.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -143,7 +146,7 @@ use <code><a href="git.discard.html">git.discard()</a></code> instead. A stash i
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 3</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   index message                 oid                                     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     0 On main: half-done edit e5e163d1b2771f319247ce974ca9725ec638ef01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     0 On main: half-done edit 657538fbe1c31593d6f308113e29b7114975beb3</span>
 <span class="r-in"><span><span class="fu">git.stash_pop</span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Brought your stashed changes back.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The edits are in your files again, and that stash is no longer on the shelf.</span>

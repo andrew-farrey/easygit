@@ -68,7 +68,10 @@ The four functions work like this:
 If you just want your edits to disappear and have no plan to use them
 again, use
 [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md)
-instead. A stash is for edits you want to keep.
+instead. It **permanently throws away** your unsaved edits and puts your
+files back the way they were at your last commit. Nothing is kept and
+nothing can bring them back, so easygit shows what will be lost and asks
+first. A stash is for edits you want to keep.
 
 ## See also
 
@@ -95,7 +98,7 @@ git.stash_list(repo = repo)
 #> # A tibble: 1 × 3
 #>   index message                 oid                                     
 #>   <int> <chr>                   <chr>                                   
-#> 1     0 On main: half-done edit e5e163d1b2771f319247ce974ca9725ec638ef01
+#> 1     0 On main: half-done edit 657538fbe1c31593d6f308113e29b7114975beb3
 git.stash_pop(repo = repo)
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
