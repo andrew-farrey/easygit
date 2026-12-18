@@ -16,7 +16,9 @@
 #'
 #' @param message A new commit message. `NULL` keeps the old one.
 #' @param files,all,allow_risky As in [git.commit()]: which edits to fold in.
-#'   With neither given, all changed files are included, except secrets.
+#'   With neither given, all changed files are included, except secrets. The
+#'   edits you fold in get the same secret scan as a new commit, and
+#'   `allow_risky = TRUE` turns it off.
 #' @param file The file to restore, relative to the repository.
 #' @param from Where to take it from: a commit id from [git.history()], a branch
 #'   or tag name, or `"HEAD~2"` (two commits ago). The default, `"HEAD"`, is
@@ -68,16 +70,23 @@ git.amend <- function(
   }
   check_identity(root)
   staged_now <- gert::git_status(staged = TRUE, repo = root)
+  newly <- character()
   if (is.null(files) && !all && nrow(staged_now) > 0) {
     # keep to what was staged by hand, as git.commit() does
   } else {
-    stage_files(root, files, allow_risky = allow_risky)
+    newly <- stage_files(root, files, allow_risky = allow_risky)
   }
   staged <- gert::git_status(staged = TRUE, repo = root)
   if (nrow(staged) == 0 && is.null(message)) {
     cli::cli_alert_info("Nothing to amend: no new edits and no new message.")
     return(invisible(NULL))
   }
+  check_secrets(
+    root,
+    allow_risky,
+    unstage = setdiff(newly, staged_now$file),
+    what = "amended"
+  )
   old <- first_line(gert::git_commit_info("HEAD", repo = root)$message)
   confirm_action(
     what = paste0(

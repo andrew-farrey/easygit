@@ -14,10 +14,27 @@
 #'   in the RStudio Git pane. Most people never need them. The two staging
 #'   names are the same command; `git.add()` is the name Git itself uses.
 #'
-#' **Secrets are protected.** Files such as `.Renviron`, `.env`, `.Rhistory`,
-#' `.RData`, private keys and anything with "token", "secret" or "password" in
-#' the name are never added automatically. They are skipped with a warning.
-#' Add one on purpose with `allow_risky = TRUE` (think twice!).
+#' **Secrets are protected, twice.** First, files such as `.Renviron`, `.env`,
+#' `.Rhistory`, `.RData`, private keys and anything with "token", "secret" or
+#' "password" in the name are never added automatically. They are skipped with a
+#' warning. Second, before every commit easygit reads the lines you are about to
+#' save and looks for passwords, access tokens and keys inside them (a GitHub or
+#' GitLab token, an AWS key, a private key, `password <- "..."`, a password
+#' inside a web address, and similar). This catches a secret pasted into an
+#' ordinary file such as `analysis.R`, and files you staged yourself. It reads
+#' only lines you are adding, so a secret already in your history is not
+#' reported again, and very long lines are checked only up to their first 2000
+#' characters.
+#'
+#' Why so careful? Git remembers everything it has ever saved. A secret that is
+#' committed stays in the history even after you delete it from the file, and
+#' once it is pushed, anyone who can see the project can read it. If the scan
+#' finds something, easygit shows the file and line (never the secret itself),
+#' commits nothing, and asks what to do: at the console you can answer yes to
+#' commit anyway; in a script it stops. To fix it, replace the value with
+#' `Sys.getenv("NAME")` and keep the real value in your `.Renviron` file. If it
+#' is a false alarm, or you really mean it, add `allow_risky = TRUE` (think
+#' twice!), which turns off both checks for that commit.
 #'
 #' @param message A short description of what you changed, in quotes, for
 #'   example `"Updated analysis"`.
@@ -31,7 +48,9 @@
 #'   binding: if anything staged is outside `files`, easygit refuses before
 #'   changing anything and names the extra files. Set it for every session with
 #'   `options(easygit.files_only = TRUE)`, for example in your `.Rprofile`.
-#' @param allow_risky If `TRUE`, allow files that look like secrets.
+#' @param allow_risky If `TRUE`, skip both secret checks for this commit: allow
+#'   files whose names look like secrets, and do not scan their contents.
+#'   Use it only when you are sure.
 #' @param remote Remote to push to ([git.commit_push()] only). `NULL` uses the
 #'   branch's own remote.
 #' @param if_behind What [git.commit_push()] does when the remote has commits you
@@ -107,6 +126,7 @@ commit_changes <- function(
   keep_staged_only <- is.null(files) && !all && nrow(staged_now) > 0
   skipped <- NULL
   edited_since <- NULL
+  newly <- character()
   # What was already staged when the user named `files`: the part that is
   # inside the selection, and the part that would ride along.
   named <- !is.null(files) && !identical(files, ".")
@@ -156,6 +176,12 @@ commit_changes <- function(
     return(invisible(NULL))
   }
 
+  check_secrets(
+    root,
+    allow_risky,
+    unstage = setdiff(newly, staged_now$file),
+    call = call
+  )
   id <- tryCatch(
     gert::git_commit(message, repo = root),
     error = function(e) explain_error(e, "commit", call = call)
