@@ -2,6 +2,31 @@
 
 First release.
 
+* **Safety fixes from a review of everything that can lose work.**
+  * `git.push(force = TRUE)` now lists the commits on the server that the push
+    would remove, with who made them, and refuses if anyone pushes to the
+    branch while you are deciding (the protection Git calls
+    `--force-with-lease`).
+  * `git.restore()` given a folder or a pattern such as `"R/*.R"` now asks
+    before it overwrites uncommitted edits, and lists the files. Before, it
+    only asked when the name matched one changed file exactly.
+  * `git.branch_delete_remote()` checks whether the branch has commits that
+    are not in the default branch. It lists them, and asks twice when no local
+    branch of yours holds them either. It no longer says "your own copy is
+    untouched" when you have no copy.
+  * On GitHub, `git.mr_merge(delete_branch = TRUE)` only deletes a branch in
+    the same project. A pull request from a fork keeps its branch, so a branch
+    of yours with the same name is never deleted by mistake. The question now
+    says which branch will be deleted, and a refused delete is reported after
+    the merge instead of looking like a failed merge.
+  * `git.commit()`, `git.commit_push()` and `git.amend()` refuse to commit a
+    staged file that looks like a secret even when it was staged outside
+    easygit, for example in the RStudio Git pane. Use `allow_risky = TRUE` to
+    commit it on purpose.
+* easygit now asks for rlang 1.2.0 or newer. It uses `rlang::check_bool()` and
+  `rlang::check_string()`, which rlang 1.1 does not export, so `git.commit()`
+  failed with rlang 1.1.
+
 * **`git.glossary()` explains the Git words easygit uses, in plain language.**
   Run `git.glossary("stash")` to look one up, or `git.glossary()` for all of
   them. The stash help page now says what stash, pop, drop and list each do,

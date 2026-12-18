@@ -499,3 +499,40 @@ test_that("paths are made relative to the repository, wherever they came from", 
   got <- rel_to_root(c(file.path(root, "a.R"), outside, "missing.R"), root)
   expect_equal(unname(got), c("a.R", outside, "missing.R"))
 })
+
+test_that("a secret staged outside easygit is not committed", {
+  repo <- local_repo(remote = TRUE)
+  write_file(repo, ".Renviron", "GITHUB_PAT=ghp_not_a_real_token")
+  write_file(repo, "analysis.R", "x <- 1")
+  # As if ticked in the RStudio Git pane.
+  gert::git_add(c(".Renviron", "analysis.R"), repo = repo)
+  before <- gert::git_commit_id("HEAD", repo = repo)
+
+  expect_error(quiet(git.commit("Oops", repo = repo)), "like (a )?secret")
+  expect_error(quiet(git.commit_push("Oops", repo = repo)), "like (a )?secret")
+  expect_error(
+    quiet(git.commit("Oops", files = "analysis.R", repo = repo)),
+    "like (a )?secret"
+  )
+  expect_equal(gert::git_commit_id("HEAD", repo = repo), before)
+
+  quiet(git.commit("On purpose", allow_risky = TRUE, repo = repo))
+  expect_true(".Renviron" %in% gert::git_ls(repo = repo)$path)
+
+  # Taking a secret back out of the repository is always allowed.
+  gert::git_rm(".Renviron", repo = repo)
+  quiet(git.commit("Remove it", repo = repo))
+  expect_false(".Renviron" %in% gert::git_ls(repo = repo)$path)
+})
+
+test_that("git.amend() also refuses a hand-staged secret", {
+  repo <- local_repo()
+  write_file(repo, "a.R", "a <- 1")
+  quiet(git.commit("First", repo = repo))
+  write_file(repo, "my_token.txt", "secret")
+  gert::git_add("my_token.txt", repo = repo)
+  expect_error(
+    quiet(git.amend(confirm = FALSE, repo = repo)),
+    "like (a )?secret"
+  )
+})

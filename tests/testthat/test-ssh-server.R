@@ -234,6 +234,62 @@ test_that("git.branch_delete_remote() removes a branch from the server only", {
   )
 })
 
+test_that("deleting a teammate's unmerged server branch lists it and asks twice", {
+  s <- local_branch_server()
+  other <- local_clone(s$repo)
+  quiet(git.branch_new("their-idea", repo = other))
+  write_file(other, "their-idea.R")
+  quiet(git.commit_push("Their unmerged idea", repo = other))
+  mock_api(list(
+    "GET /projects/team%2Fproject" = json(list(default_branch = "main"))
+  ))
+
+  work <- server_branch_unmerged(
+    s$repo,
+    "origin",
+    gert::git_remote_ls(repo = s$repo, verbose = FALSE)$oid[
+      gert::git_remote_ls(repo = s$repo, verbose = FALSE)$ref ==
+        "refs/heads/their-idea"
+    ],
+    "main"
+  )
+  expect_equal(nrow(work$unmerged), 1L)
+  expect_length(work$kept_in, 0L)
+
+  # One "y" is not enough: the commit is nowhere else.
+  local_answers("y", "no")
+  expect_error(
+    quiet(git.branch_delete_remote("their-idea", repo = s$repo)),
+    "Canceled"
+  )
+  expect_true("their-idea" %in% server_branches(s$remote))
+
+  local_answers("y", "I understand")
+  msgs <- all_messages(git.branch_delete_remote("their-idea", repo = s$repo))
+  expect_match(msgs, "LOSE 1 commit")
+  expect_false("their-idea" %in% server_branches(s$remote))
+})
+
+test_that("a merged server branch is deleted after one question", {
+  s <- local_branch_server()
+  quiet(git.branch_new("done", repo = s$repo))
+  write_file(s$repo, "done.R")
+  quiet(git.commit_push("Finished", repo = s$repo))
+  quiet(git.switch("main", repo = s$repo))
+  quiet(git.merge("done", repo = s$repo))
+  quiet(git.push(repo = s$repo))
+  quiet(git.branch_delete("done", confirm = FALSE, repo = s$repo))
+  mock_api(list(
+    "GET /projects/team%2Fproject" = json(list(default_branch = "main"))
+  ))
+
+  local_answers("y")
+  msgs <- all_messages(git.branch_delete_remote("done", repo = s$repo))
+  expect_match(msgs, "already in main")
+  expect_no_match(msgs, "Your own copy")
+  expect_false("done" %in% server_branches(s$remote))
+})
+
 test_that("the project's default branch is protected from deletion", {
   s <- local_branch_server()
   mock_api(list(

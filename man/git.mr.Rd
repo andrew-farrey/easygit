@@ -123,7 +123,11 @@ merged until you run \code{git.mr_ready()}.}
 
 \item{squash}{Combine the request's commits into one when merging.}
 
-\item{delete_branch}{Delete the source branch on the server after merging.}
+\item{delete_branch}{Delete the source branch on the server after merging.
+On GitHub, easygit only deletes a branch that lives in the same project;
+a pull request from a fork keeps its branch, which belongs to the fork's
+owner. If the delete is refused (a protected branch, say), the merge still
+stands and easygit says so.}
 
 \item{body}{The comment's text. Markdown is fine.}
 

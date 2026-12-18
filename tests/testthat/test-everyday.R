@@ -215,6 +215,44 @@ test_that("git.restore() brings back an earlier version of a file", {
   expect_equal(readLines(file.path(repo, "notes.txt")), "version two")
 })
 
+test_that("git.restore() on a folder or pattern asks before losing edits", {
+  repo <- local_repo()
+  write_file(repo, "R/a.R", "a <- 1")
+  write_file(repo, "R/b.R", "b <- 1")
+  quiet(git.commit("v1", repo = repo))
+  write_file(repo, "R/a.R", "a <- 2")
+  write_file(repo, "R/b.R", "b <- 2")
+  quiet(git.commit("v2", repo = repo))
+  write_file(repo, "R/a.R", "a <- 3 # not committed")
+
+  expect_equal(unsaved_edits_under(repo, "R"), "R/a.R")
+  expect_equal(unsaved_edits_under(repo, "R/*.R"), "R/a.R")
+  expect_equal(unsaved_edits_under(repo, "R/b.R"), character())
+
+  withr::local_options(easygit.interactive = FALSE)
+  expect_error(
+    quiet(git.restore("R", from = "HEAD~1", repo = repo)),
+    "needs a human"
+  )
+  expect_error(
+    quiet(git.restore("R/*.R", from = "HEAD~1", repo = repo)),
+    "needs a human"
+  )
+  expect_equal(readLines(file.path(repo, "R/a.R")), "a <- 3 # not committed")
+
+  local_answers("n")
+  expect_error(
+    quiet(git.restore("R", from = "HEAD~1", repo = repo)),
+    "Canceled"
+  )
+  expect_equal(readLines(file.path(repo, "R/a.R")), "a <- 3 # not committed")
+
+  local_answers("y")
+  quiet(git.restore("R", from = "HEAD~1", repo = repo))
+  expect_equal(readLines(file.path(repo, "R/a.R")), "a <- 1")
+  expect_equal(readLines(file.path(repo, "R/b.R")), "b <- 1")
+})
+
 test_that("git.diff(from, to) compares points in history", {
   repo <- local_repo()
   write_file(repo, "a.R", "one")

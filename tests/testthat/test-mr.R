@@ -480,7 +480,10 @@ test_that("GitHub merges use merge methods and can delete the branch", {
     "PUT /pulls/9/merge" = json(list(merged = TRUE)),
     "PATCH /pulls/9" = json(list(state = "closed")),
     "DELETE /git/refs/heads/feat" = httr2::response(status_code = 204),
-    "GET /pulls/9" = json(list(head = list(ref = "feat"))),
+    "GET /pulls/9" = json(list(
+      head = list(ref = "feat", repo = list(full_name = "acme/widgets")),
+      base = list(ref = "main", repo = list(full_name = "acme/widgets"))
+    )),
     "GET /pulls?" = json(list(list(
       number = 9,
       title = "Add figure",
@@ -512,6 +515,74 @@ test_that("GitHub merges use merge methods and can delete the branch", {
     function(r) r$method == "PATCH",
     logical(1)
   )))
+})
+
+test_that("merging a GitHub pull request from a fork leaves the fork's branch alone", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  seen <- mock_api(list(
+    "PUT /pulls/10/merge" = json(list(merged = TRUE)),
+    "DELETE /git/refs/heads/dev" = httr2::response(status_code = 204),
+    "GET /pulls/10" = json(list(
+      head = list(ref = "dev", repo = list(full_name = "stranger/widgets")),
+      base = list(ref = "main", repo = list(full_name = "acme/widgets"))
+    )),
+    "GET /pulls?" = json(list(list(
+      number = 10,
+      title = "Fix typo",
+      state = "open",
+      draft = FALSE,
+      head = list(ref = "dev"),
+      base = list(ref = "main"),
+      user = list(login = "stranger"),
+      created_at = "2026-11-20T10:00:00Z",
+      html_url = "https://github.com/acme/widgets/pull/10"
+    )))
+  ))
+  msgs <- all_messages(
+    git.pr_merge(10, delete_branch = TRUE, confirm = FALSE)
+  )
+  expect_match(msgs, "Merged pull request 10")
+  expect_match(msgs, "in the fork stranger/widgets")
+  expect_false(any(vapply(
+    seen$log,
+    function(r) r$method == "DELETE",
+    logical(1)
+  )))
+})
+
+test_that("a refused branch delete after a GitHub merge does not hide the merge", {
+  repo <- local_provider_repo("https://github.com/acme/widgets.git")
+  mock_api(list(
+    "PUT /pulls/11/merge" = json(list(merged = TRUE)),
+    "DELETE /git/refs/heads/feature%2Fplot" = httr2::response(
+      status_code = 422,
+      headers = list(`Content-Type` = "application/json"),
+      body = charToRaw('{"message":"Reference cannot be deleted"}')
+    ),
+    "GET /pulls/11" = json(list(
+      head = list(
+        ref = "feature/plot",
+        repo = list(full_name = "acme/widgets")
+      ),
+      base = list(ref = "main", repo = list(full_name = "acme/widgets"))
+    )),
+    "GET /pulls?" = json(list(list(
+      number = 11,
+      title = "Plot",
+      state = "open",
+      draft = FALSE,
+      head = list(ref = "feature/plot"),
+      base = list(ref = "main"),
+      user = list(login = "ada"),
+      created_at = "2026-11-20T10:00:00Z",
+      html_url = "https://github.com/acme/widgets/pull/11"
+    )))
+  ))
+  msgs <- all_messages(
+    git.pr_merge(11, delete_branch = TRUE, confirm = FALSE)
+  )
+  expect_match(msgs, "Merged pull request 11")
+  expect_match(msgs, "The merge worked, but GitHub would not delete")
 })
 
 test_that("an empty request list says so", {

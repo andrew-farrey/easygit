@@ -17,7 +17,10 @@
 #' @param message A new commit message. `NULL` keeps the old one.
 #' @param files,all,allow_risky As in [git.commit()]: which edits to fold in.
 #'   With neither given, all changed files are included, except secrets.
-#' @param file The file to restore, relative to the repository.
+#' @param file The file to restore, relative to the repository. A folder or a
+#'   pattern such as `"R/*.R"` restores every tracked file it covers. Whenever
+#'   that would overwrite uncommitted edits, easygit lists the files and asks
+#'   first, because those edits cannot be brought back.
 #' @param from Where to take it from: a commit id from [git.history()], a branch
 #'   or tag name, or `"HEAD~2"` (two commits ago). The default, `"HEAD"`, is
 #'   your latest commit, which makes `git.restore("file")` undo uncommitted
@@ -78,6 +81,7 @@ git.amend <- function(
     cli::cli_alert_info("Nothing to amend: no new edits and no new message.")
     return(invisible(NULL))
   }
+  check_staged_secrets(staged, allow_risky = allow_risky)
   old <- first_line(gert::git_commit_info("HEAD", repo = root)$message)
   confirm_action(
     what = paste0(
@@ -140,8 +144,9 @@ git.restore <- function(file, from = "HEAD", confirm = TRUE, repo = ".") {
     }
   )
   rel <- rel_to_root(file, root)
-  st <- gert::git_status(repo = root)
-  touched <- intersect(rel, st$file)
+  # A folder or a pattern such as "*.R" can cover many files, so ask Git which
+  # files under the paths have edits that the restore would overwrite.
+  touched <- unsaved_edits_under(root, rel)
   info <- gert::git_commit_info(id, repo = root)
   confirm_action(
     what = paste0(
@@ -152,8 +157,16 @@ git.restore <- function(file, from = "HEAD", confirm = TRUE, repo = ".") {
       " (\"",
       first_line(info$message),
       "\")",
-      if (length(touched)) ", discarding your uncommitted edits to it"
+      if (length(touched)) {
+        paste0(
+          ", discarding your uncommitted edits to ",
+          length(touched),
+          if (length(touched) == 1) " file" else " files",
+          ". Those edits cannot be brought back"
+        )
+      }
     ),
+    details = touched,
     level = 1L,
     confirm = if (length(touched)) confirm else FALSE
   )
@@ -173,6 +186,30 @@ git.restore <- function(file, from = "HEAD", confirm = TRUE, repo = ".") {
     "Restored {.file {rel}} from {.code {short_id(id)}}. It shows as an edit now: review it with {.code git.diff()}, keep it with {.code git.commit()}."
   )
   invisible(rel)
+}
+
+# Tracked files under `paths` (files, folders or patterns) whose working copy
+# differs from what is staged: the edits `git restore --worktree` would destroy.
+unsaved_edits_under <- function(root, paths, call = rlang::caller_env()) {
+  res <- git_cli(
+    c("diff", "--name-only", "--", paths),
+    root,
+    ok_fail = TRUE,
+    call = call
+  )
+  if (res$status != 0) {
+    cli::cli_abort(
+      c(
+        "easygit could not check {.file {paths}} for uncommitted edits, so nothing was restored.",
+        "x" = trimws(res$stderr)
+      ),
+      call = call
+    )
+  }
+  # Git quotes only unusual names (with tabs or quotes, say); any name at all
+  # is enough to ask, so the quoting does not matter here.
+  out <- strsplit(res$stdout, "\n", fixed = TRUE)[[1]]
+  out[nzchar(out)]
 }
 
 check_nothing_in_progress <- function(root, call = rlang::caller_env()) {

@@ -29,7 +29,10 @@ git.pull(
 \item{remote}{Name of the remote (usually \code{"origin"}). \code{NULL} uses the
 branch's own remote.}
 
-\item{force}{Push even if it overwrites commits on the remote. Dangerous.}
+\item{force}{Push even if it overwrites commits on the remote. Dangerous.
+easygit first lists the commits on the server that would be removed, asks
+twice, and refuses if anyone pushes to the branch before the push happens
+(the protection Git calls \code{--force-with-lease}).}
 
 \item{confirm}{Set to \code{FALSE} to skip confirmation questions (scripts).}
 

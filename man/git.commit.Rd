@@ -91,7 +91,10 @@ names are the same command; \code{git.add()} is the name Git itself uses.
 \strong{Secrets are protected.} Files such as \code{.Renviron}, \code{.env}, \code{.Rhistory},
 \code{.RData}, private keys and anything with "token", "secret" or "password" in
 the name are never added automatically. They are skipped with a warning.
-Add one on purpose with \code{allow_risky = TRUE} (think twice!).
+Add one on purpose with \code{allow_risky = TRUE} (think twice!). The same check
+runs on files you staged some other way, for example by ticking them in the
+RStudio Git pane: easygit refuses to commit them unless you say
+\code{allow_risky = TRUE}.
 }
 \examples{
 repo <- git.sandbox()

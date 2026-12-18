@@ -69,6 +69,12 @@ If you name a secret on purpose, easygit still refuses unless you also pass
 try(git.commit("Oops", files = "config/.Renviron"))
 ```
 
+The same check runs on files you staged some other way, for example by
+ticking them in the RStudio Git pane. `git.commit()`, `git.commit_push()` and
+`git.amend()` refuse to commit a staged file that looks like a secret unless
+you pass `allow_risky = TRUE`. Removing a secret file from the repository is
+always allowed.
+
 The better fix is to list such files in `.gitignore` so they never show up.
 
 ## 4. Destructive actions ask first
@@ -79,7 +85,10 @@ The better fix is to list such files in `.gitignore` so they never show up.
 | `git.discard()` (everything) | Asks yes/no, then makes you type `I understand` |
 | `git.branch_delete()` of a merged branch | Asks yes/no |
 | `git.branch_delete(force = TRUE)` of an **unmerged** branch | Double confirmation |
-| `git.push(force = TRUE)` | Double confirmation (rewrites shared history) |
+| `git.push(force = TRUE)` | Lists the server commits that would be removed, double confirmation, and refuses if anyone pushed while you were deciding |
+| `git.restore()` over uncommitted edits (a file, a folder or a pattern) | Lists the files whose edits would be lost, asks yes/no |
+| `git.branch_delete_remote()` | Asks yes/no; lists unmerged commits, and asks twice if no local branch of yours holds them |
+| `git.mr_merge(delete_branch = TRUE)` on GitHub | Says which branch it will delete; leaves a fork's branch alone |
 | `git.rebase()`, or choosing rebase in `git.push()` / `git.pull()` | Asks; double confirmation if commits are already on the remote |
 | `git.undo()`, `git.revert()`, `git.reset()` | Show what will change, ask yes/no |
 | `git.reset(mode = "hard")` | Double confirmation (throws away file changes) |

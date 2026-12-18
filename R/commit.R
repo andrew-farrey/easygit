@@ -17,7 +17,10 @@
 #' **Secrets are protected.** Files such as `.Renviron`, `.env`, `.Rhistory`,
 #' `.RData`, private keys and anything with "token", "secret" or "password" in
 #' the name are never added automatically. They are skipped with a warning.
-#' Add one on purpose with `allow_risky = TRUE` (think twice!).
+#' Add one on purpose with `allow_risky = TRUE` (think twice!). The same check
+#' runs on files you staged some other way, for example by ticking them in the
+#' RStudio Git pane: easygit refuses to commit them unless you say
+#' `allow_risky = TRUE`.
 #'
 #' @param message A short description of what you changed, in quotes, for
 #'   example `"Updated analysis"`.
@@ -155,6 +158,7 @@ commit_changes <- function(
     )
     return(invisible(NULL))
   }
+  check_staged_secrets(staged, allow_risky = allow_risky, call = call)
 
   id <- tryCatch(
     gert::git_commit(message, repo = root),
@@ -290,6 +294,33 @@ git.unstage <- function(files = NULL, repo = ".") {
 # Stage files, protecting secrets. Returns the files that were staged.
 # `staged` lists files that are already staged: naming one of them is not a
 # mistake, so it does not trigger the "nothing to stage" warning.
+# The last check before a commit: whatever is staged, however it got there
+# (easygit, the RStudio Git pane, the terminal), must not look like a secret.
+# Removing a secret file from the repository is fine, so deletions pass.
+check_staged_secrets <- function(
+  staged,
+  allow_risky = FALSE,
+  call = rlang::caller_env()
+) {
+  if (isTRUE(allow_risky) || nrow(staged) == 0) {
+    return(invisible(character()))
+  }
+  adding <- staged$file[staged$status != "deleted"]
+  risky <- risky_files(adding)
+  if (length(risky)) {
+    cli::cli_abort(
+      c(
+        "{length(risky)} staged file{?s} {?looks/look} like {?a secret/secrets}, so easygit did not commit: {.file {risky}}",
+        "i" = "{cli::qty(length(risky))}{?It was/They were} staged outside easygit (for example ticked in the RStudio Git pane).",
+        "i" = "Take {cli::qty(length(risky))}{?it/them} out with {.code git.unstage({.val {risky[1]}})} and add {cli::qty(length(risky))}{?it/them} to {.file .gitignore}, or use {.code allow_risky = TRUE} if you are sure.",
+        "i" = "Nothing was committed."
+      ),
+      call = call
+    )
+  }
+  invisible(character())
+}
+
 stage_files <- function(
   root,
   files = NULL,

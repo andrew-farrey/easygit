@@ -5,6 +5,10 @@
 #'
 #' * `git.branch_delete_remote()` deletes a branch from GitHub or GitLab, for
 #'   example after its merge request is merged. Your local copy is untouched.
+#'   easygit first checks whether the branch has commits that are not in the
+#'   default branch. If it does, the question lists them, and if no local
+#'   branch of yours holds them either, it asks twice, because they would be
+#'   gone for good.
 #' * `git.project_default_branch()` shows the project's default branch (the one
 #'   new clones check out and new requests target), or changes it.
 #' * `git.branch_rename(server = TRUE)` (see [git.remote_rename()]) renames a
@@ -53,34 +57,148 @@ git.branch_delete_remote <- function(
   }
   target <- remote %||% default_remote(info, remotes)
   on_server <- tryCatch(
-    gert_remote_ls(remote = target, repo = root)$ref,
+    gert_remote_ls(remote = target, verbose = FALSE, repo = root),
     error = function(e) explain_error(e, "look at the server's branches")
   )
-  if (!paste0("refs/heads/", name) %in% on_server) {
+  if (!paste0("refs/heads/", name) %in% on_server$ref) {
     cli::cli_abort(c(
       "{.field {target}} has no branch called {.field {name}}.",
       "i" = "It may already be gone: {.code git.fetch()} refreshes your view."
     ))
   }
   ctx <- tryCatch(provider_context(root, target), error = function(e) NULL)
-  if (!is.null(ctx) && identical(server_default_branch(ctx), name)) {
+  default <- if (is.null(ctx)) {
+    NA_character_
+  } else {
+    tryCatch(server_default_branch(ctx), error = function(e) NA_character_)
+  }
+  if (is.na(default)) {
+    head_ref <- on_server$symref[on_server$ref == "HEAD"]
+    if (length(head_ref) == 1 && !is.na(head_ref)) {
+      default <- sub("^refs/heads/", "", head_ref)
+    }
+  }
+  if (identical(default, name)) {
     cli::cli_abort(c(
       "{.field {name}} is the project's default branch, so it cannot be deleted.",
       "i" = "Make another branch the default first: {.code git.project_default_branch(\"other\")}."
     ))
   }
+  tip <- on_server$oid[on_server$ref == paste0("refs/heads/", name)]
+  work <- server_branch_unmerged(root, target, tip, default)
+  local_copy <- name %in% gert::git_branch_list(local = TRUE, repo = root)$name
+  base <- paste0(
+    "delete the branch ",
+    name,
+    " from ",
+    target,
+    " for everyone. Any open merge or pull request from it will be closed"
+  )
+  if (nrow(work$unmerged) == 0) {
+    what <- paste0(
+      base,
+      if (!is.na(default)) paste0(". Its work is already in ", default),
+      if (local_copy) ". Your own copy is untouched"
+    )
+    details <- NULL
+    level <- 1L
+  } else if (length(work$kept_in)) {
+    what <- paste0(
+      base,
+      ". It has ",
+      nrow(work$unmerged),
+      " commit(s) not merged into ",
+      if (is.na(default)) "the default branch" else default,
+      ", but your local branch ",
+      work$kept_in[1],
+      " still has them"
+    )
+    details <- commit_lines(work$unmerged)
+    level <- 1L
+  } else {
+    what <- paste0(
+      base,
+      " and LOSE ",
+      nrow(work$unmerged),
+      " commit(s) that are not merged anywhere and are not on your computer"
+    )
+    details <- commit_lines(work$unmerged)
+    level <- 2L
+  }
   confirm_action(
-    what = paste0(
-      "delete the branch ",
-      name,
-      " from ",
-      target,
-      " for everyone. Any open merge or pull request from it will be closed. Your own copy is untouched"
-    ),
+    what = what,
+    details = details,
+    level = level,
     confirm = confirm
   )
   ok <- delete_server_branch(root, target, name)
   invisible(ok)
+}
+
+# Which commits on the server branch at `tip` are not in the default branch,
+# and which local branches (if any) still hold all of them.
+server_branch_unmerged <- function(root, remote, tip, default) {
+  tryCatch(
+    gert_fetch(remote = remote, verbose = FALSE, repo = root),
+    error = function(e) {
+      cli::cli_abort(c(
+        "Could not download {.field {remote}}'s branches to check for unmerged work, so nothing was deleted.",
+        "x" = conditionMessage(e)
+      ))
+    }
+  )
+  base_ref <- if (is.na(default)) {
+    NULL
+  } else {
+    paste0("refs/remotes/", remote, "/", default)
+  }
+  n <- if (is.null(base_ref)) {
+    NA_integer_
+  } else {
+    ab <- tryCatch(
+      gert::git_ahead_behind(upstream = base_ref, ref = tip, repo = root),
+      error = function(e) NULL
+    )
+    if (is.null(ab)) NA_integer_ else as.integer(ab$ahead)
+  }
+  if (is.na(n)) {
+    # No default branch to compare with: treat every commit as unmerged unless
+    # a local branch holds it, which is the cautious reading.
+    n <- nrow(gert::git_log(ref = tip, max = 1000L, repo = root))
+  }
+  unmerged <- if (n > 0) {
+    gert::git_log(ref = tip, max = n, repo = root)
+  } else {
+    tibble::tibble(commit = character(), message = character())
+  }
+  local <- gert::git_branch_list(local = TRUE, repo = root)
+  kept_in <- local$name[vapply(
+    local$commit,
+    function(commit) {
+      isTRUE(identical(commit, tip)) ||
+        isTRUE(tryCatch(
+          gert::git_commit_descendant_of(
+            ancestor = tip,
+            ref = commit,
+            repo = root
+          ),
+          error = function(e) FALSE
+        ))
+    },
+    logical(1)
+  )]
+  list(unmerged = unmerged, kept_in = kept_in)
+}
+
+commit_lines <- function(log) {
+  paste0(
+    short_id(log$commit),
+    " ",
+    first_line(log$message),
+    if ("author" %in% names(log)) {
+      paste0(" (", sub(" <.*$", "", log$author), ")")
+    }
+  )
 }
 
 #' @rdname git.branch_delete_remote

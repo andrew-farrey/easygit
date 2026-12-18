@@ -64,6 +64,10 @@
 #'   only what people wrote.
 #' @param squash Combine the request's commits into one when merging.
 #' @param delete_branch Delete the source branch on the server after merging.
+#'   On GitHub, easygit only deletes a branch that lives in the same project;
+#'   a pull request from a fork keeps its branch, which belongs to the fork's
+#'   owner. If the delete is refused (a protected branch, say), the merge still
+#'   stands and easygit says so.
 #' @param confirm Set to `FALSE` to skip the confirmation question (scripts).
 #' @param repo Path to the repository.
 #' @param remote Remote name, or a project address such as
@@ -388,6 +392,12 @@ git.mr_merge <- function(
   # confirm it, so a doomed merge is explained instead of failing after a "y".
   current <- api_call(ctx, path)
   mr_check_mergeable(ctx, current, id)
+  # On GitHub easygit deletes the branch itself, so make sure it is this
+  # project's own branch: a pull request from a fork has its branch in the
+  # fork, and a same-named branch here belongs to someone else.
+  gh_branch <- if (!gitlab && delete_branch) {
+    github_deletable_head(current)
+  }
   confirm_action(
     what = paste0(
       "merge the branch of ",
@@ -396,7 +406,11 @@ git.mr_merge <- function(
       id,
       " into its target branch in ",
       ctx$path,
-      if (squash) " (squashing its commits)"
+      if (squash) " (squashing its commits)",
+      if (delete_branch && gitlab) ", then delete its source branch",
+      if (!is.null(gh_branch$ref)) {
+        paste0(", then delete its branch ", gh_branch$ref, " from the server")
+      }
     ),
     details = row$title %||% pick(current, "title", .default = NULL),
     confirm = confirm
@@ -421,21 +435,19 @@ git.mr_merge <- function(
       path,
       id
     )
-    if (delete_branch) {
-      pr <- api_call(ctx, paste0("/repos/", ctx$project_id, "/pulls/", id))
-      ref <- pick(pr, "head", "ref", .default = NULL)
-      if (!is.null(ref)) {
-        api_call(
-          ctx,
-          paste0("/repos/", ctx$project_id, "/git/refs/heads/", ref),
-          method = "DELETE"
-        )
-      }
-    }
   }
   cli::cli_alert_success(
     "Merged {noun} {id}. Run {.code git.pull()} to bring it into your copy."
   )
+  if (!gitlab && delete_branch) {
+    if (is.null(gh_branch$ref)) {
+      cli::cli_alert_info(
+        "Left its branch alone: {gh_branch$why}"
+      )
+    } else {
+      github_delete_head(ctx, gh_branch$ref)
+    }
+  }
   invisible(tibble::tibble(id = id, provider = ctx$provider, raw = list(rec)))
 }
 
@@ -1058,3 +1070,74 @@ git.pr_comment <- git.mr_comment
 #' @rdname git.mr
 #' @export
 git.pr_show <- git.mr_show
+
+# The branch of a GitHub pull request that easygit may delete after merging:
+# only one in the same repository as the target. Returns `ref = NULL` and the
+# reason otherwise.
+github_deletable_head <- function(pr) {
+  ref <- pick(pr, "head", "ref", .default = NULL)
+  head_repo <- pick(pr, "head", "repo", "full_name", .default = NULL)
+  base_repo <- pick(pr, "base", "repo", "full_name", .default = NULL)
+  if (is.null(ref)) {
+    return(list(
+      ref = NULL,
+      why = "GitHub did not say which branch it came from."
+    ))
+  }
+  if (is.null(head_repo)) {
+    return(list(
+      ref = NULL,
+      why = "the repository it came from no longer exists."
+    ))
+  }
+  if (
+    is.null(base_repo) || !identical(tolower(head_repo), tolower(base_repo))
+  ) {
+    return(list(
+      ref = NULL,
+      why = paste0(
+        "it is in the fork ",
+        head_repo,
+        ", which is not yours to tidy up. Its author can delete it."
+      )
+    ))
+  }
+  list(ref = ref, why = NULL)
+}
+
+# Delete a branch on GitHub after a merge. The merge has already happened, so a
+# failure here is a warning, never an error that would make the merge look
+# like it failed.
+github_delete_head <- function(ctx, ref) {
+  encoded <- paste(
+    vapply(
+      strsplit(ref, "/", fixed = TRUE)[[1]],
+      utils::URLencode,
+      character(1),
+      reserved = TRUE
+    ),
+    collapse = "/"
+  )
+  tryCatch(
+    {
+      api_call(
+        ctx,
+        paste0("/repos/", ctx$project_id, "/git/refs/heads/", encoded),
+        method = "DELETE"
+      )
+      cli::cli_alert_success(
+        "Deleted its branch {.field {ref}} from the server."
+      )
+      invisible(TRUE)
+    },
+    error = function(e) {
+      cli::cli_alert_warning(
+        "The merge worked, but GitHub would not delete the branch {.field {ref}}: {conditionMessage(e)}"
+      )
+      cli::cli_alert_info(
+        "It may be protected. Delete it later with {.code git.branch_delete_remote(\"{ref}\")}."
+      )
+      invisible(FALSE)
+    }
+  )
+}

@@ -26,7 +26,10 @@ With neither given, all changed files are included, except secrets.}
 
 \item{repo}{Path to the repository.}
 
-\item{file}{The file to restore, relative to the repository.}
+\item{file}{The file to restore, relative to the repository. A folder or a
+pattern such as \code{"R/*.R"} restores every tracked file it covers. Whenever
+that would overwrite uncommitted edits, easygit lists the files and asks
+first, because those edits cannot be brought back.}
 
 \item{from}{Where to take it from: a commit id from \code{\link[=git.history]{git.history()}}, a branch
 or tag name, or \code{"HEAD~2"} (two commits ago). The default, \code{"HEAD"}, is

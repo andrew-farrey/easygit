@@ -37,6 +37,9 @@
 #' @param remote Name of the remote (usually `"origin"`). `NULL` uses the
 #'   branch's own remote.
 #' @param force Push even if it overwrites commits on the remote. Dangerous.
+#'   easygit first lists the commits on the server that would be removed, asks
+#'   twice, and refuses if anyone pushes to the branch before the push happens
+#'   (the protection Git calls `--force-with-lease`).
 #' @param merge For `git.pull()`: when your branch and the remote have both
 #'   moved on, combine them with a merge commit.
 #' @param rebase For `git.pull()`: when your branch and the remote have both
@@ -160,6 +163,10 @@ git.push <- function(
   }
 
   if (isTRUE(force)) {
+    # Record what the server holds now, show which of its commits the push
+    # would remove, and refuse below if it changes before the push happens
+    # (the same protection as Git's `--force-with-lease`).
+    lease <- force_push_lease(root, target, info$branch)
     confirm_action(
       what = paste0(
         "overwrite the history of ",
@@ -168,10 +175,11 @@ git.push <- function(
         info$branch,
         " (a force push)"
       ),
-      details = "Anyone else working on this branch may lose commits or hit confusing errors.",
+      details = force_push_details(lease),
       level = 2L,
       confirm = confirm
     )
+    check_force_push_lease(root, target, info$branch, lease)
   }
 
   tryCatch(
@@ -445,6 +453,81 @@ default_remote <- function(info, remotes) {
     return(info$remote)
   }
   if ("origin" %in% remotes$name) "origin" else remotes$name[1]
+}
+
+# Force push safety ----------------------------------------------------------
+
+# The commit the server's branch points at, or NA when the branch is not there.
+server_branch_sha <- function(root, remote, branch) {
+  refs <- tryCatch(
+    gert_remote_ls(remote = remote, verbose = FALSE, repo = root),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "Could not look at {.field {remote}} before the force push, so easygit did not push.",
+          "x" = conditionMessage(e)
+        )
+      )
+    }
+  )
+  hit <- refs$oid[refs$ref == paste0("refs/heads/", branch)]
+  if (length(hit) == 1) hit else NA_character_
+}
+
+# What a force push would remove: the server's tip and the commits it has that
+# the local branch does not.
+force_push_lease <- function(root, remote, branch) {
+  fetch_quietly(root, remote)
+  sha <- server_branch_sha(root, remote, branch)
+  lost <- tibble::tibble(commit = character(), message = character())
+  if (!is.na(sha)) {
+    ab <- tryCatch(
+      gert::git_ahead_behind(upstream = sha, ref = "HEAD", repo = root),
+      error = function(e) NULL
+    )
+    n_lost <- if (is.null(ab)) NA_integer_ else as.integer(ab$behind)
+    if (is.na(n_lost)) {
+      cli::cli_abort(c(
+        "easygit could not tell which commits a force push to {.field {remote}/{branch}} would remove, so it did not push.",
+        "i" = "Run {.code git.fetch()} and try again."
+      ))
+    }
+    if (n_lost > 0) {
+      lost <- gert::git_log(ref = sha, max = n_lost, repo = root)
+    }
+  }
+  list(sha = sha, lost = lost)
+}
+
+force_push_details <- function(lease) {
+  n <- nrow(lease$lost)
+  if (n == 0) {
+    return("No commits on the server would be removed.")
+  }
+  c(
+    cli::format_inline(
+      "{n} commit{?s} on the server would be removed for everyone:"
+    ),
+    paste0(
+      short_id(lease$lost$commit),
+      " ",
+      first_line(lease$lost$message),
+      if ("author" %in% names(lease$lost)) {
+        paste0(" (", sub(" <.*$", "", lease$lost$author), ")")
+      }
+    )
+  )
+}
+
+check_force_push_lease <- function(root, remote, branch, lease) {
+  now <- server_branch_sha(root, remote, branch)
+  if (!identical(now, lease$sha)) {
+    cli::cli_abort(c(
+      "Someone pushed to {.field {remote}/{branch}} while you were deciding, so easygit did not force push.",
+      "i" = "Nothing was changed. Run {.code git.fetch()} and {.code git.history()} to see the new commits, then decide again."
+    ))
+  }
+  invisible(TRUE)
 }
 
 fetch_quietly <- function(root, remote) {

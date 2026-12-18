@@ -71,6 +71,41 @@ test_that("force pushing needs a double confirmation", {
   expect_equal(first_line(remote_log$message[1]), "My work")
 })
 
+test_that("a force push names the server commits it would remove", {
+  repo <- local_repo(remote = TRUE)
+  other <- local_clone(repo)
+  write_file(other, "theirs.R")
+  quiet(git.commit_push("Their work", repo = other))
+  write_file(repo, "mine.R")
+  quiet(git.commit("My work", repo = repo))
+
+  lease <- force_push_lease(repo, "origin", "main")
+  expect_equal(nrow(lease$lost), 1L)
+  details <- force_push_details(lease)
+  expect_match(details[1], "1 commit on the server would be removed")
+  expect_match(details[2], "Their work (Collaborator)", fixed = TRUE)
+})
+
+test_that("a force push stops if the server changed after the question", {
+  repo <- local_repo(remote = TRUE)
+  other <- local_clone(repo)
+  write_file(other, "theirs.R")
+  quiet(git.commit_push("Their work", repo = other))
+  write_file(repo, "mine.R")
+  quiet(git.commit("My work", repo = repo))
+
+  lease <- force_push_lease(repo, "origin", "main")
+  # A teammate pushes again while the person is reading the question.
+  write_file(other, "more.R")
+  quiet(git.commit_push("More of their work", repo = other))
+  expect_error(
+    check_force_push_lease(repo, "origin", "main", lease),
+    "while you were deciding"
+  )
+  remote_log <- gert::git_log(ref = "main", repo = other)
+  expect_equal(first_line(remote_log$message[1]), "More of their work")
+})
+
 test_that("git.pull() fast-forwards new remote commits", {
   repo <- local_repo(remote = TRUE)
   other <- local_clone(repo)
