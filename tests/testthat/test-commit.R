@@ -509,7 +509,10 @@ test_that("a secret staged outside easygit is not committed, but can be removed"
   before <- gert::git_commit_id("HEAD", repo = repo)
 
   expect_error(quiet(git.commit("Oops", repo = repo)), "password, token or key")
-  expect_error(quiet(git.commit_push("Oops", repo = repo)), "password, token or key")
+  expect_error(
+    quiet(git.commit_push("Oops", repo = repo)),
+    "password, token or key"
+  )
   expect_error(
     quiet(git.commit("Oops", files = "analysis.R", repo = repo)),
     "password, token or key"
