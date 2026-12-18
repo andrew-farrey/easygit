@@ -13,11 +13,11 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed 83e830a on your computer: Add a (1 file)
+#> ✔ Committed 39025d6 on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 83e830a Add a
+#> • 39025d6 Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -34,11 +34,11 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed 4959e3c on your computer: Add b (1 file)
+#> ✔ Committed a728f56 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> 4959e3c  just now      Easy Git          Add b  [local only]
-#> 83e830a  just now      Easy Git          Add a
+#> a728f56  just now      Easy Git          Add b  [local only]
+#> 39025d6  just now      Easy Git          Add a
 #> 
 #> ℹ Commits marked local only are saved on your computer. Run `git.push()` to share them.
 ```
@@ -66,7 +66,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed bb7dc86 on your computer: Add config (1 file)
+#> ✔ Committed f0c6adc on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -80,6 +80,63 @@ try(git.commit("Oops", files = "config/.Renviron"))
 #>   easygit will not stage files that look like secrets: config/.Renviron
 #> ℹ Add them to .gitignore instead, or use `allow_risky = TRUE` if you are sure.
 ```
+
+### Secrets inside ordinary files
+
+A token does not have to be in a file called `.Renviron`. People paste
+one into `analysis.R` to get something working and forget it is there.
+So before every commit easygit also reads the lines you are about to
+save, whatever the file is called, and looks for passwords, tokens and
+keys: a GitHub or GitLab token, an AWS key, a private key,
+`password <- "..."`, a `NAME=value` settings line, or a password written
+into a web address.
+
+Why this matters: Git remembers everything it has ever saved. A secret
+that is committed stays in the history even after you delete it from the
+file, and once it is pushed, anyone who can see the project can read it.
+
+``` r
+
+writeLines('db_password <- "hunter2hunter2"', "analysis.R")
+git.commit("Add analysis")
+#> Warning: Skipped 1 file that looks like secrets: config/.Renviron
+#> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
+#> Error in `git.commit()`:
+#> ! Nothing was committed: 1 place in what you are about to commit looks
+#>   like a password, token or key.
+#> ✖ analysis.R, line 1: password or token
+#> ℹ Git remembers everything it has ever saved. A secret that is committed stays
+#>   in the history even after you delete it, and once it is pushed anyone who can
+#>   see the project can read it.
+#> ℹ Replace each one with a lookup such as `Sys.getenv("NAME")`, and keep the
+#>   real value in your .Renviron file, which easygit never commits.
+#> ℹ If these are not real secrets, run the command again with `allow_risky =
+#>   TRUE`.
+#> ℹ Files you staged yourself stay staged. After editing one, run `git.add()` to
+#>   stage the fix, or `git.unstage()` to take it out.
+```
+
+easygit shows the file and line, but never the secret. Nothing is
+committed. At the console you can answer yes to commit anyway; in a
+script it stops.
+
+To fix it, keep the value out of the file. Look it up instead, and put
+the real value in your `~/.Renviron` file, which easygit never commits:
+
+``` r
+
+token <- Sys.getenv("GITHUB_PAT")
+```
+
+Placeholders such as `"your-token-here"` and lookups such as
+[`Sys.getenv()`](https://rdrr.io/r/base/Sys.getenv.html) are not
+flagged. If something is flagged that is not a secret, or you really do
+mean to commit it, `allow_risky = TRUE` skips both secret checks for
+that one commit. The scan reads only lines you are adding, so a secret
+already in your history is not reported again. If a real secret has
+already been committed, treat it as exposed: create a new token or
+password and revoke the old one, because deleting the line later does
+not remove it from the history.
 
 The better fix is to list such files in `.gitignore` so they never show
 up.

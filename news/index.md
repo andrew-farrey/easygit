@@ -4,6 +4,23 @@
 
 First release.
 
+- **[`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+  [`git.commit_push()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  and
+  [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md)
+  now read what you are about to save and stop if it contains a
+  password, token or key.** Until now only file names were checked, and
+  only for files easygit staged itself, so a token pasted into
+  `analysis.R`, or a file you staged by hand, went straight into
+  history. The scan looks at the staged lines for GitHub, GitLab, AWS,
+  Slack, Stripe and Google keys, private keys, `password <- "..."` style
+  assignments, `NAME=value` settings lines and passwords inside web
+  addresses. It reports the file and line, never the secret. At the
+  console you can answer yes to go ahead; in a script it stops.
+  `allow_risky = TRUE` turns it off for one commit. Placeholders such as
+  `"your-token-here"` and lookups such as `Sys.getenv("PAT")` are not
+  flagged.
+
 - **[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
   explains the Git words easygit uses, in plain language.** Run
   `git.glossary("stash")` to look one up, or

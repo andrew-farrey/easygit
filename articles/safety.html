@@ -85,11 +85,11 @@ you know what to expect.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="st">"a.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add a"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">83e830a</span> on your computer: Add a (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">39025d6</span> on your computer: Add a (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • 83e830a Add a</span></span>
+<span><span class="co">#&gt; • 39025d6 Add a</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -102,11 +102,11 @@ computer.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 2"</span>, <span class="st">"b.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add b"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">4959e3c</span> on your computer: Add b (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">a728f56</span> on your computer: Add b (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">4959e3c</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">83e830a</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">a728f56</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add b<span style="color: #BBBB00;">  [local only]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">39025d6</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add a</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ℹ Commits marked <span style="font-style: italic;">local only</span> are saved on your computer. Run `git.push()` to share them.</span></span></code></pre></div>
 </div>
@@ -138,7 +138,7 @@ Git itself reports as a single entry.</p>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add config"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">bb7dc86</span> on your computer: Add config (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">f0c6adc</span> on your computer: Add config (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>If you name a secret on purpose, easygit still refuses unless you
 also pass <code>allow_risky = TRUE</code>:</p>
@@ -147,8 +147,59 @@ also pass <code>allow_risky = TRUE</code>:</p>
 <span><span class="co">#&gt; Error in commit_changes(message, files, all, allow_risky, files_only,  : </span></span>
 <span><span class="co">#&gt;   easygit will not stage files that look like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Add them to <span style="color: #0000BB;">.gitignore</span> instead, or use `allow_risky = TRUE` if you are sure.</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="secrets-inside-ordinary-files">Secrets inside ordinary files<a class="anchor" aria-label="anchor" href="#secrets-inside-ordinary-files"></a>
+</h3>
+<p>A token does not have to be in a file called <code>.Renviron</code>.
+People paste one into <code>analysis.R</code> to get something working
+and forget it is there. So before every commit easygit also reads the
+lines you are about to save, whatever the file is called, and looks for
+passwords, tokens and keys: a GitHub or GitLab token, an AWS key, a
+private key, <code>password &lt;- "..."</code>, a
+<code>NAME=value</code> settings line, or a password written into a web
+address.</p>
+<p>Why this matters: Git remembers everything it has ever saved. A
+secret that is committed stays in the history even after you delete it
+from the file, and once it is pushed, anyone who can see the project can
+read it.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">'db_password &lt;- "hunter2hunter2"'</span>, <span class="st">"analysis.R"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add analysis"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Skipped 1 file that looks like secrets: <span style="color: #0000BB;">config/.Renviron</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To commit one anyway, name it in `files` and set `allow_risky = TRUE`.</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `git.commit()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Nothing was committed: 1 place in what you are about to commit looks</span></span>
+<span><span class="co">#&gt;   like a password, token or key.</span></span>
+<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> analysis.R, line 1: password or token</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Git remembers everything it has ever saved. A secret that is committed stays</span></span>
+<span><span class="co">#&gt;   in the history even after you delete it, and once it is pushed anyone who can</span></span>
+<span><span class="co">#&gt;   see the project can read it.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Replace each one with a lookup such as `Sys.getenv("NAME")`, and keep the</span></span>
+<span><span class="co">#&gt;   real value in your <span style="color: #0000BB;">.Renviron</span> file, which easygit never commits.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> If these are not real secrets, run the command again with `allow_risky =</span></span>
+<span><span class="co">#&gt;   TRUE`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Files you staged yourself stay staged. After editing one, run `git.add()` to</span></span>
+<span><span class="co">#&gt;   stage the fix, or `git.unstage()` to take it out.</span></span></code></pre></div>
+<p>easygit shows the file and line, but never the secret. Nothing is
+committed. At the console you can answer yes to commit anyway; in a
+script it stops.</p>
+<p>To fix it, keep the value out of the file. Look it up instead, and
+put the real value in your <code>~/.Renviron</code> file, which easygit
+never commits:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">token</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_PAT"</span><span class="op">)</span></span></code></pre></div>
+<p>Placeholders such as <code>"your-token-here"</code> and lookups such
+as <code><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv()</a></code> are not flagged. If something is flagged
+that is not a secret, or you really do mean to commit it,
+<code>allow_risky = TRUE</code> skips both secret checks for that one
+commit. The scan reads only lines you are adding, so a secret already in
+your history is not reported again. If a real secret has already been
+committed, treat it as exposed: create a new token or password and
+revoke the old one, because deleting the line later does not remove it
+from the history.</p>
 <p>The better fix is to list such files in <code>.gitignore</code> so
 they never show up.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="destructive-actions-ask-first">4. Destructive actions ask first<a class="anchor" aria-label="anchor" href="#destructive-actions-ask-first"></a>
@@ -227,7 +278,7 @@ Type 'I understand' to proceed:</code></pre>
 </h3>
 <p>Nobody can answer a question in a script or scheduled job, so easygit
 <strong>refuses</strong> rather than guessing:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"oops"</span>, <span class="st">"a.R"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/git.discard.html">git.discard</a></span><span class="op">(</span><span class="st">"a.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error in git.discard("a.R") : </span></span>
@@ -237,7 +288,7 @@ Type 'I understand' to proceed:</code></pre>
 <span><span class="co">#&gt;   certain.</span></span></code></pre></div>
 <p>When you are certain, say so explicitly with
 <code>confirm = FALSE</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.discard.html">git.discard</a></span><span class="op">(</span><span class="st">"a.R"</span>, confirm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Restored 1 file to the last commit.</span></span></code></pre></div>
 </div>

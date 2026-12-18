@@ -53,7 +53,9 @@ git.unstage(files = NULL, repo = ".")
 
 - allow_risky:
 
-  If `TRUE`, allow files that look like secrets.
+  If `TRUE`, skip both secret checks for this commit: allow files whose
+  names look like secrets, and do not scan their contents. Use it only
+  when you are sure.
 
 - files_only:
 
@@ -106,11 +108,28 @@ was nothing to commit. `git.stage()` or `git.add()`, and
   two staging names are the same command; `git.add()` is the name Git
   itself uses.
 
-**Secrets are protected.** Files such as `.Renviron`, `.env`,
-`.Rhistory`, `.RData`, private keys and anything with "token", "secret"
-or "password" in the name are never added automatically. They are
-skipped with a warning. Add one on purpose with `allow_risky = TRUE`
-(think twice!).
+**Secrets are protected, twice.** First, files such as `.Renviron`,
+`.env`, `.Rhistory`, `.RData`, private keys and anything with "token",
+"secret" or "password" in the name are never added automatically. They
+are skipped with a warning. Second, before every commit easygit reads
+the lines you are about to save and looks for passwords, access tokens
+and keys inside them (a GitHub or GitLab token, an AWS key, a private
+key, `password <- "..."`, a password inside a web address, and similar).
+This catches a secret pasted into an ordinary file such as `analysis.R`,
+and files you staged yourself. It reads only lines you are adding, so a
+secret already in your history is not reported again, and very long
+lines are checked only up to their first 2000 characters.
+
+Why so careful? Git remembers everything it has ever saved. A secret
+that is committed stays in the history even after you delete it from the
+file, and once it is pushed, anyone who can see the project can read it.
+If the scan finds something, easygit shows the file and line (never the
+secret itself), commits nothing, and asks what to do: at the console you
+can answer yes to commit anyway; in a script it stops. To fix it,
+replace the value with `Sys.getenv("NAME")` and keep the real value in
+your `.Renviron` file. If it is a false alarm, or you really mean it,
+add `allow_risky = TRUE` (think twice!), which turns off both checks for
+that commit.
 
 ## See also
 
@@ -127,9 +146,9 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis script", repo = repo)
-#> ✔ Committed 551c02b on your computer: Add analysis script (1 file)
+#> ✔ Committed 76559e7 on your computer: Add analysis script (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.history(repo = repo)
-#> 551c02b  just now      Easy Git          Add analysis script
-#> 2f3e6c5  just now      Easy Git          Start the practice project
+#> 76559e7  just now      Easy Git          Add analysis script
+#> a0d4c20  just now      Easy Git          Start the practice project
 ```

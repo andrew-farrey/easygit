@@ -103,7 +103,9 @@ already staged.</p></dd>
 
 
 <dt id="arg-allow-risky">allow_risky<a class="anchor" aria-label="anchor" href="#arg-allow-risky"></a></dt>
-<dd><p>If <code>TRUE</code>, allow files that look like secrets.</p></dd>
+<dd><p>If <code>TRUE</code>, skip both secret checks for this commit: allow
+files whose names look like secrets, and do not scan their contents.
+Use it only when you are sure.</p></dd>
 
 
 <dt id="arg-files-only">files_only<a class="anchor" aria-label="anchor" href="#arg-files-only"></a></dt>
@@ -152,10 +154,26 @@ you had already staged; see <code>files_only</code> to commit the named files al
 files go into the next commit, like checking and clearing the Staged boxes
 in the RStudio Git pane. Most people never need them. The two staging
 names are the same command; <code>git.add()</code> is the name Git itself uses.</p></li>
-</ul><p><strong>Secrets are protected.</strong> Files such as <code>.Renviron</code>, <code>.env</code>, <code>.Rhistory</code>,
-<code>.RData</code>, private keys and anything with "token", "secret" or "password" in
-the name are never added automatically. They are skipped with a warning.
-Add one on purpose with <code>allow_risky = TRUE</code> (think twice!).</p>
+</ul><p><strong>Secrets are protected, twice.</strong> First, files such as <code>.Renviron</code>, <code>.env</code>,
+<code>.Rhistory</code>, <code>.RData</code>, private keys and anything with "token", "secret" or
+"password" in the name are never added automatically. They are skipped with a
+warning. Second, before every commit easygit reads the lines you are about to
+save and looks for passwords, access tokens and keys inside them (a GitHub or
+GitLab token, an AWS key, a private key, <code>password &lt;- "..."</code>, a password
+inside a web address, and similar). This catches a secret pasted into an
+ordinary file such as <code>analysis.R</code>, and files you staged yourself. It reads
+only lines you are adding, so a secret already in your history is not
+reported again, and very long lines are checked only up to their first 2000
+characters.</p>
+<p>Why so careful? Git remembers everything it has ever saved. A secret that is
+committed stays in the history even after you delete it from the file, and
+once it is pushed, anyone who can see the project can read it. If the scan
+finds something, easygit shows the file and line (never the secret itself),
+commits nothing, and asks what to do: at the console you can answer yes to
+commit anyway; in a script it stops. To fix it, replace the value with
+<code>Sys.getenv("NAME")</code> and keep the real value in your <code>.Renviron</code> file. If it
+is a false alarm, or you really mean it, add <code>allow_risky = TRUE</code> (think
+twice!), which turns off both checks for that commit.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -172,11 +190,11 @@ Add one on purpose with <code>allow_risky = TRUE</code> (think twice!).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="git.sandbox.html">git.sandbox</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"x &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"analysis.R"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">git.commit</span><span class="op">(</span><span class="st">"Add analysis script"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">551c02b</span> on your computer: Add analysis script (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">76559e7</span> on your computer: Add analysis script (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-in"><span><span class="fu"><a href="git.history.html">git.history</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">551c02b</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">2f3e6c5</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">76559e7</span>  <span style="color: #555555;">just now    </span>  Easy Git          Add analysis script</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">a0d4c20</span>  <span style="color: #555555;">just now    </span>  Easy Git          Start the practice project</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

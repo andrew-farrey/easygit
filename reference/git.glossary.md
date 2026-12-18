@@ -294,6 +294,15 @@ git.glossary()
 #>   manager and never prints it.
 #>   Try: `git.auth()`
 #> 
+#> secret
+#>   A password, access token or private key. Git remembers everything it
+#>   saves, so a secret that is committed stays in the history even after you
+#>   delete it, and once it is pushed anyone who can see the project can read
+#>   it. easygit scans what you are about to commit and stops if it finds one.
+#>   Keep real values in your .Renviron file and look them up with
+#>   Sys.getenv().
+#>   Try: `git.commit()`
+#> 
 #> SSH key
 #>   A pair of files that let you sign in to a server without a token: a
 #>   private key that stays on your computer and a public key you register

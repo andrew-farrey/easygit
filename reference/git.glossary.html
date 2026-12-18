@@ -350,6 +350,15 @@ message on the console.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   manager and never prints it.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Try: `git.auth()`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">secret</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   A password, access token or private key. Git remembers everything it</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   saves, so a secret that is committed stays in the history even after you</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   delete it, and once it is pushed anyone who can see the project can read</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   it. easygit scans what you are about to commit and stops if it finds one.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Keep real values in your .Renviron file and look them up with</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Sys.getenv().</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Try: `git.commit()`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB; font-weight: bold;">SSH key</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   A pair of files that let you sign in to a server without a token: a</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   private key that stays on your computer and a public key you register</span>

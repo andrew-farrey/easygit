@@ -36,7 +36,8 @@ git.restore(file, from = "HEAD", confirm = TRUE, repo = ".")
   As in
   [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md):
   which edits to fold in. With neither given, all changed files are
-  included, except secrets.
+  included, except secrets. The edits you fold in get the same secret
+  scan as a new commit, and `allow_risky = TRUE` turns it off.
 
 - confirm:
 
@@ -87,14 +88,14 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Start analysis", repo = repo)
-#> ✔ Committed 19c5bcf on your computer: Start analysis (1 file)
+#> ✔ Committed e3f7928 on your computer: Start analysis (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 writeLines("x <- 2", file.path(repo, "analysis.R"))
 git.amend(confirm = FALSE, repo = repo) # same commit, newer contents
-#> ✔ Amended. The commit is now `44389ca`: Start analysis
+#> ✔ Amended. The commit is now `7d43e80`: Start analysis
 #> ℹ Saved on your computer only. Run `git.push()` to share it, or `git.undo()` to move your branch back to where it was before.
 
 # What did analysis.R look like one commit ago?
 git.restore("analysis.R", from = "HEAD~1", confirm = FALSE, repo = repo)
-#> ✔ Restored analysis.R from `51295d7`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored analysis.R from `35d10fe`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 ```
