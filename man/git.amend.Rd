@@ -20,7 +20,9 @@ git.restore(file, from = "HEAD", confirm = TRUE, repo = ".")
 \item{message}{A new commit message. \code{NULL} keeps the old one.}
 
 \item{files, all, allow_risky}{As in \code{\link[=git.commit]{git.commit()}}: which edits to fold in.
-With neither given, all changed files are included, except secrets.}
+With neither given, all changed files are included, except secrets. The
+edits you fold in get the same secret scan as a new commit, and
+\code{allow_risky = TRUE} turns it off.}
 
 \item{confirm}{Set to \code{FALSE} to skip the confirmation question (scripts).}
 

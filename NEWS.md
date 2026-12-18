@@ -2,6 +2,18 @@
 
 First release.
 
+* **`git.commit()`, `git.commit_push()` and `git.amend()` now read what you are
+  about to save and stop if it contains a password, token or key.** Until now
+  only file names were checked, and only for files easygit staged itself, so a
+  token pasted into `analysis.R`, or a file you staged by hand, went straight
+  into history. The scan looks at the staged lines for GitHub, GitLab, AWS,
+  Slack, Stripe and Google keys, private keys, `password <- "..."` style
+  assignments, `NAME=value` settings lines and passwords inside web addresses.
+  It reports the file and line, never the secret. At the console you can answer
+  yes to go ahead; in a script it stops. `allow_risky = TRUE` turns it off for
+  one commit. Placeholders such as `"your-token-here"` and lookups such as
+  `Sys.getenv("PAT")` are not flagged.
+
 * **Safety fixes from a review of everything that can lose work.**
   * `git.push(force = TRUE)` now lists the commits on the server that the push
     would remove, with who made them, and refuses if anyone pushes to the
@@ -19,10 +31,8 @@ First release.
     of yours with the same name is never deleted by mistake. The question now
     says which branch will be deleted, and a refused delete is reported after
     the merge instead of looking like a failed merge.
-  * `git.commit()`, `git.commit_push()` and `git.amend()` refuse to commit a
-    staged file that looks like a secret even when it was staged outside
-    easygit, for example in the RStudio Git pane. Use `allow_risky = TRUE` to
-    commit it on purpose.
+  * The secret check no longer stops a commit that removes a file such as
+    `.Renviron` from the project. Taking a secret out is always allowed.
 * easygit now asks for rlang 1.2.0 or newer. It uses `rlang::check_bool()` and
   `rlang::check_string()`, which rlang 1.1 does not export, so `git.commit()`
   failed with rlang 1.1.

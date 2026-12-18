@@ -69,11 +69,41 @@ If you name a secret on purpose, easygit still refuses unless you also pass
 try(git.commit("Oops", files = "config/.Renviron"))
 ```
 
-The same check runs on files you staged some other way, for example by
-ticking them in the RStudio Git pane. `git.commit()`, `git.commit_push()` and
-`git.amend()` refuse to commit a staged file that looks like a secret unless
-you pass `allow_risky = TRUE`. Removing a secret file from the repository is
-always allowed.
+### Secrets inside ordinary files
+
+A token does not have to be in a file called `.Renviron`. People paste one into
+`analysis.R` to get something working and forget it is there. So before every
+commit easygit also reads the lines you are about to save, whatever the file is
+called, and looks for passwords, tokens and keys: a GitHub or GitLab token, an
+AWS key, a private key, `password <- "..."`, a `NAME=value` settings line, or a
+password written into a web address.
+
+Why this matters: Git remembers everything it has ever saved. A secret that is
+committed stays in the history even after you delete it from the file, and once
+it is pushed, anyone who can see the project can read it.
+
+```{r secrets-scan, error = TRUE}
+writeLines('db_password <- "hunter2hunter2"', "analysis.R")
+git.commit("Add analysis")
+```
+
+easygit shows the file and line, but never the secret. Nothing is committed.
+At the console you can answer yes to commit anyway; in a script it stops.
+
+To fix it, keep the value out of the file. Look it up instead, and put the real
+value in your `~/.Renviron` file, which easygit never commits:
+
+```{r secrets-fix, eval = FALSE}
+token <- Sys.getenv("GITHUB_PAT")
+```
+
+Placeholders such as `"your-token-here"` and lookups such as `Sys.getenv()` are
+not flagged. If something is flagged that is not a secret, or you really do
+mean to commit it, `allow_risky = TRUE` skips both secret checks for that one
+commit. The scan reads only lines you are adding, so a secret already in your
+history is not reported again. If a real secret has already been committed,
+treat it as exposed: create a new token or password and revoke the old one,
+because deleting the line later does not remove it from the history.
 
 The better fix is to list such files in `.gitignore` so they never show up.
 

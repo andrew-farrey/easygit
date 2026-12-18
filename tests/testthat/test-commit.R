@@ -500,7 +500,7 @@ test_that("paths are made relative to the repository, wherever they came from", 
   expect_equal(unname(got), c("a.R", outside, "missing.R"))
 })
 
-test_that("a secret staged outside easygit is not committed", {
+test_that("a secret staged outside easygit is not committed, but can be removed", {
   repo <- local_repo(remote = TRUE)
   write_file(repo, ".Renviron", "GITHUB_PAT=ghp_not_a_real_token")
   write_file(repo, "analysis.R", "x <- 1")
@@ -508,11 +508,11 @@ test_that("a secret staged outside easygit is not committed", {
   gert::git_add(c(".Renviron", "analysis.R"), repo = repo)
   before <- gert::git_commit_id("HEAD", repo = repo)
 
-  expect_error(quiet(git.commit("Oops", repo = repo)), "like (a )?secret")
-  expect_error(quiet(git.commit_push("Oops", repo = repo)), "like (a )?secret")
+  expect_error(quiet(git.commit("Oops", repo = repo)), "password, token or key")
+  expect_error(quiet(git.commit_push("Oops", repo = repo)), "password, token or key")
   expect_error(
     quiet(git.commit("Oops", files = "analysis.R", repo = repo)),
-    "like (a )?secret"
+    "password, token or key"
   )
   expect_equal(gert::git_commit_id("HEAD", repo = repo), before)
 
@@ -533,6 +533,6 @@ test_that("git.amend() also refuses a hand-staged secret", {
   gert::git_add("my_token.txt", repo = repo)
   expect_error(
     quiet(git.amend(confirm = FALSE, repo = repo)),
-    "like (a )?secret"
+    "password, token or key"
   )
 })

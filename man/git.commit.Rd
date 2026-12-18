@@ -44,7 +44,9 @@ repository root) to include. \code{NULL} means "everything that changed".}
 \item{all}{If \code{TRUE}, stage everything that changed even if some files are
 already staged.}
 
-\item{allow_risky}{If \code{TRUE}, allow files that look like secrets.}
+\item{allow_risky}{If \code{TRUE}, skip both secret checks for this commit: allow
+files whose names look like secrets, and do not scan their contents.
+Use it only when you are sure.}
 
 \item{files_only}{Only matters when you name \code{files}. By default, anything
 you had already staged comes along with the files you name, and easygit
@@ -88,13 +90,27 @@ in the RStudio Git pane. Most people never need them. The two staging
 names are the same command; \code{git.add()} is the name Git itself uses.
 }
 
-\strong{Secrets are protected.} Files such as \code{.Renviron}, \code{.env}, \code{.Rhistory},
-\code{.RData}, private keys and anything with "token", "secret" or "password" in
-the name are never added automatically. They are skipped with a warning.
-Add one on purpose with \code{allow_risky = TRUE} (think twice!). The same check
-runs on files you staged some other way, for example by ticking them in the
-RStudio Git pane: easygit refuses to commit them unless you say
-\code{allow_risky = TRUE}.
+\strong{Secrets are protected, twice.} First, files such as \code{.Renviron}, \code{.env},
+\code{.Rhistory}, \code{.RData}, private keys and anything with "token", "secret" or
+"password" in the name are never added automatically. They are skipped with a
+warning. Second, before every commit easygit reads the lines you are about to
+save and looks for passwords, access tokens and keys inside them (a GitHub or
+GitLab token, an AWS key, a private key, \code{password <- "..."}, a password
+inside a web address, and similar). This catches a secret pasted into an
+ordinary file such as \code{analysis.R}, and files you staged yourself. It reads
+only lines you are adding, so a secret already in your history is not
+reported again, and very long lines are checked only up to their first 2000
+characters.
+
+Why so careful? Git remembers everything it has ever saved. A secret that is
+committed stays in the history even after you delete it from the file, and
+once it is pushed, anyone who can see the project can read it. If the scan
+finds something, easygit shows the file and line (never the secret itself),
+commits nothing, and asks what to do: at the console you can answer yes to
+commit anyway; in a script it stops. To fix it, replace the value with
+\code{Sys.getenv("NAME")} and keep the real value in your \code{.Renviron} file. If it
+is a false alarm, or you really mean it, add \code{allow_risky = TRUE} (think
+twice!), which turns off both checks for that commit.
 }
 \examples{
 repo <- git.sandbox()
