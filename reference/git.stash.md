@@ -98,7 +98,7 @@ git.stash_list(repo = repo)
 #> # A tibble: 1 × 3
 #>   index message                 oid                                     
 #>   <int> <chr>                   <chr>                                   
-#> 1     0 On main: half-done edit 1c06b7e5e7d281f54ca19e44ca6a92efdb6a703a
+#> 1     0 On main: half-done edit 933906e0be42ffd3577e76c23c2ccaa600c29d88
 git.stash_pop(repo = repo)
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.

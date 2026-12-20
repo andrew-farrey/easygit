@@ -101,7 +101,12 @@ default branch's name.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p><code>git.branch_delete_remote()</code> deletes a branch from GitHub or GitLab, for
-example after its merge request is merged. Your local copy is untouched.</p></li>
+example after its merge request is merged. Your local copy is untouched.
+easygit first checks whether the branch has commits that are not in the
+default branch. If it does, the question lists them, and if no local
+branch of yours holds them either, it asks twice, because they would be
+gone for good. Git refuses the deletion if the branch tip changes
+after this check.</p></li>
 <li><p><code>git.project_default_branch()</code> shows the project's default branch (the one
 new clones check out and new requests target), or changes it.</p></li>
 <li><p><code>git.branch_rename(server = TRUE)</code> (see <code><a href="git.remote_rename.html">git.remote_rename()</a></code>) renames a

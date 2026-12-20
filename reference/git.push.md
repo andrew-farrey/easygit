@@ -40,7 +40,10 @@ git.pull(
 
 - force:
 
-  Push even if it overwrites commits on the remote. Dangerous.
+  Push even if it overwrites commits on the remote. Dangerous. easygit
+  first lists the commits on the server that would be removed, asks
+  twice, and refuses if anyone pushes to the branch before the push
+  happens (the protection Git calls `--force-with-lease`).
 
 - confirm:
 
@@ -145,11 +148,11 @@ Other collaboration:
 repo <- git.sandbox(remote = TRUE)
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Add analysis", repo = repo)
-#> ✔ Committed 128ee9c on your computer: Add analysis (1 file)
+#> ✔ Committed 142eece on your computer: Add analysis (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(repo = repo)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 128ee9c Add analysis
+#> • 142eece Add analysis
 #> ✔ Pushed to origin/main. Your commits are now shared.
 git.pull(repo = repo)
 #> ✔ Already up to date.

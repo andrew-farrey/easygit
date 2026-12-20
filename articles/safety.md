@@ -13,11 +13,11 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed 39025d6 on your computer: Add a (1 file)
+#> ✔ Committed 0bebde0 on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 39025d6 Add a
+#> • 0bebde0 Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -34,11 +34,11 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed a728f56 on your computer: Add b (1 file)
+#> ✔ Committed 30f1460 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> a728f56  just now      Easy Git          Add b  [local only]
-#> 39025d6  just now      Easy Git          Add a
+#> 30f1460  just now      Easy Git          Add b  [local only]
+#> 0bebde0  just now      Easy Git          Add a
 #> 
 #> ℹ Commits marked local only are saved on your computer. Run `git.push()` to share them.
 ```
@@ -66,7 +66,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed f0c6adc on your computer: Add config (1 file)
+#> ✔ Committed e109f9c on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -149,7 +149,10 @@ up.
 | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) (everything) | Asks yes/no, then makes you type `I understand` |
 | [`git.branch_delete()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md) of a merged branch | Asks yes/no |
 | `git.branch_delete(force = TRUE)` of an **unmerged** branch | Double confirmation |
-| `git.push(force = TRUE)` | Double confirmation (rewrites shared history) |
+| `git.push(force = TRUE)` | Lists the server commits that would be removed, double confirmation, and refuses if the server branch changes before the update |
+| [`git.restore()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md) over uncommitted edits (a file, a folder or a pattern) | Lists the files whose edits would be lost, asks yes/no |
+| [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md) | Asks yes/no; lists unmerged commits, and asks twice if no local branch of yours holds them. Refuses deletion if the branch changes |
+| `git.mr_merge(delete_branch = TRUE)` on GitHub | Says which branch it will delete; leaves a fork’s branch alone |
 | [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md), or choosing rebase in [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) / [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) | Asks; double confirmation if commits are already on the remote |
 | [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) | Show what will change, ask yes/no |
 | `git.reset(mode = "hard")` | Double confirmation (throws away file changes) |

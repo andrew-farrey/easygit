@@ -139,7 +139,11 @@ git.pr_show(id, system = FALSE, repo = ".", remote = NULL)
 
 - delete_branch:
 
-  Delete the source branch on the server after merging.
+  Delete the source branch on the server after merging. On GitHub,
+  easygit only deletes a branch that lives in the same project; a pull
+  request from a fork keeps its branch, which belongs to the fork's
+  owner. If the delete is refused (a protected branch, say), the merge
+  still stands and easygit says so.
 
 - body:
 

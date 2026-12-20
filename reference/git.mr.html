@@ -192,7 +192,11 @@ merged until you run <code>git.mr_ready()</code>.</p></dd>
 
 
 <dt id="arg-delete-branch">delete_branch<a class="anchor" aria-label="anchor" href="#arg-delete-branch"></a></dt>
-<dd><p>Delete the source branch on the server after merging.</p></dd>
+<dd><p>Delete the source branch on the server after merging.
+On GitHub, easygit only deletes a branch that lives in the same project;
+a pull request from a fork keeps its branch, which belongs to the fork's
+owner. If the delete is refused (a protected branch, say), the merge still
+stands and easygit says so.</p></dd>
 
 
 <dt id="arg-body">body<a class="anchor" aria-label="anchor" href="#arg-body"></a></dt>

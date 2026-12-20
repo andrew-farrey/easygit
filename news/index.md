@@ -21,6 +21,40 @@ First release.
   `"your-token-here"` and lookups such as `Sys.getenv("PAT")` are not
   flagged.
 
+- **Safety fixes from a review of everything that can lose work.**
+
+  - `git.push(force = TRUE)` now lists the commits on the server that
+    the push would remove, with who made them, and refuses if anyone
+    pushes to the branch before Git updates it (the protection Git calls
+    `--force-with-lease`).
+  - [`git.restore()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md)
+    given a folder or a pattern such as `"R/*.R"` now asks before it
+    overwrites uncommitted edits, and lists the files. Before, it only
+    asked when the name matched one changed file exactly.
+  - [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md)
+    checks whether the branch has commits that are not in the default
+    branch. It lists them, and asks twice when no local branch of yours
+    holds them either. Git refuses to delete a branch that changed after
+    the check. It no longer says “your own copy is untouched” when you
+    have no copy.
+  - On GitHub, `git.mr_merge(delete_branch = TRUE)` only deletes a
+    branch in the same project. A pull request from a fork keeps its
+    branch, so a branch of yours with the same name is never deleted by
+    mistake. The question now says which branch will be deleted, and a
+    refused delete is reported after the merge instead of looking like a
+    failed merge.
+  - The secret check no longer stops a commit that removes a file such
+    as `.Renviron` from the project. Taking a secret out is always
+    allowed.
+
+- easygit now asks for rlang 1.2.0 or newer. It uses
+  [`rlang::check_bool()`](https://rlang.r-lib.org/reference/check_type_scalar.html)
+  and
+  [`rlang::check_string()`](https://rlang.r-lib.org/reference/check_type_scalar.html),
+  which rlang 1.1 does not export, so
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  failed with rlang 1.1.
+
 - **[`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
   explains the Git words easygit uses, in plain language.** Run
   `git.glossary("stash")` to look one up, or

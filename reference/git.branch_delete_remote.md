@@ -49,7 +49,11 @@ branch's name.
 
 - `git.branch_delete_remote()` deletes a branch from GitHub or GitLab,
   for example after its merge request is merged. Your local copy is
-  untouched.
+  untouched. easygit first checks whether the branch has commits that
+  are not in the default branch. If it does, the question lists them,
+  and if no local branch of yours holds them either, it asks twice,
+  because they would be gone for good. Git refuses the deletion if the
+  branch tip changes after this check.
 
 - `git.project_default_branch()` shows the project's default branch (the
   one new clones check out and new requests target), or changes it.
