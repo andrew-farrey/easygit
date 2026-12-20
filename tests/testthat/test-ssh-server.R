@@ -527,13 +527,36 @@ test_that("a renamed branch that was never on the server has nothing to delete t
 
 test_that("a server that refuses to delete a branch is reported, not fatal", {
   s <- local_branch_server()
-  testthat::local_mocked_bindings(gert_push = function(...) {
+  testthat::local_mocked_bindings(push_with_lease = function(...) {
     stop("protected branch")
   })
   msgs <- all_messages({
-    res <- delete_server_branch(s$repo, "origin", "main")
+    res <- delete_server_branch(
+      s$repo,
+      "origin",
+      "main",
+      gert::git_info(repo = s$repo)$commit
+    )
   })
   expect_false(res)
   expect_match(msgs, "protected branch")
   expect_match(msgs, "default branch")
+})
+
+test_that("a new commit after review prevents remote branch deletion", {
+  repo <- local_repo(remote = TRUE)
+  other <- local_clone(repo)
+  quiet(git.branch_new("topic", repo = other))
+  quiet(git.push(repo = other))
+  write_file(other, "late.txt")
+  quiet(git.commit("Late work", repo = other))
+  late <- gert::git_info(repo = other)$commit
+  send <- push_with_lease
+  testthat::local_mocked_bindings(push_with_lease = function(...) {
+    quiet(git.push(repo = other))
+    send(...)
+  })
+  local_answers("y")
+  expect_false(quiet(git.branch_delete_remote("topic", repo = repo)))
+  expect_identical(server_branch_sha(repo, "origin", "topic"), late)
 })

@@ -224,3 +224,35 @@ test_that("git.sandbox() builds a usable practice repository", {
   expect_equal(nrow(git.remote(repo = repo)), 0)
   expect_equal(nrow(git.remote(repo = local_repo(remote = TRUE))), 1)
 })
+
+test_that("a new commit after the last check prevents a force push", {
+  repo <- local_repo(remote = TRUE)
+  other <- local_clone(repo)
+  write_file(repo, "mine.txt")
+  quiet(git.commit("My work", repo = repo))
+  write_file(other, "late.txt")
+  quiet(git.commit("Late work", repo = other))
+  late <- gert::git_info(repo = other)$commit
+  send <- push_with_lease
+  testthat::local_mocked_bindings(push_with_lease = function(...) {
+    quiet(git.push(repo = other))
+    send(...)
+  })
+  local_answers("y", "I understand")
+  expect_error(
+    quiet(git.push(force = TRUE, repo = repo)),
+    "expected branch tip"
+  )
+  expect_identical(server_branch_sha(repo, "origin", "main"), late)
+})
+
+test_that("an empty lease permits a first push and sets the upstream", {
+  repo <- local_repo(remote = TRUE)
+  quiet(git.branch_new("feature/new", repo = repo))
+  quiet(git.push(force = TRUE, confirm = FALSE, repo = repo))
+  expect_identical(
+    server_branch_sha(repo, "origin", "feature/new"),
+    gert::git_info(repo = repo)$commit
+  )
+  expect_identical(repo_info(repo)$upstream, "origin/feature/new")
+})

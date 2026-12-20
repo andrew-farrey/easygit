@@ -115,9 +115,9 @@ The better fix is to list such files in `.gitignore` so they never show up.
 | `git.discard()` (everything) | Asks yes/no, then makes you type `I understand` |
 | `git.branch_delete()` of a merged branch | Asks yes/no |
 | `git.branch_delete(force = TRUE)` of an **unmerged** branch | Double confirmation |
-| `git.push(force = TRUE)` | Lists the server commits that would be removed, double confirmation, and refuses if anyone pushed while you were deciding |
+| `git.push(force = TRUE)` | Lists the server commits that would be removed, double confirmation, and refuses if the server branch changes before the update |
 | `git.restore()` over uncommitted edits (a file, a folder or a pattern) | Lists the files whose edits would be lost, asks yes/no |
-| `git.branch_delete_remote()` | Asks yes/no; lists unmerged commits, and asks twice if no local branch of yours holds them |
+| `git.branch_delete_remote()` | Asks yes/no; lists unmerged commits, and asks twice if no local branch of yours holds them. Refuses deletion if the branch changes |
 | `git.mr_merge(delete_branch = TRUE)` on GitHub | Says which branch it will delete; leaves a fork's branch alone |
 | `git.rebase()`, or choosing rebase in `git.push()` / `git.pull()` | Asks; double confirmation if commits are already on the remote |
 | `git.undo()`, `git.revert()`, `git.reset()` | Show what will change, ask yes/no |

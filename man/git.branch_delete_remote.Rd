@@ -42,7 +42,8 @@ example after its merge request is merged. Your local copy is untouched.
 easygit first checks whether the branch has commits that are not in the
 default branch. If it does, the question lists them, and if no local
 branch of yours holds them either, it asks twice, because they would be
-gone for good.
+gone for good. Git refuses the deletion if the branch tip changes
+after this check.
 \item \code{git.project_default_branch()} shows the project's default branch (the one
 new clones check out and new requests target), or changes it.
 \item \code{git.branch_rename(server = TRUE)} (see \code{\link[=git.remote_rename]{git.remote_rename()}}) renames a

@@ -8,7 +8,8 @@
 #'   easygit first checks whether the branch has commits that are not in the
 #'   default branch. If it does, the question lists them, and if no local
 #'   branch of yours holds them either, it asks twice, because they would be
-#'   gone for good.
+#'   gone for good. Git refuses the deletion if the branch tip changes
+#'   after this check.
 #' * `git.project_default_branch()` shows the project's default branch (the one
 #'   new clones check out and new requests target), or changes it.
 #' * `git.branch_rename(server = TRUE)` (see [git.remote_rename()]) renames a
@@ -131,7 +132,7 @@ git.branch_delete_remote <- function(
     level = level,
     confirm = confirm
   )
-  ok <- delete_server_branch(root, target, name)
+  ok <- delete_server_branch(root, target, name, tip)
   invisible(ok)
 }
 
@@ -255,12 +256,11 @@ rename_on_server <- function(root, target, old, new) {
   )
   cli::cli_alert_success("Published {.field {new}} to {.field {target}}.")
 
-  on_server <- tryCatch(
-    paste0("refs/heads/", old) %in%
-      gert_remote_ls(remote = target, repo = root)$ref,
-    error = function(e) FALSE
+  tip <- tryCatch(
+    server_branch_sha(root, target, old),
+    error = function(e) NA_character_
   )
-  if (!on_server) {
+  if (is.na(tip)) {
     cli::cli_alert_info(
       "{.field {old}} was not on {.field {target}}, so there is nothing to delete there."
     )
@@ -279,19 +279,13 @@ rename_on_server <- function(root, target, old, new) {
       "The project's default branch is now {.field {new}}."
     )
   }
-  delete_server_branch(root, target, old)
-  invisible(TRUE)
+  invisible(delete_server_branch(root, target, old, tip))
 }
 
-delete_server_branch <- function(root, target, name) {
+delete_server_branch <- function(root, target, name, tip) {
   tryCatch(
     {
-      gert_push(
-        remote = target,
-        refspec = paste0(":refs/heads/", name),
-        verbose = FALSE,
-        repo = root
-      )
+      push_with_lease(root, target, name, tip, delete = TRUE)
       cli::cli_alert_success("Deleted {.field {name}} from {.field {target}}.")
       TRUE
     },

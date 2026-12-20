@@ -180,18 +180,25 @@ git.push <- function(
       confirm = confirm
     )
     check_force_push_lease(root, target, info$branch, lease)
+    push_with_lease(
+      root,
+      target,
+      info$branch,
+      lease$sha,
+      set_upstream = is.na(info$upstream)
+    )
+  } else {
+    tryCatch(
+      gert_push(
+        remote = target,
+        force = FALSE,
+        verbose = FALSE,
+        repo = root,
+        set_upstream = if (has_upstream) NULL else is.na(info$upstream)
+      ),
+      error = function(e) explain_error(e, "push to the remote")
+    )
   }
-
-  tryCatch(
-    gert_push(
-      remote = target,
-      force = force,
-      verbose = FALSE,
-      repo = root,
-      set_upstream = if (has_upstream) NULL else is.na(info$upstream)
-    ),
-    error = function(e) explain_error(e, "push to the remote")
-  )
   cli::cli_alert_success(
     "Pushed to {.field {target}/{info$branch}}. Your commits are now shared."
   )
@@ -456,6 +463,48 @@ default_remote <- function(info, remotes) {
 }
 
 # Force push safety ----------------------------------------------------------
+
+# The server must still have the reviewed tip when Git updates the ref.
+# An empty expectation permits creation only. Never retry without the lease.
+push_with_lease <- function(
+  root,
+  remote,
+  branch,
+  expected,
+  delete = FALSE,
+  set_upstream = FALSE
+) {
+  ref <- paste0("refs/heads/", branch)
+  source <- if (delete) "" else ref
+  lease <- paste0(
+    "--force-with-lease=",
+    ref,
+    ":",
+    if (is.na(expected)) "" else expected
+  )
+  result <- git_cli(
+    c(
+      "push",
+      "--porcelain",
+      "--no-follow-tags",
+      lease,
+      if (set_upstream) "--set-upstream",
+      "--",
+      remote,
+      paste0(source, ":", ref)
+    ),
+    root,
+    ok_fail = TRUE
+  )
+  if (result$status != 0L) {
+    cli::cli_abort(c(
+      "Git could not update {.field {remote}/{branch}} with the expected branch tip.",
+      "i" = "The branch may have changed or the server may have refused the update.",
+      "i" = "Run {.code git.fetch()} and review the branch before trying again."
+    ))
+  }
+  invisible(TRUE)
+}
 
 # The commit the server's branch points at, or NA when the branch is not there.
 server_branch_sha <- function(root, remote, branch) {
