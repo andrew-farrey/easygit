@@ -265,6 +265,12 @@ By participating you agree to abide by its terms.
 Run `citation("easygit")` in R, or use the [CITATION.cff](https://github.com/andrew-farrey/easygit/blob/main/CITATION.cff)
 file (GitHub's "Cite this repository" button reads it).
 
+## AI development disclosure
+
+I used Sonnet 5.5, Opus 5.5, and GPT-6.3 Astra to help develop easygit.
+I have independently tested and verified most of the package's behavior
+and am continuing to test the remaining functionality.
+
 ## License
 
 MIT License. Copyright (c) 2026 University of Kentucky. See [LICENSE.md](https://github.com/andrew-farrey/easygit/blob/main/LICENSE.md).
