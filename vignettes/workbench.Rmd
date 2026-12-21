@@ -1,8 +1,8 @@
 ---
-title: "Using easygit on Posit Workbench and other Linux servers"
+title: "Using easygit on Posit Workbench and Other Linux Servers"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Using easygit on Posit Workbench and other Linux servers}
+  %\VignetteIndexEntry{Using easygit on Posit Workbench and Other Linux Servers}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -31,7 +31,7 @@ program. Most servers have both. Check with:
 system("git --version")
 ```
 
-## If the gert package will not load
+## If the gert Package Will Not Load
 
 Loading easygit on a server may print this instead of the usual greeting:
 
@@ -112,7 +112,7 @@ need the copy any more.
 than 2.4.0 and some commands would fail. Update it with
 `install.packages("gert")`.
 
-## Signing in
+## Signing In
 
 A server usually has no place to keep a token. `git.auth()` offers to keep it in
 memory for eight hours or in a file in your home folder, explains the trade-off
@@ -131,7 +131,7 @@ easygit prints a short message when it loads, including where you are if the
 working directory is a repository, so a startup file is never silent. Silence it
 with `options(easygit.quiet = TRUE)`.
 
-## Where to next
+## Where to Next
 
 - `vignette("easygit")`: a beginner's guide
 - `vignette("workflow")`: a typical workflow, start to finish

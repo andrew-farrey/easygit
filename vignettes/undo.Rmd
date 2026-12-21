@@ -1,8 +1,8 @@
 ---
-title: "Taking things back: undo, revert and reset"
+title: "Taking Things Back: Undo, Revert and Reset"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Taking things back: undo, revert and reset}
+  %\VignetteIndexEntry{Taking Things Back: Undo, Revert and Reset}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -31,7 +31,7 @@ to pick between them.
 | I cannot find work that seems to have vanished | `git.reflog()` |
 | I have not committed yet, and want my edits gone | `git.discard()` |
 
-## Undo the last thing you did
+## Undo the Last Thing You Did
 
 Suppose you commit a scratch file by mistake:
 
@@ -66,7 +66,7 @@ git.commit_push("Add scratch notes")
 or rebase, running `git.undo()` again redoes it. After undoing a commit, you
 redo it by committing again.
 
-### What `git.undo()` will not do
+### What `git.undo()` Will Not Do
 
 * **It will not take back something you have already pushed.** Once a commit is
   on the server, other people may have built on it, and rewriting it would
@@ -77,7 +77,7 @@ redo it by committing again.
   them (`git.commit()`) or shelve them (`git.stash()`) first.
 * **It does not undo switching branches.** Use `git.switch()` to go back.
 
-## Take back something you already pushed
+## Take Back Something You Already Pushed
 
 `git.revert()` adds a **new** commit that cancels an earlier one. The earlier
 commit stays in the history, so nobody's copy is disturbed, and you push the
@@ -103,7 +103,7 @@ git.push()
 If later commits changed the same lines, easygit stops and helps you fix the
 conflict (`git.continue()`) or give up (`git.abort()`).
 
-## Move the branch back: `git.reset()`
+## Move the Branch Back: `git.reset()`
 
 `git.reset()` moves your branch to an earlier commit. Name where with an id,
 a branch name, or `"HEAD~1"` (one commit back), `"HEAD~2"`, and so on. It is the
@@ -126,7 +126,7 @@ A hard reset is the one that can lose uncommitted edits, so easygit lists
 what will be lost and makes you type `I understand`. Even then, the commits it
 moved past are still recoverable (see below).
 
-## Find lost work: `git.reflog()`
+## Find Lost Work: `git.reflog()`
 
 Git keeps a private diary of every place your branch has been, for about three
 months. `git.reflog()` shows it, newest first:
@@ -143,7 +143,7 @@ can go straight back to it:
 git.reset("HEAD@{3}", mode = "hard")
 ```
 
-## The one thing none of these can rescue
+## The One Thing None of These Can Rescue
 
 Edits you never committed. Git cannot return a file you changed and discarded
 without ever saving it in a commit. That is why `git.discard()` asks before it

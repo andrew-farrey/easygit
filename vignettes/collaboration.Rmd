@@ -1,8 +1,8 @@
 ---
-title: "Branches, merging and working with a team"
+title: "Branches, Merging and Working with a Team"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Branches, merging and working with a team}
+  %\VignetteIndexEntry{Branches, Merging and Working with a Team}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -25,7 +25,7 @@ Working alone, `git.commit()` and `git.push()` get you a long way. This guide
 covers the situations that come with other people, and with trying ideas
 without breaking what already works.
 
-## Branches: try things safely
+## Branches: Try Things Safely
 
 A **branch** is a parallel copy of your work. Your main line is usually called
 `main`. Start a branch for each idea, finish it, then merge it back.
@@ -69,7 +69,7 @@ git.branch_delete("new-figure")
 If a branch has work that is **not** merged, easygit refuses unless you use
 `force = TRUE`, and then asks twice, because that work would be lost.
 
-## Working with teammates
+## Working with Teammates
 
 Your teammate pushes some work:
 
@@ -91,7 +91,7 @@ Then bring it in:
 git.pull()
 ```
 
-### When you both changed things
+### When You Both Changed Things
 
 This is the most common "serious" snag in shared work. You make a commit, but
 while you were busy your teammate (or a CI job, or you on another computer)
@@ -200,7 +200,7 @@ The same two commands, `git.continue()` and `git.abort()`, finish or abandon a
 rebase that hit a conflict. And to go back after the fact, there is
 `git.undo()`.
 
-## Tidier history with rebase
+## Tidier History with Rebase
 
 Instead of a merge commit, `git.rebase()` replays *your* commits on top of the
 latest remote work, giving a straight line of history. Because it creates new
@@ -219,7 +219,7 @@ If they clash, easygit stops at the clash so you can fix it and run
 
 If you are unsure, prefer a merge.
 
-## Fast-forwards
+## Fast-Forwards
 
 Sometimes there is nothing to combine. If you have no new commits of your own,
 Git simply moves your branch forward to the other branch's tip, a
@@ -231,7 +231,7 @@ git.merge("idea", ff = "only")    # refuse unless it can fast-forward
 git.merge("idea", ff = "never")   # always record a merge commit
 ```
 
-## Setting work aside
+## Setting Work Aside
 
 You are mid-edit and need to pull or switch branches. Stash your unfinished
 work, then bring it back.
@@ -257,7 +257,7 @@ Stashes pile up like plates: `git.stash_pop(index = 1)` brings back the second
 newest, and `git.stash_drop()` discards one for good (it asks first, because
 nothing can bring it back).
 
-## Quick reference
+## Quick Reference
 
 | Situation | Command |
 |---|---|

@@ -1,16 +1,16 @@
-## What this changes and why
+## What This Changes and Why
 
 <!-- Link the issue this addresses (e.g. "Fixes #12"). For a non-trivial change,
 please open an issue first; see CONTRIBUTING.md. -->
 
-## Does it change what an existing command does?
+## Does It Change What an Existing Command Does?
 
 <!-- For valid input, does any command now return or print something different
 from before (values, columns, messages, prompts), or ask fewer questions before
 acting? If yes, describe exactly what changes and why. If no, say "No change to
 existing behavior". -->
 
-## Is anything more dangerous?
+## Is Anything More Dangerous?
 
 <!-- Does this add or change a command that discards changes, rewrites history,
 force pushes, deletes a branch, or handles a credential? Say how it previews and

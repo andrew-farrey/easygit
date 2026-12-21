@@ -1,8 +1,8 @@
 ---
-title: "Coming from Happy Git with R: what easygit covers"
+title: "Coming from Happy Git with R: What easygit Covers"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Coming from Happy Git with R: what easygit covers}
+  %\VignetteIndexEntry{Coming from Happy Git with R: What easygit Covers}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -24,7 +24,7 @@ How to read the status: **Yes** means a command does it. **Partly** means it
 helps but a step stays outside R. **No** means it is out of scope or not
 possible, with the reason.
 
-## Installation and setup
+## Installation and Setup
 
 | Task in the book | easygit | Status |
 |---|---|---|
@@ -53,7 +53,7 @@ possible, with the reason.
 | "Push is grayed out" / no upstream | `git.upstream()` shows what each branch follows; `git.upstream(to = "origin/main")` sets it. `git.push()` sets it for you on first push. | Yes |
 | Spaces in names, cloud-synced folders, nested repositories | `git.init()` and `git.clone()` warn about synced folders and nesting | Yes |
 
-## Early GitHub wins
+## Early GitHub Wins
 
 | Task | easygit | Status |
 |---|---|---|
@@ -65,7 +65,7 @@ possible, with the reason.
 | Render an R Markdown document or script | Out of scope: that is rmarkdown's job. easygit commits the results. | No |
 | Make a repository browsable | `git.browse()`; commit the rendered `.md` files like any other | Yes |
 
-## Git fundamentals
+## Git Fundamentals
 
 | Task | easygit | Status |
 |---|---|---|
@@ -86,7 +86,7 @@ possible, with the reason.
 | Refs such as `HEAD~1` | Accepted wherever a commit is expected: `git.reset()`, `git.restore()`, `git.diff()`, `git.history()` | Yes |
 | Inspect a ref with `rev-parse` | Not needed: `git.history()` shows commit ids | No (not needed) |
 
-## Remote setups
+## Remote Setups
 
 | Task | easygit | Status |
 |---|---|---|
@@ -95,7 +95,7 @@ possible, with the reason.
 | Add the `upstream` remote | `git.fork_sync()` finds the original from the server and adds it | Yes |
 | Repair an equivocal setup | `git.sitrep()` says what is ambiguous; sign in with `git.auth()` so it can be checked | Yes |
 
-## Daily workflows
+## Daily Workflows
 
 | Pattern in the book | easygit | Status |
 |---|---|---|
@@ -113,14 +113,14 @@ possible, with the reason.
 | Cherry-pick, "disposable fork", time-travel to detached HEAD | Not provided. The book itself lists several of these as unwritten. | No |
 | `.gitattributes`, "Edit this page" links, ZIP download | Repository settings and web features; out of scope. | No |
 
-## Beyond the book
+## Beyond the Book
 
 easygit also covers what the book leaves to the website: CI status, jobs, logs
 and errors (`git.ci.*()`), merge and pull requests (`git.mr()`), issues
 (`git.issue()`), creating and deleting projects (`git.project_*()`), and
 taking things back (`git.undo()`, `git.revert()`, `git.reset()`).
 
-## Known limitations, in one place
+## Known Limitations, in One Place
 
 These are things easygit does not do, and why.
 

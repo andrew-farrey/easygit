@@ -1,8 +1,8 @@
 ---
-title: "Getting started with easygit"
+title: "Getting Started with easygit"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting started with easygit}
+  %\VignetteIndexEntry{Getting Started with easygit}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -26,7 +26,7 @@ without leaving the R console.
 
 You need to learn a handful of ideas and about ten commands.
 
-## The ideas
+## The Ideas
 
 | Word | Plain meaning |
 |---|---|
@@ -41,7 +41,7 @@ The most important idea is that **committing and pushing are separate steps**.
 A commit protects your work on this computer. A push shares it. easygit always
 tells you which one just happened.
 
-## See the whole vocabulary
+## See the Whole Vocabulary
 
 ```{r help}
 git.help()
@@ -54,13 +54,13 @@ explains it in plain language, and `git.glossary("stash")` looks up one word.
 git.glossary("stash")
 ```
 
-## Your first session
+## Your First Session
 
 This guide runs in a practice repository. In your own project you would just
 run these commands in the R console (or the RStudio console) with your project
 open.
 
-### One-time setup
+### One-Time Setup
 
 Tell Git who you are. Do this once per computer; commits are signed with it.
 
@@ -72,7 +72,7 @@ To start tracking an existing folder use `git.init()`; to download a project use
 `git.clone("https://github.com/user/project.git")`. To sign in to GitHub or
 GitLab see `vignette("authentication")`.
 
-### What changed?
+### What Changed?
 
 `git.status()` is the command to run whenever you are unsure.
 
@@ -90,7 +90,7 @@ git.status()
 
 New files are listed separately from changes to files Git already knows.
 
-### Look at the changes
+### Look at the Changes
 
 ```{r diff}
 git.diff()
@@ -103,7 +103,7 @@ d <- git.diff()
 d[c("file", "additions", "deletions")]
 ```
 
-### Save a snapshot
+### Save a Snapshot
 
 ```{r commit}
 git.commit("Add analysis script")
@@ -116,7 +116,7 @@ sent to GitHub yet. Check where things stand:
 git.status()
 ```
 
-### Share it
+### Share It
 
 ```{r push}
 git.push()
@@ -124,7 +124,7 @@ git.push()
 
 Or do both in one step next time with `git.commit_push("message")`.
 
-### Review the history
+### Review the History
 
 ```{r history}
 git.history()
@@ -133,7 +133,7 @@ git.history()
 `git.history()` returns a tibble: one row per commit, with the author, time and
 message. Commits that exist only on your computer are marked `[local only]`.
 
-### Getting other people's work
+### Getting Other People's Work
 
 ```{r pull}
 git.pull()
@@ -143,7 +143,7 @@ git.pull()
 a collaborator have both made new commits, it stops and explains your options
 instead of guessing. See `vignette("collaboration")`.
 
-## Everyday commands at a glance
+## Everyday Commands at a Glance
 
 ```{r cheat, echo = FALSE}
 tibble::tribble(
@@ -163,7 +163,7 @@ tibble::tribble(
 )
 ```
 
-## A few safeguards
+## A Few Safeguards
 
 easygit never commits files that look like secrets, such as `.Renviron`,
 `.env`, `.Rhistory`, `.RData` and private keys.
@@ -190,7 +190,7 @@ git.discard("analysis.R")
 When something fails, for example because you are not signed in or the remote
 has new work, the message says what happened and which command to run next.
 
-## What to read next
+## What to Read Next
 
 - `vignette("workflow")`: one piece of work from start to finish on GitHub or GitLab, with the awkward moments.
 - `vignette("collaboration")`: branches, merging, conflicts and working with a team.
