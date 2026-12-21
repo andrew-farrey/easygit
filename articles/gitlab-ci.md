@@ -1,4 +1,4 @@
-# GitLab, merge requests and CI/CD
+# GitLab, Merge Requests and CI/CD
 
 easygit works the same way on **GitLab** (gitlab.com or your
 organization’s own server) and **GitHub** (github.com or Enterprise).
@@ -6,7 +6,7 @@ This guide covers the parts that talk to the server rather than to your
 local repository: signing in, pipelines, and merge requests. The chunks
 are not run when the vignette is built, because they need a real server.
 
-## It works out the provider for you
+## It Works Out the Provider for You
 
 You do not tell easygit “this is GitLab”. It reads the address of the
 project’s Git remote.
@@ -50,7 +50,7 @@ git.provider("git.mycompany.com", "gitlab")
 git.provider("git.mycompany.com", "forget")
 ```
 
-### Both GitHub and GitLab in one project
+### Both GitHub and GitLab in One Project
 
 Some projects have a remote on each, for example your company’s GitLab
 as `origin` and a public mirror on GitHub. easygit asks which to use,
@@ -71,7 +71,7 @@ with the `remote` argument: `git.ci.status(remote = "github")`. In
 scripts nobody can be asked, so easygit uses the branch’s own remote
 (normally `origin`) and says so.
 
-## Signing in to your GitLab
+## Signing In to Your GitLab
 
 ``` r
 
@@ -103,7 +103,7 @@ See
 for details, including tokens in environment variables for scheduled
 jobs.
 
-## CI/CD: is my branch green?
+## CI/CD: Is My Branch Green?
 
 ``` r
 
@@ -115,7 +115,7 @@ git.ci.status()
 #>   Why? git.ci.errors()   Full log: git.ci.logs()
 ```
 
-### Why did it fail?
+### Why Did It Fail?
 
 Reading raw CI logs is slow.
 [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
@@ -141,7 +141,7 @@ git.ci.logs(job = "unit-tests", tail = NULL)   # a named job, everything
 
 Color codes, GitLab section markers and GitHub timestamps are stripped.
 
-### The rest of the vocabulary
+### The Rest of the Vocabulary
 
 ``` r
 
@@ -168,7 +168,7 @@ git.ci.jobs() |>
 The provider’s own fields are kept in the `raw` list-column when you
 need something easygit does not surface.
 
-### Starting, retrying and canceling
+### Starting, Retrying and Canceling
 
 These change things on the server, and a pipeline may deploy, so easygit
 asks first. In scripts they refuse unless you pass `confirm = FALSE`.
@@ -186,14 +186,14 @@ On GitHub,
 needs the workflow (`git.ci.run(workflow = "ci.yml")`) because only
 workflows with a `workflow_dispatch` trigger can be started by hand.
 
-### A project you have not cloned
+### A Project You Have Not Cloned
 
 ``` r
 
 git.ci.status(remote = "https://git.mycompany.com/analytics/other-project")
 ```
 
-## Merge requests
+## Merge Requests
 
 GitLab calls them merge requests (`!12`); GitHub calls them pull
 requests (`#12`). easygit uses one vocabulary, and `git.pr*()` are
@@ -268,7 +268,7 @@ git.switch("main")
 git.pull()
 ```
 
-## Other server operations
+## Other Server Operations
 
 ``` r
 
@@ -278,7 +278,7 @@ git.browse("pipelines")
 git.browse("mrs")
 ```
 
-## Self-hosted notes
+## Self-Hosted Notes
 
 - **VPN.** Internal servers often need one. A failed request says so
   (“Could not reach …, check your connection or VPN”).
@@ -295,7 +295,7 @@ git.browse("mrs")
   project usually means no access, since private projects look missing
   without it.
 
-## Command summary
+## Command Summary
 
 | Task | GitLab and GitHub |
 |----|----|

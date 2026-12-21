@@ -9,7 +9,7 @@ their only copy of some work.
 This guide is short on purpose. If something here is unclear, open an
 issue and ask.
 
-## Never post credentials
+## Never Post Credentials
 
 easygit signs in to GitHub and GitLab. **Do not paste access tokens,
 passwords, SSH private keys, or the contents of `.Renviron`, `.netrc`,
@@ -23,7 +23,7 @@ tell the maintainer (see
 [SECURITY.md](https://andrew-farrey.github.io/easygit/SECURITY.md)) so
 the post can be removed.
 
-## Reporting a bug or suggesting a feature
+## Reporting a Bug or Suggesting a Feature
 
 Please use the issue forms. The most useful reports include:
 
@@ -46,7 +46,7 @@ For a non-trivial change, **open an issue before writing code** so we
 can agree on the approach. It saves you from work that conflicts with
 the design contract below.
 
-## Design contract
+## Design Contract
 
 These are the rules the package follows. A pull request that breaks one
 is likely to be asked to change.
@@ -81,7 +81,7 @@ is likely to be asked to change.
     `cli`, and `processx` instead of reimplementing Git. Think twice
     before adding a dependency.
 
-## Development setup
+## Development Setup
 
 ``` r
 
@@ -106,7 +106,7 @@ Tests never touch the network or real credentials.
   default.
 - A bug fix needs a test that fails without the fix.
 
-## Pull request checklist
+## Pull Request Checklist
 
 The change is described in `NEWS.md` (user-facing changes only).
 
@@ -123,7 +123,7 @@ and `_pkgdown.yml`.
 
 No token, password, key, or private server name was added anywhere.
 
-## Code style
+## Code Style
 
 - Follow the [tidyverse style guide](https://style.tidyverse.org/). The
   code is formatted with [Air](https://posit-dev.github.io/air/); run
@@ -136,7 +136,7 @@ No token, password, key, or private server name was added anywhere.
   or semicolons.
 - Wrap code, argument, and function names in backticks in documentation.
 
-## Code of conduct
+## Code of Conduct
 
 Please note that this project is released with a [Contributor Code of
 Conduct](https://andrew-farrey.github.io/easygit/CODE_OF_CONDUCT.md). By

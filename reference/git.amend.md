@@ -91,14 +91,14 @@ Other saving work:
 repo <- git.sandbox()
 writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit("Start analysis", repo = repo)
-#> ✔ Committed 3c1001f on your computer: Start analysis (1 file)
+#> ✔ Committed 9708570 on your computer: Start analysis (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 writeLines("x <- 2", file.path(repo, "analysis.R"))
 git.amend(confirm = FALSE, repo = repo) # same commit, newer contents
-#> ✔ Amended. The commit is now `5e91205`: Start analysis
+#> ✔ Amended. The commit is now `1228fdc`: Start analysis
 #> ℹ Saved on your computer only. Run `git.push()` to share it, or `git.undo()` to move your branch back to where it was before.
 
 # What did analysis.R look like one commit ago?
 git.restore("analysis.R", from = "HEAD~1", confirm = FALSE, repo = repo)
-#> ✔ Restored analysis.R from `a418c67`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored analysis.R from `63b709d`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 ```

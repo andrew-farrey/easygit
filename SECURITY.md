@@ -1,6 +1,6 @@
-# Security policy
+# Security Policy
 
-## Reporting a security problem
+## Reporting a Security Problem
 
 easygit handles credentials: it signs in to GitHub and GitLab, reads and
 writes tokens through the system credential manager, and sends them to
@@ -16,7 +16,7 @@ please report it privately.
 Please do not open a public issue for a vulnerability. You can expect an
 acknowledgment within a few days.
 
-## Accidentally posted a secret
+## Accidentally Posted a Secret
 
 If you pasted an access token, password, or private key into an issue,
 pull request, or comment (including in a screenshot or copied console
@@ -32,6 +32,6 @@ output):
 shows where easygit found a credential without printing it, so it is
 safe to paste.
 
-## Supported versions
+## Supported Versions
 
 Fixes are made to the current release only.

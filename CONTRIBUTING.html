@@ -15,19 +15,19 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/easygit.html">Get started</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/easygit.html">Get Started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
-    <li><a class="dropdown-item" href="articles/templates.html">Start a project from your institution's template</a></li>
-    <li><a class="dropdown-item" href="articles/collaboration.html">Branches, merging and working with a team</a></li>
-    <li><a class="dropdown-item" href="articles/undo.html">Taking things back: undo, revert and reset</a></li>
-    <li><a class="dropdown-item" href="articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
-    <li><a class="dropdown-item" href="articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
-    <li><a class="dropdown-item" href="articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
-    <li><a class="dropdown-item" href="articles/workbench.html">Using easygit on Posit Workbench and other Linux servers</a></li>
-    <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
-    <li><a class="dropdown-item" href="articles/safety.html">How easygit protects your work</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/workflow.html">A Typical Workflow, Start to Finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="articles/templates.html">Start a Project from Your Institution's Template</a></li>
+    <li><a class="dropdown-item" href="articles/collaboration.html">Branches, Merging and Working with a Team</a></li>
+    <li><a class="dropdown-item" href="articles/undo.html">Taking Things Back: Undo, Revert and Reset</a></li>
+    <li><a class="dropdown-item" href="articles/github-gitlab.html">GitHub and GitLab Side by Side</a></li>
+    <li><a class="dropdown-item" href="articles/happy-git-coverage.html">Coming from Happy Git with R: What easygit Covers</a></li>
+    <li><a class="dropdown-item" href="articles/authentication.html">Signing In to GitHub, GitLab and Enterprise Servers</a></li>
+    <li><a class="dropdown-item" href="articles/workbench.html">Using easygit on Posit Workbench and Other Linux Servers</a></li>
+    <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, Merge Requests and CI/CD</a></li>
+    <li><a class="dropdown-item" href="articles/safety.html">How easygit Protects Your Work</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -51,12 +51,12 @@
 <p>Thank you for considering a contribution to easygit. The package exists so that an R user can do routine version control, and work with GitHub or GitLab, without opening a terminal. Changes are held to a high bar for safety: people run these commands against repositories that hold their only copy of some work.</p>
 <p>This guide is short on purpose. If something here is unclear, open an issue and ask.</p>
 <div class="section level2">
-<h2 id="never-post-credentials">Never post credentials<a class="anchor" aria-label="anchor" href="#never-post-credentials"></a></h2>
+<h2 id="never-post-credentials">Never Post Credentials<a class="anchor" aria-label="anchor" href="#never-post-credentials"></a></h2>
 <p>easygit signs in to GitHub and GitLab. <strong>Do not paste access tokens, passwords, SSH private keys, or the contents of <code>.Renviron</code>, <code>.netrc</code>, or a credential helper into an issue, pull request, or discussion.</strong> That includes screenshots and copied console output. Replace internal server names and project paths with placeholders such as <code>git.example.com</code> and <code>group/project</code> when they are private.</p>
 <p>If you accidentally post a secret, revoke it at the provider first, then tell the maintainer (see <a href="SECURITY.html">SECURITY.md</a>) so the post can be removed.</p>
 </div>
 <div class="section level2">
-<h2 id="reporting-a-bug-or-suggesting-a-feature">Reporting a bug or suggesting a feature<a class="anchor" aria-label="anchor" href="#reporting-a-bug-or-suggesting-a-feature"></a></h2>
+<h2 id="reporting-a-bug-or-suggesting-a-feature">Reporting a Bug or Suggesting a Feature<a class="anchor" aria-label="anchor" href="#reporting-a-bug-or-suggesting-a-feature"></a></h2>
 <p>Please use the issue forms. The most useful reports include:</p>
 <ul><li>a minimal reproducible example. <code><a href="reference/git.sandbox.html">git.sandbox()</a></code> builds a throwaway repository for this, and the <a href="https://reprex.tidyverse.org/" class="external-link">reprex</a> package helps,</li>
 <li>the provider (GitHub, GitLab.com, a self-hosted GitLab, GitHub Enterprise),</li>
@@ -65,7 +65,7 @@
 <p>For a non-trivial change, <strong>open an issue before writing code</strong> so we can agree on the approach. It saves you from work that conflicts with the design contract below.</p>
 </div>
 <div class="section level2">
-<h2 id="design-contract">Design contract<a class="anchor" aria-label="anchor" href="#design-contract"></a></h2>
+<h2 id="design-contract">Design Contract<a class="anchor" aria-label="anchor" href="#design-contract"></a></h2>
 <p>These are the rules the package follows. A pull request that breaks one is likely to be asked to change.</p>
 <ol style="list-style-type: decimal"><li>
 <strong>Safe by default.</strong> Preview consequential operations, confirm destructive ones, and double-confirm the especially dangerous ones. Never silently overwrite history, discard changes, or resolve a conflict.</li>
@@ -85,7 +85,7 @@
 <strong>Prefer established packages.</strong> Use <code>gert</code>, <code>gitcreds</code>, <code>httr2</code>, <code>cli</code>, and <code>processx</code> instead of reimplementing Git. Think twice before adding a dependency.</li>
 </ol></div>
 <div class="section level2">
-<h2 id="development-setup">Development setup<a class="anchor" aria-label="anchor" href="#development-setup"></a></h2>
+<h2 id="development-setup">Development Setup<a class="anchor" aria-label="anchor" href="#development-setup"></a></h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages(c("devtools", "testthat", "roxygen2", "lintr", "covr"))</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">load_all</span><span class="op">(</span><span class="op">)</span>     <span class="co"># load the package from source</span></span>
@@ -103,7 +103,7 @@
 <li>A bug fix needs a test that fails without the fix.</li>
 </ul></div>
 <div class="section level2">
-<h2 id="pull-request-checklist">Pull request checklist<a class="anchor" aria-label="anchor" href="#pull-request-checklist"></a></h2>
+<h2 id="pull-request-checklist">Pull Request Checklist<a class="anchor" aria-label="anchor" href="#pull-request-checklist"></a></h2>
 <ul class="task-list"><li><label><input type="checkbox">The change is described in <code>NEWS.md</code> (user-facing changes only).</label></li>
 <li><label><input type="checkbox">New behavior has tests, and a bug fix has a test that fails without it.</label></li>
 <li><label><input type="checkbox">Roxygen documentation is updated and <code>devtools::document()</code> has been run.</label></li>
@@ -112,7 +112,7 @@
 <li><label><input type="checkbox">No token, password, key, or private server name was added anywhere.</label></li>
 </ul></div>
 <div class="section level2">
-<h2 id="code-style">Code style<a class="anchor" aria-label="anchor" href="#code-style"></a></h2>
+<h2 id="code-style">Code Style<a class="anchor" aria-label="anchor" href="#code-style"></a></h2>
 <ul><li>Follow the <a href="https://style.tidyverse.org/" class="external-link">tidyverse style guide</a>. The code is formatted with <a href="https://posit-dev.github.io/air/" class="external-link">Air</a>; run <code>air format .</code> if you have it.</li>
 <li>Use the native pipe <code>|&gt;</code> and <code>\(x)</code> lambdas, and qualify external calls with <code>pkg::fn()</code>.</li>
 <li>Validate input once, at exported functions, and keep the code below it plain.</li>
@@ -120,7 +120,7 @@
 <li>Wrap code, argument, and function names in backticks in documentation.</li>
 </ul></div>
 <div class="section level2">
-<h2 id="code-of-conduct">Code of conduct<a class="anchor" aria-label="anchor" href="#code-of-conduct"></a></h2>
+<h2 id="code-of-conduct">Code of Conduct<a class="anchor" aria-label="anchor" href="#code-of-conduct"></a></h2>
 <p>Please note that this project is released with a <a href="CODE_OF_CONDUCT.html">Contributor Code of Conduct</a>. By contributing, you agree to abide by its terms.</p>
 </div>
 </div>

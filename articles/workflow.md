@@ -1,4 +1,4 @@
-# A typical workflow, start to finish (GitHub and GitLab)
+# A Typical Workflow, Start to Finish (GitHub and GitLab)
 
 This guide follows one piece of work from the first sign-in to a merged
 change, on GitHub or on a GitLab server, including the awkward moments:
@@ -11,7 +11,7 @@ If you are new to all of this, start with
 which explains the handful of ideas. This guide assumes you know that a
 *commit* saves a snapshot on your computer and a *push* shares it.
 
-## The loop
+## The Loop
 
 Almost all routine work is the same loop:
 
@@ -41,7 +41,7 @@ you do on a branch can break it.
 The commands are the same on both. easygit reads the server from your
 project’s remote, so you never say which one you mean.
 
-## 0. Sign in once
+## 0. Sign In Once
 
 Anything that talks to the server (creating a project, opening a
 request, checking CI) needs a *personal access token*.
@@ -63,7 +63,7 @@ missing and the command to fix it. The full story, including SSH keys,
 `.Renviron`, and what to do on Posit Workbench, is in
 [`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md).
 
-## 1. Get a project to work in
+## 1. Get a Project to Work In
 
 There are three ways in, depending on where the work starts.
 
@@ -112,12 +112,12 @@ git.commit("First commit")
 The practice repository used by this guide is already set up, with a
 local stand-in for the server.
 
-## 2. Start each session
+## 2. Start Each Session
 
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -139,7 +139,7 @@ edits you do not want to lose first, set them aside while you pull:
 git.pull(stash = TRUE)   # shelves your edits, pulls, puts them back
 ```
 
-## 3. Work on a branch
+## 3. Work on a Branch
 
 ``` r
 
@@ -153,23 +153,23 @@ git.branch()
 Name it after the piece of work. You are now on `tidy-analysis`; `main`
 is untouched.
 
-## 4. Change files
+## 4. Change Files
 
 Everything in this section happens in your project folder, with whatever
 tools you like. easygit only watches what changed.
 
-### Edit a file that already exists
+### Edit a File That Already Exists
 
 ``` r
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 git.commit("Add the analysis script")
-#> ✔ Committed 2223997 on your computer: Add the analysis script (1 file)
+#> ✔ Committed db58c5c on your computer: Add the analysis script (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines(c("library(dplyr)", "mtcars |> count(cyl, gear)"), "analysis.R")
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -199,14 +199,14 @@ it). Save it:
 ``` r
 
 git.commit("Count by gears as well")
-#> ✔ Committed d37f1bc on your computer: Count by gears as well (1 file)
+#> ✔ Committed b1df8d4 on your computer: Count by gears as well (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
 Small commits with clear messages are worth the extra second. Each one
 is a point you can come back to.
 
-### Add new files
+### Add New Files
 
 A new file is listed as new, and
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
@@ -217,7 +217,7 @@ includes it with everything else that changed:
 writeLines("# Notes", "notes.md")
 writeLines("x <- 1", "scratch.R")
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -234,10 +234,10 @@ go in:
 ``` r
 
 git.commit("Add notes", files = "notes.md")
-#> ✔ Committed 30d156e on your computer: Add notes (1 file)
+#> ✔ Committed 0361683 on your computer: Add notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -252,11 +252,11 @@ The file you left out is still waiting. Save it when you are ready:
 ``` r
 
 git.commit("Add a scratch file")
-#> ✔ Committed 428e75c on your computer: Add a scratch file (1 file)
+#> ✔ Committed 79deedf on your computer: Add a scratch file (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
-### Stage files, then commit
+### Stage Files, Then Commit
 
 Git saves work in two steps: *stage* the files you want, then commit
 what is staged. **Staging is optional in easygit:**
@@ -271,7 +271,7 @@ writeLines("b <- 2", "b.R")
 git.stage("a.R")
 #> ✔ Staged 1 file for the next commit.
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -293,7 +293,7 @@ saves only the staged files:
 ``` r
 
 git.commit("Add a.R")
-#> ✔ Committed ba66671 on your computer: Add a.R (1 file)
+#> ✔ Committed 9157a45 on your computer: Add a.R (1 file)
 #> ℹ 1 other changed file was left out because you staged files by hand. Use `git.commit("...", all = TRUE)` to include everything.
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
@@ -320,7 +320,7 @@ git.stage("b.R")
 git.unstage("b.R")
 #> ✔ Unstaged 1 file. Your edits are untouched.
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -329,7 +329,7 @@ git.status()
 #> 
 #> Next: `git.commit("describe what you did")`
 git.commit("Add b.R")
-#> ✔ Committed 7109198 on your computer: Add b.R (1 file)
+#> ✔ Committed ba3bac6 on your computer: Add b.R (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -344,7 +344,7 @@ stage part of a file. The two staging names are the same command;
 [`git.add()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
 is the name Git itself uses.
 
-### Remove or rename a file
+### Remove or Rename a File
 
 Delete or rename a file the normal way. Git notices:
 
@@ -354,7 +354,7 @@ file.rename("notes.md", "project-notes.md")
 #> [1] TRUE
 unlink("scratch.R")
 git.status()
-#> Repository: /tmp/Rtmp2ltjUX/easygit-sandbox-2189264c6200
+#> Repository: /tmp/Rtmpi09m8z/easygit-sandbox-23ebccddd75
 #> Branch: tidy-analysis
 #> ℹ Local only: this branch has not been pushed. Run `git.push()` to publish it.
 #> 
@@ -374,7 +374,7 @@ file that disappeared and an identical one that appeared:
 ``` r
 
 git.commit("Rename the notes, drop the scratch file")
-#> ✔ Committed 67908f6 on your computer: Rename the notes, drop the scratch file (2 files)
+#> ✔ Committed cf5b3d6 on your computer: Rename the notes, drop the scratch file (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -390,7 +390,7 @@ the last commit:
 
 unlink("project-notes.md")
 git.restore("project-notes.md", confirm = FALSE)
-#> ✔ Restored project-notes.md from `67908f6`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
+#> ✔ Restored project-notes.md from `cf5b3d6`. It shows as an edit now: review it with `git.diff()`, keep it with `git.commit()`.
 file.exists("project-notes.md")
 #> [1] TRUE
 ```
@@ -401,7 +401,7 @@ id from
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md),
 a branch, or a tag.
 
-### Keep some files out of Git
+### Keep Some Files Out of Git
 
 Large data, temporary output and anything private should never be
 committed. List them once:
@@ -420,7 +420,7 @@ a file Git is *already* tracking, and a secret you committed before
 using easygit is in the history for good. Rotate it, because removing
 the file later does not erase the past.
 
-### Take back a mistake before you share it
+### Take Back a Mistake Before You Share It
 
 | What happened | Fix |
 |----|----|
@@ -433,7 +433,7 @@ the file later does not erase the past.
 [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md)
 covers each of these with examples.
 
-## 5. Share the branch
+## 5. Share the Branch
 
 ``` r
 
@@ -451,7 +451,7 @@ If you start working before you made a branch and commit straight onto
 [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
 takes that commit back. Make the branch, then commit again.
 
-## 6. Open a request, get it reviewed, merge it
+## 6. Open a Request, Get It Reviewed, Merge It
 
 This part needs a real server, so it is shown here, not run. The
 commands are the same on GitHub and GitLab:
@@ -513,11 +513,11 @@ If you decide the work is not wanted,
 `git.mr_close("Count cars by gears")` closes the request without merging
 it.
 
-## 7. When things go sideways
+## 7. When Things Go Sideways
 
 These are the situations that come up, and what to do about each.
 
-### A teammate pushed first
+### A Teammate Pushed First
 
 You commit; meanwhile someone else pushed to the same branch. Your copy
 and the server have *diverged*: each has commits the other lacks. At the
@@ -538,7 +538,7 @@ When unsure, merge. If you regret it,
 [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
 takes it back.
 
-### A conflict
+### A Conflict
 
 Two people changed the same lines. easygit stops, lists the files, and
 never picks a side:
@@ -555,7 +555,7 @@ git.push()
 git.abort()
 ```
 
-### My request says it cannot be merged
+### My Request Says It Cannot Be Merged
 
 Someone else’s change reached `main` first and now overlaps yours, so
 the server cannot merge your request on its own. Bring `main` into your
@@ -570,7 +570,7 @@ git.merge("main")                 # conflicts? resolve them as above
 git.push()
 ```
 
-### Rebasing a branch
+### Rebasing a Branch
 
 A rebase replays your commits on top of the latest `main`, so the
 history reads as one straight line:
@@ -589,7 +589,7 @@ replaces it. A force push overwrites what is on the server, so easygit
 asks twice, and you should only do it on a branch that nobody else uses.
 On a shared branch, merge instead.
 
-### Pull refuses because of unsaved edits
+### Pull Refuses Because of Unsaved Edits
 
 Commit them, or set them aside while you pull:
 
@@ -626,14 +626,14 @@ files back the way they were at your last commit. Nothing is kept and
 nothing can bring them back, so easygit shows what will be lost and asks
 first. A stash is for edits you intend to keep.
 
-### The server will not accept a push to `main`
+### The Server Will Not Accept a Push to `main`
 
 Many projects protect `main` so that changes arrive by reviewed request
 only. Work on a branch and open a request, as in section 6. If a
 protected branch blocks something you really must do, that is a setting
 on the project’s web page, by design.
 
-### A file is too large
+### A File Is Too Large
 
 Servers refuse very large files (GitHub stops at 100 MB per file). Take
 the commit back with
@@ -642,19 +642,19 @@ add the file to `.gitignore` with
 [`git.ignore()`](https://andrew-farrey.github.io/easygit/reference/git.ignore.md),
 and commit again. Large data usually belongs outside Git entirely.
 
-### Sign-in stopped working
+### Sign-In Stopped Working
 
 Tokens expire. If a command says the server rejected your sign-in, run
 `git.auth_check("your.server")` to see which step is missing, then
 [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
 to fix it.
 
-### I cannot reach the server
+### I Cannot Reach the Server
 
 Internal GitLab servers often need the VPN. The message says “could not
 reach” and the host’s name when this is the problem.
 
-### I am working from a fork
+### I Am Working from a Fork
 
 A fork is your own copy of someone else’s project. Keep it current with
 [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md),
@@ -662,7 +662,7 @@ and open requests from it as usual.
 [`vignette("github-gitlab")`](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md)
 covers forks on both servers.
 
-### I did something I do not understand
+### I Did Something I Do Not Understand
 
 [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
 is always safe, changes nothing, and says what to do next.
@@ -671,7 +671,7 @@ shows what has happened, and
 [`git.reflog()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
 shows everything you have done, including things that look lost.
 
-## The whole loop on one screen
+## The Whole Loop on One Screen
 
 ``` r
 
@@ -689,7 +689,7 @@ git.pull()                                        # bring it home
 git.branch_delete("my-change")                    # tidy up
 ```
 
-## What to read next
+## What to Read Next
 
 - [`vignette("collaboration")`](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
   branches, merging, conflicts and teammates in depth.

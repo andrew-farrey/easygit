@@ -1,4 +1,4 @@
-# GitHub and GitLab side by side
+# GitHub and GitLab Side by Side
 
 easygit gives GitHub and GitLab (including a company or university
 GitLab) one vocabulary. You type the same command; easygit looks at the
@@ -6,7 +6,7 @@ project’s remote, works out which server it is, and speaks that server’s
 language for you. This guide lists the places where the two differ, so
 the differences are never a surprise.
 
-## The same idea, two names
+## The Same Idea, Two Names
 
 | Idea | GitHub calls it | GitLab calls it | easygit command |
 |----|----|----|----|
@@ -39,7 +39,7 @@ and
 [`git.repo_delete()`](https://andrew-farrey.github.io/easygit/reference/git.project_new.md)
 are the same as the `git.project_*()` ones.
 
-## One command per task
+## One Command per Task
 
 Every row below works on both servers. Nothing in this table needs you
 to say which server you mean: easygit reads it from the project’s
@@ -76,7 +76,7 @@ git.ci.history(n = 30) |> dplyr::count(status)
 git.project_list(host = "github.com") |> dplyr::filter(visibility == "public")
 ```
 
-## Where they genuinely differ
+## Where They Genuinely Differ
 
 ### Visibility
 
@@ -86,7 +86,7 @@ every GitLab server. On GitHub it exists only for organizations on
 GitHub Enterprise. `git.project_new(visibility = "internal")` on a
 personal GitHub account stops and says so.
 
-### Groups, subgroups and organizations
+### Groups, Subgroups and Organizations
 
 GitLab projects live in a *namespace*: your user, a group, or a subgroup
 of a group, written `lab/team`. GitHub has users and organizations, one
@@ -124,7 +124,7 @@ tells you what is missing. A GitHub token may also need *SSO
 authorization* for your organization; the error message says when that
 is the problem.
 
-### Merge requests and pull requests
+### Merge Requests and Pull Requests
 
 - **Drafts.** GitLab marks a draft by a `Draft:` prefix in the title;
   GitHub has a draft flag. `git.mr_new(draft = TRUE)` does the right
@@ -143,7 +143,7 @@ GitHub counts pull requests as a kind of issue;
 [`git.issue()`](https://andrew-farrey.github.io/easygit/reference/git.issue.md)
 filters them out so you get issues only. GitLab keeps them apart.
 
-### Deleting a project
+### Deleting a Project
 
 GitHub deletes immediately. A GitLab server may keep a deleted project
 for a grace period first, depending on its settings. Either way
@@ -159,14 +159,14 @@ reports it (`role` is `"fork"`, `fork_of` names the original) and
 keeps it current. GitHub creates forks in the background, so a fork can
 take a few seconds to appear.
 
-### Continuous integration
+### Continuous Integration
 
 [`git.ci.status()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
 and friends return the same columns for both. Provider details that have
 no equivalent (for example GitLab’s pipeline `source`, or a GitHub run’s
 `event`) stay available in each row’s `raw` column.
 
-## What neither side can do from R
+## What Neither Side Can Do from R
 
 easygit works through each server’s public interface and a personal
 access token, so a few things stay in the web page by design:

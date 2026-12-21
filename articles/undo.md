@@ -1,4 +1,4 @@
-# Taking things back: undo, revert and reset
+# Taking Things Back: Undo, Revert and Reset
 
 Everyone saves the wrong file, commits too soon, or pulls in something
 they did not expect. Git is built so that almost none of this is
@@ -14,7 +14,7 @@ covers the four commands, and how to pick between them.
 | I cannot find work that seems to have vanished | [`git.reflog()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md) |
 | I have not committed yet, and want my edits gone | [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md) |
 
-## Undo the last thing you did
+## Undo the Last Thing You Did
 
 Suppose you commit a scratch file by mistake:
 
@@ -22,7 +22,7 @@ Suppose you commit a scratch file by mistake:
 
 writeLines("scratch <- 1", "scratch.R")
 git.commit("Add analysis")
-#> ✔ Committed f571dcd on your computer: Add analysis (1 file)
+#> ✔ Committed e34b2ef on your computer: Add analysis (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -33,7 +33,7 @@ takes the commit back. It shows you what it will do and asks first (here
 ``` r
 
 git.undo(confirm = FALSE)
-#> ✔ Undone. main is back at `31c4c73`.
+#> ✔ Undone. main is back at `ac20293`.
 #> ℹ The changes from that commit are staged in your working folder. Commit them again with `git.commit()`, or look with `git.status()`.
 ```
 
@@ -44,7 +44,7 @@ time.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpIsFgIy/easygit-sandbox-20ce5dfee544
+#> Repository: /tmp/RtmpQkVP8V/easygit-sandbox-23352eb3066b
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -59,9 +59,9 @@ Commit it again, with a better message this time:
 ``` r
 
 git.commit_push("Add scratch notes")
-#> ✔ Committed 883b5a9 on your computer: Add scratch notes (1 file)
+#> ✔ Committed 9096564 on your computer: Add scratch notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 883b5a9 Add scratch notes
+#> • 9096564 Add scratch notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -77,7 +77,7 @@ After undoing a pull, merge or rebase, running
 again redoes it. After undoing a commit, you redo it by committing
 again.
 
-### What `git.undo()` will not do
+### What `git.undo()` Will Not Do
 
 - **It will not take back something you have already pushed.** Once a
   commit is on the server, other people may have built on it, and
@@ -95,7 +95,7 @@ again.
   [`git.switch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md)
   to go back.
 
-## Take back something you already pushed
+## Take Back Something You Already Pushed
 
 [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
 adds a **new** commit that cancels an earlier one. The earlier commit
@@ -107,20 +107,20 @@ work.
 
 writeLines("mistake <- TRUE", "mistake.R")
 git.commit_push("Add a file we did not need")
-#> ✔ Committed cee5d42 on your computer: Add a file we did not need (1 file)
+#> ✔ Committed 14b111b on your computer: Add a file we did not need (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • cee5d42 Add a file we did not need
+#> • 14b111b Add a file we did not need
 #> ✔ Pushed to origin/main. Your commits are now shared.
 writeLines("fine <- TRUE", "fine.R")
 git.commit_push("Add a good file")
-#> ✔ Committed 34f7965 on your computer: Add a good file (1 file)
+#> ✔ Committed 799e13c on your computer: Add a good file (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 34f7965 Add a good file
+#> • 799e13c Add a good file
 #> ✔ Pushed to origin/main. Your commits are now shared.
 git.history(n = 3)
-#> 34f7965  just now      Easy Git          Add a good file
-#> cee5d42  just now      Easy Git          Add a file we did not need
-#> 883b5a9  just now      Easy Git          Add scratch notes
+#> 799e13c  just now      Easy Git          Add a good file
+#> 14b111b  just now      Easy Git          Add a file we did not need
+#> 9096564  just now      Easy Git          Add scratch notes
 ```
 
 Give
@@ -132,13 +132,13 @@ the id of the commit to cancel (from
 
 bad <- git.history(n = 3)$commit[2]
 git.revert(bad, confirm = FALSE)
-#> ✔ Added a commit that cancels out `cee5d42`.
+#> ✔ Added a commit that cancels out `14b111b`.
 #> ℹ It is saved on your computer only. Run `git.push()` to share it.
 file.exists("mistake.R")
 #> [1] FALSE
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 8a37d5a Revert "Add a file we did not need"
+#> • c48bd0f Revert "Add a file we did not need"
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -148,7 +148,7 @@ the conflict
 or give up
 ([`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)).
 
-## Move the branch back: `git.reset()`
+## Move the Branch Back: `git.reset()`
 
 [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
 moves your branch to an earlier commit. Name where with an id, a branch
@@ -165,13 +165,13 @@ sharp tool, so pick the strength with `mode`:
 
 writeLines("draft <- 1", "draft.R")
 git.commit("A draft I will rethink")
-#> ✔ Committed e2c6ff8 on your computer: A draft I will rethink (1 file)
+#> ✔ Committed 650d618 on your computer: A draft I will rethink (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.reset("HEAD~1", confirm = FALSE)
-#> ✔ The branch is now at `8a37d5a`.
+#> ✔ The branch is now at `c48bd0f`.
 #> ℹ The commits you moved past are not deleted. `git.undo()` puts things back; `git.reflog()` lists them.
 git.status()
-#> Repository: /tmp/RtmpIsFgIy/easygit-sandbox-20ce5dfee544
+#> Repository: /tmp/RtmpQkVP8V/easygit-sandbox-23352eb3066b
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -185,7 +185,7 @@ A hard reset is the one that can lose uncommitted edits, so easygit
 lists what will be lost and makes you type `I understand`. Even then,
 the commits it moved past are still recoverable (see below).
 
-## Find lost work: `git.reflog()`
+## Find Lost Work: `git.reflog()`
 
 Git keeps a private diary of every place your branch has been, for about
 three months.
@@ -196,12 +196,12 @@ shows it, newest first:
 
 git.reflog(n = 6)
 #> Where your branch has been (newest first):
-#> HEAD@{0}  8a37d5a just now    moved the branch (reset): moving to 8a37d5a
-#> HEAD@{1}  e2c6ff8 just now    saved a commit: A draft I will rethink
-#> HEAD@{2}  8a37d5a just now    saved a commit: Revert "Add a file we did not need"
-#> HEAD@{3}  34f7965 just now    saved a commit: Add a good file
-#> HEAD@{4}  cee5d42 just now    saved a commit: Add a file we did not need
-#> HEAD@{5}  883b5a9 just now    saved a commit: Add scratch notes
+#> HEAD@{0}  c48bd0f just now    moved the branch (reset): moving to c48bd0f
+#> HEAD@{1}  650d618 just now    saved a commit: A draft I will rethink
+#> HEAD@{2}  c48bd0f just now    saved a commit: Revert "Add a file we did not need"
+#> HEAD@{3}  799e13c just now    saved a commit: Add a good file
+#> HEAD@{4}  14b111b just now    saved a commit: Add a file we did not need
+#> HEAD@{5}  9096564 just now    saved a commit: Add scratch notes
 #> Move back to any of these with git.reset("HEAD@{n}"). git.undo() steps back one.
 ```
 
@@ -214,7 +214,7 @@ moment, and you can go straight back to it:
 git.reset("HEAD@{3}", mode = "hard")
 ```
 
-## The one thing none of these can rescue
+## The One Thing None of These Can Rescue
 
 Edits you never committed. Git cannot return a file you changed and
 discarded without ever saving it in a commit. That is why

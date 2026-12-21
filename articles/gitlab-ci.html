@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GitLab, merge requests and CI/CD • easygit</title>
+<title>GitLab, Merge Requests and CI/CD • easygit</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="GitLab, merge requests and CI/CD">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="GitLab, Merge Requests and CI/CD">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,20 +28,20 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/easygit.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/easygit.html">Get Started</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
-    <li><a class="dropdown-item" href="../articles/templates.html">Start a project from your institution's template</a></li>
-    <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
-    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
-    <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
-    <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
-    <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
-    <li><a class="dropdown-item" href="../articles/workbench.html">Using easygit on Posit Workbench and other Linux servers</a></li>
-    <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
-    <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
+<li><a class="dropdown-item" href="../articles/workflow.html">A Typical Workflow, Start to Finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="../articles/templates.html">Start a Project from Your Institution's Template</a></li>
+    <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, Merging and Working with a Team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking Things Back: Undo, Revert and Reset</a></li>
+    <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab Side by Side</a></li>
+    <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: What easygit Covers</a></li>
+    <li><a class="dropdown-item" href="../articles/authentication.html">Signing In to GitHub, GitLab and Enterprise Servers</a></li>
+    <li><a class="dropdown-item" href="../articles/workbench.html">Using easygit on Posit Workbench and Other Linux Servers</a></li>
+    <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, Merge Requests and CI/CD</a></li>
+    <li><a class="dropdown-item" href="../articles/safety.html">How easygit Protects Your Work</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -65,7 +65,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>GitLab, merge requests and CI/CD</h1>
+      <h1>GitLab, Merge Requests and CI/CD</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/andrew-farrey/easygit/blob/main/vignettes/gitlab-ci.Rmd" class="external-link"><code>vignettes/gitlab-ci.Rmd</code></a></small>
@@ -81,7 +81,7 @@ rather than to your local repository: signing in, pipelines, and merge
 requests. The chunks are not run when the vignette is built, because
 they need a real server.</p>
 <div class="section level2">
-<h2 id="it-works-out-the-provider-for-you">It works out the provider for you<a class="anchor" aria-label="anchor" href="#it-works-out-the-provider-for-you"></a>
+<h2 id="it-works-out-the-provider-for-you">It Works Out the Provider for You<a class="anchor" aria-label="anchor" href="#it-works-out-the-provider-for-you"></a>
 </h2>
 <p>You do not tell easygit “this is GitLab”. It reads the address of the
 project’s Git remote.</p>
@@ -140,7 +140,7 @@ directly, and undo it:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.provider.html">git.provider</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span>, <span class="st">"gitlab"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.provider.html">git.provider</a></span><span class="op">(</span><span class="st">"git.mycompany.com"</span>, <span class="st">"forget"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="both-github-and-gitlab-in-one-project">Both GitHub and GitLab in one project<a class="anchor" aria-label="anchor" href="#both-github-and-gitlab-in-one-project"></a>
+<h3 id="both-github-and-gitlab-in-one-project">Both GitHub and GitLab in One Project<a class="anchor" aria-label="anchor" href="#both-github-and-gitlab-in-one-project"></a>
 </h3>
 <p>Some projects have a remote on each, for example your company’s
 GitLab as <code>origin</code> and a public mirror on GitHub. easygit
@@ -160,7 +160,7 @@ asked, so easygit uses the branch’s own remote (normally
 </div>
 </div>
 <div class="section level2">
-<h2 id="signing-in-to-your-gitlab">Signing in to your GitLab<a class="anchor" aria-label="anchor" href="#signing-in-to-your-gitlab"></a>
+<h2 id="signing-in-to-your-gitlab">Signing In to Your GitLab<a class="anchor" aria-label="anchor" href="#signing-in-to-your-gitlab"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.auth.html">git.auth</a></span><span class="op">(</span><span class="op">)</span>                       <span class="co"># uses this project's server if it has a remote</span></span>
@@ -182,7 +182,7 @@ use <code>repo</code> and <code>workflow</code>.</p>
 tokens in environment variables for scheduled jobs.</p>
 </div>
 <div class="section level2">
-<h2 id="cicd-is-my-branch-green">CI/CD: is my branch green?<a class="anchor" aria-label="anchor" href="#cicd-is-my-branch-green"></a>
+<h2 id="cicd-is-my-branch-green">CI/CD: Is My Branch Green?<a class="anchor" aria-label="anchor" href="#cicd-is-my-branch-green"></a>
 </h2>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.ci.html">git.ci.status</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -192,7 +192,7 @@ tokens in environment variables for scheduled jobs.</p>
 <span><span class="co">#&gt;   ✖ unit-tests (test)</span></span>
 <span><span class="co">#&gt;   Why? git.ci.errors()   Full log: git.ci.logs()</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="why-did-it-fail">Why did it fail?<a class="anchor" aria-label="anchor" href="#why-did-it-fail"></a>
+<h3 id="why-did-it-fail">Why Did It Fail?<a class="anchor" aria-label="anchor" href="#why-did-it-fail"></a>
 </h3>
 <p>Reading raw CI logs is slow. <code><a href="../reference/git.ci.html">git.ci.errors()</a></code> pulls the
 error lines out of every failed job (and ignores harmless ones such as
@@ -211,7 +211,7 @@ error lines out of every failed job (and ignores harmless ones such as
 stripped.</p>
 </div>
 <div class="section level3">
-<h3 id="the-rest-of-the-vocabulary">The rest of the vocabulary<a class="anchor" aria-label="anchor" href="#the-rest-of-the-vocabulary"></a>
+<h3 id="the-rest-of-the-vocabulary">The Rest of the Vocabulary<a class="anchor" aria-label="anchor" href="#the-rest-of-the-vocabulary"></a>
 </h3>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.ci.html">git.ci.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>                 <span class="co"># recent pipelines on this branch</span></span>
@@ -232,7 +232,7 @@ stripped.</p>
 list-column when you need something easygit does not surface.</p>
 </div>
 <div class="section level3">
-<h3 id="starting-retrying-and-canceling">Starting, retrying and canceling<a class="anchor" aria-label="anchor" href="#starting-retrying-and-canceling"></a>
+<h3 id="starting-retrying-and-canceling">Starting, Retrying and Canceling<a class="anchor" aria-label="anchor" href="#starting-retrying-and-canceling"></a>
 </h3>
 <p>These change things on the server, and a pipeline may deploy, so
 easygit asks first. In scripts they refuse unless you pass
@@ -248,14 +248,14 @@ with a <code>workflow_dispatch</code> trigger can be started by
 hand.</p>
 </div>
 <div class="section level3">
-<h3 id="a-project-you-have-not-cloned">A project you have not cloned<a class="anchor" aria-label="anchor" href="#a-project-you-have-not-cloned"></a>
+<h3 id="a-project-you-have-not-cloned">A Project You Have Not Cloned<a class="anchor" aria-label="anchor" href="#a-project-you-have-not-cloned"></a>
 </h3>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.ci.html">git.ci.status</a></span><span class="op">(</span>remote <span class="op">=</span> <span class="st">"https://git.mycompany.com/analytics/other-project"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
-<h2 id="merge-requests">Merge requests<a class="anchor" aria-label="anchor" href="#merge-requests"></a>
+<h2 id="merge-requests">Merge Requests<a class="anchor" aria-label="anchor" href="#merge-requests"></a>
 </h2>
 <p>GitLab calls them merge requests (<code>!12</code>); GitHub calls
 them pull requests (<code>#12</code>). easygit uses one vocabulary, and
@@ -319,7 +319,7 @@ into your copy.</p>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="other-server-operations">Other server operations<a class="anchor" aria-label="anchor" href="#other-server-operations"></a>
+<h2 id="other-server-operations">Other Server Operations<a class="anchor" aria-label="anchor" href="#other-server-operations"></a>
 </h2>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.project.html">git.project</a></span><span class="op">(</span><span class="op">)</span>        <span class="co"># default branch, visibility, URL</span></span>
@@ -328,7 +328,7 @@ into your copy.</p>
 <span><span class="fu"><a href="../reference/git.browse.html">git.browse</a></span><span class="op">(</span><span class="st">"mrs"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="self-hosted-notes">Self-hosted notes<a class="anchor" aria-label="anchor" href="#self-hosted-notes"></a>
+<h2 id="self-hosted-notes">Self-Hosted Notes<a class="anchor" aria-label="anchor" href="#self-hosted-notes"></a>
 </h2>
 <ul>
 <li>
@@ -354,7 +354,7 @@ private projects look missing without it.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="command-summary">Command summary<a class="anchor" aria-label="anchor" href="#command-summary"></a>
+<h2 id="command-summary">Command Summary<a class="anchor" aria-label="anchor" href="#command-summary"></a>
 </h2>
 <table class="table">
 <colgroup>

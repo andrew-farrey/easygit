@@ -1,4 +1,4 @@
-# Start a project from your institution's template
+# Start a Project from Your Institution's Template
 
 Many institutions keep a set of project templates on their GitLab or
 GitHub: a folder with the conventions, starter scripts, tests and
@@ -9,9 +9,9 @@ folders by hand, delete a `.git` folder, or rename files one at a time.
 This guide has two parts. The first is for people who start projects.
 The second is for the people who keep the templates.
 
-## Starting a project
+## Starting a Project
 
-### Tell easygit where the templates live
+### Tell easygit Where the Templates Live
 
 You do this once. Put it in your `.Rprofile`
 ([`usethis::edit_r_profile()`](https://usethis.r-lib.org/reference/edit.html)
@@ -28,7 +28,7 @@ The first part is the server. The rest is the GitLab group (or GitHub
 organization or user) that holds one project per template. Your team
 will tell you the exact text to use.
 
-### See what is on offer
+### See What Is on Offer
 
 ``` r
 
@@ -43,7 +43,7 @@ easygit will not start a project from one. A template that says
 `template.yml` carries its own instructions for adapting itself. A
 `plain copy` template is copied as it is.
 
-### Start the project
+### Start the Project
 
 ``` r
 
@@ -79,7 +79,7 @@ If the new folder would sit inside a folder that is already a Git
 repository, easygit says so, because the outer repository will see the
 new folder too.
 
-### Put it on the server too
+### Put It on the Server Too
 
 ``` r
 
@@ -95,7 +95,7 @@ creates something on a server, easygit asks first and names the server
 and group in the question. In a script, add `confirm = FALSE`. You can
 also do it later with `git.project_new(push = TRUE)`.
 
-### GitHub’s own template feature
+### GitHub’s Own Template Feature
 
 GitHub can make a repository from a *template repository* by itself.
 When your template lives on GitHub, is marked as a template repository,
@@ -120,9 +120,9 @@ repository, which works on any server, including a self-hosted one. Use
 insist on GitHub’s, in which case easygit tells you what is missing if
 it cannot.
 
-## Keeping templates
+## Keeping Templates
 
-### What goes in a template
+### What Goes in a Template
 
 A template is an ordinary project on your server, one per template, all
 in the same group. Whatever is in it is what people get. A template that
@@ -131,7 +131,7 @@ holds nothing but a README (and `.gitkeep` files) counts as a stub.
 You do not have to add anything else. A template without `template.yml`
 is copied as it is.
 
-### The template.yml file
+### The template.yml File
 
 Some templates need a few changes when a project starts from them: a
 README that is named differently inside the template, a project file
@@ -170,7 +170,7 @@ is removed from the new project. (With GitHub’s own route, GitHub’s
 first commit still contains it, and the commit that adapts the project
 deletes it.)
 
-### Rules easygit enforces
+### Rules easygit Enforces
 
 - Every path must stay inside the project. A path that starts with `/`,
   `~` or a drive letter, or contains `..`, a backslash, or a `.git`
@@ -200,7 +200,7 @@ deletes it.)
   `.Renviron.example` are committed on purpose, because templates ship
   them.
 
-### Marking a GitHub template
+### Marking a GitHub Template
 
 On GitHub, open the repository’s Settings, and under General tick
 **Template repository**.

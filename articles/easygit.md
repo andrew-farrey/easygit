@@ -1,4 +1,4 @@
-# Getting started with easygit
+# Getting Started with easygit
 
 Version control is a safety net for your work. It records snapshots of
 your project, lets you see what changed and when, and lets several
@@ -7,7 +7,7 @@ lets you do all of that without leaving the R console.
 
 You need to learn a handful of ideas and about ten commands.
 
-## The ideas
+## The Ideas
 
 | Word | Plain meaning |
 |----|----|
@@ -22,7 +22,7 @@ The most important idea is that **committing and pushing are separate
 steps**. A commit protects your work on this computer. A push shares it.
 easygit always tells you which one just happened.
 
-## See the whole vocabulary
+## See the Whole Vocabulary
 
 ``` r
 
@@ -168,13 +168,13 @@ git.glossary("stash")
 #>   Try: `git.discard()`
 ```
 
-## Your first session
+## Your First Session
 
 This guide runs in a practice repository. In your own project you would
 just run these commands in the R console (or the RStudio console) with
 your project open.
 
-### One-time setup
+### One-Time Setup
 
 Tell Git who you are. Do this once per computer; commits are signed with
 it.
@@ -191,7 +191,7 @@ to download a project use
 or GitLab see
 [`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md).
 
-### What changed?
+### What Changed?
 
 [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
 is the command to run whenever you are unsure.
@@ -199,7 +199,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpboyJft/easygit-sandbox-1f19239f27c2
+#> Repository: /tmp/RtmpvinmsH/easygit-sandbox-2181ebe8633
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -213,7 +213,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpboyJft/easygit-sandbox-1f19239f27c2
+#> Repository: /tmp/RtmpvinmsH/easygit-sandbox-2181ebe8633
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -228,7 +228,7 @@ git.status()
 
 New files are listed separately from changes to files Git already knows.
 
-### Look at the changes
+### Look at the Changes
 
 ``` r
 
@@ -266,12 +266,12 @@ d[c("file", "additions", "deletions")]
 #> +Now with an analysis.
 ```
 
-### Save a snapshot
+### Save a Snapshot
 
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed 9194d99 on your computer: Add analysis script (2 files)
+#> ✔ Committed 746f485 on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -281,39 +281,39 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpboyJft/easygit-sandbox-1f19239f27c2
+#> Repository: /tmp/RtmpvinmsH/easygit-sandbox-2181ebe8633
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
 #> ✔ Nothing to commit. Your working folder is clean.
 ```
 
-### Share it
+### Share It
 
 ``` r
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 9194d99 Add analysis script
+#> • 746f485 Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
 Or do both in one step next time with `git.commit_push("message")`.
 
-### Review the history
+### Review the History
 
 ``` r
 
 git.history()
-#> 9194d99  just now      Easy Git          Add analysis script
-#> f4320e8  just now      Easy Git          Start the practice project
+#> 746f485  just now      Easy Git          Add analysis script
+#> e0592da  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
 returns a tibble: one row per commit, with the author, time and message.
 Commits that exist only on your computer are marked `[local only]`.
 
-### Getting other people’s work
+### Getting Other People’s Work
 
 ``` r
 
@@ -327,7 +327,7 @@ collaborator have both made new commits, it stops and explains your
 options instead of guessing. See
 [`vignette("collaboration")`](https://andrew-farrey.github.io/easygit/articles/collaboration.md).
 
-## Everyday commands at a glance
+## Everyday Commands at a Glance
 
     #> # A tibble: 12 × 2
     #>    `I want to...`                Run                                            
@@ -345,7 +345,7 @@ options instead of guessing. See
     #> 11 try an idea separately        "git.branch_new(\"idea\")"                     
     #> 12 come back to main             "git.switch(\"main\")"
 
-## A few safeguards
+## A Few Safeguards
 
 easygit never commits files that look like secrets, such as `.Renviron`,
 `.env`, `.Rhistory`, `.RData` and private keys.
@@ -357,7 +357,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed 244e84b on your computer: Add more (1 file)
+#> ✔ Committed 081cd2f on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -380,7 +380,7 @@ When something fails, for example because you are not signed in or the
 remote has new work, the message says what happened and which command to
 run next.
 
-## What to read next
+## What to Read Next
 
 - [`vignette("workflow")`](https://andrew-farrey.github.io/easygit/articles/workflow.md):
   one piece of work from start to finish on GitHub or GitLab, with the

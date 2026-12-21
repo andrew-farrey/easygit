@@ -1,11 +1,11 @@
-# How easygit protects your work
+# How easygit Protects Your Work
 
 Git can lose work in ways that are hard to undo, so easygit is cautious
 by default. It never silently overwrites history, discards changes, or
 resolves conflicts. This page describes each safeguard so you know what
 to expect.
 
-## 1. Preview before consequential actions
+## 1. Preview Before Consequential Actions
 
 Before a push or a merge, easygit lists the commits involved.
 
@@ -13,15 +13,15 @@ Before a push or a merge, easygit lists the commits involved.
 
 writeLines("x <- 1", "a.R")
 git.commit("Add a")
-#> ✔ Committed ffce37a on your computer: Add a (1 file)
+#> ✔ Committed c7ddf69 on your computer: Add a (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • ffce37a Add a
+#> • c7ddf69 Add a
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
-## 2. Commits and pushes are never confused
+## 2. Commits and Pushes Are Never Confused
 
 After every commit easygit says it is **local only**.
 [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
@@ -34,16 +34,16 @@ only on your computer.
 
 writeLines("x <- 2", "b.R")
 git.commit("Add b")
-#> ✔ Committed 79b36ec on your computer: Add b (1 file)
+#> ✔ Committed 3728676 on your computer: Add b (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.history(n = 2)
-#> 79b36ec  just now      Easy Git          Add b  [local only]
-#> ffce37a  just now      Easy Git          Add a
+#> 3728676  just now      Easy Git          Add b  [local only]
+#> c7ddf69  just now      Easy Git          Add a
 #> 
 #> ℹ Commits marked local only are saved on your computer. Run `git.push()` to share them.
 ```
 
-## 3. Secrets are not committed
+## 3. Secrets Are Not Committed
 
 A leaked token in a Git history is hard to clean up. When easygit stages
 files for you it skips anything that looks like a secret:
@@ -66,7 +66,7 @@ writeLines("TOKEN=abc123", "config/.Renviron")
 git.commit("Add config")
 #> Warning: Skipped 1 file that looks like secrets: config/.Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed ab4a6bd on your computer: Add config (1 file)
+#> ✔ Committed 1200456 on your computer: Add config (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -81,7 +81,7 @@ try(git.commit("Oops", files = "config/.Renviron"))
 #> ℹ Add them to .gitignore instead, or use `allow_risky = TRUE` if you are sure.
 ```
 
-### Secrets inside ordinary files
+### Secrets Inside Ordinary Files
 
 A token does not have to be in a file called `.Renviron`. People paste
 one into `analysis.R` to get something working and forget it is there.
@@ -141,7 +141,7 @@ not remove it from the history.
 The better fix is to list such files in `.gitignore` so they never show
 up.
 
-## 4. Destructive actions ask first
+## 4. Destructive Actions Ask First
 
 | Action | What easygit does |
 |----|----|
@@ -167,7 +167,7 @@ point is to make you pause):
     Continue? [y/N] y
     Type 'I understand' to proceed:
 
-### In scripts
+### In Scripts
 
 Nobody can answer a question in a script or scheduled job, so easygit
 **refuses** rather than guessing:
@@ -191,7 +191,7 @@ git.discard("a.R", confirm = FALSE)
 #> ✔ Restored 1 file to the last commit.
 ```
 
-## 5. Nothing is merged or resolved behind your back
+## 5. Nothing Is Merged or Resolved Behind Your Back
 
 - [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
   only **fast-forwards** by itself. If you and the remote have both
@@ -224,7 +224,7 @@ git.discard("a.R", confirm = FALSE)
   safely cancels one you already pushed. See
   [`vignette("undo")`](https://andrew-farrey.github.io/easygit/articles/undo.md).
 
-## 6. Credentials stay out of your project
+## 6. Credentials Stay Out of Your Project
 
 - Tokens are stored by your operating system’s credential manager
   through Git’s own credential system, shared with your other Git tools.
@@ -237,7 +237,7 @@ git.discard("a.R", confirm = FALSE)
 See
 [`vignette("authentication")`](https://andrew-farrey.github.io/easygit/articles/authentication.md).
 
-## 7. Failures explain themselves
+## 7. Failures Explain Themselves
 
 Errors from Git are translated into plain language with a next step:
 
@@ -245,7 +245,7 @@ Errors from Git are translated into plain language with a next step:
     x remote: Invalid username or password.
     i This looks like a sign-in problem. Run `git.auth()` to set up or refresh your credentials.
 
-## What easygit will not do
+## What easygit Will Not Do
 
 - It will not delete files that Git does not track (untracked files are
   left alone by

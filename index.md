@@ -59,7 +59,7 @@ program, and credential storage uses Git’s credential helpers, so
 installing [Git](https://git-scm.com/downloads/) is still recommended.
 easygit tells you when a command needs it.
 
-### Linux servers and Posit Workbench
+### Linux Servers and Posit Workbench
 
 On a Linux server, `gert` can fail to load because the system lacks the
 libgit2 it was built against
@@ -78,7 +78,7 @@ on. It needs `git`, `cmake`, `make`, a C compiler and the OpenSSL
 development files, and lists anything missing first. See
 [`vignette("workbench")`](https://andrew-farrey.github.io/easygit/articles/workbench.md).
 
-## A five-minute tour
+## A Five-Minute Tour
 
 ``` r
 
@@ -115,7 +115,7 @@ git.history(n = 5)                    # commits; unpushed ones are flagged
 git.diff()                            # line-by-line changes, with a tibble summary
 ```
 
-### Practice safely
+### Practice Safely
 
 No GitHub account yet?
 [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
@@ -129,7 +129,7 @@ writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit_push("Add analysis", repo = repo)
 ```
 
-### Start from your institution’s template
+### Start from Your Institution’s Template
 
 ``` r
 
@@ -141,7 +141,7 @@ git.template_new("base", "my-project")  # download, rename, make the first commi
 See
 [`vignette("templates")`](https://andrew-farrey.github.io/easygit/articles/templates.md).
 
-## The vocabulary
+## The Vocabulary
 
 | You want to… | Run |
 |----|----|
@@ -254,7 +254,7 @@ easygit prints a short message when it loads, including where you are if
 the working directory is a repository, so a startup file is never
 silent. Silence it with `options(easygit.quiet = TRUE)`.
 
-## Learn more
+## Learn More
 
 - [The documentation site](https://andrew-farrey.github.io/easygit/):
   guides, the command reference and the changelog
@@ -281,7 +281,7 @@ silent. Silence it with `options(easygit.quiet = TRUE)`.
 - [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):
   how easygit protects your work
 
-## Getting help and contributing
+## Getting Help and Contributing
 
 - Questions and bug reports: [open an
   issue](https://github.com/andrew-farrey/easygit/issues/new/choose).
@@ -303,6 +303,12 @@ By participating you agree to abide by its terms.
 Run `citation("easygit")` in R, or use the
 [CITATION.cff](https://github.com/andrew-farrey/easygit/blob/main/CITATION.cff)
 file (GitHub’s “Cite this repository” button reads it).
+
+## AI Development Disclosure
+
+I used Sonnet 5.5, Opus 5.5, and GPT-6.3 Astra to help develop easygit.
+I have independently tested and verified most of the package’s behavior
+and am continuing to test the remaining functionality.
 
 ## License
 

@@ -1,4 +1,4 @@
-# Branches, merging and working with a team
+# Branches, Merging and Working with a Team
 
 Working alone,
 [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
@@ -7,7 +7,7 @@ and
 get you a long way. This guide covers the situations that come with
 other people, and with trying ideas without breaking what already works.
 
-## Branches: try things safely
+## Branches: Try Things Safely
 
 A **branch** is a parallel copy of your work. Your main line is usually
 called `main`. Start a branch for each idea, finish it, then merge it
@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed f15e676 on your computer: Draft new figure (1 file)
+#> ✔ Committed 8e9c0e1 on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,7 +49,7 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).
-#> • f15e676 Draft new figure
+#> • 8e9c0e1 Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
@@ -73,7 +73,7 @@ If a branch has work that is **not** merged, easygit refuses unless you
 use `force = TRUE`, and then asks twice, because that work would be
 lost.
 
-## Working with teammates
+## Working with Teammates
 
 Your teammate pushes some work:
 
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed c462362 on your computer: Add notes (1 file)
+#> ✔ Committed 702a8c7 on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • c462362 Add notes
+#> • 702a8c7 Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpCFAojT/easygit-sandbox-1e602932e4ae
+#> Repository: /tmp/RtmpSkhZHW/easygit-sandbox-20c7148c6cdd
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -114,7 +114,7 @@ git.pull()
 #> ℹ To see what is coming first: `git.history(branch = "origin/main")`
 ```
 
-### When you both changed things
+### When You Both Changed Things
 
 This is the most common “serious” snag in shared work. You make a
 commit, but while you were busy your teammate (or a CI job, or you on
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed 33b6674 on your computer: Add my notes (1 file)
+#> ✔ Committed cd91489 on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 06637fd on your computer: Add more notes (1 file)
+#> ✔ Committed 6e61279 on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 06637fd Add more notes
+#> • 6e61279 Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • 5b9b01c Merged origin/main into main
-#> • 33b6674 Add my notes
-#> • f15e676 Draft new figure
+#> • 210c84a Merged origin/main into main
+#> • cd91489 Add my notes
+#> • 8e9c0e1 Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed c718795 on your computer: Add a title (1 file)
+#> ✔ Committed 260d8f0 on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • c718795 Add a title
+#> • 260d8f0 Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed 98e117e on your computer: Edit the title (1 file)
+#> ✔ Committed 1ef17f2 on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 98e117e Edit the title
+#> • 1ef17f2 Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,7 +229,7 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed 1918efc on your computer: Change the title again (1 file)
+#> ✔ Committed bd7e57e on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
@@ -296,8 +296,8 @@ git.continue()
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • ca16611 Merged origin/main into main
-#> • 1918efc Change the title again
+#> • 3945ae7 Merged origin/main into main
+#> • bd7e57e Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -309,7 +309,7 @@ finish or abandon a rebase that hit a conflict. And to go back after the
 fact, there is
 [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md).
 
-## Tidier history with rebase
+## Tidier History with Rebase
 
 Instead of a merge commit,
 [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
@@ -334,7 +334,7 @@ or give up with
 
 If you are unsure, prefer a merge.
 
-## Fast-forwards
+## Fast-Forwards
 
 Sometimes there is nothing to combine. If you have no new commits of
 your own, Git simply moves your branch forward to the other branch’s
@@ -351,7 +351,7 @@ git.merge("idea", ff = "only")    # refuse unless it can fast-forward
 git.merge("idea", ff = "never")   # always record a merge commit
 ```
 
-## Setting work aside
+## Setting Work Aside
 
 You are mid-edit and need to pull or switch branches. Stash your
 unfinished work, then bring it back.
@@ -367,7 +367,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written 815fe39026476befe596750c4cc46a2cfeb2cca1
+#> 1     0 On main: half-written 2973c89331d7853d68b911ab4c3ce475dee3c5c2
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -387,7 +387,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message                  oid                                     
 #>   <int> <chr>                    <chr>                                   
-#> 1     0 On main: with a new file 7d9ad3cd998737187329b3b2d22a2d111258eede
+#> 1     0 On main: with a new file 151fadfd3075ac4f48bcfca00ee5f6613ff90050
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -399,7 +399,7 @@ second newest, and
 discards one for good (it asks first, because nothing can bring it
 back).
 
-## Quick reference
+## Quick Reference
 
 | Situation | Command |
 |----|----|

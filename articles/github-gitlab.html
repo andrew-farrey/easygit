@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GitHub and GitLab side by side • easygit</title>
+<title>GitHub and GitLab Side by Side • easygit</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="GitHub and GitLab side by side">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="GitHub and GitLab Side by Side">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,20 +28,20 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/easygit.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/easygit.html">Get Started</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
-    <li><a class="dropdown-item" href="../articles/templates.html">Start a project from your institution's template</a></li>
-    <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, merging and working with a team</a></li>
-    <li><a class="dropdown-item" href="../articles/undo.html">Taking things back: undo, revert and reset</a></li>
-    <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
-    <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
-    <li><a class="dropdown-item" href="../articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
-    <li><a class="dropdown-item" href="../articles/workbench.html">Using easygit on Posit Workbench and other Linux servers</a></li>
-    <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
-    <li><a class="dropdown-item" href="../articles/safety.html">How easygit protects your work</a></li>
+<li><a class="dropdown-item" href="../articles/workflow.html">A Typical Workflow, Start to Finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="../articles/templates.html">Start a Project from Your Institution's Template</a></li>
+    <li><a class="dropdown-item" href="../articles/collaboration.html">Branches, Merging and Working with a Team</a></li>
+    <li><a class="dropdown-item" href="../articles/undo.html">Taking Things Back: Undo, Revert and Reset</a></li>
+    <li><a class="dropdown-item" href="../articles/github-gitlab.html">GitHub and GitLab Side by Side</a></li>
+    <li><a class="dropdown-item" href="../articles/happy-git-coverage.html">Coming from Happy Git with R: What easygit Covers</a></li>
+    <li><a class="dropdown-item" href="../articles/authentication.html">Signing In to GitHub, GitLab and Enterprise Servers</a></li>
+    <li><a class="dropdown-item" href="../articles/workbench.html">Using easygit on Posit Workbench and Other Linux Servers</a></li>
+    <li><a class="dropdown-item" href="../articles/gitlab-ci.html">GitLab, Merge Requests and CI/CD</a></li>
+    <li><a class="dropdown-item" href="../articles/safety.html">How easygit Protects Your Work</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -65,7 +65,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>GitHub and GitLab side by side</h1>
+      <h1>GitHub and GitLab Side by Side</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/andrew-farrey/easygit/blob/main/vignettes/github-gitlab.Rmd" class="external-link"><code>vignettes/github-gitlab.Rmd</code></a></small>
@@ -80,7 +80,7 @@ project’s remote, works out which server it is, and speaks that server’s
 language for you. This guide lists the places where the two differ, so
 the differences are never a surprise.</p>
 <div class="section level2">
-<h2 id="the-same-idea-two-names">The same idea, two names<a class="anchor" aria-label="anchor" href="#the-same-idea-two-names"></a>
+<h2 id="the-same-idea-two-names">The Same Idea, Two Names<a class="anchor" aria-label="anchor" href="#the-same-idea-two-names"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -167,7 +167,7 @@ the differences are never a surprise.</p>
 same as the <code>git.project_*()</code> ones.</p>
 </div>
 <div class="section level2">
-<h2 id="one-command-per-task">One command per task<a class="anchor" aria-label="anchor" href="#one-command-per-task"></a>
+<h2 id="one-command-per-task">One Command per Task<a class="anchor" aria-label="anchor" href="#one-command-per-task"></a>
 </h2>
 <p>Every row below works on both servers. Nothing in this table needs
 you to say which server you mean: easygit reads it from the project’s
@@ -300,7 +300,7 @@ remote.</p>
 <span><span class="fu"><a href="../reference/git.project_new.html">git.project_list</a></span><span class="op">(</span>host <span class="op">=</span> <span class="st">"github.com"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu">filter</span><span class="op">(</span><span class="va">visibility</span> <span class="op">==</span> <span class="st">"public"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="where-they-genuinely-differ">Where they genuinely differ<a class="anchor" aria-label="anchor" href="#where-they-genuinely-differ"></a>
+<h2 id="where-they-genuinely-differ">Where They Genuinely Differ<a class="anchor" aria-label="anchor" href="#where-they-genuinely-differ"></a>
 </h2>
 <div class="section level3">
 <h3 id="visibility">Visibility<a class="anchor" aria-label="anchor" href="#visibility"></a>
@@ -313,7 +313,7 @@ On GitHub it exists only for organizations on GitHub Enterprise.
 GitHub account stops and says so.</p>
 </div>
 <div class="section level3">
-<h3 id="groups-subgroups-and-organizations">Groups, subgroups and organizations<a class="anchor" aria-label="anchor" href="#groups-subgroups-and-organizations"></a>
+<h3 id="groups-subgroups-and-organizations">Groups, Subgroups and Organizations<a class="anchor" aria-label="anchor" href="#groups-subgroups-and-organizations"></a>
 </h3>
 <p>GitLab projects live in a <em>namespace</em>: your user, a group, or
 a subgroup of a group, written <code>lab/team</code>. GitHub has users
@@ -421,7 +421,7 @@ may also need <em>SSO authorization</em> for your organization; the
 error message says when that is the problem.</p>
 </div>
 <div class="section level3">
-<h3 id="merge-requests-and-pull-requests">Merge requests and pull requests<a class="anchor" aria-label="anchor" href="#merge-requests-and-pull-requests"></a>
+<h3 id="merge-requests-and-pull-requests">Merge Requests and Pull Requests<a class="anchor" aria-label="anchor" href="#merge-requests-and-pull-requests"></a>
 </h3>
 <ul>
 <li>
@@ -449,7 +449,7 @@ branch <code>pr-&lt;n&gt;</code> or <code>mr-&lt;n&gt;</code>.</li>
 keeps them apart.</p>
 </div>
 <div class="section level3">
-<h3 id="deleting-a-project">Deleting a project<a class="anchor" aria-label="anchor" href="#deleting-a-project"></a>
+<h3 id="deleting-a-project">Deleting a Project<a class="anchor" aria-label="anchor" href="#deleting-a-project"></a>
 </h3>
 <p>GitHub deletes immediately. A GitLab server may keep a deleted
 project for a grace period first, depending on its settings. Either way
@@ -466,7 +466,7 @@ project’s name.</p>
 the background, so a fork can take a few seconds to appear.</p>
 </div>
 <div class="section level3">
-<h3 id="continuous-integration">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration"></a>
+<h3 id="continuous-integration">Continuous Integration<a class="anchor" aria-label="anchor" href="#continuous-integration"></a>
 </h3>
 <p><code><a href="../reference/git.ci.html">git.ci.status()</a></code> and friends return the same columns for
 both. Provider details that have no equivalent (for example GitLab’s
@@ -475,7 +475,7 @@ available in each row’s <code>raw</code> column.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="what-neither-side-can-do-from-r">What neither side can do from R<a class="anchor" aria-label="anchor" href="#what-neither-side-can-do-from-r"></a>
+<h2 id="what-neither-side-can-do-from-r">What Neither Side Can Do from R<a class="anchor" aria-label="anchor" href="#what-neither-side-can-do-from-r"></a>
 </h2>
 <p>easygit works through each server’s public interface and a personal
 access token, so a few things stay in the web page by design:</p>

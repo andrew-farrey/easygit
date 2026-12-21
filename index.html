@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Git, GitHub and GitLab from simple R console commands • easygit</title>
+<title>Git, GitHub and GitLab from Simple R Console Commands • easygit</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Git, GitHub and GitLab from simple R console commands">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Git, GitHub and GitLab from Simple R Console Commands">
 <meta name="description" content="Version control from the R console: git.status(), git.commit(), git.push() and the rest, for Git, GitHub and GitLab, with no terminal needed.
 ">
 <meta property="og:description" content="Version control from the R console: git.status(), git.commit(), git.push() and the rest, for Git, GitHub and GitLab, with no terminal needed.
@@ -32,20 +32,20 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="articles/easygit.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/easygit.html">Get Started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/workflow.html">A typical workflow, start to finish (GitHub and GitLab)</a></li>
-    <li><a class="dropdown-item" href="articles/templates.html">Start a project from your institution's template</a></li>
-    <li><a class="dropdown-item" href="articles/collaboration.html">Branches, merging and working with a team</a></li>
-    <li><a class="dropdown-item" href="articles/undo.html">Taking things back: undo, revert and reset</a></li>
-    <li><a class="dropdown-item" href="articles/github-gitlab.html">GitHub and GitLab side by side</a></li>
-    <li><a class="dropdown-item" href="articles/happy-git-coverage.html">Coming from Happy Git with R: what easygit covers</a></li>
-    <li><a class="dropdown-item" href="articles/authentication.html">Signing in to GitHub, GitLab and enterprise servers</a></li>
-    <li><a class="dropdown-item" href="articles/workbench.html">Using easygit on Posit Workbench and other Linux servers</a></li>
-    <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, merge requests and CI/CD</a></li>
-    <li><a class="dropdown-item" href="articles/safety.html">How easygit protects your work</a></li>
+<li><a class="dropdown-item" href="articles/workflow.html">A Typical Workflow, Start to Finish (GitHub and GitLab)</a></li>
+    <li><a class="dropdown-item" href="articles/templates.html">Start a Project from Your Institution's Template</a></li>
+    <li><a class="dropdown-item" href="articles/collaboration.html">Branches, Merging and Working with a Team</a></li>
+    <li><a class="dropdown-item" href="articles/undo.html">Taking Things Back: Undo, Revert and Reset</a></li>
+    <li><a class="dropdown-item" href="articles/github-gitlab.html">GitHub and GitLab Side by Side</a></li>
+    <li><a class="dropdown-item" href="articles/happy-git-coverage.html">Coming from Happy Git with R: What easygit Covers</a></li>
+    <li><a class="dropdown-item" href="articles/authentication.html">Signing In to GitHub, GitLab and Enterprise Servers</a></li>
+    <li><a class="dropdown-item" href="articles/workbench.html">Using easygit on Posit Workbench and Other Linux Servers</a></li>
+    <li><a class="dropdown-item" href="articles/gitlab-ci.html">GitLab, Merge Requests and CI/CD</a></li>
+    <li><a class="dropdown-item" href="articles/safety.html">How easygit Protects Your Work</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
@@ -90,7 +90,7 @@
 <p><code>remotes::install_github("andrew-farrey/easygit")</code> works too. A CRAN release is planned; until then <code>install.packages("easygit")</code> will not find it.</p>
 <p>easygit does its Git work through <a href="https://docs.ropensci.org/gert/" class="external-link">gert</a> (version 2.4.0 or newer, which installs automatically) and its bundled libgit2 library. A handful of features, such as showing staged changes and unstaging, call the <code>git</code> program, and credential storage uses Git’s credential helpers, so installing <a href="https://git-scm.com/downloads/" class="external-link">Git</a> is still recommended. easygit tells you when a command needs it.</p>
 <div class="section level3">
-<h3 id="linux-servers-and-posit-workbench">Linux servers and Posit Workbench<a class="anchor" aria-label="anchor" href="#linux-servers-and-posit-workbench"></a>
+<h3 id="linux-servers-and-posit-workbench">Linux Servers and Posit Workbench<a class="anchor" aria-label="anchor" href="#linux-servers-and-posit-workbench"></a>
 </h3>
 <p>On a Linux server, <code>gert</code> can fail to load because the system lacks the libgit2 it was built against (<code>libgit2.so.1.7: cannot open shared object file: No such file or directory</code>), even though <code>install.packages("gert")</code> appeared to succeed. easygit says so when it loads, and can fix it without an administrator:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -99,7 +99,7 @@
 </div>
 </div>
 <div class="section level2">
-<h2 id="a-five-minute-tour">A five-minute tour<a class="anchor" aria-label="anchor" href="#a-five-minute-tour"></a>
+<h2 id="a-five-minute-tour">A Five-Minute Tour<a class="anchor" aria-label="anchor" href="#a-five-minute-tour"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/git.help.html">git.help</a></span><span class="op">(</span><span class="op">)</span>                            <span class="co"># the whole vocabulary on one screen</span></span>
@@ -129,7 +129,7 @@ Next: git.commit("describe what you did")</code></pre>
 <span><span class="fu"><a href="reference/git.history.html">git.history</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>                    <span class="co"># commits; unpushed ones are flagged</span></span>
 <span><span class="fu"><a href="reference/git.diff.html">git.diff</a></span><span class="op">(</span><span class="op">)</span>                            <span class="co"># line-by-line changes, with a tibble summary</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="practice-safely">Practice safely<a class="anchor" aria-label="anchor" href="#practice-safely"></a>
+<h3 id="practice-safely">Practice Safely<a class="anchor" aria-label="anchor" href="#practice-safely"></a>
 </h3>
 <p>No GitHub account yet? <code><a href="reference/git.sandbox.html">git.sandbox()</a></code> builds a throwaway repository (with a local “remote” if you ask) so you can try every command without risk:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -138,7 +138,7 @@ Next: git.commit("describe what you did")</code></pre>
 <span><span class="fu"><a href="reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add analysis"</span>, repo <span class="op">=</span> <span class="va">repo</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="start-from-your-institutions-template">Start from your institution’s template<a class="anchor" aria-label="anchor" href="#start-from-your-institutions-template"></a>
+<h3 id="start-from-your-institutions-template">Start from Your Institution’s Template<a class="anchor" aria-label="anchor" href="#start-from-your-institutions-template"></a>
 </h3>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>easygit.template_source <span class="op">=</span> <span class="st">"git.mycompany.com/group/templates"</span><span class="op">)</span>  <span class="co"># once</span></span>
@@ -148,7 +148,7 @@ Next: git.commit("describe what you did")</code></pre>
 </div>
 </div>
 <div class="section level2">
-<h2 id="the-vocabulary">The vocabulary<a class="anchor" aria-label="anchor" href="#the-vocabulary"></a>
+<h2 id="the-vocabulary">The Vocabulary<a class="anchor" aria-label="anchor" href="#the-vocabulary"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -372,7 +372,7 @@ Next: git.commit("describe what you did")</code></pre>
 <p>easygit prints a short message when it loads, including where you are if the working directory is a repository, so a startup file is never silent. Silence it with <code>options(easygit.quiet = TRUE)</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
+<h2 id="learn-more">Learn More<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
 <ul>
 <li>
@@ -402,7 +402,7 @@ Next: git.commit("describe what you did")</code></pre>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="getting-help-and-contributing">Getting help and contributing<a class="anchor" aria-label="anchor" href="#getting-help-and-contributing"></a>
+<h2 id="getting-help-and-contributing">Getting Help and Contributing<a class="anchor" aria-label="anchor" href="#getting-help-and-contributing"></a>
 </h2>
 <ul>
 <li>Questions and bug reports: <a href="https://github.com/andrew-farrey/easygit/issues/new/choose" class="external-link">open an issue</a>. Please never paste a token or password; see <a href="https://github.com/andrew-farrey/easygit/blob/main/.github/SUPPORT.md" class="external-link">SUPPORT.md</a>.</li>
@@ -415,6 +415,11 @@ Next: git.commit("describe what you did")</code></pre>
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>Run <code>citation("easygit")</code> in R, or use the <a href="https://github.com/andrew-farrey/easygit/blob/main/CITATION.cff" class="external-link">CITATION.cff</a> file (GitHub’s “Cite this repository” button reads it).</p>
+</div>
+<div class="section level2">
+<h2 id="ai-development-disclosure">AI Development Disclosure<a class="anchor" aria-label="anchor" href="#ai-development-disclosure"></a>
+</h2>
+<p>I used Sonnet 5.5, Opus 5.5, and GPT-6.3 Astra to help develop easygit. I have independently tested and verified most of the package’s behavior and am continuing to test the remaining functionality.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>

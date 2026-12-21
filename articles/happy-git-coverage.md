@@ -1,4 +1,4 @@
-# Coming from Happy Git with R: what easygit covers
+# Coming from Happy Git with R: What easygit Covers
 
 [Happy Git and GitHub for the useR](https://happygitwithr.com/) is the
 standard guide for R users learning Git. It teaches the commands and the
@@ -13,7 +13,7 @@ How to read the status: **Yes** means a command does it. **Partly**
 means it helps but a step stays outside R. **No** means it is out of
 scope or not possible, with the reason.
 
-## Installation and setup
+## Installation and Setup
 
 | Task in the book | easygit | Status |
 |----|----|----|
@@ -42,7 +42,7 @@ scope or not possible, with the reason.
 | “Push is grayed out” / no upstream | [`git.upstream()`](https://andrew-farrey.github.io/easygit/reference/git.remote_rename.md) shows what each branch follows; `git.upstream(to = "origin/main")` sets it. [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) sets it for you on first push. | Yes |
 | Spaces in names, cloud-synced folders, nested repositories | [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md) and [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md) warn about synced folders and nesting | Yes |
 
-## Early GitHub wins
+## Early GitHub Wins
 
 | Task | easygit | Status |
 |----|----|----|
@@ -54,7 +54,7 @@ scope or not possible, with the reason.
 | Render an R Markdown document or script | Out of scope: that is rmarkdown’s job. easygit commits the results. | No |
 | Make a repository browsable | [`git.browse()`](https://andrew-farrey.github.io/easygit/reference/git.browse.md); commit the rendered `.md` files like any other | Yes |
 
-## Git fundamentals
+## Git Fundamentals
 
 | Task | easygit | Status |
 |----|----|----|
@@ -75,7 +75,7 @@ scope or not possible, with the reason.
 | Refs such as `HEAD~1` | Accepted wherever a commit is expected: [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md), [`git.restore()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md), [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md), [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md) | Yes |
 | Inspect a ref with `rev-parse` | Not needed: [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md) shows commit ids | No (not needed) |
 
-## Remote setups
+## Remote Setups
 
 | Task | easygit | Status |
 |----|----|----|
@@ -84,7 +84,7 @@ scope or not possible, with the reason.
 | Add the `upstream` remote | [`git.fork_sync()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md) finds the original from the server and adds it | Yes |
 | Repair an equivocal setup | [`git.sitrep()`](https://andrew-farrey.github.io/easygit/reference/git.sitrep.md) says what is ambiguous; sign in with [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md) so it can be checked | Yes |
 
-## Daily workflows
+## Daily Workflows
 
 | Pattern in the book | easygit | Status |
 |----|----|----|
@@ -102,7 +102,7 @@ scope or not possible, with the reason.
 | Cherry-pick, “disposable fork”, time-travel to detached HEAD | Not provided. The book itself lists several of these as unwritten. | No |
 | `.gitattributes`, “Edit this page” links, ZIP download | Repository settings and web features; out of scope. | No |
 
-## Beyond the book
+## Beyond the Book
 
 easygit also covers what the book leaves to the website: CI status,
 jobs, logs and errors (`git.ci.*()`), merge and pull requests
@@ -115,7 +115,7 @@ back
 [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md),
 [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)).
 
-## Known limitations, in one place
+## Known Limitations, in One Place
 
 These are things easygit does not do, and why.
 

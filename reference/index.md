@@ -1,6 +1,6 @@
 # Package index
 
-## Look around
+## Look Around
 
 Understand where you are. These return tibbles and print a readable
 summary.
@@ -16,7 +16,7 @@ summary.
 - [`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
   : What the Git words mean
 
-## Save your work
+## Save Your Work
 
 Commit snapshots, choose files, set work aside, undo edits.
 
@@ -43,7 +43,7 @@ Commit snapshots, choose files, set work aside, undo edits.
   [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
   : Set work aside temporarily: stash
 
-## Share and collaborate
+## Share and Collaborate
 
 Push, pull and connect to GitHub, GitLab or any Git server.
 
@@ -102,7 +102,7 @@ Take back a commit, a pull, a merge or a push.
   [`git.reflog()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
   : Take things back: undo, revert and reset
 
-## Sign in
+## Sign In
 
 Guided, secure authentication without leaving R.
 
@@ -112,7 +112,7 @@ Guided, secure authentication without leaving R.
   [`git.auth_remove()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
   : Sign in to GitHub or GitLab
 
-## CI/CD and merge requests
+## CI/CD and Merge Requests
 
 GitLab CI and GitHub Actions, merge and pull requests, through one
 vocabulary. The provider is detected from the project’s remote.
@@ -159,7 +159,7 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.release_delete()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
   : Releases on GitHub and GitLab
 
-## The server side of a project
+## The Server Side of a Project
 
 - [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)
   : Show details about the project on GitHub or GitLab
@@ -189,7 +189,7 @@ vocabulary. The provider is detected from the project’s remote.
 - [`git.provider()`](https://andrew-farrey.github.io/easygit/reference/git.provider.md)
   : Tell easygit which kind of server a host is
 
-## Set up and practice
+## Set Up and Practice
 
 - [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)

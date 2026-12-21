@@ -1,4 +1,4 @@
-# Using easygit on Posit Workbench and other Linux servers
+# Using easygit on Posit Workbench and Other Linux Servers
 
 A shared server such as Posit Workbench has no desktop, no credential
 manager and often no administrator you can reach quickly. easygit is
@@ -24,7 +24,7 @@ program. Most servers have both. Check with:
 system("git --version")
 ```
 
-## If the gert package will not load
+## If the gert Package Will Not Load
 
 Loading easygit on a server may print this instead of the usual
 greeting:
@@ -113,7 +113,7 @@ do not need the copy any more.
 older than 2.4.0 and some commands would fail. Update it with
 `install.packages("gert")`.
 
-## Signing in
+## Signing In
 
 A server usually has no place to keep a token.
 [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
@@ -136,7 +136,7 @@ easygit prints a short message when it loads, including where you are if
 the working directory is a repository, so a startup file is never
 silent. Silence it with `options(easygit.quiet = TRUE)`.
 
-## Where to next
+## Where to Next
 
 - [`vignette("easygit")`](https://andrew-farrey.github.io/easygit/articles/easygit.md):
   a beginner’s guide

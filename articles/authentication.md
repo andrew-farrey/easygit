@@ -1,4 +1,4 @@
-# Signing in to GitHub, GitLab and enterprise servers
+# Signing In to GitHub, GitLab and Enterprise Servers
 
 To push to or pull from a private repository, or to use a hosting
 provider’s features, Git needs to know who you are. easygit lets you set
@@ -6,7 +6,7 @@ this up and check it without leaving R. The chunks on this page are not
 run when the vignette is built, because they would touch your real
 credentials.
 
-## The short version
+## The Short Version
 
 ``` r
 
@@ -62,7 +62,7 @@ reuses what you already have before making anything new:
     store;
 3.  otherwise a new token, made step by step (below).
 
-### If you already have a token
+### If You Already Have a Token
 
 If you made a token earlier, tell
 [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
@@ -73,7 +73,7 @@ with the `api` scope) works fine. easygit needs `repo` on GitHub or
 `api` on GitLab, and tells you afterwards if something is missing. Paste
 the token only into that box, never into a chat or a script.
 
-### Making a new token
+### Making a New Token
 
 If you have never made a token, this is the part to follow slowly.
 easygit shows four short steps, one at a time, and waits for you between
@@ -116,7 +116,7 @@ It returns a tibble (`check`, `ok`, `required`, `detail`, `fix`), where
 `ok` is `NA` for anything that could not be tested, for example
 permissions on a fine-grained GitHub token, which does not report them.
 
-## Supported hosts
+## Supported Hosts
 
 | Host | Command |
 |----|----|
@@ -130,7 +130,7 @@ easygit recognizes GitHub and GitLab by the host name. For other servers
 it stores the credential for Git to use but cannot verify it against an
 API.
 
-## What gets stored, and where
+## What Gets Stored, and Where
 
 For HTTPS you use a **personal access token** in place of a password.
 easygit hands it to Git’s credential system through the
@@ -148,7 +148,7 @@ alike.
 easygit **never** writes your token to a project file, prints it, or
 accepts it as a function argument (arguments are saved in `.Rhistory`).
 
-## Reusing credentials you already have
+## Reusing Credentials You Already Have
 
 You do not need to start over. easygit finds:
 
@@ -179,9 +179,9 @@ st[c("host", "credential", "source", "valid", "user")]
 
 Pass `check = FALSE` to skip the web request (for example when offline).
 
-## First-time setup
+## First-Time Setup
 
-### On your own computer (Windows or macOS)
+### On Your Own Computer (Windows or macOS)
 
 Git ships with a credential manager (Git Credential Manager on Windows,
 the Keychain on macOS), so setup is just:
@@ -193,7 +193,7 @@ git.auth()                                      # GitHub; or git.auth("git.mycom
 git.auth_status()                               # confirm it worked
 ```
 
-### On Posit Workbench or another Linux server
+### On Posit Workbench or Another Linux Server
 
 If loading easygit says the **gert package would not load**, that is a
 server setup problem rather than a sign-in one;
@@ -255,7 +255,7 @@ copy the token across. Or use SSH.
 SSH keys avoid tokens entirely and suit servers well:
 `git.auth(method = "ssh")` shows your public key and where to paste it.
 
-## Keeping the token in `.Renviron`
+## Keeping the Token in `.Renviron`
 
 Besides Git’s credential store,
 [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
@@ -313,7 +313,7 @@ missing,
 [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
 offers to copy it there (or choose *both*), or use SSH.
 
-## Scripts, CI and scheduled jobs
+## Scripts, CI and Scheduled Jobs
 
 Interactive sign-in needs a person. Unattended, set an environment
 variable instead (for example in a repository secret):
@@ -327,7 +327,7 @@ git.auth_status()
 Put long-lived tokens in `~/.Renviron`, never in a script or a project
 file. easygit’s secret-file guard keeps `.Renviron` out of commits.
 
-## SSH instead of tokens
+## SSH Instead of Tokens
 
 If you prefer SSH keys:
 
@@ -344,7 +344,7 @@ or RStudio’s *Tools \> Global Options \> Git/SVN \> Create SSH Key*.
 Then use SSH addresses (`git@github.com:user/repo.git`) for your
 remotes.
 
-## Signing out
+## Signing Out
 
 ``` r
 
@@ -357,7 +357,7 @@ your account settings if it has been exposed. Credentials that come from
 an environment variable cannot be removed by easygit; unset the variable
 yourself.
 
-## When something goes wrong
+## When Something Goes Wrong
 
 easygit translates authentication failures into a next step. A failed
 push looks like this:

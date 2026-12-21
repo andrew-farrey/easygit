@@ -1,10 +1,10 @@
 # NA
 
-## What this changes and why
+## What This Changes and Why
 
-## Does it change what an existing command does?
+## Does It Change What an Existing Command Does?
 
-## Is anything more dangerous?
+## Is Anything More Dangerous?
 
 ## Checklist
 

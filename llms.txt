@@ -59,7 +59,7 @@ program, and credential storage uses Git’s credential helpers, so
 installing [Git](https://git-scm.com/downloads/) is still recommended.
 easygit tells you when a command needs it.
 
-### Linux servers and Posit Workbench
+### Linux Servers and Posit Workbench
 
 On a Linux server, `gert` can fail to load because the system lacks the
 libgit2 it was built against
@@ -78,7 +78,7 @@ on. It needs `git`, `cmake`, `make`, a C compiler and the OpenSSL
 development files, and lists anything missing first. See
 [`vignette("workbench")`](https://andrew-farrey.github.io/easygit/articles/workbench.md).
 
-## A five-minute tour
+## A Five-Minute Tour
 
 ``` r
 
@@ -115,7 +115,7 @@ git.history(n = 5)                    # commits; unpushed ones are flagged
 git.diff()                            # line-by-line changes, with a tibble summary
 ```
 
-### Practice safely
+### Practice Safely
 
 No GitHub account yet?
 [`git.sandbox()`](https://andrew-farrey.github.io/easygit/reference/git.sandbox.md)
@@ -129,7 +129,7 @@ writeLines("x <- 1", file.path(repo, "analysis.R"))
 git.commit_push("Add analysis", repo = repo)
 ```
 
-### Start from your institution’s template
+### Start from Your Institution’s Template
 
 ``` r
 
@@ -141,7 +141,7 @@ git.template_new("base", "my-project")  # download, rename, make the first commi
 See
 [`vignette("templates")`](https://andrew-farrey.github.io/easygit/articles/templates.md).
 
-## The vocabulary
+## The Vocabulary
 
 | You want to… | Run |
 |----|----|
@@ -254,7 +254,7 @@ easygit prints a short message when it loads, including where you are if
 the working directory is a repository, so a startup file is never
 silent. Silence it with `options(easygit.quiet = TRUE)`.
 
-## Learn more
+## Learn More
 
 - [The documentation site](https://andrew-farrey.github.io/easygit/):
   guides, the command reference and the changelog
@@ -281,7 +281,7 @@ silent. Silence it with `options(easygit.quiet = TRUE)`.
 - [`vignette("safety")`](https://andrew-farrey.github.io/easygit/articles/safety.md):
   how easygit protects your work
 
-## Getting help and contributing
+## Getting Help and Contributing
 
 - Questions and bug reports: [open an
   issue](https://github.com/andrew-farrey/easygit/issues/new/choose).
@@ -304,6 +304,12 @@ Run `citation("easygit")` in R, or use the
 [CITATION.cff](https://github.com/andrew-farrey/easygit/blob/main/CITATION.cff)
 file (GitHub’s “Cite this repository” button reads it).
 
+## AI Development Disclosure
+
+I used Sonnet 5.5, Opus 5.5, and GPT-6.3 Astra to help develop easygit.
+I have independently tested and verified most of the package’s behavior
+and am continuing to test the remaining functionality.
+
 ## License
 
 MIT License. Copyright (c) 2026 University of Kentucky. See
@@ -311,7 +317,7 @@ MIT License. Copyright (c) 2026 University of Kentucky. See
 
 # Package index
 
-## Look around
+## Look Around
 
 Understand where you are. These return tibbles and print a readable
 summary.
@@ -327,7 +333,7 @@ summary.
 - [`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
   : What the Git words mean
 
-## Save your work
+## Save Your Work
 
 Commit snapshots, choose files, set work aside, undo edits.
 
@@ -354,7 +360,7 @@ Commit snapshots, choose files, set work aside, undo edits.
   [`git.stash_drop()`](https://andrew-farrey.github.io/easygit/reference/git.stash.md)
   : Set work aside temporarily: stash
 
-## Share and collaborate
+## Share and Collaborate
 
 Push, pull and connect to GitHub, GitLab or any Git server.
 
@@ -413,7 +419,7 @@ Take back a commit, a pull, a merge or a push.
   [`git.reflog()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
   : Take things back: undo, revert and reset
 
-## Sign in
+## Sign In
 
 Guided, secure authentication without leaving R.
 
@@ -423,7 +429,7 @@ Guided, secure authentication without leaving R.
   [`git.auth_remove()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md)
   : Sign in to GitHub or GitLab
 
-## CI/CD and merge requests
+## CI/CD and Merge Requests
 
 GitLab CI and GitHub Actions, merge and pull requests, through one
 vocabulary. The provider is detected from the project’s remote.
@@ -470,7 +476,7 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.release_delete()`](https://andrew-farrey.github.io/easygit/reference/git.release.md)
   : Releases on GitHub and GitLab
 
-## The server side of a project
+## The Server Side of a Project
 
 - [`git.project()`](https://andrew-farrey.github.io/easygit/reference/git.project.md)
   : Show details about the project on GitHub or GitLab
@@ -500,7 +506,7 @@ vocabulary. The provider is detected from the project’s remote.
 - [`git.provider()`](https://andrew-farrey.github.io/easygit/reference/git.provider.md)
   : Tell easygit which kind of server a host is
 
-## Set up and practice
+## Set Up and Practice
 
 - [`git.init()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
   [`git.clone()`](https://andrew-farrey.github.io/easygit/reference/git.init.md)
@@ -522,25 +528,25 @@ vocabulary. The provider is detected from the project’s remote.
 
 ### Guides
 
-- [Getting started with
+- [Getting Started with
   easygit](https://andrew-farrey.github.io/easygit/articles/easygit.md):
-- [A typical workflow, start to finish (GitHub and
+- [A Typical Workflow, Start to Finish (GitHub and
   GitLab)](https://andrew-farrey.github.io/easygit/articles/workflow.md):
-- [Start a project from your institution's
-  template](https://andrew-farrey.github.io/easygit/articles/templates.md):
-- [Branches, merging and working with a
-  team](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
-- [Taking things back: undo, revert and
-  reset](https://andrew-farrey.github.io/easygit/articles/undo.md):
-- [GitHub and GitLab side by
-  side](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md):
-- [Coming from Happy Git with R: what easygit
-  covers](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md):
-- [Signing in to GitHub, GitLab and enterprise
-  servers](https://andrew-farrey.github.io/easygit/articles/authentication.md):
-- [Using easygit on Posit Workbench and other Linux
-  servers](https://andrew-farrey.github.io/easygit/articles/workbench.md):
-- [GitLab, merge requests and
+- [Start a Project from Your Institution's
+  Template](https://andrew-farrey.github.io/easygit/articles/templates.md):
+- [Branches, Merging and Working with a
+  Team](https://andrew-farrey.github.io/easygit/articles/collaboration.md):
+- [Taking Things Back: Undo, Revert and
+  Reset](https://andrew-farrey.github.io/easygit/articles/undo.md):
+- [GitHub and GitLab Side by
+  Side](https://andrew-farrey.github.io/easygit/articles/github-gitlab.md):
+- [Coming from Happy Git with R: What easygit
+  Covers](https://andrew-farrey.github.io/easygit/articles/happy-git-coverage.md):
+- [Signing In to GitHub, GitLab and Enterprise
+  Servers](https://andrew-farrey.github.io/easygit/articles/authentication.md):
+- [Using easygit on Posit Workbench and Other Linux
+  Servers](https://andrew-farrey.github.io/easygit/articles/workbench.md):
+- [GitLab, Merge Requests and
   CI/CD](https://andrew-farrey.github.io/easygit/articles/gitlab-ci.md):
-- [How easygit protects your
-  work](https://andrew-farrey.github.io/easygit/articles/safety.md):
+- [How easygit Protects Your
+  Work](https://andrew-farrey.github.io/easygit/articles/safety.md):
