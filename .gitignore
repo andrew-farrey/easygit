@@ -5,22 +5,15 @@
 .httr-oauth
 docs/
 inst/doc
-.claude/
 
-# Project instruction files for coding assistants. They are not part of the
-# package, and pkgdown would publish them as web pages if CI ever saw them.
+# Local configuration and development notes
+.claude/
+.context/
+dev/
 CLAUDE.md
 AGENTS.md
-**/CLAUDE.md
-**/AGENTS.md
 
 # Build output and testthat failure dumps
 *.tar.gz
 tests/testthat/_problems/
 tests/testthat/testthat-problems.rds
-
-# Local development and testing notes, not part of the public project
-dev/
-
-# Local notes handed from one working session to the next
-.context/

@@ -1,13 +1,11 @@
-# Fake credentials are assembled at run time so this file itself never contains
-# a string that looks like a real token (to easygit's own scan, to GitHub's
-# push protection, or to anyone grepping the repository).
+# Construct synthetic credentials at runtime to avoid triggering repository scans.
 fake <- list(
   github = paste0("gh", "p_", strrep("a1", 18)),
   github_pat = paste0("github", "_pat_", strrep("Ab1_", 8)),
   gitlab = paste0("gl", "pat-", strrep("x9", 10)),
   aws = paste0("AK", "IA", strrep("Q7", 8)),
   slack = paste0("xo", "xb-", strrep("1234", 4)),
-  openai = paste0("s", "k-", strrep("Zz9", 12)),
+  api_key = paste0("s", "k-", strrep("Zz9", 12)),
   google = paste0("AI", "za", strrep("b2", 18)),
   stripe = paste0("s", "k_live_", strrep("A1", 12)),
   key_header = paste0("-----BEGIN ", "RSA PRIVATE KEY-----")
@@ -28,7 +26,7 @@ test_that("the scan finds each kind of credential, by file and line, without the
     paste0("gl <- \"", fake$gitlab, "\""),
     paste0("aws <- \"", fake$aws, "\""),
     paste0("slack <- \"", fake$slack, "\""),
-    paste0("ai <- \"", fake$openai, "\""),
+    paste0("key <- \"", fake$api_key, "\""),
     paste0("g <- \"", fake$google, "\""),
     paste0("pay <- \"", fake$stripe, "\""),
     fake$key_header

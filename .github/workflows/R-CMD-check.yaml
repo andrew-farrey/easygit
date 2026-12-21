@@ -21,9 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          # The Intel image (macos-15-intel) was tried as a workaround for
-          # macos-latest not being assigned a runner, but it hung twice for 30
-          # minutes inside setup-r while downloading R. Back on the default.
           - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
