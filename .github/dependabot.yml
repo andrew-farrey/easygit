@@ -7,3 +7,10 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "ci"
+    groups:
+      r-lib-actions:
+        patterns:
+          - "r-lib/actions/*"
+      r-hub-actions:
+        patterns:
+          - "r-hub/actions/*"
