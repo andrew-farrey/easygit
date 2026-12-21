@@ -96,8 +96,8 @@ Other saving work:
 ``` r
 repo <- git.sandbox()
 git.tag_new("v0.1.0", "First draft", repo = repo)
-#> ✔ Tagged `62a3174` as v0.1.0 on your computer.
+#> ✔ Tagged `ab63965` as v0.1.0 on your computer.
 #> ℹ It is not on the remote yet. Share it with `git.tag_new(..., push = TRUE)` next time, or `gert::git_tag_push("v0.1.0")`.
 git.tag(repo = repo)
-#> v0.1.0   a6ae0b3 Start the practice project
+#> v0.1.0   72b7e41 Start the practice project
 ```
