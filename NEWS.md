@@ -1,8 +1,9 @@
 # easygit (development version)
 
-* Compare patches across branches with `git.cherry()` and apply a single
-  commit with `git.cherry_pick()`. Use `git.continue()` or `git.abort()`
-  if Git stops for conflicts.
+* Compare patches with `git.cherry()` and copy individual commits, ordered
+  vectors or two-dot ranges with `git.cherry_pick()`. Review the full
+  sequence before confirming. If Git pauses, use `git.continue()`,
+  `git.cherry_skip()` or `git.abort()`.
 
 # easygit 0.1.0
 

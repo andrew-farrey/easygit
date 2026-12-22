@@ -1,8 +1,8 @@
-#' Compare patches and copy a single commit between branches
+#' Compare patches and copy commits between branches
 #'
 #' Use `git.cherry()` to see which changes on `head` have already reached
 #' `upstream`, even under different commit IDs. Use `git.cherry_pick()` to
-#' apply one change to the branch you currently have checked out.
+#' apply selected changes to the branch you currently have checked out.
 #'
 #' @param upstream Branch, tag or commit to compare against. Defaults to the
 #'   current branch's configured upstream. Supply a name such as `"main"` if
@@ -10,10 +10,10 @@
 #' @param head Source branch or commit. Defaults to the current checkout.
 #' @param limit Optional lower boundary on the source history. Excludes that
 #'   commit and its ancestors from the candidates.
-#' @param commit One full or abbreviated commit ID, branch, tag or revision
-#'   such as `"feature~1"`. A branch name selects only its tip. Ranges and
-#'   merge commits are unsupported.
-#' @param confirm Ask before applying the change. Scripts must explicitly
+#' @param commit Character vector of full or abbreviated commit IDs, branches,
+#'   tags, revisions such as `"feature~1"`, or two-dot ranges. A branch name
+#'   selects only its tip. Entries are applied in the order supplied.
+#' @param confirm Ask before applying the sequence or skipping a commit. Scripts must explicitly
 #'   set this to `FALSE` after reviewing the selection.
 #' @param repo Path inside the local repository.
 #'
@@ -30,24 +30,49 @@
 #' manual edit or conflict resolution can change the match. A later revert
 #' can also undo a matched change. Inspect the diff before deciding.
 #'
-#' ## Applying a change
+#' ## Choosing commits
+#' * `c("feature~2", "feature")` copies two commits and omits the one between
+#'   them. List prerequisites first. Easygit does not reorder your vector.
+#' * `"A..B"` selects commits reachable from B except A and its ancestors.
+#'   Git expands each range in reverse topological order, parents first.
+#'   On a linear branch this starts just after A and ends at B.
+#' * `"A^..B"` includes A on a linear branch if A has a parent. For a root
+#'   commit, use its ID explicitly. `"feature~3..feature"` selects the last
+#'   three commits on a linear branch.
+#' * `c("fix", "main..feature")` inserts the range after the tip of fix.
+#'   All names are resolved before the first pick, including `HEAD`.
+#'
+#' Both endpoints are required. An empty range, three-dot range, unknown
+#' revision, repeated ID (including overlapping ranges) or merge commit
+#' stops the whole request before any commit is applied. Two different IDs
+#' can still carry equivalent changes. Check [git.cherry()] for these.
+#'
+#' ## Applying changes
 #' Switch to the destination with [git.switch()] and save or stash tracked
 #' edits first. Move untracked files (including ignored files) out of the
 #' way if the patch adds a file at the same path. The preview shows the
-#' source, destination and file statistics.
+#' destination and file statistics for every commit. Confirm once for the
+#' entire sequence. Each successful pick creates a separate local commit.
 #' Git keeps the original author and message and normally creates a new ID.
 #' The source branch stays in place. Review [git.history()] and test the
 #' result before using [git.push()].
 #'
 #' If Git stops, inspect [git.conflicts()]. Resolve the files with
 #' [git.resolve()] or edit and stage them with [git.stage()], then call
-#' [git.continue()]. Use [git.abort()] to abandon the pick, including when
-#' the change is already present and Git stops with an empty patch.
+#' [git.continue()] to finish that commit and resume the remaining picks.
+#' Git can stop more than once. Avoid unrelated edits while paused.
+#'
+#' If the change is already present, Git may stop on an empty patch.
+#' `git.cherry_skip()` discards the current attempt, including conflict edits,
+#' keeps earlier successful picks and resumes the remaining sequence.
+#' [git.abort()] instead restores the starting point of the entire active
+#' sequence, undoing earlier picks in this call. After the sequence finishes,
+#' review [git.history()] and use [git.revert()] to reverse published changes.
 #'
 #' @return `git.cherry()` invisibly returns a tibble with character columns
 #'   `sign`, `commit` (full ID), `subject` and a logical `equivalent` column.
-#'   `git.cherry_pick()` invisibly returns `TRUE` after committing locally or
-#'   `FALSE` if Git paused for conflicts or an empty change.
+#'   `git.cherry_pick()` and `git.cherry_skip()` invisibly return `TRUE` when
+#'   the sequence finishes and `FALSE` when Git pauses for your attention.
 #' @family branching
 #' @examples
 #' if (nzchar(Sys.which("git"))) {
@@ -55,9 +80,12 @@
 #'   git.branch_new("feature", repo = repo)
 #'   writeLines("rate <- cases / population", file.path(repo, "rate.R"))
 #'   git.commit("Correct the denominator", repo = repo)
+#'   writeLines("units <- 'per person'", file.path(repo, "units.R"))
+#'   git.commit("Document rate units", repo = repo)
 #'   git.switch("main", repo = repo)
 #'   changes <- git.cherry("main", "feature", repo = repo)
-#'   git.cherry_pick(changes$commit[[1]], confirm = FALSE, repo = repo)
+#'   git.cherry_pick(changes$commit, confirm = FALSE, repo = repo)
+#'   # Equivalently, before either pick, use the range "main..feature".
 #' }
 #' @export
 git.cherry <- function(
@@ -118,25 +146,128 @@ git.cherry_pick <- function(commit, confirm = TRUE, repo = ".") {
       "Switch to a destination branch with {.code git.switch()} first."
     )
   }
-  id <- cherry_revision(commit, root)
-  parents <- git_cli(c("show", "-s", "--format=%P", id), root)$stdout
-  if (grepl(" ", parents, fixed = TRUE)) {
+  start <- cherry_revision("HEAD", root)
+  if (
+    !is.character(commit) ||
+      !length(commit) ||
+      anyNA(commit) ||
+      !all(nzchar(trimws(commit)))
+  ) {
     cli::cli_abort(
-      "A merge commit has multiple parents. Choose an individual commit instead."
+      "Supply at least one commit or two-dot range, with no missing or blank entries."
+    )
+  }
+  ids <- unlist(
+    lapply(commit, cherry_selection, root = root),
+    use.names = FALSE
+  )
+  duplicate <- anyDuplicated(ids)
+  if (duplicate > 0L) {
+    cli::cli_abort(
+      "Commit {short_id(ids[[duplicate]])} appears more than once. Remove duplicates or overlapping ranges."
+    )
+  }
+  # Feed the same resolved IDs to each Git command, even for lists longer
+  # than the operating system's command line limit.
+  plan <- withr::local_tempfile(lines = ids)
+  merges <- git_cli(
+    c("rev-list", "--no-walk=unsorted", "--merges", "--stdin"),
+    root,
+    stdin = plan
+  )$stdout
+  if (nzchar(merges)) {
+    cli::cli_abort(
+      "The selection includes merge commit {short_id(merges)}. Select individual non-merge commits instead."
     )
   }
   check_identity(root)
-  check_cherry_paths(root, id)
-  preview <- git_cli(c("show", "--stat", "--format=%h %s", id), root)
-  cli::cli_h2("Cherry-pick onto {branch}")
+  check_cherry_paths(root, plan)
+  preview <- git_cli(
+    c("show", "--no-walk=unsorted", "--stat", "--format=%h %s", "--stdin"),
+    root,
+    stdin = plan
+  )
+  count <- length(ids)
+  cli::cli_h2("Cherry-pick {count} commit{?s} onto {branch}")
   cli::cat_line(trimws(preview$stdout))
   confirm_action(
-    what = paste("apply", short_id(id), "to", branch, "and commit locally"),
+    what = paste(
+      "apply",
+      ngettext(count, "one commit", paste(count, "commits")),
+      "to",
+      branch,
+      "and commit locally"
+    ),
     confirm = confirm
   )
+  if (!isFALSE(confirm)) {
+    current <- trimws(git_cli(c("branch", "--show-current"), root)$stdout)
+    if (current != branch || cherry_revision("HEAD", root) != start) {
+      cli::cli_abort(
+        "The destination changed during review. Run {.code git.cherry_pick()} again."
+      )
+    }
+    check_nothing_pending(root, "cherry-pick")
+    check_cherry_paths(root, plan)
+  }
+  run_cherry_pick(root, c("--no-edit", "--stdin"), plan)
+}
+
+cherry_selection <- function(selection, root) {
+  if (!grepl("..", selection, fixed = TRUE)) {
+    return(cherry_revision(selection, root))
+  }
+  ends <- strsplit(selection, "..", fixed = TRUE)[[1]]
+  if (
+    length(ends) != 2L ||
+      startsWith(selection, "..") ||
+      endsWith(selection, "..") ||
+      grepl("...", selection, fixed = TRUE)
+  ) {
+    cli::cli_abort(
+      "Use a two-dot range with both endpoints, such as {.code main..feature}."
+    )
+  }
+  base <- cherry_revision(ends[[1]], root)
+  tip <- cherry_revision(ends[[2]], root)
   result <- git_cli(
-    c("-c", "rerere.enabled=false", "cherry-pick", "--no-edit", id),
+    c("rev-list", "--topo-order", "--reverse", paste0(base, "..", tip)),
+    root
+  )
+  if (!nzchar(result$stdout)) {
+    cli::cli_abort(
+      "Range {.val {selection}} selects no commits. Check the order of the endpoints."
+    )
+  }
+  strsplit(result$stdout, "\n", fixed = TRUE)[[1]]
+}
+
+#' @rdname git.cherry
+#' @export
+git.cherry_skip <- function(confirm = TRUE, repo = ".") {
+  root <- repo_root(repo)
+  if (
+    !identical(operation_in_progress(root), "cherry-pick") ||
+      !file.exists(file.path(git_dir(root), "CHERRY_PICK_HEAD"))
+  ) {
+    cli::cli_abort("There is no paused cherry-pick to skip.")
+  }
+  current <- trimws(
+    git_cli(c("show", "-s", "--format=%h %s", "CHERRY_PICK_HEAD"), root)$stdout
+  )
+  confirm_action(
+    what = "skip the current commit, discard your conflict edits and continue with any remaining commits",
+    details = current,
+    confirm = confirm
+  )
+  run_cherry_pick(root, "--skip")
+}
+
+run_cherry_pick <- function(root, args, plan = NULL) {
+  result <- git_cli(
+    c("-c", "rerere.enabled=false", "cherry-pick", args),
     root,
+    stdin = plan,
     ok_fail = TRUE
   )
   if (result$status != 0) {
@@ -149,21 +280,21 @@ git.cherry_pick <- function(commit, confirm = TRUE, repo = ".") {
     if (identical(operation_in_progress(root), "cherry-pick")) {
       cli::cli_alert_warning("Cherry-pick paused. {reason}")
       cli::cli_alert_info(
-        "Check {.code git.status()}. If the patch is empty, run {.code git.abort()}."
+        "Check {.code git.status()}. For an empty patch use {.code git.cherry_skip()}, or cancel the whole sequence with {.code git.abort()}."
       )
       return(invisible(FALSE))
     }
-    cli::cli_abort("Could not cherry-pick {short_id(id)}. {reason}")
+    cli::cli_abort("Could not finish the cherry-pick. {reason}")
   }
   cli::cli_alert_success(
-    "Committed locally on {branch}. Run {.code git.push()} to share it."
+    "Cherry-pick finished locally. Review {.code git.history()} before sharing with {.code git.push()}."
   )
   invisible(TRUE)
 }
 
 # Git can replace ignored files without warning. Treat renames as additions
 # at the destination and check the parent directories for file collisions.
-check_cherry_paths <- function(root, id) {
+check_cherry_paths <- function(root, plan) {
   args <- c(
     "diff-tree",
     "--root",
@@ -172,13 +303,17 @@ check_cherry_paths <- function(root, id) {
     "--no-renames",
     "--diff-filter=A",
     "--name-only",
-    id
+    "--stdin"
   )
-  added <- strsplit(git_cli(args, root)$stdout, "\n", fixed = TRUE)[[1]]
+  added <- strsplit(
+    git_cli(args, root, stdin = plan)$stdout,
+    "\n",
+    fixed = TRUE
+  )[[1]]
   if (any(startsWith(added, '"'))) {
     cli::cli_abort("Cannot safely preview a quoted file path in this commit.")
   }
-  for (path in added) {
+  for (path in unique(added)) {
     candidate <- path
     while (candidate != "." && !file.exists(file.path(root, candidate))) {
       candidate <- dirname(candidate)

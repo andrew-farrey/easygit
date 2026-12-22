@@ -150,7 +150,12 @@ command_catalog <- function() {
     c(
       "Branches",
       "git.cherry_pick(\"id\")",
-      "Copy one commit onto this branch"
+      "Copy commits or ranges onto this branch"
+    ),
+    c(
+      "Branches",
+      "git.cherry_skip()",
+      "Skip a paused commit and continue on this branch"
     ),
     c(
       "Branches",

@@ -11,6 +11,9 @@
 #' They work for a merge ([git.merge()], `git.pull(merge = TRUE)`), a rebase
 #' ([git.rebase()], `git.pull(rebase = TRUE)`), a revert ([git.revert()]) or
 #' a cherry-pick ([git.cherry_pick()]).
+#' Continuing a cherry-pick also applies the remaining commits until Git
+#' finishes or stops again. [git.cherry_skip()] discards the current attempt
+#' and resumes. Aborting undoes all picks in the active sequence.
 #'
 #' **Fixing a conflict, step by step**
 #'
@@ -89,6 +92,9 @@ git.continue <- function(repo = ".") {
     return(invisible(FALSE))
   }
 
+  if (op == "cherry-pick") {
+    return(run_cherry_pick(root, "--continue"))
+  }
   if (op == "merge") {
     check_identity(root)
     msg <- merge_message(root)
@@ -139,7 +145,10 @@ git.abort <- function(confirm = TRUE, repo = ".") {
     what = paste0(
       "abandon the ",
       op,
-      " in progress and discard any conflict fixes you have made so far"
+      " in progress and discard any conflict fixes you have made so far",
+      if (op == "cherry-pick") {
+        ", including all commits applied by this sequence"
+      }
     ),
     confirm = confirm
   )

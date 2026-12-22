@@ -97,6 +97,17 @@ operation_in_progress <- function(root) {
   if (file.exists(file.path(gd, "CHERRY_PICK_HEAD"))) {
     return("cherry-pick")
   }
+  # A sequence can stop before Git writes a per-commit conflict marker.
+  todo <- file.path(gd, "sequencer", "todo")
+  if (file.exists(todo)) {
+    first <- readLines(todo, n = 1L, warn = FALSE)
+    if (any(startsWith(first, "pick "))) {
+      return("cherry-pick")
+    }
+    if (any(startsWith(first, "revert "))) {
+      return("revert")
+    }
+  }
   NA_character_
 }
 
@@ -221,7 +232,13 @@ git_available <- function() {
   nzchar(Sys.which("git"))
 }
 
-git_cli <- function(args, root, ok_fail = FALSE, call = rlang::caller_env()) {
+git_cli <- function(
+  args,
+  root,
+  ok_fail = FALSE,
+  call = rlang::caller_env(),
+  stdin = NULL
+) {
   if (!git_available()) {
     cli::cli_abort(
       c(
@@ -236,6 +253,7 @@ git_cli <- function(args, root, ok_fail = FALSE, call = rlang::caller_env()) {
   res <- processx::run(
     command = unname(Sys.which("git")),
     args = c("-c", "core.quotepath=false", args),
+    stdin = stdin,
     wd = root,
     error_on_status = FALSE,
     env = c(

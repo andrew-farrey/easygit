@@ -33,6 +33,9 @@ you started.
 They work for a merge (\code{\link[=git.merge]{git.merge()}}, \code{git.pull(merge = TRUE)}), a rebase
 (\code{\link[=git.rebase]{git.rebase()}}, \code{git.pull(rebase = TRUE)}), a revert (\code{\link[=git.revert]{git.revert()}}) or
 a cherry-pick (\code{\link[=git.cherry_pick]{git.cherry_pick()}}).
+Continuing a cherry-pick also applies the remaining commits until Git
+finishes or stops again. \code{\link[=git.cherry_skip]{git.cherry_skip()}} discards the current attempt
+and resumes. Aborting undoes all picks in the active sequence.
 
 \strong{Fixing a conflict, step by step}
 

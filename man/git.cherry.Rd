@@ -3,11 +3,14 @@
 \name{git.cherry}
 \alias{git.cherry}
 \alias{git.cherry_pick}
-\title{Compare patches and copy a single commit between branches}
+\alias{git.cherry_skip}
+\title{Compare patches and copy commits between branches}
 \usage{
 git.cherry(upstream = NULL, head = "HEAD", limit = NULL, repo = ".")
 
 git.cherry_pick(commit, confirm = TRUE, repo = ".")
+
+git.cherry_skip(confirm = TRUE, repo = ".")
 }
 \arguments{
 \item{upstream}{Branch, tag or commit to compare against. Defaults to the
@@ -21,23 +24,23 @@ commit and its ancestors from the candidates.}
 
 \item{repo}{Path inside the local repository.}
 
-\item{commit}{One full or abbreviated commit ID, branch, tag or revision
-such as \code{"feature~1"}. A branch name selects only its tip. Ranges and
-merge commits are unsupported.}
+\item{commit}{Character vector of full or abbreviated commit IDs, branches,
+tags, revisions such as \code{"feature~1"}, or two-dot ranges. A branch name
+selects only its tip. Entries are applied in the order supplied.}
 
-\item{confirm}{Ask before applying the change. Scripts must explicitly
+\item{confirm}{Ask before applying the sequence or skipping a commit. Scripts must explicitly
 set this to \code{FALSE} after reviewing the selection.}
 }
 \value{
 \code{git.cherry()} invisibly returns a tibble with character columns
 \code{sign}, \code{commit} (full ID), \code{subject} and a logical \code{equivalent} column.
-\code{git.cherry_pick()} invisibly returns \code{TRUE} after committing locally or
-\code{FALSE} if Git paused for conflicts or an empty change.
+\code{git.cherry_pick()} and \code{git.cherry_skip()} invisibly return \code{TRUE} when
+the sequence finishes and \code{FALSE} when Git pauses for your attention.
 }
 \description{
 Use \code{git.cherry()} to see which changes on \code{head} have already reached
 \code{upstream}, even under different commit IDs. Use \code{git.cherry_pick()} to
-apply one change to the branch you currently have checked out.
+apply selected changes to the branch you currently have checked out.
 }
 \details{
 Both commands require the Git program on PATH and work locally.
@@ -53,20 +56,48 @@ manual edit or conflict resolution can change the match. A later revert
 can also undo a matched change. Inspect the diff before deciding.
 }
 
-\subsection{Applying a change}{
+\subsection{Choosing commits}{
+\itemize{
+\item \code{c("feature~2", "feature")} copies two commits and omits the one between
+them. List prerequisites first. Easygit does not reorder your vector.
+\item \code{"A..B"} selects commits reachable from B except A and its ancestors.
+Git expands each range in reverse topological order, parents first.
+On a linear branch this starts just after A and ends at B.
+\item \code{"A^..B"} includes A on a linear branch if A has a parent. For a root
+commit, use its ID explicitly. \code{"feature~3..feature"} selects the last
+three commits on a linear branch.
+\item \code{c("fix", "main..feature")} inserts the range after the tip of fix.
+All names are resolved before the first pick, including \code{HEAD}.
+}
+
+Both endpoints are required. An empty range, three-dot range, unknown
+revision, repeated ID (including overlapping ranges) or merge commit
+stops the whole request before any commit is applied. Two different IDs
+can still carry equivalent changes. Check \code{\link[=git.cherry]{git.cherry()}} for these.
+}
+
+\subsection{Applying changes}{
 
 Switch to the destination with \code{\link[=git.switch]{git.switch()}} and save or stash tracked
 edits first. Move untracked files (including ignored files) out of the
 way if the patch adds a file at the same path. The preview shows the
-source, destination and file statistics.
+destination and file statistics for every commit. Confirm once for the
+entire sequence. Each successful pick creates a separate local commit.
 Git keeps the original author and message and normally creates a new ID.
 The source branch stays in place. Review \code{\link[=git.history]{git.history()}} and test the
 result before using \code{\link[=git.push]{git.push()}}.
 
 If Git stops, inspect \code{\link[=git.conflicts]{git.conflicts()}}. Resolve the files with
 \code{\link[=git.resolve]{git.resolve()}} or edit and stage them with \code{\link[=git.stage]{git.stage()}}, then call
-\code{\link[=git.continue]{git.continue()}}. Use \code{\link[=git.abort]{git.abort()}} to abandon the pick, including when
-the change is already present and Git stops with an empty patch.
+\code{\link[=git.continue]{git.continue()}} to finish that commit and resume the remaining picks.
+Git can stop more than once. Avoid unrelated edits while paused.
+
+If the change is already present, Git may stop on an empty patch.
+\code{git.cherry_skip()} discards the current attempt, including conflict edits,
+keeps earlier successful picks and resumes the remaining sequence.
+\code{\link[=git.abort]{git.abort()}} instead restores the starting point of the entire active
+sequence, undoing earlier picks in this call. After the sequence finishes,
+review \code{\link[=git.history]{git.history()}} and use \code{\link[=git.revert]{git.revert()}} to reverse published changes.
 }
 }
 \examples{
@@ -75,9 +106,12 @@ if (nzchar(Sys.which("git"))) {
   git.branch_new("feature", repo = repo)
   writeLines("rate <- cases / population", file.path(repo, "rate.R"))
   git.commit("Correct the denominator", repo = repo)
+  writeLines("units <- 'per person'", file.path(repo, "units.R"))
+  git.commit("Document rate units", repo = repo)
   git.switch("main", repo = repo)
   changes <- git.cherry("main", "feature", repo = repo)
-  git.cherry_pick(changes$commit[[1]], confirm = FALSE, repo = repo)
+  git.cherry_pick(changes$commit, confirm = FALSE, repo = repo)
+  # Equivalently, before either pick, use the range "main..feature".
 }
 }
 \seealso{

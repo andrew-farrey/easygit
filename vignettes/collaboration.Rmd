@@ -248,15 +248,76 @@ git.history()
 Review the destination and changed files before confirming. Passing
 `"feature"` would pick its latest commit, which might be the plot.
 If the fix relies on earlier work, inspect those commits too. Apply any
-prerequisites first, one at a time. Run your tests before sharing with
+prerequisites first. Run your tests before sharing with
 `git.push()`. A clean application alone cannot tell you whether the
 calculation still works.
 
-If Git stops, use `git.conflicts()`, resolve and stage each file, then run
-`git.continue()`. If the change is already present, Git may pause with an
-empty patch. Use `git.abort()` to return to the state before the pick.
-Once the pick has committed, use `git.revert()` with the new local commit
-ID to undo it.
+## Copy several commits together
+
+Suppose the last three commits on `feature`, from oldest to newest, fix
+the denominator, label the units and add the plot. To take both fixes
+and leave the plot behind, choose **one** of these equivalent calls.
+
+```{r cherry-series, eval=FALSE}
+git.switch("main")
+git.cherry_pick(c("feature~2", "feature~1"))
+
+# Alternatively, start just before the first fix and end at the second.
+git.cherry_pick("feature~3..feature~1")
+```
+
+In a vector, put commits in the order you want them applied. For example,
+`c("feature~2", "feature")` leaves out the units change. Check that the
+plot works without it. If you already reviewed the comparison above, you
+can also select rows by subject and pass their commit IDs directly.
+
+```{r cherry-select, eval=FALSE}
+subjects <- c("Correct the denominator", "Label units")
+fixes <- changes[!changes$equivalent & changes$subject %in% subjects, ]
+fixes
+git.cherry_pick(fixes$commit)
+```
+
+### Read the endpoints before confirming
+
+| Selection | What Git will try to copy |
+|---|---|
+| `"main..feature"` | Commits reachable from feature that main cannot reach |
+| `"A..B"` | On a linear branch, everything after A through B |
+| `"A^..B"` | On a linear branch, A through B, provided A has a parent |
+| `c("fix", "A..B")` | The tip of fix, then the range in parent-first order |
+
+All names refer to the repository as it stood before the first pick.
+An endpoint can be a tag, branch, commit ID or revision such as `HEAD~2`.
+On diverged branches, the left endpoint excludes its entire history.
+Review the listed commits and file statistics, especially when the two
+branches have been developed independently.
+
+Easygit checks the full selection before asking once for confirmation.
+It rejects incomplete or three-dot ranges, empty ranges, duplicate IDs,
+overlapping selections and merge commits. If a range contains a merge,
+choose the individual commits you need. Save tracked edits first and move
+aside any untracked or ignored files that would be overwritten.
+
+### When Git pauses
+
+Each successful pick creates a separate local commit. If the second of
+three picks stops, the first is already on your branch. Leave unrelated
+files alone while deciding how to proceed.
+
+* **Keep the change.** Inspect `git.conflicts()`, resolve the files and
+  stage them. Run `git.continue()` to finish the second commit and try
+  the third. Git may pause again.
+* **Leave it out.** If a patch is already present, Git can pause even
+  with no conflicted files. Review `git.status()` and `git.diff()`.
+  `git.cherry_skip()` discards the current attempt and its conflict edits,
+  keeps the first commit and tries the third.
+* **Cancel the sequence.** `git.abort()` restores the starting point,
+  including removing the first pick. Earlier, separate calls are unaffected.
+
+After completion, check `git.history()` and run your tests before pushing.
+To reverse changes that have been shared, use `git.revert()` with the new
+commit IDs, working backward through dependent changes.
 
 ## Fast-Forwards
 
@@ -306,6 +367,8 @@ nothing can bring it back).
 | Bring a branch in | `git.merge("idea")` |
 | Compare patches | `git.cherry("main", "idea")` |
 | Copy one commit onto this branch | `git.cherry_pick("a1b2c3d")` |
+| Copy a range | `git.cherry_pick("main..idea")` |
+| Omit the paused pick and resume | `git.cherry_skip()` |
 | Check for teammates' work | `git.fetch()` |
 | Get it | `git.pull()`; `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
 | Push when they pushed first | `git.push()` offers to combine, then pushes |
