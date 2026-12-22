@@ -401,7 +401,8 @@ Work on ideas separately, then combine them.
   : Combine branches: merge and rebase
 - [`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
   [`git.cherry_pick()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
-  : Compare patches and copy a single commit between branches
+  [`git.cherry_skip()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
+  : Compare patches and copy commits between branches
 - [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   : Finish or abandon a merge, rebase, revert or cherry-pick

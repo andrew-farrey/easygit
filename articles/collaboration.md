@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed 188acf1 on your computer: Draft new figure (1 file)
+#> ✔ Committed 96c5e8d on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,7 +49,7 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).
-#> • 188acf1 Draft new figure
+#> • 96c5e8d Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed 7f28052 on your computer: Add notes (1 file)
+#> ✔ Committed a2da80d on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 7f28052 Add notes
+#> • a2da80d Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpNiotze/easygit-sandbox-1e1068b514a2
+#> Repository: /tmp/RtmpzwEa9T/easygit-sandbox-1eb629dbfc2
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed 5e4020b on your computer: Add my notes (1 file)
+#> ✔ Committed 3626e06 on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 9b6f6e1 on your computer: Add more notes (1 file)
+#> ✔ Committed 05e2937 on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 9b6f6e1 Add more notes
+#> • 05e2937 Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • b39d330 Merged origin/main into main
-#> • 5e4020b Add my notes
-#> • 188acf1 Draft new figure
+#> • 3daad73 Merged origin/main into main
+#> • 3626e06 Add my notes
+#> • 96c5e8d Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed 6db02d8 on your computer: Add a title (1 file)
+#> ✔ Committed e59fc84 on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 6db02d8 Add a title
+#> • e59fc84 Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed f2ac958 on your computer: Edit the title (1 file)
+#> ✔ Committed 862c239 on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • f2ac958 Edit the title
+#> • 862c239 Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,7 +229,7 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed 0e642cd on your computer: Change the title again (1 file)
+#> ✔ Committed b1f7c96 on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
@@ -296,8 +296,8 @@ git.continue()
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • b9899ec Merged origin/main into main
-#> • 0e642cd Change the title again
+#> • ed06cf2 Merged origin/main into main
+#> • b1f7c96 Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -367,20 +367,91 @@ git.history()
 Review the destination and changed files before confirming. Passing
 `"feature"` would pick its latest commit, which might be the plot. If
 the fix relies on earlier work, inspect those commits too. Apply any
-prerequisites first, one at a time. Run your tests before sharing with
+prerequisites first. Run your tests before sharing with
 [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md).
 A clean application alone cannot tell you whether the calculation still
 works.
 
-If Git stops, use
-[`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
-resolve and stage each file, then run
-[`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md).
-If the change is already present, Git may pause with an empty patch. Use
-[`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
-to return to the state before the pick. Once the pick has committed, use
+## Copy several commits together
+
+Suppose the last three commits on `feature`, from oldest to newest, fix
+the denominator, label the units and add the plot. To take both fixes
+and leave the plot behind, choose **one** of these equivalent calls.
+
+``` r
+
+git.switch("main")
+git.cherry_pick(c("feature~2", "feature~1"))
+
+# Alternatively, start just before the first fix and end at the second.
+git.cherry_pick("feature~3..feature~1")
+```
+
+In a vector, put commits in the order you want them applied. For
+example, `c("feature~2", "feature")` leaves out the units change. Check
+that the plot works without it. If you already reviewed the comparison
+above, you can also select rows by subject and pass their commit IDs
+directly.
+
+``` r
+
+subjects <- c("Correct the denominator", "Label units")
+fixes <- changes[!changes$equivalent & changes$subject %in% subjects, ]
+fixes
+git.cherry_pick(fixes$commit)
+```
+
+### Read the endpoints before confirming
+
+| Selection | What Git will try to copy |
+|----|----|
+| `"main..feature"` | Commits reachable from feature that main cannot reach |
+| `"A..B"` | On a linear branch, everything after A through B |
+| `"A^..B"` | On a linear branch, A through B, provided A has a parent |
+| `c("fix", "A..B")` | The tip of fix, then the range in parent-first order |
+
+All names refer to the repository as it stood before the first pick. An
+endpoint can be a tag, branch, commit ID or revision such as `HEAD~2`.
+On diverged branches, the left endpoint excludes its entire history.
+Review the listed commits and file statistics, especially when the two
+branches have been developed independently.
+
+Easygit checks the full selection before asking once for confirmation.
+It rejects incomplete or three-dot ranges, empty ranges, duplicate IDs,
+overlapping selections and merge commits. If a range contains a merge,
+choose the individual commits you need. Save tracked edits first and
+move aside any untracked or ignored files that would be overwritten.
+
+### When Git pauses
+
+Each successful pick creates a separate local commit. If the second of
+three picks stops, the first is already on your branch. Leave unrelated
+files alone while deciding how to proceed.
+
+- **Keep the change.** Inspect
+  [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
+  resolve the files and stage them. Run
+  [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  to finish the second commit and try the third. Git may pause again.
+- **Leave it out.** If a patch is already present, Git can pause even
+  with no conflicted files. Review
+  [`git.status()`](https://andrew-farrey.github.io/easygit/reference/git.status.md)
+  and
+  [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md).
+  [`git.cherry_skip()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
+  discards the current attempt and its conflict edits, keeps the first
+  commit and tries the third.
+- **Cancel the sequence.**
+  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  restores the starting point, including removing the first pick.
+  Earlier, separate calls are unaffected.
+
+After completion, check
+[`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
+and run your tests before pushing. To reverse changes that have been
+shared, use
 [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
-with the new local commit ID to undo it.
+with the new commit IDs, working backward through dependent changes.
 
 ## Fast-Forwards
 
@@ -415,7 +486,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written 3aacc5d56c55777fb33fbf51ab07ef028ea4a767
+#> 1     0 On main: half-written bc97518e8bd6c7ad4d4bf4d1c9fca53e3ba5ab80
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -435,7 +506,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message                  oid                                     
 #>   <int> <chr>                    <chr>                                   
-#> 1     0 On main: with a new file 07c04a1eb52131fb5c44300fd8ac1d3631146746
+#> 1     0 On main: with a new file 25e6264679a3dfba2ab5c53449c0279dab7cde4f
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -457,6 +528,8 @@ back).
 | Bring a branch in | `git.merge("idea")` |
 | Compare patches | `git.cherry("main", "idea")` |
 | Copy one commit onto this branch | `git.cherry_pick("a1b2c3d")` |
+| Copy a range | `git.cherry_pick("main..idea")` |
+| Omit the paused pick and resume | [`git.cherry_skip()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md) |
 | Check for teammates’ work | [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Get it | [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md); `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
 | Push when they pushed first | [`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) offers to combine, then pushes |

@@ -2,15 +2,15 @@
 
 ## easygit (development version)
 
-- Compare patches across branches with
+- Compare patches with
   [`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
-  and apply a single commit with
+  and copy individual commits, ordered vectors or two-dot ranges with
   [`git.cherry_pick()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md).
-  Use
-  [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  Review the full sequence before confirming. If Git pauses, use
+  [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
+  [`git.cherry_skip()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
   or
-  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
-  if Git stops for conflicts.
+  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md).
 
 ## easygit 0.1.0
 

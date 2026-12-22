@@ -68,7 +68,8 @@ git.help()
 #>   git.branch_new("name")                                                                                                          Start a branch
 #>   git.switch("name")                                                                                                              Move to another branch
 #>   git.cherry("main")                                                                                                              Compare this branch's patches with main
-#>   git.cherry_pick("id")                                                                                                           Copy one commit onto this branch
+#>   git.cherry_pick("id")                                                                                                           Copy commits or ranges onto this branch
+#>   git.cherry_skip()                                                                                                               Skip a paused commit and continue on this branch
 #>   git.merge("name")                                                                                                               Bring a branch into this one (ff = for fast-forward control)
 #>   git.update()                                                                                                                    Catch this branch up with the server's main branch
 #>   git.rebase()                                                                                                                    Replay your commits on top of another branch
@@ -201,7 +202,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpX2SKbS/easygit-sandbox-1ec959338c97
+#> Repository: /tmp/Rtmpl66NAx/easygit-sandbox-1f6ee18b7dd
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -215,7 +216,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/RtmpX2SKbS/easygit-sandbox-1ec959338c97
+#> Repository: /tmp/Rtmpl66NAx/easygit-sandbox-1f6ee18b7dd
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -273,7 +274,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed acdc64c on your computer: Add analysis script (2 files)
+#> ✔ Committed 212b03e on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -283,7 +284,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/RtmpX2SKbS/easygit-sandbox-1ec959338c97
+#> Repository: /tmp/Rtmpl66NAx/easygit-sandbox-1f6ee18b7dd
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -296,7 +297,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • acdc64c Add analysis script
+#> • 212b03e Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -307,8 +308,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> acdc64c  just now      Easy Git          Add analysis script
-#> 284fe1e  just now      Easy Git          Start the practice project
+#> 212b03e  just now      Easy Git          Add analysis script
+#> b96f402  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -359,7 +360,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed d01ce79 on your computer: Add more (1 file)
+#> ✔ Committed 11b1812 on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
