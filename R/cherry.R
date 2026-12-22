@@ -13,9 +13,12 @@
 #' @param commit Character vector of full or abbreviated commit IDs, branches,
 #'   tags, revisions such as `"feature~1"`, or two-dot ranges. A branch name
 #'   selects only its tip. Entries are applied in the order supplied.
-#' @param confirm Ask before applying the sequence or skipping a commit. Scripts must explicitly
-#'   set this to `FALSE` after reviewing the selection.
+#' @param confirm Ask before applying the sequence or skipping a commit.
+#'   Scripts must explicitly set this to `FALSE` after reviewing the selection.
 #' @param repo Path inside the local repository.
+#' @param mainline For a single merge commit, the positive whole number of
+#'   the parent to use as the baseline. See [git.parents()]. Leave this
+#'   `NULL` for ordinary commits.
 #'
 #' @details
 #' Both commands require the Git program on PATH and work locally.
@@ -43,9 +46,23 @@
 #'   All names are resolved before the first pick, including `HEAD`.
 #'
 #' Both endpoints are required. An empty range, three-dot range, unknown
-#' revision, repeated ID (including overlapping ranges) or merge commit
+#' revision, repeated ID (including overlapping ranges) or merge in a range or vector
 #' stops the whole request before any commit is applied. Two different IDs
 #' can still carry equivalent changes. Check [git.cherry()] for these.
+#'
+#' ## Copying a merge
+#' Supply one merge ID directly. For a merge M with parents A and B,
+#' `mainline = 1` replays the changes from A to M, while `mainline = 2`
+#' replays the changes from B to M. The result is one ordinary commit,
+#' including any conflict resolutions in that difference. The original
+#' branches and their ancestry stay separate.
+#'
+#' For two parents, an interactive session offers a choice when `mainline`
+#' is omitted. Press Enter to cancel. Scripts and calls with
+#' `confirm = FALSE` must supply the number. A merge with more than two
+#' parents requires an explicit number and double confirmation interactively.
+#' Review the parent-specific preview before accepting. For example,
+#' `git.cherry_pick("M", mainline = 1)` corresponds to `git cherry-pick -m 1 M`.
 #'
 #' ## Applying changes
 #' Switch to the destination with [git.switch()] and save or stash tracked
@@ -137,7 +154,22 @@ git.cherry <- function(
 
 #' @rdname git.cherry
 #' @export
-git.cherry_pick <- function(commit, confirm = TRUE, repo = ".") {
+git.cherry_pick <- function(
+  commit,
+  confirm = TRUE,
+  repo = ".",
+  mainline = NULL
+) {
+  if (
+    !is.null(mainline) &&
+      (!is.numeric(mainline) ||
+        length(mainline) != 1L ||
+        !is.finite(mainline) ||
+        mainline < 1 ||
+        mainline != floor(mainline))
+  ) {
+    cli::cli_abort("{.arg mainline} must be one positive whole parent number.")
+  }
   root <- repo_root(repo)
   check_nothing_pending(root, "cherry-pick")
   branch <- trimws(git_cli(c("branch", "--show-current"), root)$stdout)
@@ -175,18 +207,66 @@ git.cherry_pick <- function(commit, confirm = TRUE, repo = ".") {
     root,
     stdin = plan
   )$stdout
-  if (nzchar(merges)) {
+  merge <- nzchar(merges)
+  if (merge && (length(commit) != 1L || grepl("..", commit, fixed = TRUE))) {
     cli::cli_abort(
-      "The selection includes merge commit {short_id(merges)}. Select individual non-merge commits instead."
+      "The selection includes merge commit {short_id(merges)}. Pick it separately by ID with {.arg mainline}."
     )
   }
+  if (!merge && !is.null(mainline)) {
+    cli::cli_abort("{.arg mainline} applies only to a single merge commit.")
+  }
   check_identity(root)
-  check_cherry_paths(root, plan)
-  preview <- git_cli(
-    c("show", "--no-walk=unsorted", "--stat", "--format=%h %s", "--stdin"),
-    root,
-    stdin = plan
-  )
+  comparison <- character()
+  args <- c("--no-edit", "--stdin")
+  level <- 1L
+  if (merge) {
+    parents <- git.parents(ids, repo = root)
+    n <- nrow(parents)
+    if (is.null(mainline)) {
+      if (n != 2L || !is_interactive() || isFALSE(confirm)) {
+        cli::cli_abort(
+          "Supply {.arg mainline} explicitly. Choose a parent from 1 to {n} using {.code git.parents()}."
+        )
+      }
+      answer <- trimws(read_answer(
+        "Baseline parent (1 or 2, Enter to cancel): "
+      ))
+      if (answer %in% c("", "0")) {
+        cancel()
+      }
+      mainline <- match(answer, c("1", "2"))
+    }
+    if (!mainline %in% parents$parent) {
+      cli::cli_abort(
+        "{.arg mainline} must be one whole parent number from 1 to {n}."
+      )
+    }
+    if (n > 2L) {
+      if (isFALSE(confirm) || !is_interactive()) {
+        cli::cli_abort(
+          "A merge with {n} parents requires double confirmation in an interactive session."
+        )
+      }
+      level <- 2L
+    }
+    mainline <- as.integer(mainline)
+    comparison <- c(parents$commit[[mainline]], ids)
+    args <- c("--no-edit", "-m", as.character(mainline), ids)
+    cli::cli_alert_info(
+      "Baseline parent {mainline} ({short_id(comparison[[1]])}). This creates one ordinary commit without recreating the merge."
+    )
+  }
+  check_cherry_paths(root, plan, comparison)
+  preview <- if (merge) {
+    git_cli(c("diff", "--stat", "--find-renames", comparison, "--"), root)
+  } else {
+    git_cli(
+      c("show", "--no-walk=unsorted", "--stat", "--format=%h %s", "--stdin"),
+      root,
+      stdin = plan
+    )
+  }
   count <- length(ids)
   cli::cli_h2("Cherry-pick {count} commit{?s} onto {branch}")
   cli::cat_line(trimws(preview$stdout))
@@ -198,7 +278,8 @@ git.cherry_pick <- function(commit, confirm = TRUE, repo = ".") {
       branch,
       "and commit locally"
     ),
-    confirm = confirm
+    confirm = confirm,
+    level = level
   )
   if (!isFALSE(confirm)) {
     current <- trimws(git_cli(c("branch", "--show-current"), root)$stdout)
@@ -208,9 +289,9 @@ git.cherry_pick <- function(commit, confirm = TRUE, repo = ".") {
       )
     }
     check_nothing_pending(root, "cherry-pick")
-    check_cherry_paths(root, plan)
+    check_cherry_paths(root, plan, comparison)
   }
-  run_cherry_pick(root, c("--no-edit", "--stdin"), plan)
+  run_cherry_pick(root, args, if (!merge) plan)
 }
 
 cherry_selection <- function(selection, root) {
@@ -294,7 +375,7 @@ run_cherry_pick <- function(root, args, plan = NULL) {
 
 # Git can replace ignored files without warning. Treat renames as additions
 # at the destination and check the parent directories for file collisions.
-check_cherry_paths <- function(root, plan) {
+check_cherry_paths <- function(root, plan, comparison) {
   args <- c(
     "diff-tree",
     "--root",
@@ -303,10 +384,10 @@ check_cherry_paths <- function(root, plan) {
     "--no-renames",
     "--diff-filter=A",
     "--name-only",
-    "--stdin"
+    if (length(comparison)) comparison else "--stdin"
   )
   added <- strsplit(
-    git_cli(args, root, stdin = plan)$stdout,
+    git_cli(args, root, stdin = if (!length(comparison)) plan)$stdout,
     "\n",
     fixed = TRUE
   )[[1]]
@@ -345,15 +426,17 @@ cherry_revision <- function(revision, root) {
     cli::cli_abort("Supply one branch, tag or commit ID.")
   }
   args <- c(
+    "-c",
+    "core.warnAmbiguousRefs=true",
     "rev-parse",
     "--verify",
     "--end-of-options",
     paste0(revision, "^{commit}")
   )
   result <- git_cli(args, root, ok_fail = TRUE)
-  if (result$status != 0) {
+  if (result$status != 0 || nzchar(result$stderr)) {
     cli::cli_abort(
-      "Cannot resolve {.val {revision}} to one commit. Check {.code git.history()}."
+      "Cannot resolve {.val {revision}} unambiguously to one commit. Use a full commit ID or qualified reference."
     )
   }
   trimws(result$stdout)

@@ -74,6 +74,11 @@ command_catalog <- function() {
     ),
     c(
       "Look around",
+      "git.parents()",
+      "Compare a commit with each numbered parent"
+    ),
+    c(
+      "Look around",
       "git.help()",
       "Print this list (git.help(\"branch\") filters it)"
     ),

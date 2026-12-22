@@ -8,7 +8,7 @@
 \usage{
 git.cherry(upstream = NULL, head = "HEAD", limit = NULL, repo = ".")
 
-git.cherry_pick(commit, confirm = TRUE, repo = ".")
+git.cherry_pick(commit, confirm = TRUE, repo = ".", mainline = NULL)
 
 git.cherry_skip(confirm = TRUE, repo = ".")
 }
@@ -28,8 +28,12 @@ commit and its ancestors from the candidates.}
 tags, revisions such as \code{"feature~1"}, or two-dot ranges. A branch name
 selects only its tip. Entries are applied in the order supplied.}
 
-\item{confirm}{Ask before applying the sequence or skipping a commit. Scripts must explicitly
-set this to \code{FALSE} after reviewing the selection.}
+\item{confirm}{Ask before applying the sequence or skipping a commit.
+Scripts must explicitly set this to \code{FALSE} after reviewing the selection.}
+
+\item{mainline}{For a single merge commit, the positive whole number of
+the parent to use as the baseline. See \code{\link[=git.parents]{git.parents()}}. Leave this
+\code{NULL} for ordinary commits.}
 }
 \value{
 \code{git.cherry()} invisibly returns a tibble with character columns
@@ -71,9 +75,25 @@ All names are resolved before the first pick, including \code{HEAD}.
 }
 
 Both endpoints are required. An empty range, three-dot range, unknown
-revision, repeated ID (including overlapping ranges) or merge commit
+revision, repeated ID (including overlapping ranges) or merge in a range or vector
 stops the whole request before any commit is applied. Two different IDs
 can still carry equivalent changes. Check \code{\link[=git.cherry]{git.cherry()}} for these.
+}
+
+\subsection{Copying a merge}{
+
+Supply one merge ID directly. For a merge M with parents A and B,
+\code{mainline = 1} replays the changes from A to M, while \code{mainline = 2}
+replays the changes from B to M. The result is one ordinary commit,
+including any conflict resolutions in that difference. The original
+branches and their ancestry stay separate.
+
+For two parents, an interactive session offers a choice when \code{mainline}
+is omitted. Press Enter to cancel. Scripts and calls with
+\code{confirm = FALSE} must supply the number. A merge with more than two
+parents requires an explicit number and double confirmation interactively.
+Review the parent-specific preview before accepting. For example,
+\code{git.cherry_pick("M", mainline = 1)} corresponds to \verb{git cherry-pick -m 1 M}.
 }
 
 \subsection{Applying changes}{

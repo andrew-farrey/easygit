@@ -1,5 +1,9 @@
 # easygit (development version)
 
+* Inspect parent numbers and changes with `git.parents()`. Pick a single
+  merge with `git.cherry_pick("id", mainline = 1)` after reviewing which
+  parent should serve as the baseline.
+
 * Compare patches with `git.cherry()` and copy individual commits, ordered
   vectors or two-dot ranges with `git.cherry_pick()`. Review the full
   sequence before confirming. If Git pauses, use `git.continue()`,
