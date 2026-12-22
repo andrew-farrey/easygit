@@ -144,6 +144,16 @@ command_catalog <- function() {
     c("Branches", "git.switch(\"name\")", "Move to another branch"),
     c(
       "Branches",
+      "git.cherry(\"main\")",
+      "Compare this branch's patches with main"
+    ),
+    c(
+      "Branches",
+      "git.cherry_pick(\"id\")",
+      "Copy one commit onto this branch"
+    ),
+    c(
+      "Branches",
       "git.merge(\"name\")",
       "Bring a branch into this one (ff = for fast-forward control)"
     ),

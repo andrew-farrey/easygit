@@ -79,6 +79,7 @@ reference:
     contents:
       - git.branch
       - git.merge
+      - git.cherry
       - git.continue
       - git.resolve
       - git.branch_delete_remote

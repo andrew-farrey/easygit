@@ -62,6 +62,7 @@ git.project_default_branch("main")
 \seealso{
 Other branching:
 \code{\link[=git.branch]{git.branch()}},
+\code{\link[=git.cherry]{git.cherry()}},
 \code{\link[=git.continue]{git.continue()}},
 \code{\link[=git.merge]{git.merge()}},
 \code{\link[=git.resolve]{git.resolve()}}

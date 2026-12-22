@@ -3,7 +3,7 @@
 \name{git.continue}
 \alias{git.continue}
 \alias{git.abort}
-\title{Finish or abandon a merge or rebase that stopped on conflicts}
+\title{Finish or abandon a merge, rebase, revert or cherry-pick}
 \usage{
 git.continue(repo = ".")
 
@@ -31,7 +31,8 @@ you started.
 }
 
 They work for a merge (\code{\link[=git.merge]{git.merge()}}, \code{git.pull(merge = TRUE)}), a rebase
-(\code{\link[=git.rebase]{git.rebase()}}, \code{git.pull(rebase = TRUE)}) and a revert (\code{\link[=git.revert]{git.revert()}}).
+(\code{\link[=git.rebase]{git.rebase()}}, \code{git.pull(rebase = TRUE)}), a revert (\code{\link[=git.revert]{git.revert()}}) or
+a cherry-pick (\code{\link[=git.cherry_pick]{git.cherry_pick()}}).
 
 \strong{Fixing a conflict, step by step}
 
@@ -74,6 +75,7 @@ git.abort(confirm = FALSE, repo = repo) # ...and we change our mind
 Other branching:
 \code{\link[=git.branch]{git.branch()}},
 \code{\link[=git.branch_delete_remote]{git.branch_delete_remote()}},
+\code{\link[=git.cherry]{git.cherry()}},
 \code{\link[=git.merge]{git.merge()}},
 \code{\link[=git.resolve]{git.resolve()}}
 }

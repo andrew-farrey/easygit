@@ -1,3 +1,9 @@
+# easygit (development version)
+
+* Compare patches across branches with `git.cherry()` and apply a single
+  commit with `git.cherry_pick()`. Use `git.continue()` or `git.abort()`
+  if Git stops for conflicts.
+
 # easygit 0.1.0
 
 First release.

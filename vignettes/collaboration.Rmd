@@ -219,6 +219,45 @@ If they clash, easygit stops at the clash so you can fix it and run
 
 If you are unsure, prefer a merge.
 
+## Bring over one fix
+
+Suppose `feature` contains a correction to a rate calculation and an
+unfinished plot. You need the correction on `main` today. Compare the two
+branches first. The first argument is the reference branch and the second
+is the source. You can run the comparison from either branch.
+
+```{r cherry-review, eval=FALSE}
+changes <- git.cherry("main", "feature")
+changes[!changes$equivalent, ]
+```
+
+A `+` means Git found no matching patch on the other side. A `-` means it
+found the same change under another commit ID. Commits already in both
+histories do not appear. If you are comparing with a teammate's branch,
+run `git.fetch()` and use a name such as `"origin/feature"`.
+
+Read the subjects and copy the ID of the correction. **The checked-out
+branch receives the change**, regardless of the order you used above.
+
+```{r cherry-apply, eval=FALSE}
+git.switch("main")
+git.cherry_pick("a1b2c3d") # Replace with the ID of the correction
+git.history()
+```
+
+Review the destination and changed files before confirming. Passing
+`"feature"` would pick its latest commit, which might be the plot.
+If the fix relies on earlier work, inspect those commits too. Apply any
+prerequisites first, one at a time. Run your tests before sharing with
+`git.push()`. A clean application alone cannot tell you whether the
+calculation still works.
+
+If Git stops, use `git.conflicts()`, resolve and stage each file, then run
+`git.continue()`. If the change is already present, Git may pause with an
+empty patch. Use `git.abort()` to return to the state before the pick.
+Once the pick has committed, use `git.revert()` with the new local commit
+ID to undo it.
+
 ## Fast-Forwards
 
 Sometimes there is nothing to combine. If you have no new commits of your own,
@@ -265,6 +304,8 @@ nothing can bring it back).
 | Move between ideas | `git.switch("name")` |
 | See what exists | `git.branch(remote = TRUE)` |
 | Bring a branch in | `git.merge("idea")` |
+| Compare patches | `git.cherry("main", "idea")` |
+| Copy one commit onto this branch | `git.cherry_pick("a1b2c3d")` |
 | Check for teammates' work | `git.fetch()` |
 | Get it | `git.pull()`; `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |
 | Push when they pushed first | `git.push()` offers to combine, then pushes |

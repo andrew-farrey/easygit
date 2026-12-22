@@ -1,4 +1,4 @@
-#' Finish or abandon a merge or rebase that stopped on conflicts
+#' Finish or abandon a merge, rebase, revert or cherry-pick
 #'
 #' When Git cannot combine two sets of changes by itself (a *conflict*), it
 #' stops half way and waits for you. `git.status()` says so, and these two
@@ -9,7 +9,8 @@
 #'   you started.
 #'
 #' They work for a merge ([git.merge()], `git.pull(merge = TRUE)`), a rebase
-#' ([git.rebase()], `git.pull(rebase = TRUE)`) and a revert ([git.revert()]).
+#' ([git.rebase()], `git.pull(rebase = TRUE)`), a revert ([git.revert()]) or
+#' a cherry-pick ([git.cherry_pick()]).
 #'
 #' **Fixing a conflict, step by step**
 #'
