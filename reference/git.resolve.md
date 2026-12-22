@@ -168,6 +168,7 @@ to finish or abandon.
 Other branching:
 [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
 [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
+[`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md),
 [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
 [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
 
@@ -179,17 +180,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed be5d81d on your computer: Feature edit (1 file)
+#> ✔ Committed a7a5c51 on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed a1bc3e3 on your computer: Main edit (1 file)
+#> ✔ Committed 530c77d on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • be5d81d Feature edit
+#> • a7a5c51 Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md

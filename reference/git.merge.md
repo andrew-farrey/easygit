@@ -110,6 +110,7 @@ to take back one that finished.
 Other branching:
 [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
 [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
+[`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md),
 [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md),
 [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
 
@@ -121,13 +122,13 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("new idea", file.path(repo, "idea.txt"))
 git.commit("Add an idea", repo = repo)
-#> ✔ Committed 9118751 on your computer: Add an idea (1 file)
+#> ✔ Committed 6c3bef2 on your computer: Add an idea (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 git.merge("feature", repo = repo)
 #> ℹ Merging feature into main: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).
-#> • 9118751 Add an idea
+#> • 6c3bef2 Add an idea
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged feature into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.

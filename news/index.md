@@ -1,5 +1,17 @@
 # Changelog
 
+## easygit (development version)
+
+- Compare patches across branches with
+  [`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
+  and apply a single commit with
+  [`git.cherry_pick()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md).
+  Use
+  [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  or
+  [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+  if Git stops for conflicts.
+
 ## easygit 0.1.0
 
 First release.

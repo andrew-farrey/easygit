@@ -47,6 +47,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="easygit-development-version">easygit (development version)<a class="anchor" aria-label="anchor" href="#easygit-development-version"></a></h2>
+<ul><li>Compare patches across branches with <code><a href="../reference/git.cherry.html">git.cherry()</a></code> and apply a single commit with <code><a href="../reference/git.cherry.html">git.cherry_pick()</a></code>. Use <code><a href="../reference/git.continue.html">git.continue()</a></code> or <code><a href="../reference/git.continue.html">git.abort()</a></code> if Git stops for conflicts.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="easygit-010">easygit 0.1.0<a class="anchor" aria-label="anchor" href="#easygit-010"></a></h2>
 <p>First release.</p>
 <ul><li><p><strong><code><a href="../reference/git.commit.html">git.commit()</a></code>, <code><a href="../reference/git.commit.html">git.commit_push()</a></code> and <code><a href="../reference/git.amend.html">git.amend()</a></code> now read what you are about to save and stop if it contains a password, token or key.</strong> Until now only file names were checked, and only for files easygit staged itself, so a token pasted into <code>analysis.R</code>, or a file you staged by hand, went straight into history. The scan looks at the staged lines for GitHub, GitLab, AWS, Slack, Stripe and Google keys, private keys, <code>password &lt;- "..."</code> style assignments, <code>NAME=value</code> settings lines and passwords inside web addresses. It reports the file and line, never the secret. At the console you can answer yes to go ahead; in a script it stops. <code>allow_risky = TRUE</code> turns it off for one commit. Placeholders such as <code>"your-token-here"</code> and lookups such as <code>Sys.getenv("PAT")</code> are not flagged.</p></li>
@@ -129,7 +133,8 @@
 <li><p>Safety rails: confirmation (and double confirmation) for destructive actions, secret-file protection when staging, no silent merges or conflict resolution.</p></li>
 <li><p><code><a href="../reference/git.help.html">git.help()</a></code> prints the whole vocabulary; <code><a href="../reference/git.sandbox.html">git.sandbox()</a></code> builds a practice repository; a load message keeps <code>.Rprofile</code> use visible.</p></li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

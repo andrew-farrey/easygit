@@ -72,6 +72,8 @@ git.help()
 #>   git.branch()                                                                                                                    List branches
 #>   git.branch_new("name")                                                                                                          Start a branch
 #>   git.switch("name")                                                                                                              Move to another branch
+#>   git.cherry("main")                                                                                                              Compare this branch's patches with main
+#>   git.cherry_pick("id")                                                                                                           Copy one commit onto this branch
 #>   git.merge("name")                                                                                                               Bring a branch into this one (ff = for fast-forward control)
 #>   git.update()                                                                                                                    Catch this branch up with the server's main branch
 #>   git.rebase()                                                                                                                    Replay your commits on top of another branch
@@ -153,6 +155,8 @@ git.help("branch")
 #>   git.branch()                               List branches
 #>   git.branch_new("name")                     Start a branch
 #>   git.switch("name")                         Move to another branch
+#>   git.cherry("main")                         Compare this branch's patches with main
+#>   git.cherry_pick("id")                      Copy one commit onto this branch
 #>   git.merge("name")                          Bring a branch into this one (ff = for fast-forward control)
 #>   git.update()                               Catch this branch up with the server's main branch
 #>   git.rebase()                               Replay your commits on top of another branch

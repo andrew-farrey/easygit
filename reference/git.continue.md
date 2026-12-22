@@ -1,4 +1,4 @@
-# Finish or abandon a merge or rebase that stopped on conflicts
+# Finish or abandon a merge, rebase, revert or cherry-pick
 
 When Git cannot combine two sets of changes by itself (a *conflict*), it
 stops half way and waits for you.
@@ -39,8 +39,10 @@ They work for a merge
 ([`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
 `git.pull(merge = TRUE)`), a rebase
 ([`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
-`git.pull(rebase = TRUE)`) and a revert
-([`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)).
+`git.pull(rebase = TRUE)`), a revert
+([`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md))
+or a cherry-pick
+([`git.cherry_pick()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)).
 
 **Fixing a conflict, step by step**
 
@@ -81,6 +83,7 @@ committed by accident.
 Other branching:
 [`git.branch()`](https://andrew-farrey.github.io/easygit/reference/git.branch.md),
 [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md),
+[`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md),
 [`git.merge()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md),
 [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
 
@@ -93,17 +96,17 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("feature version", file.path(repo, "README.md"))
 git.commit("Feature edit", repo = repo)
-#> ✔ Committed b34c011 on your computer: Feature edit (1 file)
+#> ✔ Committed ad7534f on your computer: Feature edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 writeLines("main version", file.path(repo, "README.md"))
 git.commit("Main edit", repo = repo)
-#> ✔ Committed 8b03995 on your computer: Main edit (1 file)
+#> ✔ Committed c53b8f9 on your computer: Main edit (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.merge("feature", repo = repo) # stops on the conflict
 #> ℹ Merging feature into main: 1 new commit, as a merge commit.
-#> • b34c011 Feature edit
+#> • ad7534f Feature edit
 #> Merge has resulted in merge conflict(s).
 #> ✖ Git found conflicts in 1 file. Nothing was resolved for you.
 #> ✖ README.md

@@ -399,9 +399,12 @@ Work on ideas separately, then combine them.
   [`git.conflicts()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
   : Combine branches: merge and rebase
+- [`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
+  [`git.cherry_pick()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
+  : Compare patches and copy a single commit between branches
 - [`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
   [`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
-  : Finish or abandon a merge or rebase that stopped on conflicts
+  : Finish or abandon a merge, rebase, revert or cherry-pick
 - [`git.resolve()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
   [`git.conflict_view()`](https://andrew-farrey.github.io/easygit/reference/git.resolve.md)
   : Settle merge conflicts by choosing a side
