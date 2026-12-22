@@ -9,7 +9,7 @@ apply selected changes to the branch you currently have checked out.
 ``` r
 git.cherry(upstream = NULL, head = "HEAD", limit = NULL, repo = ".")
 
-git.cherry_pick(commit, confirm = TRUE, repo = ".")
+git.cherry_pick(commit, confirm = TRUE, repo = ".", mainline = NULL)
 
 git.cherry_skip(confirm = TRUE, repo = ".")
 ```
@@ -45,6 +45,13 @@ git.cherry_skip(confirm = TRUE, repo = ".")
 
   Ask before applying the sequence or skipping a commit. Scripts must
   explicitly set this to `FALSE` after reviewing the selection.
+
+- mainline:
+
+  For a single merge commit, the positive whole number of the parent to
+  use as the baseline. See
+  [`git.parents()`](https://andrew-farrey.github.io/easygit/reference/git.parents.md).
+  Leave this `NULL` for ordinary commits.
 
 ## Value
 
@@ -87,9 +94,26 @@ revert can also undo a matched change. Inspect the diff before deciding.
   All names are resolved before the first pick, including `HEAD`.
 
 Both endpoints are required. An empty range, three-dot range, unknown
-revision, repeated ID (including overlapping ranges) or merge commit
-stops the whole request before any commit is applied. Two different IDs
-can still carry equivalent changes. Check `git.cherry()` for these.
+revision, repeated ID (including overlapping ranges) or merge in a range
+or vector stops the whole request before any commit is applied. Two
+different IDs can still carry equivalent changes. Check `git.cherry()`
+for these.
+
+### Copying a merge
+
+Supply one merge ID directly. For a merge M with parents A and B,
+`mainline = 1` replays the changes from A to M, while `mainline = 2`
+replays the changes from B to M. The result is one ordinary commit,
+including any conflict resolutions in that difference. The original
+branches and their ancestry stay separate.
+
+For two parents, an interactive session offers a choice when `mainline`
+is omitted. Press Enter to cancel. Scripts and calls with
+`confirm = FALSE` must supply the number. A merge with more than two
+parents requires an explicit number and double confirmation
+interactively. Review the parent-specific preview before accepting. For
+example, `git.cherry_pick("M", mainline = 1)` corresponds to
+`git cherry-pick -m 1 M`.
 
 ### Applying changes
 
@@ -153,22 +177,22 @@ if (nzchar(Sys.which("git"))) {
   # Equivalently, before either pick, use the range "main..feature".
 }
 #> ✔ Created and switched to feature.
-#> ✔ Committed 42c80c5 on your computer: Correct the denominator (1 file)
+#> ✔ Committed f8689c8 on your computer: Correct the denominator (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
-#> ✔ Committed d413f5d on your computer: Document rate units (1 file)
+#> ✔ Committed 9bdb4e7 on your computer: Document rate units (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 #> ✔ Switched to main.
 #> feature compared with main (+ new patch, - equivalent patch)
-#> + 42c80c5 Correct the denominator
-#> + d413f5d Document rate units
+#> + f8689c8 Correct the denominator
+#> + 9bdb4e7 Document rate units
 #> 
 #> ── Cherry-pick 2 commits onto main ──
 #> 
-#> 42c80c5 Correct the denominator
+#> f8689c8 Correct the denominator
 #> 
 #>  rate.R | 1 +
 #>  1 file changed, 1 insertion(+)
-#> d413f5d Document rate units
+#> 9bdb4e7 Document rate units
 #> 
 #>  units.R | 1 +
 #>  1 file changed, 1 insertion(+)

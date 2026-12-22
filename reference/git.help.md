@@ -37,6 +37,7 @@ git.help()
 #>   git.glossary("word")                                                                                                            What does this Git word mean? Plain-language definitions
 #>   git.diff()                                                                                                                      Line-by-line changes (what = all/staged/unstaged)
 #>   git.history()                                                                                                                   Recent commits; flags ones not pushed yet
+#>   git.parents()                                                                                                                   Compare a commit with each numbered parent
 #>   git.help()                                                                                                                      Print this list (git.help("branch") filters it)
 #> 
 #> Save your work

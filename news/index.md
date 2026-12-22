@@ -2,6 +2,11 @@
 
 ## easygit (development version)
 
+- Inspect parent numbers and changes with
+  [`git.parents()`](https://andrew-farrey.github.io/easygit/reference/git.parents.md).
+  Pick a single merge with `git.cherry_pick("id", mainline = 1)` after
+  reviewing which parent should serve as the baseline.
+
 - Compare patches with
   [`git.cherry()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md)
   and copy individual commits, ordered vectors or two-dot ranges with

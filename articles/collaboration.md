@@ -28,7 +28,7 @@ You are now on `new-figure`. Work as normal:
 
 writeLines("plot(mtcars$mpg)", "figure.R")
 git.commit("Draft new figure")
-#> ✔ Committed 96c5e8d on your computer: Draft new figure (1 file)
+#> ✔ Committed 383277e on your computer: Draft new figure (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -49,7 +49,7 @@ Satisfied with the idea? Bring it in:
 
 git.merge("new-figure")
 #> ℹ Merging new-figure into main: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).
-#> • 96c5e8d Draft new figure
+#> • 383277e Draft new figure
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged new-figure into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
@@ -81,9 +81,9 @@ Your teammate pushes some work:
 
 writeLines("# Notes from Grace", file.path(teammate, "notes.md"))
 git.commit_push("Add notes", repo = teammate)
-#> ✔ Committed a2da80d on your computer: Add notes (1 file)
+#> ✔ Committed 777f373 on your computer: Add notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • a2da80d Add notes
+#> • 777f373 Add notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -96,7 +96,7 @@ checks the remote:
 git.fetch()
 #> ℹ 1 new commit waiting on origin. Run `git.pull()` to bring it in.
 git.status()
-#> Repository: /tmp/RtmpzwEa9T/easygit-sandbox-1eb629dbfc2
+#> Repository: /tmp/Rtmpq3oGTz/easygit-sandbox-1f2568eb6bc4
 #> Branch: main
 #> ⚠ Diverged from origin/main: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.
 #> 
@@ -125,14 +125,14 @@ have **diverged**: each has commits the other lacks.
 
 writeLines("# My notes", "mine.md")
 git.commit("Add my notes")
-#> ✔ Committed 3626e06 on your computer: Add my notes (1 file)
+#> ✔ Committed 9a6f8e2 on your computer: Add my notes (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 
 writeLines("# More from Grace", file.path(teammate, "more.md"))
 git.commit_push("Add more notes", repo = teammate)
-#> ✔ Committed 05e2937 on your computer: Add more notes (1 file)
+#> ✔ Committed 5e26b2a on your computer: Add more notes (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 05e2937 Add more notes
+#> • 5e26b2a Add more notes
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -173,9 +173,9 @@ When in doubt, merge. To choose in advance (handy in scripts), name it:
 git.push(if_behind = "merge")
 #> Merged origin/main into main
 #> ℹ Pushing 3 commits to origin/main:
-#> • 3daad73 Merged origin/main into main
-#> • 3626e06 Add my notes
-#> • 96c5e8d Draft new figure
+#> • 952f643 Merged origin/main into main
+#> • 9a6f8e2 Add my notes
+#> • 383277e Draft new figure
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -205,9 +205,9 @@ line:
 
 writeLines("The title is mine", "title.txt")
 git.commit_push("Add a title")
-#> ✔ Committed e59fc84 on your computer: Add a title (1 file)
+#> ✔ Committed cfe3f29 on your computer: Add a title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • e59fc84 Add a title
+#> • cfe3f29 Add a title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 
 git.pull(repo = teammate)
@@ -215,9 +215,9 @@ git.pull(repo = teammate)
 #> ✔ Pulled 4 new commits from origin/main.
 writeLines("The title is Grace's", file.path(teammate, "title.txt"))
 git.commit_push("Edit the title", repo = teammate)
-#> ✔ Committed 862c239 on your computer: Edit the title (1 file)
+#> ✔ Committed 90c7398 on your computer: Edit the title (1 file)
 #> ℹ Pushing 1 commit to origin/main:
-#> • 862c239 Edit the title
+#> • 90c7398 Edit the title
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -229,7 +229,7 @@ conflict:
 
 writeLines("The title is definitely mine", "title.txt")
 git.commit("Change the title again")
-#> ✔ Committed b1f7c96 on your computer: Change the title again (1 file)
+#> ✔ Committed 282cd0e on your computer: Change the title again (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 git.push(if_behind = "merge")
 #> Merge has resulted in merge conflict(s).
@@ -296,8 +296,8 @@ git.continue()
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
 git.push()
 #> ℹ Pushing 2 commits to origin/main:
-#> • ed06cf2 Merged origin/main into main
-#> • b1f7c96 Change the title again
+#> • de09384 Merged origin/main into main
+#> • 282cd0e Change the title again
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -418,9 +418,10 @@ branches have been developed independently.
 
 Easygit checks the full selection before asking once for confirmation.
 It rejects incomplete or three-dot ranges, empty ranges, duplicate IDs,
-overlapping selections and merge commits. If a range contains a merge,
-choose the individual commits you need. Save tracked edits first and
-move aside any untracked or ignored files that would be overwritten.
+overlapping selections and merges inside a vector or range. If a range
+contains a merge, choose individual commits or pick the merge
+separately. Save tracked edits first and move aside any untracked or
+ignored files that would be overwritten.
 
 ### When Git pauses
 
@@ -452,6 +453,96 @@ and run your tests before pushing. To reverse changes that have been
 shared, use
 [`git.revert()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
 with the new commit IDs, working backward through dependent changes.
+
+## Copy a merged fix to a release branch
+
+Suppose your team merged a correction into `main`. The release branch
+needs the correction, including a decision made while resolving a
+conflict. Copying the original topic commits separately could miss that
+decision. You can copy the integrated change by picking the merge
+itself.
+
+``` text
+          D --- E        fix
+         /       \
+A --- B --- C --- M      main
+       \
+        R                release
+```
+
+Here M is the merge. The team had C checked out when it merged E. C is
+parent 1 and E is parent 2. The **mainline parent** is the starting
+point for calculating what to copy. The branch you have checked out now
+is where the result goes. These are separate choices.
+
+| Baseline    | Change copied to release                               |
+|-------------|--------------------------------------------------------|
+| Parent 1, C | What changed from C to M, including the integrated fix |
+| Parent 2, E | What changed from E to M, including work from main     |
+
+Both comparisons include any differences introduced while resolving
+conflicts. Selecting parent 2 because it names the fix branch would copy
+the other side of this merge. Check the actual parents before choosing.
+
+### Inspect the original merge
+
+Use
+[`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
+to find the merge on the source branch. The example uses a placeholder
+ID. Substitute the ID of the reviewed merge.
+
+``` r
+
+history <- git.history(branch = "main")
+history[history$merge, c("id", "message")]
+merge_id <- "f8e71ab"
+parents <- git.parents(merge_id)
+parents
+```
+
+Each row contains the parent’s number, full ID, subject and the size of
+the change from that parent to the merge. A small change count can help
+you spot a surprising choice. It cannot establish the correct baseline.
+An ordinary commit has one parent. A root commit has none.
+
+### Apply the reviewed difference
+
+``` r
+
+git.switch("release")
+git.status()
+git.cherry_pick(merge_id, mainline = 1)
+git.history()
+```
+
+This corresponds to `git cherry-pick -m 1 f8e71ab`. Check the
+destination, baseline and changed files in the preview. Confirming
+creates one ordinary local commit on `release` if the patch applies
+cleanly. The new commit has one parent, R. The original merge remains on
+`main`. Run the release tests before sharing with
+[`git.push()`](https://andrew-farrey.github.io/easygit/reference/git.push.md).
+
+For a two-parent merge you can omit `mainline` interactively. Read the
+numbered choices, select a baseline and review the preview, or press
+Enter to cancel. Scripts must supply both the parent number and
+`confirm = FALSE`. For a merge with three or more parents, supply the
+number explicitly and answer both confirmation prompts. These merges
+require an interactive session.
+
+Pick a merge by itself, even when a range would contain only that merge.
+Including the source commits alongside it could apply the same changes
+twice. Easygit checks for files the selected difference would add,
+including collisions with ignored files. Move these aside before
+retrying.
+
+If the release branch has diverged, resolve conflicts, stage the result
+and run
+[`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md).
+If Git stops because the change is already present, review the files
+before using
+[`git.cherry_skip()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md).
+To abandon the attempt and remove conflict edits, use
+[`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md).
 
 ## Fast-Forwards
 
@@ -486,7 +577,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message               oid                                     
 #>   <int> <chr>                 <chr>                                   
-#> 1     0 On main: half-written bc97518e8bd6c7ad4d4bf4d1c9fca53e3ba5ab80
+#> 1     0 On main: half-written 5a9e06705327de059e73fe664cc3b3f1481efbf6
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -506,7 +597,7 @@ git.stash_list()
 #> # A tibble: 1 × 3
 #>   index message                  oid                                     
 #>   <int> <chr>                    <chr>                                   
-#> 1     0 On main: with a new file 25e6264679a3dfba2ab5c53449c0279dab7cde4f
+#> 1     0 On main: with a new file 0f38ee886dcbaad2e8fd2463c43955dc76712eda
 git.stash_pop()
 #> ✔ Brought your stashed changes back.
 #> ℹ The edits are in your files again, and that stash is no longer on the shelf.
@@ -529,6 +620,8 @@ back).
 | Compare patches | `git.cherry("main", "idea")` |
 | Copy one commit onto this branch | `git.cherry_pick("a1b2c3d")` |
 | Copy a range | `git.cherry_pick("main..idea")` |
+| Inspect parent numbers and changes | `git.parents("f8e71ab")` |
+| Copy a merge relative to its first parent | `git.cherry_pick("f8e71ab", mainline = 1)` |
 | Omit the paused pick and resume | [`git.cherry_skip()`](https://andrew-farrey.github.io/easygit/reference/git.cherry.md) |
 | Check for teammates’ work | [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md) |
 | Get it | [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md); `git.pull(merge = TRUE)` or `git.pull(rebase = TRUE)` if you diverged |

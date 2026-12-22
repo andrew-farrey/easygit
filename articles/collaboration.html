@@ -94,7 +94,7 @@ finish it, then merge it back.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"plot(mtcars$mpg)"</span>, <span class="st">"figure.R"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Draft new figure"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">96c5e8d</span> on your computer: Draft new figure (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">383277e</span> on your computer: Draft new figure (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span></code></pre></div>
 <p>Go back to <code>main</code>. The figure is gone, because it belongs
 to the other branch:</p>
@@ -107,7 +107,7 @@ to the other branch:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.merge.html">git.merge</a></span><span class="op">(</span><span class="st">"new-figure"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Merging <span style="color: #00BB00;">new-figure</span> into <span style="color: #00BB00;">main</span>: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).</span></span>
-<span><span class="co">#&gt; • 96c5e8d Draft new figure</span></span>
+<span><span class="co">#&gt; • 383277e Draft new figure</span></span>
 <span><span class="co">#&gt; Performing fast-forward merge, no commit needed</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Merged <span style="color: #00BB00;">new-figure</span> into <span style="color: #00BB00;">main</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.</span></span>
@@ -131,9 +131,9 @@ because that work would be lost.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"# Notes from Grace"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">teammate</span>, <span class="st">"notes.md"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add notes"</span>, repo <span class="op">=</span> <span class="va">teammate</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">a2da80d</span> on your computer: Add notes (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">777f373</span> on your computer: Add notes (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • a2da80d Add notes</span></span>
+<span><span class="co">#&gt; • 777f373 Add notes</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>You can look without changing anything. <code><a href="../reference/git.push.html">git.fetch()</a></code>
 checks the remote:</p>
@@ -141,7 +141,7 @@ checks the remote:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.fetch</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 1 new commit waiting on <span style="color: #00BB00;">origin</span>. Run `git.pull()` to bring it in.</span></span>
 <span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/RtmpzwEa9T/easygit-sandbox-1eb629dbfc2</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Repository:</span> <span style="color: #0000BB;">/tmp/Rtmpq3oGTz/easygit-sandbox-1f2568eb6bc4</span></span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Branch:</span> <span style="color: #00BB00;">main</span></span></span>
 <span><span class="co">#&gt; ⚠ Diverged from <span style="color: #00BB00;">origin/main</span>: 1 local commit not pushed, 1 new on the remote. Run `git.push()` or `git.pull()` to combine them.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -163,14 +163,14 @@ have <strong>diverged</strong>: each has commits the other lacks.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"# My notes"</span>, <span class="st">"mine.md"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Add my notes"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">3626e06</span> on your computer: Add my notes (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">9a6f8e2</span> on your computer: Add my notes (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"# More from Grace"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">teammate</span>, <span class="st">"more.md"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add more notes"</span>, repo <span class="op">=</span> <span class="va">teammate</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">05e2937</span> on your computer: Add more notes (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">5e26b2a</span> on your computer: Add more notes (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • 05e2937 Add more notes</span></span>
+<span><span class="co">#&gt; • 5e26b2a Add more notes</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>Pushing now would overwrite their work, so Git refuses. When you are
 working at the console, easygit does not just refuse: it shows you both
@@ -202,9 +202,9 @@ it:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span>if_behind <span class="op">=</span> <span class="st">"merge"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Merged origin/main into main</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 3 commits to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • 3daad73 Merged origin/main into main</span></span>
-<span><span class="co">#&gt; • 3626e06 Add my notes</span></span>
-<span><span class="co">#&gt; • 96c5e8d Draft new figure</span></span>
+<span><span class="co">#&gt; • 952f643 Merged origin/main into main</span></span>
+<span><span class="co">#&gt; • 9a6f8e2 Add my notes</span></span>
+<span><span class="co">#&gt; • 383277e Draft new figure</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>The same choice exists on the pull side, if you would rather bring
 their work in first and push afterwards:</p>
@@ -226,9 +226,9 @@ same line:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"The title is mine"</span>, <span class="st">"title.txt"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Add a title"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">e59fc84</span> on your computer: Add a title (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">cfe3f29</span> on your computer: Add a title (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • e59fc84 Add a title</span></span>
+<span><span class="co">#&gt; • cfe3f29 Add a title</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.pull</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="va">teammate</span><span class="op">)</span></span>
@@ -236,9 +236,9 @@ same line:</p>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pulled 4 new commits from <span style="color: #00BB00;">origin/main</span>.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"The title is Grace's"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">teammate</span>, <span class="st">"title.txt"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit_push</a></span><span class="op">(</span><span class="st">"Edit the title"</span>, repo <span class="op">=</span> <span class="va">teammate</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">862c239</span> on your computer: Edit the title (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">90c7398</span> on your computer: Edit the title (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 1 commit to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • 862c239 Edit the title</span></span>
+<span><span class="co">#&gt; • 90c7398 Edit the title</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>Meanwhile, without pulling, you change that same line yourself and
 then try to push. easygit combines the two lines of work, and stops at
@@ -246,7 +246,7 @@ the conflict:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"The title is definitely mine"</span>, <span class="st">"title.txt"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.commit.html">git.commit</a></span><span class="op">(</span><span class="st">"Change the title again"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">b1f7c96</span> on your computer: Change the title again (1 file)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">282cd0e</span> on your computer: Change the title again (1 file)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span>if_behind <span class="op">=</span> <span class="st">"merge"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Merge has resulted in merge conflict(s).</span></span>
@@ -301,8 +301,8 @@ lines:</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.</span></span>
 <span><span class="fu"><a href="../reference/git.push.html">git.push</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pushing 2 commits to <span style="color: #00BB00;">origin/main</span>:</span></span>
-<span><span class="co">#&gt; • ed06cf2 Merged origin/main into main</span></span>
-<span><span class="co">#&gt; • b1f7c96 Change the title again</span></span>
+<span><span class="co">#&gt; • de09384 Merged origin/main into main</span></span>
+<span><span class="co">#&gt; • 282cd0e Change the title again</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pushed to <span style="color: #00BB00;">origin/main</span>. Your commits are now shared.</span></span></code></pre></div>
 <p>The same two commands, <code><a href="../reference/git.continue.html">git.continue()</a></code> and
 <code><a href="../reference/git.continue.html">git.abort()</a></code>, finish or abandon a rebase that hit a
@@ -418,10 +418,10 @@ its entire history. Review the listed commits and file statistics,
 especially when the two branches have been developed independently.</p>
 <p>Easygit checks the full selection before asking once for
 confirmation. It rejects incomplete or three-dot ranges, empty ranges,
-duplicate IDs, overlapping selections and merge commits. If a range
-contains a merge, choose the individual commits you need. Save tracked
-edits first and move aside any untracked or ignored files that would be
-overwritten.</p>
+duplicate IDs, overlapping selections and merges inside a vector or
+range. If a range contains a merge, choose individual commits or pick
+the merge separately. Save tracked edits first and move aside any
+untracked or ignored files that would be overwritten.</p>
 </div>
 <div class="section level3">
 <h3 id="when-git-pauses">When Git pauses<a class="anchor" aria-label="anchor" href="#when-git-pauses"></a>
@@ -453,6 +453,93 @@ through dependent changes.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="copy-a-merged-fix-to-a-release-branch">Copy a merged fix to a release branch<a class="anchor" aria-label="anchor" href="#copy-a-merged-fix-to-a-release-branch"></a>
+</h2>
+<p>Suppose your team merged a correction into <code>main</code>. The
+release branch needs the correction, including a decision made while
+resolving a conflict. Copying the original topic commits separately
+could miss that decision. You can copy the integrated change by picking
+the merge itself.</p>
+<pre class="text"><code>          D --- E        fix
+         /       \
+A --- B --- C --- M      main
+       \
+        R                release</code></pre>
+<p>Here M is the merge. The team had C checked out when it merged E. C
+is parent 1 and E is parent 2. The <strong>mainline parent</strong> is
+the starting point for calculating what to copy. The branch you have
+checked out now is where the result goes. These are separate
+choices.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Baseline</th>
+<th>Change copied to release</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Parent 1, C</td>
+<td>What changed from C to M, including the integrated fix</td>
+</tr>
+<tr class="even">
+<td>Parent 2, E</td>
+<td>What changed from E to M, including work from main</td>
+</tr>
+</tbody>
+</table>
+<p>Both comparisons include any differences introduced while resolving
+conflicts. Selecting parent 2 because it names the fix branch would copy
+the other side of this merge. Check the actual parents before
+choosing.</p>
+<div class="section level3">
+<h3 id="inspect-the-original-merge">Inspect the original merge<a class="anchor" aria-label="anchor" href="#inspect-the-original-merge"></a>
+</h3>
+<p>Use <code><a href="../reference/git.history.html">git.history()</a></code> to find the merge on the source
+branch. The example uses a placeholder ID. Substitute the ID of the
+reviewed merge.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span>branch <span class="op">=</span> <span class="st">"main"</span><span class="op">)</span></span>
+<span><span class="va">history</span><span class="op">[</span><span class="va">history</span><span class="op">$</span><span class="va">merge</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"message"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">merge_id</span> <span class="op">&lt;-</span> <span class="st">"f8e71ab"</span></span>
+<span><span class="va">parents</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/git.parents.html">git.parents</a></span><span class="op">(</span><span class="va">merge_id</span><span class="op">)</span></span>
+<span><span class="va">parents</span></span></code></pre></div>
+<p>Each row contains the parent’s number, full ID, subject and the size
+of the change from that parent to the merge. A small change count can
+help you spot a surprising choice. It cannot establish the correct
+baseline. An ordinary commit has one parent. A root commit has none.</p>
+</div>
+<div class="section level3">
+<h3 id="apply-the-reviewed-difference">Apply the reviewed difference<a class="anchor" aria-label="anchor" href="#apply-the-reviewed-difference"></a>
+</h3>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/git.branch.html">git.switch</a></span><span class="op">(</span><span class="st">"release"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.status.html">git.status</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.cherry.html">git.cherry_pick</a></span><span class="op">(</span><span class="va">merge_id</span>, mainline <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/git.history.html">git.history</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>This corresponds to <code>git cherry-pick -m 1 f8e71ab</code>. Check
+the destination, baseline and changed files in the preview. Confirming
+creates one ordinary local commit on <code>release</code> if the patch
+applies cleanly. The new commit has one parent, R. The original merge
+remains on <code>main</code>. Run the release tests before sharing with
+<code><a href="../reference/git.push.html">git.push()</a></code>.</p>
+<p>For a two-parent merge you can omit <code>mainline</code>
+interactively. Read the numbered choices, select a baseline and review
+the preview, or press Enter to cancel. Scripts must supply both the
+parent number and <code>confirm = FALSE</code>. For a merge with three
+or more parents, supply the number explicitly and answer both
+confirmation prompts. These merges require an interactive session.</p>
+<p>Pick a merge by itself, even when a range would contain only that
+merge. Including the source commits alongside it could apply the same
+changes twice. Easygit checks for files the selected difference would
+add, including collisions with ignored files. Move these aside before
+retrying.</p>
+<p>If the release branch has diverged, resolve conflicts, stage the
+result and run <code><a href="../reference/git.continue.html">git.continue()</a></code>. If Git stops because the
+change is already present, review the files before using
+<code><a href="../reference/git.cherry.html">git.cherry_skip()</a></code>. To abandon the attempt and remove
+conflict edits, use <code><a href="../reference/git.continue.html">git.abort()</a></code>.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="fast-forwards">Fast-Forwards<a class="anchor" aria-label="anchor" href="#fast-forwards"></a>
 </h2>
 <p>Sometimes there is nothing to combine. If you have no new commits of
@@ -460,7 +547,7 @@ your own, Git simply moves your branch forward to the other branch’s
 tip, a <strong>fast-forward</strong>. <code><a href="../reference/git.push.html">git.pull()</a></code> and
 <code><a href="../reference/git.merge.html">git.merge()</a></code> do this by default whenever they can. You can
 insist on it, or forbid it:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/git.merge.html">git.merge</a></span><span class="op">(</span><span class="st">"idea"</span>, ff <span class="op">=</span> <span class="st">"only"</span><span class="op">)</span>    <span class="co"># refuse unless it can fast-forward</span></span>
 <span><span class="fu"><a href="../reference/git.merge.html">git.merge</a></span><span class="op">(</span><span class="st">"idea"</span>, ff <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span>   <span class="co"># always record a merge commit</span></span></code></pre></div>
 </div>
@@ -469,7 +556,7 @@ insist on it, or forbid it:</p>
 </h2>
 <p>You are mid-edit and need to pull or switch branches. Stash your
 unfinished work, then bring it back.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"half-written idea"</span>, <span class="st">"title.txt"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.stash.html">git.stash</a></span><span class="op">(</span><span class="st">"half-written"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Shelved your changes. Your folder now matches the last commit.</span></span>
@@ -479,13 +566,13 @@ unfinished work, then bring it back.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
 <span><span class="co">#&gt;   index message               oid                                     </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0 On main: half-written bc97518e8bd6c7ad4d4bf4d1c9fca53e3ba5ab80</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0 On main: half-written 5a9e06705327de059e73fe664cc3b3f1481efbf6</span></span>
 <span><span class="fu"><a href="../reference/git.stash.html">git.stash_pop</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Brought your stashed changes back.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> The edits are in your files again, and that stash is no longer on the shelf.</span></span></code></pre></div>
 <p>A stash holds edits to files Git already tracks. To shelve brand-new
 files too, add <code>untracked = TRUE</code>:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"a brand-new idea"</span>, <span class="st">"idea.txt"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/git.stash.html">git.stash</a></span><span class="op">(</span><span class="st">"with a new file"</span>, untracked <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Shelved your changes. Your folder now matches the last commit.</span></span>
@@ -495,7 +582,7 @@ files too, add <code>untracked = TRUE</code>:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
 <span><span class="co">#&gt;   index message                  oid                                     </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0 On main: with a new file 25e6264679a3dfba2ab5c53449c0279dab7cde4f</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0 On main: with a new file 0f38ee886dcbaad2e8fd2463c43955dc76712eda</span></span>
 <span><span class="fu"><a href="../reference/git.stash.html">git.stash_pop</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Brought your stashed changes back.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> The edits are in your files again, and that stash is no longer on the shelf.</span></span></code></pre></div>
@@ -544,6 +631,14 @@ back).</p>
 <tr class="odd">
 <td>Copy a range</td>
 <td><code>git.cherry_pick("main..idea")</code></td>
+</tr>
+<tr class="even">
+<td>Inspect parent numbers and changes</td>
+<td><code>git.parents("f8e71ab")</code></td>
+</tr>
+<tr class="odd">
+<td>Copy a merge relative to its first parent</td>
+<td><code>git.cherry_pick("f8e71ab", mainline = 1)</code></td>
 </tr>
 <tr class="even">
 <td>Omit the paused pick and resume</td>

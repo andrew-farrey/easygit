@@ -48,7 +48,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="easygit-development-version">easygit (development version)<a class="anchor" aria-label="anchor" href="#easygit-development-version"></a></h2>
-<ul><li>Compare patches with <code><a href="../reference/git.cherry.html">git.cherry()</a></code> and copy individual commits, ordered vectors or two-dot ranges with <code><a href="../reference/git.cherry.html">git.cherry_pick()</a></code>. Review the full sequence before confirming. If Git pauses, use <code><a href="../reference/git.continue.html">git.continue()</a></code>, <code><a href="../reference/git.cherry.html">git.cherry_skip()</a></code> or <code><a href="../reference/git.continue.html">git.abort()</a></code>.</li>
+<ul><li><p>Inspect parent numbers and changes with <code><a href="../reference/git.parents.html">git.parents()</a></code>. Pick a single merge with <code>git.cherry_pick("id", mainline = 1)</code> after reviewing which parent should serve as the baseline.</p></li>
+<li><p>Compare patches with <code><a href="../reference/git.cherry.html">git.cherry()</a></code> and copy individual commits, ordered vectors or two-dot ranges with <code><a href="../reference/git.cherry.html">git.cherry_pick()</a></code>. Review the full sequence before confirming. If Git pauses, use <code><a href="../reference/git.continue.html">git.continue()</a></code>, <code><a href="../reference/git.cherry.html">git.cherry_skip()</a></code> or <code><a href="../reference/git.continue.html">git.abort()</a></code>.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="easygit-010">easygit 0.1.0<a class="anchor" aria-label="anchor" href="#easygit-010"></a></h2>

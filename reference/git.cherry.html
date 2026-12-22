@@ -61,7 +61,7 @@ apply selected changes to the branch you currently have checked out.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">git.cherry</span><span class="op">(</span>upstream <span class="op">=</span> <span class="cn">NULL</span>, head <span class="op">=</span> <span class="st">"HEAD"</span>, limit <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">git.cherry_pick</span><span class="op">(</span><span class="va">commit</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span>
+<span><span class="fu">git.cherry_pick</span><span class="op">(</span><span class="va">commit</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span>, mainline <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">git.cherry_skip</span><span class="op">(</span>confirm <span class="op">=</span> <span class="cn">TRUE</span>, repo <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -96,8 +96,14 @@ selects only its tip. Entries are applied in the order supplied.</p></dd>
 
 
 <dt id="arg-confirm">confirm<a class="anchor" aria-label="anchor" href="#arg-confirm"></a></dt>
-<dd><p>Ask before applying the sequence or skipping a commit. Scripts must explicitly
-set this to <code>FALSE</code> after reviewing the selection.</p></dd>
+<dd><p>Ask before applying the sequence or skipping a commit.
+Scripts must explicitly set this to <code>FALSE</code> after reviewing the selection.</p></dd>
+
+
+<dt id="arg-mainline">mainline<a class="anchor" aria-label="anchor" href="#arg-mainline"></a></dt>
+<dd><p>For a single merge commit, the positive whole number of
+the parent to use as the baseline. See <code><a href="git.parents.html">git.parents()</a></code>. Leave this
+<code>NULL</code> for ordinary commits.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -137,9 +143,26 @@ three commits on a linear branch.</p></li>
 <li><p><code>c("fix", "main..feature")</code> inserts the range after the tip of fix.
 All names are resolved before the first pick, including <code>HEAD</code>.</p></li>
 </ul><p>Both endpoints are required. An empty range, three-dot range, unknown
-revision, repeated ID (including overlapping ranges) or merge commit
+revision, repeated ID (including overlapping ranges) or merge in a range or vector
 stops the whole request before any commit is applied. Two different IDs
 can still carry equivalent changes. Check <code>git.cherry()</code> for these.</p>
+</div>
+
+<div class="section">
+<h3 id="copying-a-merge">Copying a merge<a class="anchor" aria-label="anchor" href="#copying-a-merge"></a></h3>
+
+
+<p>Supply one merge ID directly. For a merge M with parents A and B,
+<code>mainline = 1</code> replays the changes from A to M, while <code>mainline = 2</code>
+replays the changes from B to M. The result is one ordinary commit,
+including any conflict resolutions in that difference. The original
+branches and their ancestry stay separate.</p>
+<p>For two parents, an interactive session offers a choice when <code>mainline</code>
+is omitted. Press Enter to cancel. Scripts and calls with
+<code>confirm = FALSE</code> must supply the number. A merge with more than two
+parents requires an explicit number and double confirmation interactively.
+Review the parent-specific preview before accepting. For example,
+<code>git.cherry_pick("M", mainline = 1)</code> corresponds to <code>git cherry-pick -m 1 M</code>.</p>
 </div>
 
 <div class="section">
@@ -192,22 +215,22 @@ review <code><a href="git.history.html">git.history()</a></code> and use <code><
 <span class="r-in"><span>  <span class="co"># Equivalently, before either pick, use the range "main..feature".</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Created and switched to <span style="color: #00BB00;">feature</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">42c80c5</span> on your computer: Correct the denominator (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">f8689c8</span> on your computer: Correct the denominator (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">d413f5d</span> on your computer: Document rate units (1 file)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Committed <span style="color: #00BB00;">9bdb4e7</span> on your computer: Document rate units (1 file)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> This repository has no remote yet, so it only exists on this computer.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Switched to <span style="color: #00BB00;">main</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> feature compared with main (+ new patch, - equivalent patch)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> + 42c80c5 Correct the denominator</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> + d413f5d Document rate units</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> + f8689c8 Correct the denominator</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> + 9bdb4e7 Document rate units</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Cherry-pick 2 commits onto main</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42c80c5 Correct the denominator</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> f8689c8 Correct the denominator</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  rate.R | 1 +</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1 file changed, 1 insertion(+)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> d413f5d Document rate units</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9bdb4e7 Document rate units</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  units.R | 1 +</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1 file changed, 1 insertion(+)</span>

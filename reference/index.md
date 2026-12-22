@@ -11,6 +11,8 @@ summary.
   : See exactly what changed in your files
 - [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
   : Browse the commit history
+- [`git.parents()`](https://andrew-farrey.github.io/easygit/reference/git.parents.md)
+  : Inspect a commit's parents and compare their changes
 - [`git.help()`](https://andrew-farrey.github.io/easygit/reference/git.help.md)
   : The easygit vocabulary at a glance
 - [`git.glossary()`](https://andrew-farrey.github.io/easygit/reference/git.glossary.md)
