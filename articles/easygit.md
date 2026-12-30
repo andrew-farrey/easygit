@@ -89,6 +89,7 @@ git.help()
 #>   git.ci.history()                                                                                                                Recent pipelines / workflow runs
 #>   git.ci.jobs()                                                                                                                   Jobs of one pipeline
 #>   git.ci.logs()                                                                                                                   Read a job's log
+#>   git.ci.tests()                                                                                                                  Which tests failed
 #>   git.ci.artifacts()                                                                                                              List or download build artifacts
 #>   git.ci.run() / git.ci.retry()                                                                                                   Start or retry a pipeline (asks first)
 #>   git.ci.cancel()                                                                                                                 Stop a running pipeline (asks first)
@@ -203,7 +204,7 @@ is the command to run whenever you are unsure.
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmpx46Ggz/easygit-sandbox-1fdd63deaa59
+#> Repository: /tmp/RtmpEsmv36/easygit-sandbox-1ffb2ea415ca
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -217,7 +218,7 @@ Let’s do some work.
 writeLines(c("library(dplyr)", "mtcars |> count(cyl)"), "analysis.R")
 writeLines(c("# Practice project", "", "Now with an analysis."), "README.md")
 git.status()
-#> Repository: /tmp/Rtmpx46Ggz/easygit-sandbox-1fdd63deaa59
+#> Repository: /tmp/RtmpEsmv36/easygit-sandbox-1ffb2ea415ca
 #> Branch: main
 #> ✔ Up to date with origin/main.
 #> 
@@ -275,7 +276,7 @@ d[c("file", "additions", "deletions")]
 ``` r
 
 git.commit("Add analysis script")
-#> ✔ Committed 79e1488 on your computer: Add analysis script (2 files)
+#> ✔ Committed cc85e74 on your computer: Add analysis script (2 files)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 
@@ -285,7 +286,7 @@ has been sent to GitHub yet. Check where things stand:
 ``` r
 
 git.status()
-#> Repository: /tmp/Rtmpx46Ggz/easygit-sandbox-1fdd63deaa59
+#> Repository: /tmp/RtmpEsmv36/easygit-sandbox-1ffb2ea415ca
 #> Branch: main
 #> ↑ 1 local commit not pushed to origin/main yet. Run `git.push()`.
 #> 
@@ -298,7 +299,7 @@ git.status()
 
 git.push()
 #> ℹ Pushing 1 commit to origin/main:
-#> • 79e1488 Add analysis script
+#> • cc85e74 Add analysis script
 #> ✔ Pushed to origin/main. Your commits are now shared.
 ```
 
@@ -309,8 +310,8 @@ Or do both in one step next time with `git.commit_push("message")`.
 ``` r
 
 git.history()
-#> 79e1488  just now      Easy Git          Add analysis script
-#> c9ccd5a  just now      Easy Git          Start the practice project
+#> cc85e74  just now      Easy Git          Add analysis script
+#> 0d5d0c5  just now      Easy Git          Start the practice project
 ```
 
 [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
@@ -361,7 +362,7 @@ writeLines("x <- 2", "more.R")
 git.commit("Add more")
 #> Warning: Skipped 1 file that looks like secrets: .Renviron
 #> ℹ To commit one anyway, name it in `files` and set `allow_risky = TRUE`.
-#> ✔ Committed d91afb4 on your computer: Add more (1 file)
+#> ✔ Committed c956893 on your computer: Add more (1 file)
 #> ℹ Saved locally only. Nothing has been sent to the remote yet. Run `git.push()` to share it.
 ```
 

@@ -59,19 +59,19 @@ if (nzchar(Sys.which("git"))) {
   parents$commit
 }
 #> ✔ Created and switched to fix.
-#> ✔ Committed cbb97cf on your computer: Label units (1 file)
+#> ✔ Committed 7e1e5eb on your computer: Label units (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 #> ✔ Switched to main.
 #> ℹ Merging fix into main: 1 new commit, as a merge commit.
-#> • cbb97cf Label units
+#> • 7e1e5eb Label units
 #> ✔ Merged fix into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
 #> 
-#> ── Parents of 1f45b88 Merge branch 'fix' ──
+#> ── Parents of b725de1 Merge branch 'fix' ──
 #> 
-#> Changes from each parent to 1f45b88
-#> 1. 856fcdb  Start the practice project  (files changed: 1, +1 -0)
-#> 2. cbb97cf  Label units  (files changed: 0, +0 -0)
-#> [1] "856fcdb3c533890c4cdc8abcac564c7507bf50db"
-#> [2] "cbb97cf0bd30c8572b634a6aef9eaedbbe318bb5"
+#> Changes from each parent to b725de1
+#> 1. 9adde4d  Start the practice project  (files changed: 1, +1 -0)
+#> 2. 7e1e5eb  Label units  (files changed: 0, +0 -0)
+#> [1] "9adde4d2abf58872435731d0124cc305945ba46f"
+#> [2] "7e1e5eb67e17943b7bb99f3a9f1e75d9af6df38e"
 ```

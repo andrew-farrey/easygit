@@ -96,8 +96,9 @@ return the remote or branch name.
 `git.branch_rename()` renames on your computer only, unless you give
 `server = TRUE`: then it also publishes the new name, moves the
 project's default branch if the old name was the default, and deletes
-the old name from the server. People who cloned the project must update
-their copies. See also
+the old name from the server. It stops before changing anything if the
+server has commits on that branch that yours does not. People who cloned
+the project must update their copies. See also
 [`git.branch_delete_remote()`](https://andrew-farrey.github.io/easygit/reference/git.branch_delete_remote.md).
 
 ## See also

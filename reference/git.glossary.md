@@ -283,6 +283,22 @@ git.glossary()
 #>   report or a built package.
 #>   Try: `git.ci.artifacts()`
 #> 
+#> test report
+#>   The list of each automated test and whether it passed. GitLab builds one
+#>   from the JUnit result files (a standard XML format) that a job hands
+#>   over.
+#>   Try: `git.ci.tests()`
+#> 
+#> annotation
+#>   On GitHub, a problem a job pinned to a particular line of a file, such as
+#>   a failed test or a warning.
+#>   Try: `git.ci.tests()`
+#> 
+#> child pipeline
+#>   A pipeline that a job in another pipeline started. GitLab also calls it a
+#>   downstream pipeline.
+#>   Try: `git.ci.jobs()`
+#> 
 #> .gitignore
 #>   A plain file listing the files Git should never track, such as temporary
 #>   files, large data and anything private.

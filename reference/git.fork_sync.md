@@ -58,6 +58,10 @@ returns the new branch's name.
 
 ## Limits
 
+Running `git.mr_checkout()` again brings in the author's new commits. If
+you have committed on that branch and the author has too, your branch is
+left as it is and you are told how to combine them.
+
 `git.mr_checkout()` fetches the request's code; it does not set things
 up to push *back into someone else's fork*. To suggest changes to a
 request, open a new request against their branch, or comment on theirs.

@@ -32,6 +32,8 @@ git.ci.errors(
   remote = NULL
 )
 
+git.ci.tests(run = NULL, branch = NULL, repo = ".", remote = NULL)
+
 git.ci.artifacts(
   run = NULL,
   to = NULL,
@@ -114,7 +116,20 @@ still stop with an error, since they cannot act on nothing.
 - `git.ci.errors()` pulls out the error lines from every failed job, so
   you do not have to scroll through logs.
 
+- `git.ci.tests()` lists test results. A *test report* is the list of
+  each test and whether it passed, which GitLab builds from the JUnit
+  files a job declares under `artifacts: reports: junit`. GitHub has no
+  such report, so there it returns the *annotations* (problems a job
+  pinned to a line of a file) instead: failures and warnings only, not
+  passing tests.
+
 - `git.ci.artifacts()` lists, and optionally downloads, build artifacts.
+
+A GitLab job can start another pipeline, called a *child* or
+*downstream* pipeline. Its jobs are included, named
+`"trigger-job: job"`. GitHub runs one *workflow run* per workflow file,
+so the latest commit can have several: these functions look at all of
+them.
 
 You must be signed in: see
 [`git.auth()`](https://andrew-farrey.github.io/easygit/reference/git.auth.md).

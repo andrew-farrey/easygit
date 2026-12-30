@@ -88,6 +88,8 @@ list-column.</p>
 <span>  remote <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">git.ci.tests</span><span class="op">(</span>run <span class="op">=</span> <span class="cn">NULL</span>, branch <span class="op">=</span> <span class="cn">NULL</span>, repo <span class="op">=</span> <span class="st">"."</span>, remote <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">git.ci.artifacts</span><span class="op">(</span></span>
 <span>  run <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  to <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -166,8 +168,17 @@ with an error, since they cannot act on nothing.</p>
 <li><p><code>git.ci.logs()</code> reads a job's log.</p></li>
 <li><p><code>git.ci.errors()</code> pulls out the error lines from every failed job, so you
 do not have to scroll through logs.</p></li>
+<li><p><code>git.ci.tests()</code> lists test results. A <em>test report</em> is the list of each
+test and whether it passed, which GitLab builds from the JUnit files a job
+declares under <code>artifacts: reports: junit</code>. GitHub has no such report, so
+there it returns the <em>annotations</em> (problems a job pinned to a line of a
+file) instead: failures and warnings only, not passing tests.</p></li>
 <li><p><code>git.ci.artifacts()</code> lists, and optionally downloads, build artifacts.</p></li>
-</ul><p>You must be signed in: see <code><a href="git.auth.html">git.auth()</a></code>. The token needs the <code>api</code> scope on
+</ul><p>A GitLab job can start another pipeline, called a <em>child</em> or <em>downstream</em>
+pipeline. Its jobs are included, named <code>"trigger-job: job"</code>. GitHub runs one
+<em>workflow run</em> per workflow file, so the latest commit can have several:
+these functions look at all of them.</p>
+<p>You must be signed in: see <code><a href="git.auth.html">git.auth()</a></code>. The token needs the <code>api</code> scope on
 GitLab, or <code>repo</code> and <code>workflow</code> on GitHub.</p>
     </div>
     <div class="section level2">

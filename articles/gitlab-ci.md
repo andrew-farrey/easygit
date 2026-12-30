@@ -131,6 +131,22 @@ git.ci.errors()
 #>      58 ERROR: Job failed: exit code 1
 ```
 
+To see which tests failed, rather than which log lines look wrong:
+
+``` r
+
+git.ci.tests()
+```
+
+On GitLab this reads the *test report*, the list of each test and
+whether it passed, which exists when a job declares JUnit result files
+under `artifacts: reports: junit`. GitHub has no such report, so there
+you get the *annotations* (problems a job pinned to a line of a file):
+failures and warnings only.
+
+Jobs from *child pipelines* (pipelines that one of your jobs started)
+are listed with the rest, named `"trigger-job: job"`.
+
 When you need the whole story:
 
 ``` r
@@ -303,6 +319,7 @@ git.browse("mrs")
 | Why it failed | [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Recent pipelines | [`git.ci.history()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Jobs / log | [`git.ci.jobs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md), [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
+| Test results | [`git.ci.tests()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Artifacts | [`git.ci.artifacts()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md) |
 | Start / retry / cancel | [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md), [`git.ci.retry()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md), [`git.ci.cancel()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md) |
 | List / open / merge / close | [`git.mr()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_new()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md), [`git.mr_close()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md) |

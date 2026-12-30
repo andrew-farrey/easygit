@@ -128,6 +128,7 @@ vocabulary. The provider is detected from the project’s remote.
   [`git.ci.jobs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
   [`git.ci.logs()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
   [`git.ci.errors()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
+  [`git.ci.tests()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
   [`git.ci.artifacts()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
   : Inspect CI/CD pipelines from R (GitLab CI and GitHub Actions)
 - [`git.ci.run()`](https://andrew-farrey.github.io/easygit/reference/git.ci.run.md)

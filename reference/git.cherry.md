@@ -177,22 +177,22 @@ if (nzchar(Sys.which("git"))) {
   # Equivalently, before either pick, use the range "main..feature".
 }
 #> ✔ Created and switched to feature.
-#> ✔ Committed f8689c8 on your computer: Correct the denominator (1 file)
+#> ✔ Committed 2cea501 on your computer: Correct the denominator (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
-#> ✔ Committed 9bdb4e7 on your computer: Document rate units (1 file)
+#> ✔ Committed 5f636bd on your computer: Document rate units (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 #> ✔ Switched to main.
 #> feature compared with main (+ new patch, - equivalent patch)
-#> + f8689c8 Correct the denominator
-#> + 9bdb4e7 Document rate units
+#> + 2cea501 Correct the denominator
+#> + 5f636bd Document rate units
 #> 
 #> ── Cherry-pick 2 commits onto main ──
 #> 
-#> f8689c8 Correct the denominator
+#> 2cea501 Correct the denominator
 #> 
 #>  rate.R | 1 +
 #>  1 file changed, 1 insertion(+)
-#> 9bdb4e7 Document rate units
+#> 5f636bd Document rate units
 #> 
 #>  units.R | 1 +
 #>  1 file changed, 1 insertion(+)

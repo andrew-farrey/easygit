@@ -48,7 +48,21 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="easygit-development-version">easygit (development version)<a class="anchor" aria-label="anchor" href="#easygit-development-version"></a></h2>
-<ul><li><p>Inspect parent numbers and changes with <code><a href="../reference/git.parents.html">git.parents()</a></code>. Pick a single merge with <code>git.cherry_pick("id", mainline = 1)</code> after reviewing which parent should serve as the baseline.</p></li>
+<ul><li><p>New <code><a href="../reference/git.ci.html">git.ci.tests()</a></code> lists test results: GitLab’s test report, or on GitHub the problems jobs pinned to lines of files.</p></li>
+<li><p>CI commands now include jobs from GitLab child pipelines, and on GitHub look at every workflow run for the latest commit, not only the newest one. <code><a href="../reference/git.ci.html">git.ci.history()</a></code> can filter by <code>"skipped"</code> and <code>"manual"</code>. Artifact downloads are no longer cut off after 30 seconds.</p></li>
+<li>
+<p>Fixed ways to lose work:</p>
+<ul><li>
+<code>git.branch_rename(server = TRUE)</code> could delete a teammate’s commits.</li>
+<li>Running <code><a href="../reference/git.fork_sync.html">git.mr_checkout()</a></code> again discarded your commits on that branch.</li>
+<li>
+<code><a href="../reference/git.mr.html">git.mr_merge()</a></code> on GitHub now refuses if the branch changed after you were asked, as it already did on GitLab.</li>
+<li>
+<code><a href="../reference/git.amend.html">git.amend()</a></code> could rewrite a pushed commit from a new branch.</li>
+</ul></li>
+<li><p>Fixed merge conflicts: <code><a href="../reference/git.commit.html">git.commit()</a></code> and <code><a href="../reference/git.commit.html">git.unstage()</a></code> crashed R; <code><a href="../reference/git.commit.html">git.commit()</a></code> could save conflict markers; a conflicted squash merge could not be aborted; <code><a href="../reference/git.merge.html">git.merge_abort()</a></code> claimed to abort a rebase; and <code>git.merge(ff = "never")</code> reported success when Git had refused.</p></li>
+<li><p>Also fixed: <code><a href="../reference/git.push.html">git.pull()</a></code> and <code><a href="../reference/git.push.html">git.fetch()</a></code> ignored the <code>remote</code> you named; <code><a href="../reference/git.merge.html">git.rebase()</a></code> did nothing on a branch that was only behind; <code><a href="../reference/git.undo.html">git.undo()</a></code> refused right after <code><a href="../reference/git.undo.html">git.reset()</a></code>; <code><a href="../reference/git.tag.html">git.tag()</a></code> was not newest first; <code><a href="../reference/git.commit.html">git.unstage()</a></code> and <code><a href="../reference/git.discard.html">git.discard()</a></code> ignored folder names; <code><a href="../reference/git.diff.html">git.diff()</a></code> and <code><a href="../reference/git.history.html">git.history()</a></code> missed paths given from a subfolder; and a commit now warns when its contents could not be scanned for secrets.</p></li>
+<li><p>Inspect parent numbers and changes with <code><a href="../reference/git.parents.html">git.parents()</a></code>. Pick a single merge with <code>git.cherry_pick("id", mainline = 1)</code> after reviewing which parent should serve as the baseline.</p></li>
 <li><p>Compare patches with <code><a href="../reference/git.cherry.html">git.cherry()</a></code> and copy individual commits, ordered vectors or two-dot ranges with <code><a href="../reference/git.cherry.html">git.cherry_pick()</a></code>. Review the full sequence before confirming. If Git pauses, use <code><a href="../reference/git.continue.html">git.continue()</a></code>, <code><a href="../reference/git.cherry.html">git.cherry_skip()</a></code> or <code><a href="../reference/git.continue.html">git.abort()</a></code>.</p></li>
 </ul></div>
     <div class="section level2">

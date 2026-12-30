@@ -136,6 +136,9 @@ the new branch's name.</p>
     <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a></h2>
 
 
+<p>Running <code>git.mr_checkout()</code> again brings in the author's new commits. If you
+have committed on that branch and the author has too, your branch is left as
+it is and you are told how to combine them.</p>
 <p><code>git.mr_checkout()</code> fetches the request's code; it does not set things up to
 push <em>back into someone else's fork</em>. To suggest changes to a request, open
 a new request against their branch, or comment on theirs.</p>

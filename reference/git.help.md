@@ -94,6 +94,7 @@ git.help()
 #>   git.ci.history()                                                                                                                Recent pipelines / workflow runs
 #>   git.ci.jobs()                                                                                                                   Jobs of one pipeline
 #>   git.ci.logs()                                                                                                                   Read a job's log
+#>   git.ci.tests()                                                                                                                  Which tests failed
 #>   git.ci.artifacts()                                                                                                              List or download build artifacts
 #>   git.ci.run() / git.ci.retry()                                                                                                   Start or retry a pipeline (asks first)
 #>   git.ci.cancel()                                                                                                                 Stop a running pipeline (asks first)

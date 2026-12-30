@@ -2,6 +2,65 @@
 
 ## easygit (development version)
 
+- New
+  [`git.ci.tests()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
+  lists test results: GitLab’s test report, or on GitHub the problems
+  jobs pinned to lines of files.
+
+- CI commands now include jobs from GitLab child pipelines, and on
+  GitHub look at every workflow run for the latest commit, not only the
+  newest one.
+  [`git.ci.history()`](https://andrew-farrey.github.io/easygit/reference/git.ci.md)
+  can filter by `"skipped"` and `"manual"`. Artifact downloads are no
+  longer cut off after 30 seconds.
+
+- Fixed ways to lose work:
+
+  - `git.branch_rename(server = TRUE)` could delete a teammate’s
+    commits.
+  - Running
+    [`git.mr_checkout()`](https://andrew-farrey.github.io/easygit/reference/git.fork_sync.md)
+    again discarded your commits on that branch.
+  - [`git.mr_merge()`](https://andrew-farrey.github.io/easygit/reference/git.mr.md)
+    on GitHub now refuses if the branch changed after you were asked, as
+    it already did on GitLab.
+  - [`git.amend()`](https://andrew-farrey.github.io/easygit/reference/git.amend.md)
+    could rewrite a pushed commit from a new branch.
+
+- Fixed merge conflicts:
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  and
+  [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  crashed R;
+  [`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  could save conflict markers; a conflicted squash merge could not be
+  aborted;
+  [`git.merge_abort()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+  claimed to abort a rebase; and `git.merge(ff = "never")` reported
+  success when Git had refused.
+
+- Also fixed:
+  [`git.pull()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  and
+  [`git.fetch()`](https://andrew-farrey.github.io/easygit/reference/git.push.md)
+  ignored the `remote` you named;
+  [`git.rebase()`](https://andrew-farrey.github.io/easygit/reference/git.merge.md)
+  did nothing on a branch that was only behind;
+  [`git.undo()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md)
+  refused right after
+  [`git.reset()`](https://andrew-farrey.github.io/easygit/reference/git.undo.md);
+  [`git.tag()`](https://andrew-farrey.github.io/easygit/reference/git.tag.md)
+  was not newest first;
+  [`git.unstage()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md)
+  and
+  [`git.discard()`](https://andrew-farrey.github.io/easygit/reference/git.discard.md)
+  ignored folder names;
+  [`git.diff()`](https://andrew-farrey.github.io/easygit/reference/git.diff.md)
+  and
+  [`git.history()`](https://andrew-farrey.github.io/easygit/reference/git.history.md)
+  missed paths given from a subfolder; and a commit now warns when its
+  contents could not be scanned for secrets.
+
 - Inspect parent numbers and changes with
   [`git.parents()`](https://andrew-farrey.github.io/easygit/reference/git.parents.md).
   Pick a single merge with `git.cherry_pick("id", mainline = 1)` after

@@ -13,7 +13,8 @@
 
 - `git.rebase()` replays your commits on top of another branch (by
   default the remote copy of your current branch). It produces a tidier
-  history but *rewrites your commits*, so easygit asks first.
+  history but *rewrites your commits*, so easygit asks first. If you
+  have no commits of your own, it just moves your branch forward.
 
 ## Usage
 
@@ -73,6 +74,13 @@ commits replayed (`NA` if it stopped on conflicts).
 
 ## Details
 
+A squash merge that stops on conflicts is finished with
+[`git.commit()`](https://andrew-farrey.github.io/easygit/reference/git.commit.md),
+not
+[`git.continue()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md).
+[`git.abort()`](https://andrew-farrey.github.io/easygit/reference/git.continue.md)
+backs out of it.
+
 None of these resolve conflicts for you. If Git cannot combine changes
 automatically, easygit stops, lists the files, and explains how to
 continue
@@ -122,13 +130,13 @@ git.branch_new("feature", repo = repo)
 #> ✔ Created and switched to feature.
 writeLines("new idea", file.path(repo, "idea.txt"))
 git.commit("Add an idea", repo = repo)
-#> ✔ Committed cb502c1 on your computer: Add an idea (1 file)
+#> ✔ Committed 3feee98 on your computer: Add an idea (1 file)
 #> ℹ This repository has no remote yet, so it only exists on this computer.
 git.switch("main", repo = repo)
 #> ✔ Switched to main.
 git.merge("feature", repo = repo)
 #> ℹ Merging feature into main: 1 new commit, as a fast-forward (your branch just moves forward, with no new merge commit).
-#> • cb502c1 Add an idea
+#> • 3feee98 Add an idea
 #> Performing fast-forward merge, no commit needed
 #> ✔ Merged feature into main.
 #> ℹ This is saved on your computer only. Run `git.push()` to share it. Changed your mind? `git.undo()` moves your branch back to where it was before.
