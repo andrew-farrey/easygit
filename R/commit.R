@@ -177,8 +177,8 @@ commit_changes <- function(
     return(invisible(NULL))
   }
 
-  # Finishing a merge (or the like) by hand gets the same marker check as
-  # git.continue()
+  # Apply the same conflict marker check as git.continue() when
+  # finishing a merge or similar operation by hand.
   if (!is.na(operation_in_progress(root)) || squash_pending(root)) {
     check_no_markers(root, call = call)
   }
