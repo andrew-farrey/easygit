@@ -39,6 +39,9 @@ git.diff <- function(
 ) {
   what <- rlang::arg_match(what)
   root <- repo_root(repo)
+  if (length(file)) {
+    file <- rel_to_root(file, root)
+  }
   if (!is.null(from)) {
     return(diff_between(root, file, from, to))
   }

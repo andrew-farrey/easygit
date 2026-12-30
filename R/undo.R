@@ -104,8 +104,21 @@ git.undo <- function(confirm = TRUE, repo = ".") {
       "i" = "Nothing was changed."
     ))
   }
+  # git.reset() in soft or mixed mode leaves the files holding what the undo
+  # target holds, so only the branch and index need to move back
   soft <- plan$kind %in% c("commit", "amend")
-  if (!soft && has_tracked_changes(root)) {
+  files_kept <- FALSE
+  if (plan$kind == "reset" && git_available()) {
+    moved <- files_between(root, current, plan$to)
+    files_kept <- length(moved) > 0 && all(disk_matches(root, plan$to, moved))
+    if (!files_kept && !all(disk_matches(root, current, moved))) {
+      cli::cli_abort(c(
+        "You have uncommitted changes, and undoing this step would overwrite them.",
+        "i" = "Save them with {.code git.commit()} or set them aside with {.code git.stash()}, then run {.code git.undo()} again."
+      ))
+    }
+  }
+  if (!soft && !files_kept && has_tracked_changes(root)) {
     cli::cli_abort(c(
       "You have uncommitted changes, and undoing this step would overwrite them.",
       "i" = "Save them with {.code git.commit()} or set them aside with {.code git.stash()}, then run {.code git.undo()} again."
@@ -146,6 +159,8 @@ git.undo <- function(confirm = TRUE, repo = ".") {
   tryCatch(
     if (soft) {
       gert::git_reset_soft(plan$to, repo = root)
+    } else if (files_kept) {
+      gert::git_reset_mixed(plan$to, repo = root)
     } else {
       gert::git_reset_hard(plan$to, repo = root)
     },
@@ -560,4 +575,47 @@ is_pushed <- function(root, info, id) {
       gert::git_commit_descendant_of(ancestor = id, ref = up, repo = root),
       error = function(e) FALSE
     ))
+}
+
+files_between <- function(root, from, to) {
+  out <- git_cli(
+    c(
+      "-c",
+      "core.quotepath=off",
+      "diff",
+      "--name-only",
+      "--no-renames",
+      from,
+      to
+    ),
+    root
+  )
+  files <- strsplit(out$stdout, "\r?\n")[[1]]
+  files[nzchar(files)]
+}
+
+# For each file: is what is on disk exactly what `commit` holds (including not
+# being there at all)?
+disk_matches <- function(root, commit, files) {
+  vapply(
+    files,
+    \(f) {
+      blob <- git_cli(
+        c("rev-parse", "--verify", "-q", paste0(commit, ":", f)),
+        root,
+        ok_fail = TRUE
+      )
+      there <- file.exists(file.path(root, f))
+      if (blob$status != 0) {
+        return(!there)
+      }
+      there &&
+        identical(
+          trimws(git_cli(c("hash-object", "--", f), root)$stdout),
+          trimws(blob$stdout)
+        )
+    },
+    logical(1),
+    USE.NAMES = FALSE
+  )
 }

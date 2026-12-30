@@ -230,6 +230,11 @@ command_catalog <- function() {
     c("CI/CD (GitLab CI, GitHub Actions)", "git.ci.logs()", "Read a job's log"),
     c(
       "CI/CD (GitLab CI, GitHub Actions)",
+      "git.ci.tests()",
+      "Which tests failed"
+    ),
+    c(
+      "CI/CD (GitLab CI, GitHub Actions)",
       "git.ci.artifacts()",
       "List or download build artifacts"
     ),

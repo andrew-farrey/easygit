@@ -428,13 +428,10 @@ git.mr_merge <- function(
     }
     rec <- mr_put_merge(ctx, paste0(path, "/merge"), body, path, id)
   } else {
-    rec <- mr_put_merge(
-      ctx,
-      paste0(path, "/merge"),
-      list(merge_method = if (squash) "squash" else "merge"),
-      path,
-      id
-    )
+    body <- list(merge_method = if (squash) "squash" else "merge")
+    # As for GitLab: refuse if someone pushed after you were asked
+    body$sha <- pick(current, "head", "sha", .default = NULL)
+    rec <- mr_put_merge(ctx, paste0(path, "/merge"), body, path, id)
   }
   cli::cli_alert_success(
     "Merged {noun} {id}. Run {.code git.pull()} to bring it into your copy."

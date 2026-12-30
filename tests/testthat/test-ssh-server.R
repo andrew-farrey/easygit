@@ -519,7 +519,13 @@ test_that("a renamed branch that was never on the server has nothing to delete t
   s <- local_branch_server()
   quiet(git.branch_new("local-only", repo = s$repo))
   msgs <- all_messages({
-    res <- rename_on_server(s$repo, "origin", "ghost", "local-only")
+    res <- rename_on_server(
+      s$repo,
+      "origin",
+      "ghost",
+      "local-only",
+      NA_character_
+    )
   })
   expect_false(res)
   expect_match(msgs, "nothing to delete there")

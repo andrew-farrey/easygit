@@ -121,8 +121,9 @@ commit_changes <- function(
   rlang::check_bool(files_only, call = call)
   root <- repo_root(repo)
   check_identity(root, call = call)
+  check_no_conflicts(root, call = call)
 
-  staged_now <- gert::git_status(staged = TRUE, repo = root)
+  staged_now <- staged_status(root)
   keep_staged_only <- is.null(files) && !all && nrow(staged_now) > 0
   skipped <- NULL
   edited_since <- NULL
@@ -168,7 +169,7 @@ commit_changes <- function(
     }
   }
 
-  staged <- gert::git_status(staged = TRUE, repo = root)
+  staged <- staged_status(root)
   if (nrow(staged) == 0) {
     cli::cli_alert_info(
       "Nothing to commit. Your working folder matches the last commit."
@@ -176,6 +177,11 @@ commit_changes <- function(
     return(invisible(NULL))
   }
 
+  # Finishing a merge (or the like) by hand gets the same marker check as
+  # git.continue()
+  if (!is.na(operation_in_progress(root)) || squash_pending(root)) {
+    check_no_markers(root, call = call)
+  }
   check_secrets(
     root,
     allow_risky,
@@ -186,6 +192,7 @@ commit_changes <- function(
     gert::git_commit(message, repo = root),
     error = function(e) explain_error(e, "commit", call = call)
   )
+  unlink(file.path(git_dir(root), "SQUASH_MSG"))
   n <- nrow(staged)
   cli::cli_alert_success(
     "Committed {.field {short_id(id)}} on your computer: {first_line(message)} ({n} file{?s})"
@@ -292,11 +299,12 @@ git.add <- git.stage
 #' @export
 git.unstage <- function(files = NULL, repo = ".") {
   root <- repo_root(repo)
-  st <- gert::git_status(staged = TRUE, repo = root)
+  check_no_conflicts(root)
+  st <- staged_status(root)
   targets <- if (is.null(files)) {
     st$file
   } else {
-    intersect(rel_to_root(files, root), st$file)
+    matching_files(st$file, rel_to_root(files, root))
   }
   if (length(targets) == 0) {
     cli::cli_alert_info("Nothing staged to unstage.")
@@ -393,6 +401,14 @@ in_selection <- function(paths, selection) {
   )
 }
 
+# The `paths` named by `selection`; "." means all of them.
+matching_files <- function(paths, selection) {
+  if ("." %in% selection) {
+    return(unique(paths))
+  }
+  unique(paths[in_selection(paths, selection)])
+}
+
 # Replace untracked-folder entries ("dir/") with the files inside them, minus
 # anything .gitignore covers.
 expand_untracked_dirs <- function(root, pending) {
@@ -481,7 +497,7 @@ git.discard <- function(files = NULL, confirm = TRUE, repo = ".") {
   targets <- if (is.null(files)) {
     tracked
   } else {
-    intersect(rel_to_root(files, root), tracked)
+    matching_files(tracked, rel_to_root(files, root))
   }
   if (length(targets) == 0) {
     cli::cli_alert_info("No tracked changes to discard.")

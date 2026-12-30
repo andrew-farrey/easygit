@@ -41,6 +41,9 @@ git.history <- function(n = 20, file = NULL, branch = "HEAD", repo = ".") {
     return(structure(empty, class = c("easygit_history", class(empty))))
   }
 
+  if (!is.null(file)) {
+    file <- rel_to_root(file, root)
+  }
   log <- tryCatch(
     gert::git_log(ref = branch, max = n, path = file, repo = root),
     error = function(e) explain_error(e, "read the history")

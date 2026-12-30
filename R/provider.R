@@ -501,6 +501,7 @@ api_call <- function(
   query = list(),
   body = NULL,
   as = "json",
+  timeout = 30,
   call = rlang::caller_env()
 ) {
   # Build the query string by hand: httr2::req_url_query() re-parses the URL
@@ -532,7 +533,7 @@ api_call <- function(
     req <- httr2::req_body_json(req, body)
   }
   req <- httr2::req_error(
-    httr2::req_timeout(req, 30),
+    httr2::req_timeout(req, timeout),
     is_error = function(resp) FALSE
   )
 

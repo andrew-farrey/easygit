@@ -7,6 +7,7 @@
 \alias{git.ci.jobs}
 \alias{git.ci.logs}
 \alias{git.ci.errors}
+\alias{git.ci.tests}
 \alias{git.ci.artifacts}
 \title{Inspect CI/CD pipelines from R (GitLab CI and GitHub Actions)}
 \usage{
@@ -32,6 +33,8 @@ git.ci.errors(
   repo = ".",
   remote = NULL
 )
+
+git.ci.tests(run = NULL, branch = NULL, repo = ".", remote = NULL)
 
 git.ci.artifacts(
   run = NULL,
@@ -92,8 +95,18 @@ list-column.
 \item \code{git.ci.logs()} reads a job's log.
 \item \code{git.ci.errors()} pulls out the error lines from every failed job, so you
 do not have to scroll through logs.
+\item \code{git.ci.tests()} lists test results. A \emph{test report} is the list of each
+test and whether it passed, which GitLab builds from the JUnit files a job
+declares under \code{artifacts: reports: junit}. GitHub has no such report, so
+there it returns the \emph{annotations} (problems a job pinned to a line of a
+file) instead: failures and warnings only, not passing tests.
 \item \code{git.ci.artifacts()} lists, and optionally downloads, build artifacts.
 }
+
+A GitLab job can start another pipeline, called a \emph{child} or \emph{downstream}
+pipeline. Its jobs are included, named \code{"trigger-job: job"}. GitHub runs one
+\emph{workflow run} per workflow file, so the latest commit can have several:
+these functions look at all of them.
 
 You must be signed in: see \code{\link[=git.auth]{git.auth()}}. The token needs the \code{api} scope on
 GitLab, or \code{repo} and \code{workflow} on GitHub.

@@ -249,6 +249,21 @@ glossary_entries <- function() {
       "git.ci.artifacts()"
     ),
     c(
+      "test report",
+      "The list of each automated test and whether it passed. GitLab builds one from the JUnit result files (a standard XML format) that a job hands over.",
+      "git.ci.tests()"
+    ),
+    c(
+      "annotation",
+      "On GitHub, a problem a job pinned to a particular line of a file, such as a failed test or a warning.",
+      "git.ci.tests()"
+    ),
+    c(
+      "child pipeline",
+      "A pipeline that a job in another pipeline started. GitLab also calls it a downstream pipeline.",
+      "git.ci.jobs()"
+    ),
+    c(
       ".gitignore",
       "A plain file listing the files Git should never track, such as temporary files, large data and anything private.",
       "git.ignore()"

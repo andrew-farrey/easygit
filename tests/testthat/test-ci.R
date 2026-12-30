@@ -1,5 +1,6 @@
 gitlab_ci_routes <- function(failed_log = NULL) {
   list(
+    "GET /bridges" = json(list()),
     "GET /pipelines/101/jobs" = json(list(
       gl_job(1, "lint", "check", "success"),
       gl_job(2, "unit-tests", "test", "failed", artifact = "report.zip"),
@@ -167,6 +168,7 @@ test_that("git.ci.errors() falls back to the log tail and handles green runs", {
   expect_true("the end" %in% e$text[e$job == "unit-tests"])
 
   mock_api(list(
+    "GET /bridges" = json(list()),
     "GET /pipelines/100/jobs" = json(list(gl_job(
       1,
       "lint",
@@ -579,4 +581,140 @@ test_that("a GitHub project with no runs points at the workflow folder", {
   repo <- local_provider_repo("https://github.com/acme/widgets.git")
   mock_api(list("GET /actions/runs" = json(list(workflow_runs = list()))))
   expect_match(all_messages(git.ci.jobs()), "workflow in")
+})
+
+# Two workflows ran on the same commit: the newest passed, an older one failed
+gh_two_workflows <- function() {
+  lint <- gh_run(5002, "success")
+  lint$name <- "Lint"
+  old <- gh_run(4000, "failure")
+  old$head_sha <- "9999999zzzzzz"
+  job <- function(id, name, conclusion) {
+    list(id = id, name = name, status = "completed", conclusion = conclusion)
+  }
+  list(
+    "GET /actions/runs/5002/jobs" = json(list(
+      jobs = list(job(2, "style", "success"))
+    )),
+    "GET /actions/runs/5001/jobs" = json(list(
+      jobs = list(job(1, "check", "failure"))
+    )),
+    "GET /check-runs/1/annotations" = json(list(list(
+      path = "tests/testthat/test-a.R",
+      start_line = 3,
+      annotation_level = "failure",
+      title = "adds numbers",
+      message = "Expected 2, got 3"
+    ))),
+    "GET /check-runs/2/annotations" = json(list()),
+    "GET /actions/runs" = json(list(
+      workflow_runs = list(lint, gh_run(5001, "failure"), old)
+    ))
+  )
+}
+
+local_github_repo <- function(env = parent.frame()) {
+  local_provider_repo("https://github.com/acme/widgets.git", env = env)
+}
+
+test_that("git.ci.status() looks at every workflow run for the latest commit", {
+  local_github_repo()
+  mock_api(gh_two_workflows())
+  st <- git.ci.status()
+  expect_equal(st$status, "failed")
+  expect_equal(st$id, 5001)
+  expect_setequal(attr(st, "jobs")$name, c("check", "style"))
+  expect_setequal(git.ci.jobs()$run_id, c(5001, 5002))
+  expect_match(paste(capture.output(print(st)), collapse = "\n"), "Lint")
+})
+
+test_that("git.ci.tests() reports GitHub failures from check annotations", {
+  local_github_repo()
+  mock_api(gh_two_workflows())
+  t <- git.ci.tests()
+  expect_equal(t$name, "adds numbers")
+  expect_equal(t$suite, "check")
+  expect_equal(t$file, "tests/testthat/test-a.R")
+  expect_equal(t$status, "failed")
+})
+
+# A parent pipeline whose "deploy-child" trigger job ran a failing child
+gl_child_routes <- function() {
+  list(
+    "GET /pipelines/101/bridges" = json(list(list(
+      id = 9,
+      name = "deploy-child",
+      stage = "deploy",
+      status = "failed",
+      downstream_pipeline = list(id = 202, project_id = 55, status = "failed")
+    ))),
+    "GET /pipelines/202/bridges" = json(list()),
+    "GET /projects/55/pipelines/202/jobs" = json(list(
+      gl_job(20, "publish", "deploy", "failed")
+    )),
+    "GET /projects/55/jobs/20/trace" = text_response("Error: no disk\n"),
+    "GET /pipelines/101/test_report" = json(list(
+      test_suites = list(list(
+        name = "unit",
+        test_cases = list(list(
+          name = "adds numbers",
+          status = "failed",
+          execution_time = 0.5,
+          file = "tests/test-a.R",
+          system_output = "Expected 2, got 3"
+        ))
+      ))
+    )),
+    "GET /pipelines/202/test_report" = json(list(test_suites = list())),
+    "GET /pipelines/101/jobs" = json(list(
+      gl_job(1, "lint", "check", "success")
+    )),
+    "GET /pipelines" = json(list(gl_pipeline(101, 7, "failed")))
+  )
+}
+
+test_that("jobs, logs and errors include GitLab child pipelines", {
+  local_provider_repo()
+  mock_api(gl_child_routes())
+  j <- git.ci.jobs()
+  expect_equal(j$name, c("lint", "deploy-child: publish"))
+  expect_equal(git.ci.errors()$text, "Error: no disk")
+  expect_match(unclass(git.ci.logs())[1], "no disk")
+})
+
+test_that("git.ci.tests() reads GitLab's test report", {
+  local_provider_repo()
+  mock_api(gl_child_routes())
+  t <- git.ci.tests()
+  expect_s3_class(t, "tbl_df")
+  expect_equal(t$name, "adds numbers")
+  expect_equal(t$suite, "unit")
+  expect_equal(t$duration, 0.5)
+  expect_equal(t$message, "Expected 2, got 3")
+  expect_output(print(t), "adds numbers")
+})
+
+test_that("git.ci.history() can filter by skipped and manual", {
+  local_provider_repo()
+  seen <- mock_api(gitlab_ci_routes())
+  git.ci.history(status = "manual")
+  git.ci.history(status = "skipped")
+  expect_match(seen$log[[1]]$url, "status=manual")
+  expect_match(seen$log[[2]]$url, "status=skipped")
+})
+
+test_that("artifact downloads get far longer than an ordinary request", {
+  local_provider_repo()
+  seen <- new.env()
+  mock_api(c(
+    list(
+      "GET /jobs/2/artifacts" = function(req) {
+        seen$waited <- req$options$timeout_ms
+        httr2::response(status_code = 200, body = as.raw(1:4))
+      }
+    ),
+    gitlab_ci_routes()
+  ))
+  quiet(git.ci.artifacts(to = withr::local_tempdir()))
+  expect_gte(seen$waited, 600000)
 })

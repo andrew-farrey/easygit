@@ -222,7 +222,10 @@ git.fetch <- function(remote = NULL, repo = ".") {
     gert_fetch(remote = target, verbose = FALSE, repo = root),
     error = function(e) explain_error(e, "check the remote for updates")
   )
-  behind <- ahead_behind(root)[["behind"]]
+  other <- if (!is.null(remote) && !is.na(info$upstream)) {
+    on_remote_named(info, remote)$upstream_ref
+  }
+  behind <- ahead_behind(root, other)[["behind"]]
   if (is.na(behind) || behind == 0) {
     cli::cli_alert_success(
       "Checked {.field {target}}. Nothing new for this branch."
@@ -234,6 +237,15 @@ git.fetch <- function(remote = NULL, repo = ".") {
     )
   }
   invisible(behind)
+}
+
+# `info` as if the branch followed the same-named branch on `remote`
+on_remote_named <- function(info, remote) {
+  branch <- substring(info$upstream, nchar(info$remote) + 2L)
+  info$remote <- remote
+  info$upstream <- paste0(remote, "/", branch)
+  info$upstream_ref <- paste0("refs/remotes/", info$upstream)
+  info
 }
 
 #' @rdname git.push
@@ -265,11 +277,20 @@ git.pull <- function(
     ))
   }
   target <- remote %||% info$remote
+  # Naming a remote means its copy of this branch, not the one you follow
+  if (!identical(target, info$remote)) {
+    info <- on_remote_named(info, target)
+  }
   tryCatch(
     gert_fetch(remote = target, verbose = FALSE, repo = root),
     error = function(e) explain_error(e, "check the remote for updates")
   )
-  ab <- ahead_behind(root)
+  if (is.na(ref_id(root, info$upstream_ref))) {
+    cli::cli_abort(
+      "{.field {target}} has no copy of this branch, so there is nothing to pull from it."
+    )
+  }
+  ab <- ahead_behind(root, info$upstream_ref)
   ahead <- ab[["ahead"]]
   behind <- ab[["behind"]]
 
@@ -603,7 +624,11 @@ report_conflicts <- function(conflicts, kind = "merge") {
   cli::cli_bullets(c(
     "i" = "Pick which version to keep, one clash at a time: {.code git.resolve()}. ({.code git.conflict_view()} shows them side by side first.)",
     "i" = "Or open each file, look for {.code {marker}} markers, keep what you want and delete the marker lines, then {.code git.stage()} or {.code git.add()} it.",
-    "i" = "Finish the {what} with {.code git.continue()}, or go back to how things were with {.code git.abort()}."
+    "i" = if (kind == "squash merge") {
+      "Finish the {what} with {.code git.commit(\"...\")}, or go back to how things were with {.code git.abort()}."
+    } else {
+      "Finish the {what} with {.code git.continue()}, or go back to how things were with {.code git.abort()}."
+    }
   ))
   invisible(files)
 }

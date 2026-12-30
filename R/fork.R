@@ -21,6 +21,10 @@
 #'   on). `NULL` chooses as other commands do.
 #'
 #' @section Limits:
+#' Running `git.mr_checkout()` again brings in the author's new commits. If you
+#' have committed on that branch and the author has too, your branch is left as
+#' it is and you are told how to combine them.
+#'
 #' `git.mr_checkout()` fetches the request's code; it does not set things up to
 #' push *back into someone else's fork*. To suggest changes to a request, open
 #' a new request against their branch, or comment on theirs.
@@ -157,6 +161,43 @@ add_upstream_remote <- function(
   invisible(upstream)
 }
 
+ref_id <- function(root, ref) {
+  tryCatch(
+    gert::git_commit_id(ref, repo = root),
+    error = function(e) NA_character_
+  )
+}
+
+# Bring the checked-out request branch up to `latest`, but only when that
+# cannot drop a commit of yours: you are behind it, or you have added nothing
+# since the last download (the author may have rewritten theirs).
+update_request_branch <- function(root, mine, latest, seen) {
+  behind <- function(older, newer) {
+    identical(older, newer) ||
+      isTRUE(gert::git_commit_descendant_of(
+        ancestor = older,
+        ref = newer,
+        repo = root
+      ))
+  }
+  if (behind(latest, mine)) {
+    return(invisible())
+  }
+  if (!behind(mine, latest) && !identical(mine, seen)) {
+    cli::cli_alert_warning(
+      "You have commits of your own on this branch and the author has changed theirs, so it was left as it is. To combine them: {.code git.merge(\"{latest}\")}."
+    )
+    return(invisible())
+  }
+  # --keep refuses, where a hard reset would overwrite files of yours
+  if (git_available()) {
+    git_cli(c("reset", "-q", "--keep", latest), root)
+  } else {
+    gert::git_branch_fast_forward(latest, repo = root)
+  }
+  invisible()
+}
+
 #' @rdname git.fork_sync
 #' @export
 git.mr_checkout <- function(id, remote = NULL, repo = ".") {
@@ -179,10 +220,14 @@ git.mr_checkout <- function(id, remote = NULL, repo = ".") {
     paste0("refs/pull/", id, "/head")
   }
   noun <- if (gitlab) "merge request" else "pull request"
+  # Download to a bookmark of our own, never straight onto the local branch,
+  # which may hold your commits. The old bookmark says what you last had.
+  bookmark <- paste0("refs/easygit/", local_branch)
+  seen <- ref_id(root, bookmark)
   tryCatch(
     gert_fetch(
       remote = name,
-      refspec = paste0("+", server_ref, ":refs/heads/", local_branch),
+      refspec = paste0("+", server_ref, ":", bookmark),
       verbose = FALSE,
       repo = root
     ),
@@ -194,15 +239,25 @@ git.mr_checkout <- function(id, remote = NULL, repo = ".") {
       ))
     }
   )
-  if (
-    !local_branch %in% gert::git_branch_list(local = TRUE, repo = root)$name
-  ) {
+  latest <- ref_id(root, bookmark)
+  if (is.na(latest)) {
     cli::cli_abort(c(
       "Could not download {noun} {id} from {.field {name}}: the server has no such request.",
       "i" = "Check the number with {.code git.mr()}."
     ))
   }
-  gert::git_branch_checkout(local_branch, repo = root)
+  mine <- ref_id(root, paste0("refs/heads/", local_branch))
+  if (is.na(mine)) {
+    gert::git_branch_create(
+      local_branch,
+      ref = latest,
+      checkout = TRUE,
+      repo = root
+    )
+  } else {
+    gert::git_branch_checkout(local_branch, repo = root)
+    update_request_branch(root, mine, latest, seen)
+  }
   cli::cli_alert_success(
     "Checked out {noun} {id} as branch {.field {local_branch}}."
   )

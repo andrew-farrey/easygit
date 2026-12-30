@@ -125,6 +125,21 @@ git.ci.errors()
 #>      58 ERROR: Job failed: exit code 1
 ```
 
+To see which tests failed, rather than which log lines look wrong:
+
+```{r ci-tests, eval = FALSE}
+git.ci.tests()
+```
+
+On GitLab this reads the *test report*, the list of each test and whether it
+passed, which exists when a job declares JUnit result files under
+`artifacts: reports: junit`. GitHub has no such report, so there you get the
+*annotations* (problems a job pinned to a line of a file): failures and warnings
+only.
+
+Jobs from *child pipelines* (pipelines that one of your jobs started) are listed
+with the rest, named `"trigger-job: job"`.
+
 When you need the whole story:
 
 ```{r ci-logs, eval = FALSE}
@@ -278,6 +293,7 @@ git.browse("mrs")
 | Why it failed | `git.ci.errors()` |
 | Recent pipelines | `git.ci.history()` |
 | Jobs / log | `git.ci.jobs()`, `git.ci.logs()` |
+| Test results | `git.ci.tests()` |
 | Artifacts | `git.ci.artifacts()` |
 | Start / retry / cancel | `git.ci.run()`, `git.ci.retry()`, `git.ci.cancel()` |
 | List / open / merge / close | `git.mr()`, `git.mr_new()`, `git.mr_merge()`, `git.mr_close()` |

@@ -51,7 +51,21 @@ git.tag <- function(repo = ".") {
     commit = tags$commit,
     message = msg
   )
-  out <- out[rev(seq_len(nrow(out))), , drop = FALSE]
+  # Newest commit first; tags on commits made in the same second go by version
+  # number, so v0.10.0 comes before v0.9.0
+  made <- vapply(
+    tags$commit,
+    \(id) {
+      tryCatch(
+        as.numeric(gert::git_commit_info(id, repo = root)$time),
+        error = \(e) NA_real_
+      )
+    },
+    numeric(1),
+    USE.NAMES = FALSE
+  )
+  version <- numeric_version(sub("^[^0-9]*", "", tags$name), strict = FALSE)
+  out <- out[order(made, xtfrm(version), tags$name, decreasing = TRUE), ]
   structure(out, class = c("easygit_tags", class(out)))
 }
 

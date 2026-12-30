@@ -241,9 +241,40 @@ git.project_default_branch <- function(
   invisible(branch)
 }
 
+# The commit at `branch` on the server, or NA if it is not there. Stops if the
+# local branch lacks commits the server has, which deleting it would lose.
+server_tip_we_hold <- function(
+  root,
+  remote,
+  branch,
+  call = rlang::caller_env()
+) {
+  fetch_quietly(root, remote)
+  tip <- server_branch_sha(root, remote, branch)
+  if (is.na(tip)) {
+    return(tip)
+  }
+  mine <- gert::git_commit_id(paste0("refs/heads/", branch), repo = root)
+  held <- identical(tip, mine) ||
+    isTRUE(tryCatch(
+      gert::git_commit_descendant_of(ancestor = tip, ref = mine, repo = root),
+      error = function(e) FALSE
+    ))
+  if (!held) {
+    cli::cli_abort(
+      c(
+        "{.field {remote}} has commits on {.field {branch}} that your copy does not, and renaming would delete them there. Nothing was changed.",
+        "i" = "Switch to that branch, bring them in with {.code git.pull()}, then rename it."
+      ),
+      call = call
+    )
+  }
+  tip
+}
+
 # Publish `new`, move the project's default branch if it was `old`, and delete
 # `old` on the server, reporting each step.
-rename_on_server <- function(root, target, old, new) {
+rename_on_server <- function(root, target, old, new, tip) {
   tryCatch(
     gert_push(
       remote = target,
@@ -256,10 +287,6 @@ rename_on_server <- function(root, target, old, new) {
   )
   cli::cli_alert_success("Published {.field {new}} to {.field {target}}.")
 
-  tip <- tryCatch(
-    server_branch_sha(root, target, old),
-    error = function(e) NA_character_
-  )
   if (is.na(tip)) {
     cli::cli_alert_info(
       "{.field {old}} was not on {.field {target}}, so there is nothing to delete there."

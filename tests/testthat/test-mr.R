@@ -481,7 +481,11 @@ test_that("GitHub merges use merge methods and can delete the branch", {
     "PATCH /pulls/9" = json(list(state = "closed")),
     "DELETE /git/refs/heads/feat" = httr2::response(status_code = 204),
     "GET /pulls/9" = json(list(
-      head = list(ref = "feat", repo = list(full_name = "acme/widgets")),
+      head = list(
+        ref = "feat",
+        sha = "abc123",
+        repo = list(full_name = "acme/widgets")
+      ),
       base = list(ref = "main", repo = list(full_name = "acme/widgets"))
     )),
     "GET /pulls?" = json(list(list(
@@ -504,6 +508,8 @@ test_that("GitHub merges use merge methods and can delete the branch", {
     merge$body
   }
   expect_equal(sent$merge_method, "squash")
+  # Pinned to the commit that was reviewed
+  expect_equal(sent$sha, "abc123")
   expect_true(any(vapply(
     seen$log,
     function(r) r$method == "DELETE",

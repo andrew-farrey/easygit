@@ -56,10 +56,14 @@ It is the one-command way to catch your branch up.
 \item \code{git.conflicts()} lists files that still have unresolved conflicts.
 \item \code{git.rebase()} replays your commits on top of another branch (by default
 the remote copy of your current branch). It produces a tidier history but
-\emph{rewrites your commits}, so easygit asks first.
+\emph{rewrites your commits}, so easygit asks first. If you have no commits of
+your own, it just moves your branch forward.
 }
 }
 \details{
+A squash merge that stops on conflicts is finished with \code{\link[=git.commit]{git.commit()}}, not
+\code{\link[=git.continue]{git.continue()}}. \code{\link[=git.abort]{git.abort()}} backs out of it.
+
 None of these resolve conflicts for you. If Git cannot combine changes
 automatically, easygit stops, lists the files, and explains how to continue
 (\code{\link[=git.continue]{git.continue()}}) or go back (\code{\link[=git.abort]{git.abort()}}).

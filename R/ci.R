@@ -13,7 +13,17 @@
 #' * `git.ci.logs()` reads a job's log.
 #' * `git.ci.errors()` pulls out the error lines from every failed job, so you
 #'   do not have to scroll through logs.
+#' * `git.ci.tests()` lists test results. A *test report* is the list of each
+#'   test and whether it passed, which GitLab builds from the JUnit files a job
+#'   declares under `artifacts: reports: junit`. GitHub has no such report, so
+#'   there it returns the *annotations* (problems a job pinned to a line of a
+#'   file) instead: failures and warnings only, not passing tests.
 #' * `git.ci.artifacts()` lists, and optionally downloads, build artifacts.
+#'
+#' A GitLab job can start another pipeline, called a *child* or *downstream*
+#' pipeline. Its jobs are included, named `"trigger-job: job"`. GitHub runs one
+#' *workflow run* per workflow file, so the latest commit can have several:
+#' these functions look at all of them.
 #'
 #' You must be signed in: see [git.auth()]. The token needs the `api` scope on
 #' GitLab, or `repo` and `workflow` on GitHub.
@@ -80,7 +90,15 @@ ci_history <- function(ctx, n = 20, branch = NULL, status = NULL) {
   if (!is.null(status)) {
     status <- rlang::arg_match(
       status,
-      c("success", "failed", "running", "pending", "canceled")
+      c(
+        "success",
+        "failed",
+        "running",
+        "pending",
+        "canceled",
+        "skipped",
+        "manual"
+      )
     )
   }
   if (ctx$provider == "gitlab") {
@@ -119,7 +137,9 @@ ci_history <- function(ctx, n = 20, branch = NULL, status = NULL) {
         failed = "failure",
         running = "in_progress",
         pending = "queued",
-        canceled = "cancelled"
+        canceled = "cancelled",
+        skipped = "skipped",
+        manual = "action_required"
       )
     }
     items <- api_list(
@@ -199,9 +219,12 @@ ci_pick_run <- function(
   call = rlang::caller_env()
 ) {
   if (!is.null(run)) {
-    return(list(id = format(run, scientific = FALSE), row = NULL))
+    id <- format(run, scientific = FALSE)
+    return(list(id = id, ids = id, row = NULL))
   }
-  hist <- ci_history(ctx, n = 1, branch = branch)
+  # GitHub starts one run per workflow, so one commit can have several
+  github <- ctx$provider == "github"
+  hist <- ci_history(ctx, n = if (github) 50 else 1, branch = branch)
   if (nrow(hist) == 0) {
     where <- if (is.null(branch)) "this project" else paste0("branch ", branch)
     hint <- if (ctx$provider == "gitlab") {
@@ -218,7 +241,24 @@ ci_pick_run <- function(
     cli::cli_inform(c("i" = "No pipelines found for {where}.", " " = hint))
     return(NULL)
   }
-  list(id = format(hist$id[1], scientific = FALSE), row = hist[1, ])
+  if (github) {
+    hist <- hist[hist$sha == hist$sha[1], , drop = FALSE]
+    # the latest run of each workflow, the most troubled first
+    hist <- hist[!duplicated(pick_chr(hist$raw, "name")), , drop = FALSE]
+    urgency <- c(
+      "failed",
+      "running",
+      "pending",
+      "manual",
+      "canceled",
+      "other",
+      "success",
+      "skipped"
+    )
+    hist <- hist[order(match(hist$status, urgency)), , drop = FALSE]
+  }
+  ids <- format(hist$id, scientific = FALSE, trim = TRUE)
+  list(id = ids[1], ids = ids, row = hist[1, ], runs = hist)
 }
 
 #' @rdname git.ci
@@ -230,12 +270,13 @@ git.ci.status <- function(branch = NULL, repo = ".", remote = NULL) {
   if (is.null(picked)) {
     return(invisible(NULL))
   }
-  jobs <- ci_jobs(ctx, picked$id)
+  jobs <- ci_jobs(ctx, picked$ids)
   row <- picked$row
   structure(
     row,
     class = c("easygit_ci_status", setdiff(class(row), "easygit_ci_history")),
-    jobs = jobs
+    jobs = jobs,
+    others = picked$runs[-1, , drop = FALSE]
   )
 }
 
@@ -275,6 +316,17 @@ print.easygit_ci_status <- function(x, ...) {
     cli::cat_line("  triggered by ", x$user, " (", x$source, ")")
   }
   cli::cat_line("  ", cli::style_underline(x$url))
+  others <- attr(x, "others")
+  if (NROW(others)) {
+    cli::cat_line(
+      "  Also run for this commit: ",
+      paste(
+        status_symbol(others$status),
+        pick_chr(others$raw, "name"),
+        collapse = ", "
+      )
+    )
+  }
   if (nrow(jobs)) {
     counts <- table(jobs$status)
     cli::cat_line(
@@ -301,17 +353,78 @@ print.easygit_ci_status <- function(x, ...) {
   invisible(x)
 }
 
-ci_jobs <- function(ctx, run_id) {
+ci_jobs <- function(ctx, run_ids) {
+  runs <- if (ctx$provider == "gitlab") {
+    do.call(rbind, lapply(run_ids, \(id) gl_pipelines(ctx, id)))
+  } else {
+    data.frame(project = ctx$project_id, id = run_ids, via = NA_character_)
+  }
+  out <- do.call(
+    rbind,
+    Map(
+      \(project, id, via) run_jobs(ctx, project, id, via),
+      runs$project,
+      runs$id,
+      runs$via
+    )
+  )
+  rownames(out) <- NULL
+  structure(
+    out,
+    class = c("easygit_ci_jobs", setdiff(class(out), "easygit_ci_jobs"))
+  )
+}
+
+# A GitLab pipeline and the child pipelines its trigger jobs started. `via` is
+# the trigger job's name.
+gl_pipelines <- function(
+  ctx,
+  id,
+  project = ctx$project_id,
+  via = NA,
+  depth = 0
+) {
+  self <- data.frame(project = project, id = id, via = as.character(via))
+  if (depth >= 3) {
+    return(self)
+  }
+  bridges <- api_list(
+    ctx,
+    paste0("/projects/", project, "/pipelines/", id, "/bridges"),
+    n = 100L
+  )
+  children <- lapply(bridges, function(b) {
+    child <- pick(b, "downstream_pipeline", .default = NULL)
+    if (is.null(child)) {
+      return(NULL)
+    }
+    own <- format(pick(child, "project_id"), scientific = FALSE)
+    gl_pipelines(
+      ctx,
+      format(pick(child, "id"), scientific = FALSE),
+      project = if (identical(own, "NA")) project else own,
+      via = pick(b, "name"),
+      depth = depth + 1
+    )
+  })
+  do.call(rbind, c(list(self), children))
+}
+
+run_jobs <- function(ctx, project, run_id, via) {
   if (ctx$provider == "gitlab") {
     items <- api_list(
       ctx,
-      paste0("/projects/", ctx$project_id, "/pipelines/", run_id, "/jobs"),
+      paste0("/projects/", project, "/pipelines/", run_id, "/jobs"),
       n = 200L
     )
     raw_status <- pick_chr(items, "status")
     out <- tibble::tibble(
       id = pick_num(items, "id"),
-      name = pick_chr(items, "name"),
+      name = if (is.na(via)) {
+        pick_chr(items, "name")
+      } else {
+        paste0(via, ": ", pick_chr(items, "name"), recycle0 = TRUE)
+      },
       stage = pick_chr(items, "stage"),
       status = norm_status("gitlab", raw_status),
       raw_status = raw_status,
@@ -366,9 +479,10 @@ ci_jobs <- function(ctx, run_id) {
     )
   }
   out$run_id <- rep(as.numeric(run_id), nrow(out))
+  out$project <- rep(project, nrow(out))
   out$provider <- rep(ctx$provider, nrow(out))
   out$raw <- items
-  structure(out, class = c("easygit_ci_jobs", class(out)))
+  out
 }
 
 #' @rdname git.ci
@@ -380,7 +494,7 @@ git.ci.jobs <- function(run = NULL, branch = NULL, repo = ".", remote = NULL) {
   if (is.null(picked)) {
     return(invisible(NULL))
   }
-  ci_jobs(ctx, picked$id)
+  ci_jobs(ctx, picked$ids)
 }
 
 #' @export
@@ -470,11 +584,11 @@ ci_pick_job <- function(jobs, job, call = rlang::caller_env()) {
   if (length(bad)) jobs[bad[1], ] else jobs[nrow(jobs), ]
 }
 
-ci_job_log <- function(ctx, job_id) {
+ci_job_log <- function(ctx, job_id, project) {
   endpoint <- if (ctx$provider == "gitlab") {
     paste0(
       "/projects/",
-      ctx$project_id,
+      project,
       "/jobs/",
       format(job_id, scientific = FALSE),
       "/trace"
@@ -507,9 +621,9 @@ git.ci.logs <- function(
   if (is.null(picked)) {
     return(invisible(NULL))
   }
-  jobs <- ci_jobs(ctx, picked$id)
+  jobs <- ci_jobs(ctx, picked$ids)
   j <- ci_pick_job(jobs, job)
-  lines <- ci_job_log(ctx, j$id)
+  lines <- ci_job_log(ctx, j$id, j$project)
   structure(
     lines,
     class = c("easygit_ci_log", "character"),
@@ -571,7 +685,7 @@ git.ci.errors <- function(
       class = c("easygit_ci_errors", class(empty))
     )))
   }
-  jobs <- ci_jobs(ctx, picked$id)
+  jobs <- ci_jobs(ctx, picked$ids)
   failed <- jobs[jobs$status == "failed", , drop = FALSE]
   if (nrow(failed) == 0) {
     cli::cli_alert_success(
@@ -580,7 +694,7 @@ git.ci.errors <- function(
     return(structure(empty, class = c("easygit_ci_errors", class(empty))))
   }
   rows <- lapply(seq_len(nrow(failed)), function(i) {
-    lines <- ci_job_log(ctx, failed$id[i])
+    lines <- ci_job_log(ctx, failed$id[i], failed$project[i])
     hit <- extract_error_lines(lines)
     if (length(hit) == 0) {
       hit <- utils::tail(seq_along(lines), 5)
@@ -640,6 +754,112 @@ print.easygit_ci_errors <- function(x, ...) {
 
 #' @rdname git.ci
 #' @export
+git.ci.tests <- function(run = NULL, branch = NULL, repo = ".", remote = NULL) {
+  ctx <- provider_context(repo, remote)
+  branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
+  picked <- ci_pick_run(ctx, run, branch)
+  empty <- tibble::tibble(
+    suite = character(),
+    name = character(),
+    status = character(),
+    duration = numeric(),
+    file = character(),
+    message = character()
+  )
+  rows <- if (is.null(picked)) {
+    list()
+  } else if (ctx$provider == "gitlab") {
+    gl_test_rows(ctx, picked$ids)
+  } else {
+    gh_test_rows(ctx, picked$ids)
+  }
+  out <- do.call(rbind, c(list(empty), rows))
+  structure(out, class = c("easygit_ci_tests", class(out)))
+}
+
+gl_test_rows <- function(ctx, ids) {
+  runs <- do.call(rbind, lapply(ids, \(id) gl_pipelines(ctx, id)))
+  suites <- unlist(
+    Map(
+      \(project, id) {
+        api_call(
+          ctx,
+          paste0("/projects/", project, "/pipelines/", id, "/test_report")
+        )$test_suites
+      },
+      runs$project,
+      runs$id
+    ),
+    recursive = FALSE,
+    use.names = FALSE
+  )
+  lapply(suites, function(s) {
+    cases <- pick(s, "test_cases", .default = list())
+    tibble::tibble(
+      suite = rep(pick(s, "name", .default = NA_character_), length(cases)),
+      name = pick_chr(cases, "name"),
+      status = pick_chr(cases, "status"),
+      duration = pick_num(cases, "execution_time"),
+      file = pick_chr(cases, "file"),
+      message = pick_chr(cases, "system_output")
+    )
+  })
+}
+
+gh_test_rows <- function(ctx, ids) {
+  jobs <- ci_jobs(ctx, ids)
+  lapply(seq_len(nrow(jobs)), function(i) {
+    notes <- api_list(
+      ctx,
+      paste0(
+        "/repos/",
+        ctx$project_id,
+        "/check-runs/",
+        format(jobs$id[i], scientific = FALSE),
+        "/annotations"
+      ),
+      n = if (jobs$status[i] == "failed") 100L else 30L
+    )
+    level <- pick_chr(notes, "annotation_level")
+    keep <- level %in% c("failure", "warning")
+    tibble::tibble(
+      suite = rep(jobs$name[i], sum(keep)),
+      name = pick_chr(notes[keep], "title"),
+      status = ifelse(level[keep] == "failure", "failed", "warning"),
+      duration = rep(NA_real_, sum(keep)),
+      file = pick_chr(notes[keep], "path"),
+      message = pick_chr(notes[keep], "message")
+    )
+  })
+}
+
+#' @export
+print.easygit_ci_tests <- function(x, ...) {
+  if (nrow(x) == 0) {
+    cli::cat_line(
+      "No test results. GitLab needs a JUnit report under artifacts: reports; GitHub reports only problems a job pinned to a file."
+    )
+    return(invisible(x))
+  }
+  counts <- table(x$status)
+  cli::cat_line(paste(paste(counts, names(counts)), collapse = ", "))
+  bad <- x[x$status %in% c("failed", "error", "warning"), , drop = FALSE]
+  for (i in seq_len(nrow(bad))) {
+    cli::cat_line(
+      status_symbol(if (bad$status[i] == "warning") "other" else "failed"),
+      " ",
+      cli::style_bold(bad$name[i]),
+      " (",
+      bad$suite[i],
+      ")",
+      if (!is.na(bad$file[i])) cli::col_silver(paste0("  ", bad$file[i]))
+    )
+  }
+  invisible(x)
+}
+
+#' @rdname git.ci
+#' @export
 git.ci.artifacts <- function(
   run = NULL,
   to = NULL,
@@ -655,7 +875,7 @@ git.ci.artifacts <- function(
   }
 
   if (ctx$provider == "gitlab") {
-    jobs <- ci_jobs(ctx, picked$id)
+    jobs <- ci_jobs(ctx, picked$ids)
     has <- vapply(
       jobs$raw,
       function(j) {
@@ -673,7 +893,7 @@ git.ci.artifacts <- function(
       expires = as_time(pick_chr(sub$raw, "artifacts_expire_at")),
       endpoint = paste0(
         "/projects/",
-        ctx$project_id,
+        sub$project,
         "/jobs/",
         format(sub$id, scientific = FALSE),
         "/artifacts"
@@ -681,19 +901,17 @@ git.ci.artifacts <- function(
     )
     out$expired <- !is.na(out$expires) & out$expires < Sys.time()
     out$raw <- sub$raw
+    out$run_id <- sub$run_id
   } else {
-    items <- api_list(
-      ctx,
-      paste0(
-        "/repos/",
-        ctx$project_id,
-        "/actions/runs/",
-        picked$id,
-        "/artifacts"
-      ),
-      n = 100L,
-      key = "artifacts"
-    )
+    found <- lapply(picked$ids, function(id) {
+      api_list(
+        ctx,
+        paste0("/repos/", ctx$project_id, "/actions/runs/", id, "/artifacts"),
+        n = 100L,
+        key = "artifacts"
+      )
+    })
+    items <- unlist(found, recursive = FALSE) %||% list()
     out <- tibble::tibble(
       id = pick_num(items, "id"),
       name = pick_chr(items, "name"),
@@ -710,8 +928,8 @@ git.ci.artifacts <- function(
       )
     )
     out$raw <- items
+    out$run_id <- rep(as.numeric(picked$ids), lengths(found))
   }
-  out$run_id <- rep(as.numeric(picked$id), nrow(out))
 
   if (!is.null(to)) {
     out$file <- NA_character_
@@ -738,7 +956,13 @@ git.ci.artifacts <- function(
             "i" = "Choose an empty folder with {.arg to}."
           ))
         }
-        resp <- api_call(ctx, out$endpoint[i], as = "response")
+        # Artifacts can be large, so allow far longer than for other requests
+        resp <- api_call(
+          ctx,
+          out$endpoint[i],
+          as = "response",
+          timeout = 900
+        )
         writeBin(httr2::resp_body_raw(resp), file)
         out$file[i] <- file
       }
@@ -957,6 +1181,10 @@ git.ci.cancel <- function(
   ctx <- provider_context(repo, remote)
   branch <- branch %||% (if (is.na(ctx$branch)) NULL else ctx$branch)
   picked <- ci_pick_run(ctx, run, branch, strict = TRUE)
+  going <- which(picked$runs$status %in% c("running", "pending"))
+  if (length(going)) {
+    picked$id <- picked$ids[going[1]]
+  }
   confirm_action(
     what = paste0(
       "cancel ",

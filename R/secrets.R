@@ -95,7 +95,7 @@ secret_kinds <- function(text) {
 # Scan what is staged. Returns a data frame with `file`, `line` (NA for a
 # whole-file finding) and `kind`; zero rows when nothing looks wrong.
 scan_staged <- function(root) {
-  st <- gert::git_status(staged = TRUE, repo = root)
+  st <- staged_status(root)
   staged <- st$file
   # Taking a secret file out of the project is always fine, so a deletion is
   # never flagged by its name.
@@ -106,7 +106,14 @@ scan_staged <- function(root) {
     kind = rep("file name looks like a secret store", length(by_name)),
     stringsAsFactors = FALSE
   )
-  if (length(staged) == 0 || !git_available()) {
+  if (length(staged) == 0) {
+    return(out)
+  }
+  if (!git_available()) {
+    cli::cli_warn(c(
+      "The contents of your files were not scanned for passwords or tokens, only their names.",
+      "i" = "Install Git from {.url https://git-scm.com/downloads/} to turn the scan on."
+    ))
     return(out)
   }
   patch <- git_cli(
@@ -203,7 +210,7 @@ check_secrets <- function(
   put_back <- function() {
     mine <- intersect(
       unstage,
-      gert::git_status(staged = TRUE, repo = root)$file
+      staged_status(root)$file
     )
     if (length(mine)) {
       if (is.na(repo_info(root)$commit)) {

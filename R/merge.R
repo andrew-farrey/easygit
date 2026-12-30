@@ -8,7 +8,11 @@
 #' * `git.conflicts()` lists files that still have unresolved conflicts.
 #' * `git.rebase()` replays your commits on top of another branch (by default
 #'   the remote copy of your current branch). It produces a tidier history but
-#'   *rewrites your commits*, so easygit asks first.
+#'   *rewrites your commits*, so easygit asks first. If you have no commits of
+#'   your own, it just moves your branch forward.
+#'
+#' A squash merge that stops on conflicts is finished with [git.commit()], not
+#' [git.continue()]. [git.abort()] backs out of it.
 #'
 #' None of these resolve conflicts for you. If Git cannot combine changes
 #' automatically, easygit stops, lists the files, and explains how to continue
@@ -132,16 +136,33 @@ git.merge <- function(
   if (ff == "never" && can_fast_forward && !squash) {
     # libgit2 always fast-forwards when it can, so ask the git program for the
     # merge commit.
-    git_cli(c("merge", "--no-ff", "--no-edit", branch), root, ok_fail = TRUE)
+    res <- git_cli(
+      c("merge", "--no-ff", "--no-edit", branch),
+      root,
+      ok_fail = TRUE
+    )
+    if (res$status != 0 && nrow(conflict_table(root)) == 0) {
+      err <- trimws(paste(res$stderr, res$stdout))
+      cli::cli_abort(c(
+        "Git would not merge {.field {branch}}, so nothing was merged.",
+        "x" = "{err}"
+      ))
+    }
   } else {
     tryCatch(
       gert::git_merge(branch, commit = !squash, squash = squash, repo = root),
       error = function(e) explain_error(e, paste0("merge ", branch))
     )
   }
+  if (squash) {
+    writeLines(
+      paste("Squashed", branch),
+      file.path(git_dir(root), "SQUASH_MSG")
+    )
+  }
   conflicts <- conflict_table(root)
   if (nrow(conflicts) > 0) {
-    report_conflicts(conflicts, kind = "merge")
+    report_conflicts(conflicts, kind = if (squash) "squash merge" else "merge")
     return(invisible(FALSE))
   }
   if (squash) {
@@ -200,24 +221,38 @@ git.update <- function(branch = NULL, remote = NULL, repo = ".") {
 #' @export
 git.merge_abort <- function(confirm = TRUE, repo = ".") {
   root <- repo_root(repo)
-  conflicts <- conflict_table(root)
-  merging <- identical(operation_in_progress(root), "merge")
-  if (!merging && nrow(conflicts) == 0) {
-    cli::cli_alert_info("No merge is in progress. Nothing to abort.")
-    return(invisible(FALSE))
+  op <- operation_in_progress(root)
+  if (identical(op, "merge")) {
+    confirm_action(
+      what = "abandon the merge in progress and discard any conflict fixes you have made so far",
+      confirm = confirm
+    )
+    tryCatch(
+      gert::git_merge_abort(repo = root),
+      error = function(e) explain_error(e, "abort the merge")
+    )
+    cli::cli_alert_success(
+      "Merge abandoned. Your branch is back to how it was before."
+    )
+    return(invisible(TRUE))
   }
-  confirm_action(
-    what = "abandon the merge in progress and discard any conflict fixes you have made so far",
-    confirm = confirm
-  )
-  tryCatch(
-    gert::git_merge_abort(repo = root),
-    error = function(e) explain_error(e, "abort the merge")
-  )
-  cli::cli_alert_success(
-    "Merge abandoned. Your branch is back to how it was before."
-  )
-  invisible(TRUE)
+  if (!is.na(op)) {
+    cli::cli_abort(c(
+      "This is a {op}, not a merge. Nothing was changed.",
+      "i" = "Back out of it with {.code git.abort()}."
+    ))
+  }
+  if (squash_pending(root)) {
+    return(abort_squash(root, confirm))
+  }
+  if (nrow(conflict_table(root)) > 0) {
+    cli::cli_abort(c(
+      "These conflicts do not come from a merge (restoring a stash can cause them). Nothing was changed.",
+      "i" = "Settle them with {.code git.resolve()}. A stash that conflicted is still on the shelf."
+    ))
+  }
+  cli::cli_alert_info("No merge is in progress. Nothing to abort.")
+  invisible(FALSE)
 }
 
 #' @rdname git.merge
@@ -276,6 +311,19 @@ rebase_onto <- function(
       ref = "HEAD",
       repo = root
     ))
+  behind_only <- !already_on_top &&
+    isTRUE(gert::git_commit_descendant_of(
+      ancestor = info$commit,
+      ref = target_id,
+      repo = root
+    ))
+  if (behind_only) {
+    gert::git_merge(target_id, commit = TRUE, repo = root)
+    cli::cli_alert_success(
+      "Moved your branch forward to {.field {target}}. You had no commits of your own to replay."
+    )
+    return(list(status = "done", replayed = 0L))
+  }
   if (nrow(plan) == 0 || already_on_top) {
     cli::cli_alert_success(
       "Nothing to rebase: your commits already sit on top of {.field {target}}."

@@ -71,15 +71,22 @@ git.amend <- function(
       "i" = "Make a new commit with {.code git.commit()}, or cancel the old one out with {.code git.revert()}."
     ))
   }
+  # A branch you never pushed can still start on commits that others have
+  if (on_any_remote(root, info$commit)) {
+    cli::cli_abort(c(
+      "That commit is already on the remote (on another branch), so amending it would rewrite shared history.",
+      "i" = "Make a new commit with {.code git.commit()}."
+    ))
+  }
   check_identity(root)
-  staged_now <- gert::git_status(staged = TRUE, repo = root)
+  staged_now <- staged_status(root)
   newly <- character()
   if (is.null(files) && !all && nrow(staged_now) > 0) {
     # keep to what was staged by hand, as git.commit() does
   } else {
     newly <- stage_files(root, files, allow_risky = allow_risky)
   }
-  staged <- gert::git_status(staged = TRUE, repo = root)
+  staged <- staged_status(root)
   if (nrow(staged) == 0 && is.null(message)) {
     cli::cli_alert_info("Nothing to amend: no new edits and no new message.")
     return(invisible(NULL))
@@ -232,4 +239,21 @@ check_nothing_in_progress <- function(root, call = rlang::caller_env()) {
     )
   }
   invisible(TRUE)
+}
+
+# Is `id` part of any remote branch we know about?
+on_any_remote <- function(root, id) {
+  branches <- gert::git_branch_list(local = FALSE, repo = root)
+  any(vapply(
+    branches$commit,
+    \(tip) {
+      identical(tip, id) ||
+        isTRUE(gert::git_commit_descendant_of(
+          ancestor = id,
+          ref = tip,
+          repo = root
+        ))
+    },
+    logical(1)
+  ))
 }

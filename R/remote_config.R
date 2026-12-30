@@ -37,7 +37,8 @@
 #' `git.branch_rename()` renames on your computer only, unless you give
 #' `server = TRUE`: then it also publishes the new name, moves the project's
 #' default branch if the old name was the default, and deletes the old name from
-#' the server. People who cloned the project must update their copies. See also
+#' the server. It stops before changing anything if the server has commits on
+#' that branch that yours does not. People who cloned the project must update their copies. See also
 #' [git.branch_delete_remote()].
 #' @family collaboration
 #' @export
@@ -252,6 +253,7 @@ git.branch_rename <- function(
       )
     }
     target <- default_remote(info, remotes)
+    tip <- server_tip_we_hold(root, target, old)
     confirm_action(
       what = paste0(
         "rename the branch ",
@@ -275,7 +277,7 @@ git.branch_rename <- function(
     "Renamed branch {.field {old}} to {.field {new}} on your computer."
   )
   if (isTRUE(server)) {
-    rename_on_server(root, target, old, new)
+    rename_on_server(root, target, old, new, tip)
     return(invisible(new))
   }
   up <- gert::git_branch_list(local = TRUE, repo = root)

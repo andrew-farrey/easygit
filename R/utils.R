@@ -52,8 +52,15 @@ repo_info <- function(root) {
 }
 
 # Commits ahead of / behind the upstream branch; NA when there is no upstream.
-ahead_behind <- function(root) {
-  ab <- tryCatch(gert::git_ahead_behind(repo = root), error = function(e) NULL)
+ahead_behind <- function(root, upstream = NULL) {
+  ab <- tryCatch(
+    if (is.null(upstream)) {
+      gert::git_ahead_behind(repo = root)
+    } else {
+      gert::git_ahead_behind(upstream = upstream, repo = root)
+    },
+    error = function(e) NULL
+  )
   if (is.null(ab)) {
     return(c(ahead = NA_integer_, behind = NA_integer_))
   }
@@ -189,6 +196,36 @@ full_status <- function(root) {
   extra$status <- "modified"
   extra$staged <- FALSE
   rbind(st, extra)
+}
+
+# What is staged. gert::git_status(staged = TRUE) crashes the whole R session
+# when a file is in conflict, so read the full status and filter it instead.
+staged_status <- function(root) {
+  st <- gert::git_status(repo = root)
+  st[st$staged, , drop = FALSE]
+}
+
+# A squash merge that has not been committed yet. libgit2 records nothing for
+# one, so git.merge() writes Git's own SQUASH_MSG file.
+squash_pending <- function(root) {
+  file.exists(file.path(git_dir(root), "SQUASH_MSG")) &&
+    any(gert::git_status(repo = root)$status != "new")
+}
+
+# Refuse while any file is still in conflict.
+check_no_conflicts <- function(root, call = rlang::caller_env()) {
+  conflicts <- conflict_table(root)
+  if (nrow(conflicts) == 0) {
+    return(invisible())
+  }
+  files <- conflict_paths(conflicts)
+  cli::cli_abort(
+    c(
+      "{length(files)} file{?s} {?is/are} still in conflict: {.file {files}}. Nothing was changed.",
+      "i" = "Settle each conflict with {.code git.resolve()}, then finish with {.code git.continue()}. Or back out with {.code git.abort()}."
+    ),
+    call = call
+  )
 }
 
 # TRUE if there are changes to tracked files (staged or not). Untracked files

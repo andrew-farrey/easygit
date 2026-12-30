@@ -59,6 +59,12 @@
 git.continue <- function(repo = ".") {
   root <- repo_root(repo)
   op <- operation_in_progress(root)
+  if (is.na(op) && squash_pending(root)) {
+    cli::cli_alert_info(
+      "A squash merge is finished with a commit: settle any conflicts with {.code git.resolve()}, then run {.code git.commit(\"...\")}. {.code git.abort()} backs out."
+    )
+    return(invisible(FALSE))
+  }
   if (is.na(op)) {
     cli::cli_alert_info(
       "Nothing is in progress, so there is nothing to continue."
@@ -137,6 +143,9 @@ git.continue <- function(repo = ".") {
 git.abort <- function(confirm = TRUE, repo = ".") {
   root <- repo_root(repo)
   op <- operation_in_progress(root)
+  if (is.na(op) && squash_pending(root)) {
+    return(abort_squash(root, confirm))
+  }
   if (is.na(op)) {
     cli::cli_alert_info("Nothing is in progress, so there is nothing to abort.")
     return(invisible(FALSE))
@@ -166,10 +175,26 @@ git.abort <- function(confirm = TRUE, repo = ".") {
   invisible(TRUE)
 }
 
+# git.merge() refuses to start with uncommitted changes, so going back to the
+# last commit loses only the squash and any fixes made to it since.
+abort_squash <- function(root, confirm, call = rlang::caller_env()) {
+  confirm_action(
+    what = "abandon the squash merge and discard any conflict fixes you have made so far",
+    confirm = confirm,
+    call = call
+  )
+  gert::git_reset_hard("HEAD", repo = root)
+  unlink(file.path(git_dir(root), "SQUASH_MSG"))
+  cli::cli_alert_success(
+    "The squash merge was abandoned. Your branch is back to how it was before."
+  )
+  invisible(TRUE)
+}
+
 # Files that are staged but still contain Git's conflict markers, i.e. were
 # marked "resolved" without being fixed.
 files_with_markers <- function(root) {
-  st <- gert::git_status(staged = TRUE, repo = root)
+  st <- staged_status(root)
   files <- unique(st$file[st$status != "deleted"])
   hits <- character()
   for (f in files) {
@@ -177,15 +202,45 @@ files_with_markers <- function(root) {
     if (!file.exists(path) || isTRUE(file.size(path) > 2e6)) {
       next
     }
-    lines <- tryCatch(
-      suppressWarnings(readLines(path, warn = FALSE)),
-      error = function(e) character()
-    )
+    lines <- staged_lines(root, f)
     if (any(grepl("^<{7}( |$)", lines)) && any(grepl("^>{7}( |$)", lines))) {
       hits <- c(hits, f)
     }
   }
   hits
+}
+
+# A staged file as it will be committed, which may be older than the copy on
+# disk. Without the git program only the disk copy can be read.
+staged_lines <- function(root, file) {
+  if (git_available()) {
+    res <- tryCatch(
+      git_cli(c("show", paste0(":", file)), root, ok_fail = TRUE),
+      error = function(e) NULL
+    )
+    if (!is.null(res) && res$status == 0) {
+      return(strsplit(res$stdout, "\r?\n", useBytes = TRUE)[[1]])
+    }
+  }
+  tryCatch(
+    suppressWarnings(readLines(file.path(root, file), warn = FALSE)),
+    error = function(e) character()
+  )
+}
+
+check_no_markers <- function(root, call = rlang::caller_env()) {
+  marked <- files_with_markers(root)
+  if (length(marked) == 0) {
+    return(invisible())
+  }
+  marker <- strrep("<", 7)
+  cli::cli_abort(
+    c(
+      "{length(marked)} staged file{?s} still contain{?s/} conflict markers ({.code {marker}}): {.file {marked}}. Nothing was committed.",
+      "i" = "Edit so only the text you want remains, then run {.code git.add()} and try again."
+    ),
+    call = call
+  )
 }
 
 # The branch (other than the current one) that points at the commit being

@@ -1,5 +1,32 @@
 # easygit (development version)
 
+* New `git.ci.tests()` lists test results: GitLab's test report, or on GitHub
+  the problems jobs pinned to lines of files.
+
+* CI commands now include jobs from GitLab child pipelines, and on GitHub look
+  at every workflow run for the latest commit, not only the newest one.
+  `git.ci.history()` can filter by `"skipped"` and `"manual"`. Artifact
+  downloads are no longer cut off after 30 seconds.
+
+* Fixed ways to lose work:
+  * `git.branch_rename(server = TRUE)` could delete a teammate's commits.
+  * Running `git.mr_checkout()` again discarded your commits on that branch.
+  * `git.mr_merge()` on GitHub now refuses if the branch changed after you
+    were asked, as it already did on GitLab.
+  * `git.amend()` could rewrite a pushed commit from a new branch.
+
+* Fixed merge conflicts: `git.commit()` and `git.unstage()` crashed R;
+  `git.commit()` could save conflict markers; a conflicted squash merge could
+  not be aborted; `git.merge_abort()` claimed to abort a rebase; and
+  `git.merge(ff = "never")` reported success when Git had refused.
+
+* Also fixed: `git.pull()` and `git.fetch()` ignored the `remote` you named;
+  `git.rebase()` did nothing on a branch that was only behind; `git.undo()`
+  refused right after `git.reset()`; `git.tag()` was not newest first;
+  `git.unstage()` and `git.discard()` ignored folder names; `git.diff()` and
+  `git.history()` missed paths given from a subfolder; and a commit now warns
+  when its contents could not be scanned for secrets.
+
 * Inspect parent numbers and changes with `git.parents()`. Pick a single
   merge with `git.cherry_pick("id", mainline = 1)` after reviewing which
   parent should serve as the baseline.
